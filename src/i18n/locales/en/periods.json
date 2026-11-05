@@ -25,7 +25,8 @@
     "published": "Published",
     "publishedAt": "Published {{date}}",
     "hash": "Publish hash",
-    "archivedNote": "Archived. Read-only, kept for restatements and audit."
+    "archivedNote": "Archived. Read-only, kept for restatements and audit.",
+    "cutoff": "Data cut-off"
   },
   "lifecycle": {
     "label": "Lifecycle",
@@ -83,6 +84,8 @@
     "deadline": "Submission deadline",
     "notes": "Notes (optional)",
     "create": "Create period",
-    "creating": "Creating…"
+    "creating": "Creating…",
+    "cutoff": "Data cut-off",
+    "cutoffHint": "New assignments are due on this date unless you set another one. Must be on or before the submission deadline."
   }
 }

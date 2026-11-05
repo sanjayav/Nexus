@@ -47,7 +47,7 @@
     "due": "截止",
     "status": "状态",
     "selectAll": "选择全部可见指派",
-    "selectGroup": "选择 {{name}} 的全部指派",
+    "selectGroup": "选择{{name}}的全部指派",
     "select": "选择 {{code}}",
     "groupCount_one": "{{count}} 项指派 · 已批准 {{approved}} 项",
     "groupCount_other": "{{count}} 项指派 · 已批准 {{approved}} 项"
@@ -60,7 +60,7 @@
     "allowedTitle": "允许"
   },
   "remove": {
-    "oneTitle": "取消 {{name}} 的 {{code}} 指派？",
+    "oneTitle": "取消{{name}}的 {{code}} 指派？",
     "manyTitle_one": "移除 {{count}} 项指派？",
     "manyTitle_other": "移除 {{count}} 项指派？",
     "body_one": "填报人将不再看到此任务。已填报的数值仍保留在审计日志中，但指派无法恢复。",
@@ -89,7 +89,9 @@
     "tabSwitcher": "填报人将看到标签切换器，可在 {{modes}} 之间选择。",
     "step6": "截止日期（可选）",
     "subtitle": "将一项 {{framework}} 披露项指派给最了解数据的人员。",
-    "progress": "已完成 {{done}} / {{total}} 步"
+    "progress": "已完成 {{done}} / {{total}} 步",
+    "step7": "审核与审批",
+    "dueDefault": "留空则使用报告期的数据截止日。"
   },
   "picker": {
     "change": "更换问题",
@@ -110,7 +112,7 @@
   },
   "entityType": {
     "group": "集团",
-    "business_unit": "业务单元",
+    "business_unit": "二级单位",
     "subsidiary": "子公司",
     "plant": "工厂",
     "office": "办公室"
@@ -118,7 +120,7 @@
   "network": {
     "empty": "暂无可绘制的实体树。",
     "nodesLinks": "{{nodes}} 个节点 · {{links}} 条连线",
-    "bu": "业务单元",
+    "bu": "二级单位",
     "orgRoot": "组织根节点",
     "hoverHint": "将鼠标悬停在节点上以查看详情。"
   },
@@ -147,7 +149,7 @@
     "empty": "暂无实体树 — 请先完成入驻设置。"
   },
   "toast": {
-    "created": "已将 {{code}} 指派给 {{name}}"
+    "created": "已将 {{code}} 指派给{{name}}"
   },
   "removeLabel": "移除",
   "removeAria": "移除指派 {{code}}",
@@ -166,5 +168,20 @@
     "dueFailed_other": "{{count}} 项指派未能更新"
   },
   "showing": "显示 {{shown}} / {{total}} 项。",
-  "clearFilters": "清除筛选"
+  "clearFilters": "清除筛选",
+  "raci": {
+    "reviewer": "审核人",
+    "approver": "审批人",
+    "anyoneInScope": "负责该单位的任一人员",
+    "department": "归口部门",
+    "departmentPlaceholder": "例如：安全环保部、人力资源部",
+    "hint": "填报人不能审核或审批自己填报的数据；审核人与审批人须为不同人员。"
+  },
+  "chase": {
+    "label": "催办",
+    "aria": "催办 {{code}}（{{name}}）",
+    "sent_other": "已就 {{code}} 向 {{count}} 人发送催办",
+    "tooSoon": "24 小时内已对此项催办过。",
+    "failed": "催办发送失败"
+  }
 }

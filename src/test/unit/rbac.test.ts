@@ -7,7 +7,7 @@ import {
   canAccessRoute,
   type PlatformRole,
 } from '../../lib/rbac'
-import type { User } from '../../auth/AuthContext'
+import type { User } from '../../features/auth/AuthContext'
 
 function userWith(roles: string[], permissions: string[] = []): User {
   return {
@@ -67,8 +67,24 @@ describe('resolveRole', () => {
     expect(resolveRole(userWith(['admin']))).toBe('platform_admin')
   })
 
-  it('maps legacy short code PA to platform_admin', () => {
-    expect(resolveRole(userWith(['PA']))).toBe('platform_admin')
+  it('maps legacy team-lead / analyst slugs to the canonical roles', () => {
+    expect(resolveRole(userWith(['team-lead']))).toBe('subsidiary_lead')
+    expect(resolveRole(userWith(['analyst']))).toBe('plant_manager')
+  })
+
+  it('prefers the server-sent primaryRole', () => {
+    const u = { ...userWith(['data_contributor', 'platform_admin']), primaryRole: 'platform_admin' } as User
+    expect(resolveRole(u)).toBe('platform_admin')
+  })
+
+  it('picks the most senior role when several are held', () => {
+    expect(resolveRole(userWith(['data_contributor', 'group_sustainability_officer']))).toBe('group_sustainability_officer')
+  })
+
+  it('shows next-phase roles with the nearest existing persona', () => {
+    expect(resolveRole(userWith(['report_owner']))).toBe('group_sustainability_officer')
+    expect(resolveRole(userWith(['section_author']))).toBe('narrative_owner')
+    expect(resolveRole(userWith(['board_signatory']))).toBe('auditor')
   })
 
   it('passes through canonical platform_admin slug', () => {
@@ -81,18 +97,23 @@ describe('resolveRole', () => {
 })
 
 describe('homeRouteFor', () => {
+  it('uses the server-sent homeRoute when present', () => {
+    expect(homeRouteFor({ ...userWith(['platform_admin']), homeRoute: '/custom' } as User)).toBe('/custom')
+  })
+
   it('returns /login for null', () => {
     expect(homeRouteFor(null)).toBe('/login')
   })
 
   const cases: Array<[PlatformRole, string]> = [
+    // Every tenant persona lands on `/`, which renders that persona's home.
     ['platform_admin', '/'],
-    ['group_sustainability_officer', '/workflow/approval'],
-    ['subsidiary_lead', '/workflow/review'],
-    ['plant_manager', '/my-tasks'],
-    ['data_contributor', '/my-tasks'],
-    ['narrative_owner', '/my-tasks'],
-    ['auditor', '/reports/auditor'],
+    ['group_sustainability_officer', '/'],
+    ['subsidiary_lead', '/'],
+    ['plant_manager', '/'],
+    ['data_contributor', '/'],
+    ['narrative_owner', '/'],
+    ['auditor', '/'],
   ]
 
   cases.forEach(([role, route]) => {
@@ -108,9 +129,8 @@ describe('resolvePermissions', () => {
     expect(resolvePermissions(userWith(['data_contributor'], perms))).toEqual(perms)
   })
 
-  it('falls back to role catalog when user has no explicit permissions', () => {
-    const got = resolvePermissions(userWith(['platform_admin']))
-    expect(got).toContain('admin.org')
+  it('never infers permissions from a role slug (server payload only)', () => {
+    expect(resolvePermissions(userWith(['platform_admin']))).toEqual([])
   })
 
   it('returns [] for null user', () => {
@@ -119,8 +139,14 @@ describe('resolvePermissions', () => {
 })
 
 describe('hasPermission / canAccessRoute', () => {
-  it('hasPermission is permissive when permissions are empty (demo mode)', () => {
-    expect(hasPermission([], 'anything.you.want')).toBe(true)
+  it('hasPermission denies everything when permissions are empty', () => {
+    expect(hasPermission([], 'anything.you.want')).toBe(false)
+    expect(hasPermission([], 'dashboard.view')).toBe(false)
+  })
+
+  it('canAccessRoute denies every route when permissions are empty', () => {
+    expect(canAccessRoute([], '/totally/unknown')).toBe(false)
+    expect(canAccessRoute([], '/admin/users')).toBe(false)
   })
 
   it('hasPermission requires exact match otherwise', () => {

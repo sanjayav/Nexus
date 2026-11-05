@@ -2,7 +2,6 @@ import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import en from './en.json'
-import th from './th.json'
 import zh from './zh.json'
 
 /**
@@ -23,12 +22,10 @@ function withAreas(lang: string, base: Record<string, unknown>) {
 }
 
 /**
- * i18n scaffolding. en is the source of truth — every key MUST exist in en.
- * th is best-effort polite Thai with English fallbacks for jargon where a
- * confirmed Thai term wasn't available (see docs/I18N.md and th.notes.json).
- *
- * Adding a new locale: create `src/i18n/<code>.json` mirroring en's keys,
- * import + register here, add to the language switcher in TopBar.
+ * UI languages: en (source of truth — every key MUST exist in en) and zh
+ * (Simplified Chinese). Adding a locale: add `<code>.json` plus
+ * `locales/<code>/*.json` mirroring en's keys, register it here and in the
+ * TopBar / settings language lists.
  */
 void i18n
   .use(LanguageDetector)
@@ -36,11 +33,10 @@ void i18n
   .init({
     resources: {
       en: { translation: withAreas('en', en) },
-      th: { translation: withAreas('th', th) },
       zh: { translation: withAreas('zh', zh) },
     },
     fallbackLng: 'en',
-    supportedLngs: ['en', 'th', 'zh'],
+    supportedLngs: ['en', 'zh'],
     // 'zh-CN' / 'zh-Hans' browsers resolve to 'zh'.
     nonExplicitSupportedLngs: true,
     interpolation: { escapeValue: false },
@@ -53,7 +49,7 @@ void i18n
   })
 
 // Keep <html lang> in sync so the CJK font stack and line-height rules apply.
-const htmlLang = (lng: string) => (lng.startsWith('zh') ? 'zh-CN' : lng.startsWith('th') ? 'th' : 'en')
+const htmlLang = (lng: string) => (lng.startsWith('zh') ? 'zh-CN' : 'en')
 document.documentElement.lang = htmlLang(i18n.language ?? 'en')
 i18n.on('languageChanged', lng => {
   document.documentElement.lang = htmlLang(lng)

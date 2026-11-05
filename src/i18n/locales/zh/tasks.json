@@ -66,7 +66,7 @@
     "rejected": "已驳回"
   },
   "answer": {
-    "needEvidence": "提交前请至少附上一份证据。",
+    "needEvidence": "提交前请至少附上一份佐证材料。",
     "question": "问题：",
     "unit": "单位：{{unit}}",
     "enterValue": "输入数值",
@@ -92,7 +92,7 @@
     "moreNeeded_other": "还需 {{count}} 个字符方可提交。"
   },
   "evidence": {
-    "title": "证据",
+    "title": "佐证材料",
     "hint": "请附上审核人所需的原始文件。支持 PDF、XLSX、CSV、PNG。",
     "drop": "拖放文件或浏览",
     "addAnother": "继续添加"
@@ -213,7 +213,7 @@
     "unreadOnly": "未读（{{count}}）",
     "allKinds": "全部类型",
     "filterAria": "筛选通知",
-    "errorTitle": "无法加载收件箱",
+    "errorTitle": "无法加载消息中心",
     "errorBody": "无法连接服务器，此处内容尚未确认。",
     "clearedTitle": "通知已全部读完",
     "clearedBody": "暂无未读通知，新通知会显示在这里。",

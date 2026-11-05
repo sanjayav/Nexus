@@ -35,7 +35,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const sql = getDb()
   try {
     // `to_jsonb(rp) ->> 'reporting_year_id'` keeps this valid before
-    // /api/setup has added the column (ensurePeriodYearSchema).
+    // the migration has added the column.
     const rows = await sql`
       SELECT ry.id, ry.year, ry.status, rp.id AS period_id
       FROM reporting_year ry

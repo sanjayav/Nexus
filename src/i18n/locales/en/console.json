@@ -1,0 +1,162 @@
+{
+  "title": "Platform console",
+  "staff": "Nexus staff · {{name}}",
+  "signOut": "Sign out",
+  "nav": {
+    "tenants": "Tenants",
+    "audit": "Operations audit"
+  },
+  "tenants": {
+    "title": "Tenants",
+    "intro": "Provision organisations, follow their setup and act on the ones that need attention. Tenant ESG data is never shown here.",
+    "new": "New tenant",
+    "filter": "Filter tenants",
+    "search": "Search by name, credit code or tenant ID",
+    "tabs": {
+      "all": "All",
+      "setup": "Setting up",
+      "attention": "Needs attention",
+      "suspended": "Suspended"
+    },
+    "setupValue": "{{done}}/{{total}}",
+    "membersValue": "{{count}} members · {{pending}} pending",
+    "emptyTitle": "No tenants yet",
+    "emptyBody": "Create the first tenant to start onboarding.",
+    "noMatch": "No tenants match",
+    "errorTitle": "We couldn't load the tenants."
+  },
+  "cols": {
+    "region": "Region"
+  },
+  "status": {
+    "active": "Active",
+    "suspended": "Suspended"
+  },
+  "plans": {
+    "trial": "Trial",
+    "standard": "Standard",
+    "enterprise": "Enterprise"
+  },
+  "market": {
+    "cn": "China (A / H shares)",
+    "global": "Global"
+  },
+  "health": {
+    "ok": "Healthy",
+    "no_active_admin": "No active admin",
+    "invites_expired": "Expired invitations",
+    "setup_stalled": "Setup stalled over 7 days"
+  },
+  "provision": {
+    "title": "New tenant",
+    "intro": "Creates the organisation, its roles and group entity, and invites the first administrator, in one step.",
+    "sections": {
+      "org": "Organisation",
+      "hosting": "Region and plan",
+      "admin": "First administrator"
+    },
+    "market": "Market",
+    "marketCnHint": "Chinese UI, SSE / HKEX frameworks, AI off until filed.",
+    "marketGlobalHint": "English UI, international frameworks.",
+    "name": "Organisation name",
+    "nameZh": "Chinese name",
+    "legalNameZh": "Chinese legal name",
+    "uscc": "Unified social credit code (optional)",
+    "usccHint": "The tenant admin can add it later in setup.",
+    "region": "Data residency",
+    "plan": "Plan",
+    "seats": "Seat limit",
+    "seatsHint": "Leave empty for no limit.",
+    "seatsInvalid": "Enter a whole number.",
+    "regionWarning": "The data residency region can't be changed after the tenant is created. Only regions configured on this deployment are offered.",
+    "frameworks": "Licensed frameworks",
+    "needFramework": "License at least one framework.",
+    "adminName": "Name",
+    "adminEmail": "Email",
+    "adminLocale": "Invitation language",
+    "submit": "Create tenant and invite admin",
+    "required": "Required.",
+    "fixErrors": "Fix the highlighted fields.",
+    "emailTaken": "This email already has a Nexus account.",
+    "regionUnavailable": "This region isn't configured on this deployment.",
+    "failed": "Couldn't create the tenant. Try again.",
+    "metaFailed": "Couldn't load regions and frameworks.",
+    "mobileHint": "Best completed on a computer.",
+    "doneTitle": "Tenant created",
+    "sendLink": "Send this invitation link to {{email}}. It expires on {{date}}.",
+    "delivered": "The invitation email was sent to {{email}}.",
+    "inviteLink": "Invitation link",
+    "tenantId": "Tenant ID",
+    "close": "Done"
+  },
+  "detail": {
+    "loading": "Tenant",
+    "overview": "Overview",
+    "status": "Status",
+    "market": "Market",
+    "residency": "Data residency",
+    "uscc": "Credit code",
+    "members": "Members",
+    "seats_one": "{{count}} seat",
+    "seats_other": "{{count}} seats",
+    "created": "Created",
+    "id": "Tenant ID",
+    "setup": "Setup {{done}} of {{total}}",
+    "adminInvite": "First administrator",
+    "resend": "Resend invitation",
+    "danger": "Danger zone",
+    "suspend": "Suspend tenant",
+    "suspendReason": "Reason (required, recorded in the audit log)",
+    "suspendConfirm": "Suspend {{name}}?",
+    "suspendBody": "Members won't be able to sign in. Data is kept.",
+    "suspended": "Tenant suspended",
+    "reactivate": "Reactivate tenant",
+    "reactivated": "Tenant reactivated",
+    "suspendedNote": "Suspended on {{date}}. Reason: {{reason}}",
+    "activity": "Operator activity",
+    "failed": "That didn't work. Try again."
+  },
+  "support": {
+    "heading": "Support access",
+    "intro": "Read-only view of this tenant's configuration (no ESG data), only after a tenant admin approves. Every view is logged in their activity history.",
+    "reason": "Reason",
+    "reasonPlaceholder": "e.g. help configuring frameworks",
+    "duration": "Duration",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "request": "Request access",
+    "requested": "Request sent to the tenant's administrators.",
+    "waiting": "Waiting for a tenant admin to approve ({{minutes}} minutes requested).",
+    "activeUntil": "Access approved until {{time}}.",
+    "open": "View configuration",
+    "snapshot": "Configuration (read-only)",
+    "entities_one": "{{count}} unit",
+    "entities_other": "{{count}} units",
+    "members_one": "{{count}} member",
+    "members_other": "{{count}} members",
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "denied": "Denied",
+      "revoked": "Ended"
+    }
+  },
+  "audit": {
+    "title": "Operations audit",
+    "intro": "Every action taken by Nexus operators, newest first.",
+    "empty": "No operator actions yet"
+  },
+  "actions": {
+    "tenant_provision": "Provisioned tenant",
+    "tenant_suspend": "Suspended tenant",
+    "tenant_reactivate": "Reactivated tenant",
+    "tenant_resend_admin_invite": "Re-sent admin invitation",
+    "support_request": "Requested support access",
+    "support_read": "Viewed configuration",
+    "support_approve_by_tenant": "Tenant approved support access",
+    "support_deny_by_tenant": "Tenant denied support access",
+    "support_revoke_by_tenant": "Tenant ended support access"
+  }
+}

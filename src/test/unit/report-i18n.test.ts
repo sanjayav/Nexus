@@ -61,7 +61,7 @@ describe('report dictionary parity', () => {
     const t = makeReportT('en')
     expect(t('cover.fiscalYear', { label: 'FY2025', year: 2025, yearBE: 2568 })).toBe('FY2025 · Fiscal Year 2025')
     const zh = makeReportT('zh')
-    expect(zh('cover.fiscalYear', { label: '2025年度', year: 2025, yearBE: 2568 })).toBe('2025年度 · 2025 财年')
+    expect(zh('cover.fiscalYear', { label: '2025年度', year: 2025, yearBE: 2568 })).toBe('2025年度 · 2025 会计年度')
     expect(JSON.stringify(REPORT_STRINGS_EN)).not.toMatch(/[฀-๿]/)
     expect(JSON.stringify(REPORT_STRINGS_ZH)).not.toMatch(/[฀-๿]/)
   })

@@ -14,7 +14,7 @@ const hex = (h: string) => new Uint8Array(h.match(/../g)!.map(b => parseInt(b, 1
 const GBK_CSV = hex('d6b8b1ea2ccafdd6b52cb5a5cebb0d0ab7b6cea7d2bbc5c5b7c52c31322e352cb6d6b6fed1f5bbafccbcb5b1c1bf0d0a')
 const GBK_TEXT = '指标,数值,单位\r\n范围一排放,12.5,吨二氧化碳当量\r\n'
 
-/** ExcelImport-shaped sheet with a quoted thousands value, as GB18030. */
+/** Emissions-import-shaped sheet with a quoted thousands value, as GB18030. */
 const GB18030_SHEET = hex(
   '53636f70652c43617465676f72792c536f757263652c4675656c2c5175616e746974792c556e69740d0a' +
   '53636f706520322ccde2b9bab5e7c1a62cd2cbb1f6b9a4b3a72cb9facdf8b5e7c1a62c22312c3233342e35222cc7a7cddfcab10d0a' +

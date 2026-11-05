@@ -70,6 +70,6 @@
     "cancel": "取消",
     "confirm": "确认",
     "button": "断开连接",
-    "confirmTitle": "断开「{{name}}」？"
+    "confirmTitle": "断开“{{name}}”？"
   }
 }

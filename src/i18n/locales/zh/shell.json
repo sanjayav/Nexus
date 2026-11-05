@@ -10,15 +10,13 @@
     "items": {
       "myDay": "我的一天",
       "tasks": "我的任务",
-      "inbox": "收件箱",
+      "inbox": "消息中心",
       "activeReports": "发布中心",
-      "templates": "框架问题",
       "disclosuresLibrary": "披露项库",
       "values": "数据采集",
-      "dataCollection": "数据采集",
       "assignments": "指派管理",
       "spreadsheet": "电子表格",
-      "evidence": "证据",
+      "evidence": "佐证材料",
       "calculators": "计算器",
       "pcafPortfolio": "PCAF 投资组合",
       "greenLedger": "绿电与碳信用",
@@ -35,10 +33,9 @@
       "activityHistory": "审计日志",
       "apiKeys": "API 密钥",
       "scim": "SCIM 预配",
-      "blockchain": "哈希链",
+      "auditChain": "审计链",
       "systemStatus": "系统状态",
-      "settings": "设置",
-      "orgStructure": "组织架构"
+      "settings": "设置"
     }
   },
   "sidebar": {
@@ -48,8 +45,8 @@
   },
   "roles": {
     "platform_admin": {
-      "name": "平台管理员",
-      "description": "完全访问权限。管理租户、用户、组织架构和任务指派。"
+      "name": "组织管理员",
+      "description": "完全访问权限。管理用户、角色、组织架构和任务指派。"
     },
     "group_sustainability_officer": {
       "name": "集团可持续发展负责人",
@@ -65,7 +62,7 @@
     },
     "data_contributor": {
       "name": "数据填报人",
-      "description": "填写指派的问卷并附上证据。"
+      "description": "填写指派的问卷并附上佐证材料。"
     },
     "narrative_owner": {
       "name": "叙述内容负责人",
@@ -83,16 +80,14 @@
     "approvalQueue": "审批队列",
     "workflow": "工作流",
     "groupRollup": "集团汇总",
-    "onboarding": "入门设置",
-    "organisation": "组织",
     "reportingCycles": "报告周期",
     "materialityAssessment": "重要性评估",
     "gwpValues": "GWP 值",
     "organisationSetup": "组织设置",
     "connectorDetail": "连接器",
-    "guidedSetup": "引导设置",
     "ixbrlPreview": "iXBRL 预览",
-    "performanceReport": "绩效报告"
+    "organisation": "组织",
+    "setup": "组织开通"
   },
   "topbar": {
     "there": "您",
@@ -108,7 +103,7 @@
     "ariaLabel": "新建",
     "value": "新建数值",
     "valueHint": "打开披露编辑器",
-    "evidence": "新建证据",
+    "evidence": "上传佐证材料",
     "evidenceHint": "上传支持文件",
     "assignment": "新建指派",
     "assignmentHint": "批量指派披露项",
@@ -148,7 +143,7 @@
       "nav-anomalies": "异常",
       "nav-standard": "ESG 数据标准",
       "nav-calc": "计算器",
-      "nav-scope3": "范围三计算器",
+      "nav-scope3": "范围3 计算器",
       "nav-ef": "排放因子",
       "nav-gwp": "GWP 值",
       "nav-setup": "设置指南",
@@ -159,7 +154,7 @@
       "nav-users": "用户与角色",
       "nav-audit": "审计日志",
       "nav-connectors": "连接器",
-      "nav-inbox": "收件箱",
+      "nav-inbox": "消息中心",
       "nav-scim": "SCIM 预配",
       "nav-apikeys": "API 密钥",
       "nav-system": "系统状态",

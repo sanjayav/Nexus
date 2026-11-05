@@ -93,7 +93,7 @@
   "horizonLabel": "时间尺度",
   "reportLabel": "IPCC 评估报告",
   "showing": "显示 {{shown}} / 共 {{total}} 种气体 · {{horizon}}",
-  "copied": "已复制 {{name}} 的 {{horizon}}：{{value}}",
+  "copied": "已复制{{name}}的 {{horizon}}：{{value}}",
   "copyFailed": "无法复制到剪贴板",
   "exported_one": "已导出 {{count}} 种气体",
   "exported_other": "已导出 {{count}} 种气体",
@@ -102,7 +102,7 @@
   "expand": "展开详情",
   "collapse": "收起详情",
   "notesLabel": "备注",
-  "added": "已添加 {{name}}",
+  "added": "已添加{{name}}",
   "addedSession": "仅在本次会话中可用。如需加入共享参考表，请联系管理员。",
   "customSource": "用户录入",
   "gases": {

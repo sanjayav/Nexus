@@ -29,8 +29,7 @@ const FALLBACK: OrgBrand = {
 
 const CACHE_KEY = 'aeiforo_org_brand_v2'
 
-// One-time migration: drop pre-rebrand cache keys so old PTT-era names
-// don't render after the Nexus rebrand.
+// Drop the pre-v2 cache key so stale org names never render.
 try { localStorage.removeItem('aeiforo_org_brand') } catch { /* ignore */ }
 
 /** Read the tenant's brand + name once per session, cache in localStorage. */

@@ -7,7 +7,7 @@ import type { Sql } from './_db.js'
 // Reporting periods (UNIQUE org_id, framework_id, year) are what admins
 // manage in the product. Every period of an org-year shares that org-year's
 // reporting_year; reporting_periods.reporting_year_id records the link
-// (api/_periodYearSchema.ts).
+// (db/migrations/0000_baseline.sql).
 //
 // syncPeriodReportingYear() is called by /api/org create-period and
 // transition-period. It:
@@ -31,7 +31,7 @@ import type { Sql } from './_db.js'
 // and status changes are compare-and-set on the status read in step 1.
 // ═══════════════════════════════════════════════════════════════════
 
-/** The demo org's seeded year (api/setup.ts). Never modified by period sync. */
+/** The demo org's seeded year (db/seeds/demo). Never modified by period sync. */
 export const DEMO_REPORTING_YEAR_ID = '11000000-0000-0000-0000-000000000026'
 
 export type YearStatus = 'setup' | 'active' | 'published'
@@ -60,7 +60,7 @@ export interface PeriodYearLink {
   status: string
   /** A new reporting_year row was inserted by this call. */
   created: boolean
-  /** reporting_periods.reporting_year_id is set (false until /api/setup adds the column). */
+  /** reporting_periods.reporting_year_id is set (false until the migration adds the column). */
   linked: boolean
 }
 
@@ -135,7 +135,7 @@ export async function syncPeriodReportingYear(
     linked = false
     if (!warnedMissingColumn) {
       warnedMissingColumn = true
-      console.warn('[periodYear] reporting_periods.reporting_year_id missing — run /api/setup (ensurePeriodYearSchema)')
+      console.warn('[periodYear] reporting_periods.reporting_year_id missing — run npm run db:migrate')
     }
   }
 

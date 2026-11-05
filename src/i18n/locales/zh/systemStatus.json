@@ -1,6 +1,5 @@
 {
   "title": "系统状态",
-  "eyebrow": "管理 · 系统",
   "subtitle": "实时查看本部署的运行状况及已接入的集成。每 30 秒检查一次。",
   "errors": {
     "unreachable": "无法连接 /api/health",
@@ -40,8 +39,10 @@
     "sso": "单点登录（SAML）",
     "ai": "AI 辅助撰写",
     "sentry": "错误监控",
-    "euRegion": "欧盟数据驻留",
-    "apacRegion": "亚太数据驻留"
+    "euRegion": "数据存储地域：欧盟",
+    "apacRegion": "数据存储地域：亚太",
+    "cnRegion": "中国大陆数据存储（阿里云华东 2 上海）",
+    "sms": "短信验证码登录（境内服务商）"
   },
   "footer": {
     "version": "版本",

@@ -5,8 +5,5 @@
     "inlineBody": "Your organisation has no open reporting year yet. Edits are kept on the assignment, but they won't reach the workflow, audit trail or reports until a reporting year is set up.",
     "cta": "Go to Reporting cycles",
     "retry": "Check again"
-  },
-  "error": {
-    "title": "Couldn't load the reporting year"
   }
 }

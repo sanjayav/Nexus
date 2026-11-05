@@ -1,18 +1,18 @@
 {
   "title": "绿电与碳信用",
-  "description": "支撑基于市场法的范围二排放及交易所气候披露的能源属性证书与碳信用。合计数据由以下记录计算得出。",
+  "description": "支撑基于市场法的范围2 排放及交易所气候披露的能源属性证书与碳信用。合计数据由以下记录计算得出。",
   "year": "报告年度",
-  "fy": "FY{{year}}",
+  "fy": "{{year}} 年度",
   "addCert": "添加证书",
   "addCredit": "添加碳信用",
   "loadError": "无法加载台账",
-  "ledgerAria": "FY{{year}} 绿电与碳信用合计",
+  "ledgerAria": "{{year}} 年度绿电与碳信用合计",
   "records": "台账记录",
   "kpi": {
     "certified": "经认证的绿色电力",
     "certifiedHint": "绿证 {{gec}} · 绿电 {{trade}} MWh",
     "none": "尚无证书记录",
-    "scope2": "范围二（市场法）",
+    "scope2": "范围2（市场法）",
     "scope2Hint": "剩余排放因子 {{factor}} kgCO₂/kWh",
     "needsElectricity": "需要用电数据",
     "credits": "已注销碳信用",
@@ -21,10 +21,10 @@
     "notAvailable": "暂无数据"
   },
   "scope2": {
-    "title": "范围二（市场法）",
-    "subtitle": "FY{{year}} 外购电力，扣除经认证的绿色电力后，乘以剩余排放因子。",
+    "title": "范围2（市场法）",
+    "subtitle": "{{year}} 年度外购电力，扣除经认证的绿色电力后，乘以剩余排放因子。",
     "noElectricityTitle": "尚未记录外购电力",
-    "noElectricityBody": "市场法范围二需要本年度的外购电力活动数据。证书记录会保留，待数据录入后自动抵扣。",
+    "noElectricityBody": "市场法范围2 需要本年度的外购电力活动数据。证书记录会保留，待数据录入后自动抵扣。",
     "addElectricity": "前往数据采集",
     "covered": "证书覆盖 {{pct}}%",
     "barAria": "{{purchased}} MWh 中有 {{certified}} MWh 由证书覆盖",
@@ -34,7 +34,7 @@
     "certifiedApplied": "抵扣的绿色电力",
     "residual": "剩余电力",
     "factor": "剩余排放因子",
-    "result": "范围二（市场法）",
+    "result": "范围2（市场法）",
     "overClaim": "已记录 {{certified}} MWh 证书，超过外购电量，仅按外购电量抵扣。"
   },
   "exchange": {
@@ -96,7 +96,7 @@
   "deleteRow": "删除 {{label}}",
   "empty": {
     "certTitle": "本年度暂无证书",
-    "certBody": "记录绿证、绿电交易、I-REC 或购电协议，使市场法范围二低于基于位置的结果。",
+    "certBody": "记录绿证、绿电交易、I-REC 或购电协议，使市场法范围2 低于基于位置的结果。",
     "creditTitle": "本年度暂无碳信用",
     "creditBody": "记录持有或已注销的 CCER 等碳信用。只有已注销的碳信用计入披露。"
   },
@@ -149,7 +149,7 @@
     "retiredHint": "只有已注销的碳信用计入披露。",
     "retiredOn": "注销日期",
     "purpose": "用途",
-    "purposePlaceholder": "例如：自愿抵消范围一排放",
+    "purposePlaceholder": "例如：自愿抵消范围1 排放",
     "save": "保存更改"
   }
 }

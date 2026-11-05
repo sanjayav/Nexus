@@ -140,7 +140,7 @@
     "clear": "Clear",
     "formulaExamples": "Formula examples",
     "closeHelp": "Close formula help",
-    "poweredBy": "Powered by HyperFormula. See docs/FORMULAS.md for the full reference.",
+    "poweredBy": "Powered by HyperFormula.",
     "noRows": "No rows match the current filters.",
     "crossFramework": "Cross-framework",
     "footer_one": "{{framework}} · {{count}} row. Virtualization is disabled at this scale — re-enable when the grid exceeds ~500 visible rows.",

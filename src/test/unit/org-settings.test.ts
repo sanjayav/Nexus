@@ -129,6 +129,20 @@ describe('PUT /api/org-settings', () => {
     expect(b.settings.ai_provider).toBe('anthropic')
     expect(Object.keys(b.changes)).toEqual(['ai_provider'])
   })
+
+  it('refuses a change of data residency (fixed at provisioning); repeating the current value is a no-op', async () => {
+    storedRow = { org_id: 'org-a', market: 'cn', data_residency_region: 'cn', ai_enabled: false }
+    const refused = await call('PUT', { data_residency_region: 'us' })
+    expect(refused.statusCode).toBe(409)
+    expect((refused.body as { code: string }).code).toBe('residency_fixed')
+    expect((await call('PUT', { data_residency_region: null })).statusCode).toBe(409)
+    expect(auditFn).not.toHaveBeenCalled()
+    const same = await call('PUT', { data_residency_region: 'cn', mlps_level: 3 })
+    expect(same.statusCode).toBe(200)
+    const b = same.body as { settings: Record<string, unknown>; changes: Record<string, unknown> }
+    expect(b.settings.data_residency_region).toBe('cn')
+    expect(Object.keys(b.changes)).toEqual(['mlps_level'])
+  })
 })
 
 describe('locale resolution helpers', () => {

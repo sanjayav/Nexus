@@ -7,9 +7,9 @@
   "dqi": {
     "kicker": "质量",
     "title": "数据质量指数",
-    "subtitle": "综合完整性、及时性、证据、返工及差异的加权评分（0–100）。",
+    "subtitle": "综合完整性、及时性、佐证材料、返工及差异的加权评分（0–100）。",
     "emptyTitle": "数据质量指数暂无数据",
-    "emptyBody": "已批准的任务陆续提交后，数据质量指数将自动生成。请前往「我的任务」提交第一项数据。",
+    "emptyBody": "已批准的任务陆续提交后，数据质量指数将自动生成。请前往“我的任务”提交第一项数据。",
     "emptyCta": "打开我的任务",
     "ring": {
       "strong": "优秀",
@@ -28,8 +28,8 @@
         "hint": "{{onTime}}/{{dueEligible}} 按期完成"
       },
       "evidence": {
-        "label": "证据",
-        "hint": "已附证据 {{withEvidence}}/{{needsEvidence}}"
+        "label": "佐证材料",
+        "hint": "已附佐证材料 {{withEvidence}}/{{needsEvidence}}"
       },
       "rework": {
         "label": "低返工",
@@ -59,7 +59,7 @@
       "delta": "较上期变动",
       "assessment": "评估"
     },
-    "fy": "{{year}} 财年",
+    "fy": "{{year}} 年度",
     "flags": {
       "ok": "正常范围",
       "watch": "关注",
@@ -74,7 +74,7 @@
   },
   "target": {
     "emptyTitle": "目标差距分析",
-    "emptyBody": "尚未设定气候目标。请在「设置」中承诺 SBTi 目标，以在此查看与减排路径的差距分析。",
+    "emptyBody": "尚未设定气候目标。请在“设置”中承诺 SBTi 目标，以在此查看与减排路径的差距分析。",
     "title": "目标差距",
     "onPathway": "符合路径",
     "behindPathway": "落后于路径",
@@ -97,17 +97,17 @@
   },
   "emissions": {
     "title": "按工厂 × 范围的排放",
-    "empty": "暂无已批准的 GRI 305 数据。工厂提交且您批准范围一/二/三数据后，此分解图将自动生成。",
-    "scope1": "范围一",
-    "scope2": "范围二",
-    "scope3": "范围三",
+    "empty": "暂无已批准的 GRI 305 数据。工厂提交且您批准范围1/2/3 数据后，此分解图将自动生成。",
+    "scope1": "范围1",
+    "scope2": "范围2",
+    "scope3": "范围3",
     "subtitle": "已批准的 GRI 305 数据，单位 tCO₂e",
     "footnote": "按各工厂及办公室已批准的范围一、二、三数据堆叠。"
   },
   "plant": {
     "title": "工厂计分卡",
     "rollup": "集团汇总",
-    "empty": "暂无工厂。请通过「入门引导」添加。",
+    "empty": "暂无工厂。请通过“入门引导”添加。",
     "columns": {
       "plant": "工厂",
       "score": "评分",
@@ -158,7 +158,7 @@
         "body": "生成目标差距路径图。"
       },
       "emissions": {
-        "title": "批准范围一至三数据",
+        "title": "批准范围1–3 数据",
         "body": "生成按工厂与范围划分的排放。"
       },
       "variance": {
@@ -177,11 +177,11 @@
     "target": "{{year}} 年目标",
     "above": "高于路径 {{value}} {{unit}}",
     "below": "低于路径 {{value}} {{unit}}",
-    "fy": "{{year}} 财年"
+    "fy": "{{year}} 年度"
   },
   "scopes": {
-    "s1": "范围一",
-    "s2": "范围二",
-    "s3": "范围三"
+    "s1": "范围1",
+    "s2": "范围2",
+    "s3": "范围3"
   }
 }

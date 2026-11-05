@@ -87,7 +87,11 @@
     "showTrend": "Show 4-year trend",
     "hideTrend": "Hide 4-year trend",
     "commentPlaceholder_review": "Comment — optional to pass, required to send back",
-    "commentPlaceholder_approval": "Comment — optional to approve, required to return or reject"
+    "commentPlaceholder_approval": "Comment — optional to approve, required to return or reject",
+    "department": "Owning department",
+    "approver": "Approver",
+    "reviewer": "Reviewer",
+    "anyoneInScope": "Anyone in scope"
   },
   "lineage": {
     "title": "Lineage",

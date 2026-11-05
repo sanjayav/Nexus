@@ -245,7 +245,7 @@
   /* Radii */
   --radius-xs: 4px; --radius-sm: 6px; --radius-md: 8px; --radius-lg: 10px; --radius-xl: 12px; --radius-2xl: 16px; --radius-full: 9999px;
 
-  /* Motion (mirrors src/motion/tokens.ts) */
+  /* Motion (mirrors src/ui/motion.ts) */
   --ease-out:          cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out:       cubic-bezier(0.65, 0, 0.35, 1);
   --ease-out-expo:     cubic-bezier(0.16, 1, 0.3, 1);
@@ -617,7 +617,7 @@ h1, h2, h3, h4, h5, h6 {
   .nx-illustration { color: var(--ill-stroke); overflow: hidden; }
   .nx-contour-field { color: var(--contour-ink); opacity: calc(var(--contour-opacity) * 1.6); }
 
-  /* Status pill (see components/ui/StatusPill) */
+  /* Status pill (see src/ui/StatusPill) */
   .nx-pill {
     display: inline-flex; align-items: center; gap: 6px;
     height: 22px; padding: 0 8px;

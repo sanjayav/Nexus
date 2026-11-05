@@ -16,7 +16,7 @@
     "body": "无法连接服务器，因此不显示空列表。请重试。"
   },
   "card": {
-    "fy": "{{year}} 财年",
+    "fy": "{{year}} 年度",
     "start": "开始日期",
     "end": "结束日期",
     "deadline": "截止日期",
@@ -25,7 +25,8 @@
     "published": "已发布",
     "publishedAt": "发布于 {{date}}",
     "hash": "发布哈希",
-    "archivedNote": "已归档。只读，保留用于重述和审计。"
+    "archivedNote": "已归档。只读，保留用于重述和审计。",
+    "cutoff": "数据截止日"
   },
   "lifecycle": {
     "label": "生命周期",
@@ -45,23 +46,23 @@
     "archive": "归档"
   },
   "confirm": {
-    "lock": "确定锁定「{{label}}」？锁定后将无法编辑任务。",
-    "publish": "确定发布「{{label}}」？发布将生成哈希，报告期将永久只读。",
-    "archive": "确定归档「{{label}}」？",
-    "lockTitle": "锁定「{{label}}」？",
+    "lock": "确定锁定“{{label}}”？锁定后将无法编辑任务。",
+    "publish": "确定发布“{{label}}”？发布将生成哈希，报告期将永久只读。",
+    "archive": "确定归档“{{label}}”？",
+    "lockTitle": "锁定“{{label}}”？",
     "lockBody": "所有人将无法编辑任务。已提交的数值仍可继续审核和审批。",
-    "publishTitle": "发布「{{label}}」？",
+    "publishTitle": "发布“{{label}}”？",
     "publishBody": "发布将对所有已审批数值生成防篡改哈希，报告期将永久只读。此操作不可撤销，如需更正须进行重述。",
-    "archiveTitle": "归档「{{label}}」？",
+    "archiveTitle": "归档“{{label}}”？",
     "archiveBody": "报告期将移出活动列表，已发布数据及哈希仍可供审计查阅。"
   },
   "toast": {
-    "active": "「{{label}}」已启动",
-    "locked": "「{{label}}」已锁定",
-    "published": "「{{label}}」已发布",
-    "archived": "「{{label}}」已归档",
-    "setup": "「{{label}}」已更新",
-    "created": "「{{label}}」已创建"
+    "active": "“{{label}}”已启动",
+    "locked": "“{{label}}”已锁定",
+    "published": "“{{label}}”已发布",
+    "archived": "“{{label}}”已归档",
+    "setup": "“{{label}}”已更新",
+    "created": "“{{label}}”已创建"
   },
   "alerts": {
     "transitionFailed": "状态变更失败：{{message}}",
@@ -83,6 +84,8 @@
     "deadline": "提交截止日期",
     "notes": "备注（选填）",
     "create": "创建报告期",
-    "creating": "正在创建…"
+    "creating": "正在创建…",
+    "cutoff": "数据截止日",
+    "cutoffHint": "新分配的任务默认以此日期为截止日期，须不晚于报送截止日期。"
   }
 }

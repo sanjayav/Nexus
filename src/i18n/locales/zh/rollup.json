@@ -24,7 +24,7 @@
   },
   "entityType": {
     "group": "集团",
-    "business_unit": "业务单元",
+    "business_unit": "二级单位",
     "subsidiary": "子公司",
     "plant": "工厂",
     "office": "办公室"
@@ -40,9 +40,9 @@
     "noQuestionsBody": "启用该框架并指派披露项后，集团合计将显示在此处。"
   },
   "scope": {
-    "s1": "范围一",
-    "s2": "范围二",
-    "s3": "范围三",
+    "s1": "范围1",
+    "s2": "范围2",
+    "s3": "范围3",
     "title": "按范围划分的合并排放量",
     "subtitle": "集团合计 · {{unit}} · 按持股比例并表",
     "emptyTitle": "尚无已提交的范围数据",

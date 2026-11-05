@@ -73,6 +73,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
              source, source_version, valid_from, valid_to, notes
       FROM emission_factors
       WHERE scope = ${scope}::int
+        AND (org_id IS NULL OR org_id = ${t.org})
+        AND COALESCE(is_active, true) = true
         AND (${category}::text IS NULL OR category = ${category}::text)
         AND (${region}::text IS NULL OR region = ${region}::text OR region = 'GLOBAL')
       ORDER BY
@@ -87,7 +89,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   if (candidates.length === 0) {
     return res.status(404).json({
-      error: 'No candidate emission factors match the supplied filters. Seed /api/setup or relax filters.',
+      error: 'No candidate emission factors match the supplied filters. Run the reference seed or relax filters.',
     })
   }
 

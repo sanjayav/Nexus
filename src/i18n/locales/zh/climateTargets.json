@@ -24,10 +24,10 @@
     "missed": "未达成"
   },
   "scopes": {
-    "scope1": "范围一",
-    "scope12": "范围一＋二",
-    "scope123": "范围一＋二＋三",
-    "scope3Only": "仅范围三"
+    "scope1": "范围1",
+    "scope12": "范围1＋2",
+    "scope123": "范围1＋2＋3",
+    "scope3Only": "仅范围3"
   },
   "breadcrumbs": {
     "strategy": "战略",
@@ -35,7 +35,7 @@
   },
   "eyebrow": "战略",
   "title": "气候目标",
-  "subtitleBefore": "设定本工作区据以报告的脱碳目标。经验证的目标将用于仪表板的 ",
+  "subtitleBefore": "设定本组织据以报告的脱碳目标。经验证的目标将用于仪表板的 ",
   "subtitleAfter": " 追踪器及 GRI 305-5 披露。",
   "sbtiTooltip": "科学碳目标倡议——制定与最新气候科学（1.5°C／远低于 2°C）相一致的气候目标的全球标准。经验证的目标均由 SBTi 独立审核。",
   "addTarget": "添加目标",
@@ -47,7 +47,7 @@
   "toast": {
     "updated": "目标已更新",
     "created": "目标已创建",
-    "removed": "已移除「{{label}}」",
+    "removed": "已移除“{{label}}”",
     "saveFailed": "保存失败",
     "removeFailed": "移除失败"
   },
@@ -61,7 +61,7 @@
     "validatedBy": "验证方：{{name}}",
     "edit": "编辑目标",
     "progress": "已实现减排",
-    "progressValue": "已完成承诺减排的 {{pct}}% · {{year}} 财年",
+    "progressValue": "已完成承诺减排的 {{pct}}% · {{year}} 年度",
     "noActuals": "暂无实际数据",
     "expected": "路径预期位置",
     "expectedHint": "标记：按路径此时应完成 {{pct}}%"
@@ -101,7 +101,7 @@
   },
   "remove": {
     "title": "移除气候目标？",
-    "body": "<strong>{{label}}</strong> 将从本工作区移除，仪表板追踪器和报告将不再显示该目标。",
+    "body": "<strong>{{label}}</strong> 将从本组织移除，仪表板追踪器和报告将不再显示该目标。",
     "keep": "保留目标",
     "confirm": "移除"
   },
@@ -126,9 +126,8 @@
     "onTrack": "符合路径",
     "behind": "落后于路径",
     "noActuals": "等待实际数据",
-    "noActualsBody": "基准年之后尚无排放记录。批准范围一至三数据后将在此显示。",
+    "noActualsBody": "基准年之后尚无排放记录。批准范围1–3 数据后将在此显示。",
     "required": "所需年均减排量",
-    "perYear": "，方可达成目标",
-    "partial": "暂无法获取服务器历史数据，仅显示已批准数据"
+    "perYear": "，方可达成目标"
   }
 }

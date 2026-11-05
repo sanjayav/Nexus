@@ -21,7 +21,7 @@ const STANDARD_SCOPES = [
 
 const createSchema = z.object({
   name: z.string().min(1).max(120),
-  scopes: z.array(z.string().min(1).max(80)).min(1).max(50),
+  scopes: z.array(z.enum(STANDARD_SCOPES)).min(1).max(STANDARD_SCOPES.length),
   expiresInDays: z.number().int().positive().max(3650).optional(),
 })
 
@@ -74,6 +74,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         throw e
       }
 
+      // A key can never carry more than its creator holds.
+      const scopes = [...new Set(body.scopes)]
+      const beyond = scopes.filter(sc => !token.permissions.has(sc))
+      if (beyond.length) {
+        return res.status(403).json({ error: 'A key cannot carry permissions you do not hold', code: 'permission_escalation', scopes: beyond })
+      }
+
       const raw = 'aei_' + crypto.randomBytes(32).toString('base64url')
       const hash = crypto.createHash('sha256').update(raw).digest('hex')
       // Prefix = the literal "aei_" plus the first 8 chars of the random suffix,
@@ -87,7 +94,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         INSERT INTO api_keys (org_id, name, token_hash, prefix, scopes, created_by, expires_at)
         VALUES (
           ${token.org}, ${body.name}, ${hash}, ${prefix},
-          ${JSON.stringify(body.scopes)}::jsonb,
+          ${JSON.stringify(scopes)}::jsonb,
           ${token.sub.startsWith('apikey:') ? null : token.sub},
           ${expiresAt}
         )

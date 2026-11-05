@@ -1,5 +1,5 @@
 /**
- * Org market settings (`org_settings`, created by api/_cnSchema.ts) and the
+ * Org market settings (`org_settings`, created by db/migrations/0000_baseline.sql) and the
  * DB-aware half of locale resolution.
  *
  * An org without a row gets ORG_SETTINGS_DEFAULTS, which reproduce the
@@ -7,7 +7,7 @@
  * automatically → Anthropic). Nothing here writes rows implicitly.
  *
  * Every reader swallows "relation does not exist" style errors and falls back
- * to defaults so endpoints keep working before /api/setup has run the new
+ * to defaults so endpoints keep working before db:migrate has run the new
  * schema.
  */
 import { z } from 'zod'

@@ -1,9 +1,9 @@
 {
-  "readOnly": "团队通知渠道由工作区管理员管理。",
+  "readOnly": "团队通知渠道由组织管理员管理。",
   "loadError": "无法加载团队通知渠道",
   "envFallback": {
     "title": "正在使用部署级默认群机器人",
-    "body": "本工作区尚未配置自己的通知渠道，因此通知会发送至 Nexus 运维方为整个部署配置的机器人。在下方接入渠道后，通知将改为发送到您自己的群。"
+    "body": "本组织尚未配置自己的通知渠道，因此通知会发送至 Nexus 运维方为整个部署配置的机器人。在下方接入渠道后，通知将改为发送到您自己的群。"
   },
   "channels": {
     "dingtalk": { "name": "钉钉", "body": "推送至钉钉群自定义机器人。建议配置加签密钥，以便钉钉校验每条消息。", "urlHint": "在群设置中复制机器人 Webhook：https://oapi.dingtalk.com/robot/send?access_token=…", "secretLabel": "加签密钥" },

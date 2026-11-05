@@ -78,7 +78,7 @@
     "colHash": "哈希",
     "colPublished": "发布时间",
     "colActions": "操作",
-    "fy": "{{year}} 财年",
+    "fy": "{{year}} 年度",
     "signed": "已签署",
     "anchored": "已锚定",
     "publicVerification": "公开验证页面",
@@ -93,7 +93,7 @@
     "title": "独立鉴证流程",
     "subtitle1": "向审计合作方发送已签名的上传链接。对方提交 ",
     "isaeTerm": "ISAE 3000",
-    "isaeDef": "国际鉴证业务准则第 3000 号——审计师对可持续发展数据等非财务信息进行鉴证时遵循的全球标准。「有限」鉴证为中等保证水平；「合理」鉴证为最高水平，相当于财务审计。",
+    "isaeDef": "国际鉴证业务准则第 3000 号——审计师对可持续发展数据等非财务信息进行鉴证时遵循的全球标准。“有限”鉴证为中等保证水平；“合理”鉴证为最高水平，相当于财务审计。",
     "subtitle2": " 鉴证意见后，下次发布时将移除草稿水印。",
     "emptyTitle": "暂无鉴证申请",
     "emptyDesc": "向第三方机构申请鉴证。平台会向其发送私有上传链接，对方无需登录。"
@@ -103,11 +103,11 @@
     "successHeadline_other": "已导入 {{rows}} 行 · {{count}} 项披露已自动填写并批准",
     "noMatch": "导入已处理，但没有匹配的披露项被更新",
     "computedTotals": "计算总量：",
-    "scope1Term": "范围一",
+    "scope1Term": "范围1",
     "scope1Def": "公司拥有或控制的排放源产生的直接温室气体排放，例如现场燃料燃烧、公司车辆、制冷剂泄漏。温室气体核算体系类别。",
-    "scope2Term": "范围二",
+    "scope2Term": "范围2",
     "scope2Def": "外购电力、蒸汽、供热或制冷产生的间接温室气体排放。按两种方式报告：基于位置（电网平均）和基于市场（合同特定）。",
-    "scope3Term": "范围三",
+    "scope3Term": "范围3",
     "scope3Def": "价值链上的所有其他间接排放，分为 15 个类别：外购商品、资本货物、运输、商务差旅、员工通勤、售出产品的使用、报废处理、投资等。",
     "updatesFailed": "{{count}} 项更新失败"
   },
@@ -119,7 +119,7 @@
     "linkActive": "上传链接有效",
     "unaudited": "未审计",
     "noAssurance": "无鉴证",
-    "willPublishDraft": "将以「草稿」形式发布"
+    "willPublishDraft": "将以“草稿”形式发布"
   },
   "banner": {
     "publishedDraft": "版本 {{version}} 已作为未审计草稿发布",
@@ -150,7 +150,7 @@
     "reasonable": "合理",
     "limited": "有限",
     "requested": "{{email}} · 申请于 {{date}}",
-    "signedBy": " · 由 {{name}} 于 {{date}} 签署",
+    "signedBy": " · 由{{name}}于 {{date}} 签署",
     "statementHash": "声明 SHA-256：{{hash}}…",
     "linkCopied": "上传链接（已复制）",
     "linkHelp": "请将此链接发送给审计师。对方无需登录平台即可上传已签署的鉴证声明。",
@@ -218,8 +218,8 @@
     "openAnomalies": "查看异常",
     "assurance": "鉴证",
     "assuranceSigned": "已由 {{firm}} 签署。报告发布时不带草稿水印。",
-    "assuranceDraft": "未取得已签署的鉴证声明，报告发布时将带有「草稿」水印。",
-    "evidence": "证据覆盖率",
+    "assuranceDraft": "未取得已签署的鉴证声明，报告发布时将带有“草稿”水印。",
+    "evidence": "佐证材料覆盖率",
     "evidenceNone": "披露项批准后开始计算。",
     "evidenceSome": "{{count}} 项已批准披露中，{{with}} 项附有来源文件。"
   },
@@ -235,7 +235,7 @@
     "confirm": "发布并锚定",
     "language": "报告语言",
     "languageHint": "PDF、Word 和 iXBRL 文件均以此语言生成。",
-    "draftWarning": "本报告期尚无已签署的鉴证声明：在审计师签署之前，报告将带有「草稿」水印。",
+    "draftWarning": "本报告期尚无已签署的鉴证声明：在审计师签署之前，报告将带有“草稿”水印。",
     "lowCritical_other": "仍有 {{count}} 项严重异常未处理。如仍要发布，请输入报告期名称确认。",
     "lowCoverage": "仅 {{pct}}% 的披露项已批准。如仍要发布，请输入报告期名称确认。"
   },

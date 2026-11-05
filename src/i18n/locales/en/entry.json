@@ -17,7 +17,9 @@
     "unsaved": "Unsaved changes",
     "failed": "Couldn't save",
     "savedAgo": "Saved · {{time}}",
-    "retry": "Retry"
+    "retry": "Retry",
+    "conflict": "Someone else saved this item since you opened it. Their figures are shown; save again to replace them.",
+    "conflictValue": "Someone else saved {{value}} since you opened this item. Check it, then save again to replace it."
   },
   "ai": {
     "label": "AI-generated — review before use",
@@ -67,15 +69,6 @@
     "incomplete": "Fill in every input so the calculator can produce a value.",
     "methodology": "Method: {{notes}}"
   },
-  "connector": {
-    "hint": "Pulls the latest figure from the source system with a signed receipt.",
-    "pull": "Pull value",
-    "pullAgain": "Pull again",
-    "pulling": "Pulling…",
-    "pulled": "Pulled",
-    "receipt": "Receipt {{hash}}",
-    "failed": "The connector didn't return a value."
-  },
   "narrative": {
     "label": "Your response",
     "count": "{{count}} / {{min}} characters",
@@ -93,15 +86,12 @@
   "evidence": {
     "title": "Evidence",
     "requiredTag": "required to submit",
-    "connectorExempt": "The connector receipt counts as evidence",
     "drop": "Drop files here or choose a file",
     "addAnother": "Add another file",
     "uploading": "Uploading…",
     "formats": "PDF, Excel, CSV, PNG or JPG · up to 5 MB each",
     "hint": "Attach the invoice, meter reading or report the value comes from.",
     "required": "Attach at least one evidence file before submitting.",
-    "stale": "These files support {{value}}. The value changed, so attach the files for the new value.",
-    "needValue": "Enter the value first — evidence is attached to a specific value.",
     "badType": "{{type}} files aren't accepted. Use PDF, Excel, CSV, PNG or JPG.",
     "tooLarge": "This file is {{size}} MB. The limit is 5 MB.",
     "uploadFailed": "Upload failed",
@@ -114,7 +104,6 @@
   },
   "year": {
     "noneShort": "No open reporting year — values can't be anchored yet.",
-    "noneEvidence": "Files are attached to the reporting year, and none is open yet.",
     "cta": "Open Reporting cycles"
   },
   "reference": {
@@ -142,7 +131,10 @@
     "withApproverGeneric": "With the group sustainability officer for approval",
     "approved": "Approved",
     "locked": "Locked while it's reviewed. If it's sent back you can edit it again.",
-    "lockedApproved": "This value is final for the reporting year."
+    "lockedApproved": "This value is final for the reporting year.",
+    "unassigned": "Not assigned to you",
+    "unassignedBody": "Figures are entered on an assignment. Ask your administrator to assign this disclosure to you.",
+    "sentBackNote": "Reviewer’s note: {{note}}"
   },
   "actions": {
     "saveDraft": "Save draft",
@@ -159,7 +151,6 @@
     "saveFailed": "Couldn't save the draft",
     "evidenceAdded_one": "File attached",
     "evidenceAdded_other": "{{count}} files attached",
-    "pulled": "Value pulled from {{connector}}",
     "submitted": "Submitted for review",
     "submittedTo": "Submitted to {{name}} for review",
     "submittedBody": "The value is locked until the review is done."

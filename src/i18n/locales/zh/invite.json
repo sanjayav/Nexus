@@ -1,0 +1,118 @@
+{
+  "cols": {
+    "name": "姓名",
+    "email": "邮箱",
+    "role": "角色",
+    "scope": "负责范围"
+  },
+  "rowLabel": "第 {{n}} 行{{field}}",
+  "chooseRole": "请选择角色",
+  "chooseUnit": "请选择单位",
+  "scopeAll": "全组织",
+  "removeRow": "删除第 {{n}} 行",
+  "addRow": "添加一行",
+  "paste": "粘贴名单",
+  "pasteHint": "每行一人：姓名、邮箱、角色（中文或英文角色名），以逗号或制表符分隔。",
+  "pastePlaceholder": "刘洋，liu.yang@company.com，数据填报人",
+  "pasteApply": "加入名单",
+  "send": "发送邀请",
+  "sendMany_other": "发送 {{count}} 份邀请",
+  "sent_other": "已创建 {{count}} 份邀请。",
+  "noEmailTitle": "请自行发送邀请链接",
+  "noEmail": "当前部署未配置邮件服务，请复制各邀请链接并发送给对应成员。",
+  "linkFor": "{{email}} 的邀请链接",
+  "copy": "复制",
+  "copyLink": "复制链接",
+  "copied": "已复制",
+  "copyFailed": "复制失败，请手动选择链接复制。",
+  "expiryNote": "邀请链接 {{days}} 天后失效。重新发送将生成新链接，原链接随即失效。",
+  "errors": {
+    "nameRequired": "请输入姓名。",
+    "invalidEmail": "请输入正确的邮箱地址。",
+    "roleRequired": "请选择角色。",
+    "roleUnknown": "无法识别的角色：{{role}}",
+    "scope_required": "请选择此人负责的单位。",
+    "email_taken": "该邮箱已注册 Nexus 账号。",
+    "already_invited": "已发出邀请，请改为重新发送。",
+    "entity_not_found": "该单位已不存在。",
+    "duplicate_row": "该邮箱在名单中重复。",
+    "fixRows": "部分行需要修改，未发送任何邀请。",
+    "seatLimit": "已达到套餐席位上限（{{limit}} 个）。",
+    "rank": "不能授予高于您自己的角色。",
+    "generic": "邀请发送失败，请重试。"
+  },
+  "status": {
+    "pending": "待接受",
+    "accepted": "已接受",
+    "expired": "已过期",
+    "revoked": "已撤销"
+  },
+  "list": {
+    "heading": "邀请记录",
+    "emptyTitle": "暂无邀请",
+    "emptyBody": "已邀请的成员在接受前会显示在这里。",
+    "expires": "{{date}} 失效",
+    "expiredOn": "已于 {{date}} 过期",
+    "acceptedOn": "已于 {{date}} 接受",
+    "resend": "重新发送",
+    "revoke": "撤销",
+    "revokeConfirm": "确定撤销对 {{email}} 的邀请？",
+    "revokeBody": "邀请链接将立即失效。",
+    "resent": "已重新发送邀请，原链接已失效。",
+    "resentCopy": "已生成新链接，请复制后发送，原链接已失效。"
+  },
+  "accept": {
+    "loading": "正在核验邀请…",
+    "kicker": "邀请",
+    "title": "加入{{org}}",
+    "subtitle": "您受邀以“{{role}}”身份加入。请设置姓名和密码以接受邀请。",
+    "org": "组织",
+    "role": "角色",
+    "scope": "负责范围",
+    "expires": "链接有效期至",
+    "email": "邮箱",
+    "name": "姓名",
+    "password": "设置密码",
+    "passwordHint": "至少 8 位。",
+    "confirm": "确认密码",
+    "nameRequired": "请输入姓名。",
+    "passwordShort": "密码至少 8 位。",
+    "mismatch": "两次输入的密码不一致。",
+    "consent": "我已阅读并同意《用户服务协议》和《隐私政策》。",
+    "consentCn": "我已阅读并同意《用户服务协议》和《隐私政策》，同意 Nexus 为提供服务处理我的个人信息。",
+    "consentRequired": "请先阅读并同意《用户服务协议》和《隐私政策》。",
+    "submit": "接受邀请并登录",
+    "emailTaken": "该邮箱已注册 Nexus 账号，请直接登录。",
+    "failed": "接受邀请失败，请重试。",
+    "signIn": "前往登录",
+    "signedInTitle": "您当前以 {{email}} 登录",
+    "signedInBody": "请先退出登录，再重新打开链接，以 {{invited}} 接受邀请。",
+    "signOut": "退出登录",
+    "states": {
+      "invalid": {
+        "title": "邀请链接无效",
+        "body": "请确认链接完整，或联系管理员重新邀请。"
+      },
+      "expired": {
+        "title": "邀请已过期",
+        "body": "请联系管理员重新发送邀请。"
+      },
+      "revoked": {
+        "title": "邀请已撤销",
+        "body": "如仍需访问，请联系管理员。"
+      },
+      "accepted": {
+        "title": "邀请已被接受",
+        "body": "请使用受邀邮箱登录。"
+      },
+      "suspended": {
+        "title": "该组织暂不可用",
+        "body": "请联系 Nexus 支持人员。"
+      },
+      "error": {
+        "title": "暂时无法核验邀请",
+        "body": "请检查网络后重新打开链接。"
+      }
+    }
+  }
+}

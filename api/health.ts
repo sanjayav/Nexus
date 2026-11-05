@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { cors } from './_auth.js'
 import { getDb } from './_db.js'
+import { smsConfigured } from './_sms.js'
 
 /**
  * Public health probe. No auth — operators and sales need to see at a glance
@@ -23,14 +24,22 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   let dbOk = false
   let dbLatency: number | undefined
   let dbError: string | undefined
+  let schemaVersion: string | null = null
   const t0 = Date.now()
   try {
     const sql = getDb()
     await sql`SELECT 1 as ping`
     dbOk = true
     dbLatency = Date.now() - t0
+    // Latest applied migration (db/migrations, applied by `npm run db:migrate`
+    // in CI before deploy). Replaces the old POST /api/setup schema builder.
+    try {
+      const v = await sql`SELECT max(version) AS v FROM schema_migrations` as Array<{ v: string | null }>
+      schemaVersion = v[0]?.v ?? null
+    } catch { schemaVersion = null }
   } catch (err) {
-    dbError = (err instanceof Error ? err.message : String(err)).slice(0, 200)
+    // Don't echo driver messages (hosts, users) on a public endpoint.
+    dbError = err instanceof Error && /DATABASE_URL/.test(err.message) ? 'DATABASE_URL not set' : 'Database unreachable'
   }
 
   // --- Integration probes (config-only, never secret values) ---
@@ -60,6 +69,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     apacRegion: {
       configured: Boolean(process.env.DATABASE_URL_APAC),
     },
+    // Mainland China (Alibaba Cloud Shanghai). Unset → cn orgs fail closed.
+    cnRegion: {
+      configured: Boolean(process.env.DATABASE_URL_CN),
+    },
+    // Mainland SMS provider for phone sign-in (api/auth/otp.ts).
+    sms: {
+      configured: smsConfigured(),
+    },
   }
 
   const ok = dbOk
@@ -69,7 +86,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     version,
     region,
     db: dbOk
-      ? { ok: true, latencyMs: dbLatency }
+      ? { ok: true, latencyMs: dbLatency, schemaVersion }
       : { ok: false, error: dbError ?? 'Unknown DB error' },
     integrations,
   }

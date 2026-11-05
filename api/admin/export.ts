@@ -50,7 +50,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       generated_at: generatedAt,
       schema_version: SCHEMA_VERSION,
       row_cap_per_table: ROW_CAP,
-      notes: 'Excludes password_hash, MFA secrets, SCIM token hashes, API key hashes. See docs/DATA_EXPORT.md.',
+      notes: 'Excludes password_hash, MFA secrets, SCIM token hashes, API key hashes. See README §8.7.',
     })
 
     // ── users (NO password_hash, NO MFA secrets) ─────────────

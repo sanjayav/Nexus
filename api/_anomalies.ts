@@ -28,6 +28,17 @@
  */
 import { t, intlTag, type Locale, type MessageParams } from './_i18n.js'
 
+/**
+ * DATE columns arrive as JS Date objects at local midnight (pg-types, under
+ * both Neon and pg), even though row types here say string. Format with local
+ * components so the day never shifts with the server's timezone.
+ */
+function isoDay(d: string | Date): string {
+  if (!(d instanceof Date)) return String(d).slice(0, 10)
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+}
+
 export type AnomalySeverity = 'info' | 'warn' | 'critical'
 
 export type AnomalyType =
@@ -193,7 +204,7 @@ export function detectAnomaliesForAssignment(
         severity: daysLate > 14 ? 'warn' : 'info',
         ...msg('anomaly.late_submission', 'headline', 'detail', {
           count: daysLate,
-          due: a.due_date.slice(0, 10),
+          due: isoDay(a.due_date),
           submitted: new Date(a.last_updated).toISOString().slice(0, 10),
         }),
       }))

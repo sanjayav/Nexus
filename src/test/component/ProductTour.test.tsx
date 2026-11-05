@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react'
 import { describe, it, expect, beforeEach } from 'vitest'
-import ProductTour from '../../components/ProductTour'
+import ProductTour from '../../app/shell/ProductTour'
 
 /**
  * ProductTour persistence is pure client state — no MSW. localStorage is

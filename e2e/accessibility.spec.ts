@@ -5,7 +5,10 @@ const PUBLIC_PAGES = ['/login', '/forgot-password']
 
 for (const path of PUBLIC_PAGES) {
   test(`${path} has no critical/serious a11y violations`, async ({ page }) => {
+    // Entrance animations fade text in; measure contrast on the settled page.
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(path)
+    await page.waitForLoadState('networkidle')
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
       .analyze()

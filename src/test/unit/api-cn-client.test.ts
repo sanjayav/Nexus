@@ -21,8 +21,6 @@ describe('Accept-Language', () => {
     expect(currentLanguageTag()).toBe('en')
     await i18n.changeLanguage('zh')
     expect(currentLanguageTag()).toBe('zh-CN')
-    await i18n.changeLanguage('th')
-    expect(currentLanguageTag()).toBe('th-TH')
     expect(toAppLocale('zh-CN')).toBe('zh')
     expect(toAppLocale(undefined)).toBe('en')
   })

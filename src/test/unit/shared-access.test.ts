@@ -1,0 +1,170 @@
+/**
+ * shared/access — the one permission vocabulary. Guards that API and SPA use
+ * only names that exist, that grants are bounded, and that the catalogue keeps
+ * platform permissions out of every tenant role.
+ */
+import { describe, it, expect } from 'vitest'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import {
+  PERMISSIONS, TENANT_PERMISSIONS, PLATFORM_PERMISSIONS, SYSTEM_ROLES, TENANT_ROLE_SLUGS,
+  LEGACY_ROLE_SLUGS, canonicalRoleSlug, canGrantRole, hasPermission, hasOrgWideScope,
+  highestRank, primaryRole, ROUTE_PERMISSIONS, canAccessRoute, isPermission,
+} from '../../../shared/access'
+
+const ROOT = process.cwd()
+
+function walk(dir: string, out: string[] = []): string[] {
+  for (const name of readdirSync(dir)) {
+    if (name === 'node_modules' || name.startsWith('.')) continue
+    const p = join(dir, name)
+    if (statSync(p).isDirectory()) walk(p, out)
+    else if (/\.(ts|tsx)$/.test(name) && !/\.test\.tsx?$/.test(name)) out.push(p)
+  }
+  return out
+}
+
+describe('permission catalogue', () => {
+  it('names are unique resource.action keys', () => {
+    expect(new Set(PERMISSIONS).size).toBe(PERMISSIONS.length)
+    for (const p of PERMISSIONS) expect(p).toMatch(/^[a-z]+\.[a-z_]+$/)
+  })
+
+  it('tenant and platform scopes partition the catalogue', () => {
+    expect(TENANT_PERMISSIONS.length + PLATFORM_PERMISSIONS.length).toBe(PERMISSIONS.length)
+    expect(PLATFORM_PERMISSIONS).toEqual(expect.arrayContaining(['platform.emission_factors', 'platform.tenants']))
+  })
+
+  it('every permission the API checks exists in the catalogue', () => {
+    const used = new Set<string>()
+    for (const f of walk(join(ROOT, 'api'))) {
+      const src = readFileSync(f, 'utf8')
+      for (const m of src.matchAll(/requirePermission\(\s*req,\s*res,\s*([^)]*)\)/g)) {
+        for (const k of m[1].matchAll(/'([a-z]+\.[a-z_]+)'/g)) used.add(k[1])
+      }
+      for (const m of src.matchAll(/permissions\.has\('([a-z]+\.[a-z_]+)'\)/g)) used.add(m[1])
+    }
+    expect(used.size).toBeGreaterThan(10)
+    for (const k of used) expect(isPermission(k), `api uses unknown permission ${k}`).toBe(true)
+  })
+
+  it('every permission the SPA checks exists in the catalogue', () => {
+    const used = new Set<string>()
+    for (const f of walk(join(ROOT, 'src'))) {
+      const src = readFileSync(f, 'utf8')
+      for (const m of src.matchAll(/has(?:Any)?Permission\([^,]+,\s*(\[[^\]]*\]|'[^']+')/g)) {
+        for (const k of m[1].matchAll(/'([a-z]+\.[a-z_]+)'/g)) used.add(k[1])
+      }
+    }
+    for (const k of Object.values(ROUTE_PERMISSIONS)) used.add(k)
+    expect(used.size).toBeGreaterThan(5)
+    for (const k of used) expect(isPermission(k), `src uses unknown permission ${k}`).toBe(true)
+  })
+})
+
+describe('role catalogue', () => {
+  it('contains the existing roles plus the next-phase ones', () => {
+    for (const s of ['platform_admin', 'group_sustainability_officer', 'subsidiary_lead', 'plant_manager',
+      'data_contributor', 'narrative_owner', 'auditor', 'viewer',
+      'platform_operator', 'report_owner', 'section_author', 'board_signatory']) {
+      expect(SYSTEM_ROLES[s as keyof typeof SYSTEM_ROLES]?.slug).toBe(s)
+    }
+  })
+
+  it('only references known permissions', () => {
+    for (const r of Object.values(SYSTEM_ROLES)) for (const p of r.permissions) expect(isPermission(p), `${r.slug}:${p}`).toBe(true)
+  })
+
+  it('no tenant role carries a platform permission; platform_operator is outside tenants', () => {
+    for (const s of TENANT_ROLE_SLUGS) {
+      for (const p of SYSTEM_ROLES[s].permissions) expect(PLATFORM_PERMISSIONS).not.toContain(p)
+    }
+    expect(TENANT_ROLE_SLUGS).not.toContain('platform_operator')
+    expect(SYSTEM_ROLES.platform_operator.scope).toBe('platform')
+  })
+
+  it('platform_admin holds every tenant permission', () => {
+    expect([...SYSTEM_ROLES.platform_admin.permissions].sort()).toEqual([...TENANT_PERMISSIONS].sort())
+  })
+
+  it('sensible defaults for next-phase roles', () => {
+    expect(SYSTEM_ROLES.board_signatory.permissions).toContain('reports.signoff')
+    expect(SYSTEM_ROLES.board_signatory.permissions).not.toContain('data.enter')
+    expect(SYSTEM_ROLES.section_author.permissions).toContain('reports.author')
+    expect(SYSTEM_ROLES.section_author.permissions).not.toContain('workflow.approve')
+    expect(SYSTEM_ROLES.report_owner.permissions).toContain('reports.publish')
+    expect(SYSTEM_ROLES.report_owner.permissions).not.toContain('workflow.approve')
+    expect(SYSTEM_ROLES.auditor.permissions.some(p => /\.(enter|upload|approve|review|publish)$/.test(p) || p.startsWith('admin.'))).toBe(false)
+  })
+
+  it('legacy slugs map to canonical roles', () => {
+    expect(canonicalRoleSlug('admin')).toBe('platform_admin')
+    expect(canonicalRoleSlug('team-lead')).toBe('subsidiary_lead')
+    expect(canonicalRoleSlug('analyst')).toBe('plant_manager')
+    expect(canonicalRoleSlug('viewer')).toBe('viewer')
+    expect(canonicalRoleSlug('my-custom')).toBeNull()
+    expect(Object.keys(LEGACY_ROLE_SLUGS)).toEqual(['admin', 'team-lead', 'analyst'])
+  })
+
+  it('migration 0002 uses the same legacy map and ranks', () => {
+    const sql = readFileSync(join(ROOT, 'db/migrations/0002_access_unification.sql'), 'utf8')
+    for (const [legacy, canonical] of Object.entries(LEGACY_ROLE_SLUGS)) expect(sql).toContain(`('${legacy}', '${canonical}'`)
+    for (const r of Object.values(SYSTEM_ROLES)) {
+      if (r.scope === 'tenant') expect(sql, r.slug).toContain(`WHEN '${r.slug}' THEN ${r.rank}`)
+    }
+  })
+
+  it('primaryRole / rank / scope helpers', () => {
+    expect(primaryRole(['data_contributor', 'group_sustainability_officer'])?.slug).toBe('group_sustainability_officer')
+    expect(primaryRole(['custom'])).toBeNull()
+    expect(highestRank(['team-lead'])).toBe(SYSTEM_ROLES.subsidiary_lead.rank)
+    expect(hasOrgWideScope(['subsidiary_lead'])).toBe(false)
+    expect(hasOrgWideScope(['group_sustainability_officer'])).toBe(true)
+  })
+})
+
+describe('deny by default', () => {
+  it('empty or missing permissions grant nothing', () => {
+    expect(hasPermission([], 'dashboard.view')).toBe(false)
+    expect(hasPermission(null, 'dashboard.view')).toBe(false)
+    expect(canAccessRoute([], '/')).toBe(false)
+    expect(canAccessRoute(['dashboard.view'], '/admin/users')).toBe(false)
+    expect(canAccessRoute(['admin.users'], '/admin/users')).toBe(true)
+  })
+})
+
+describe('canGrantRole', () => {
+  const admin = { granterPermissions: SYSTEM_ROLES.platform_admin.permissions, granterRoleSlugs: ['platform_admin'] }
+  const hr = { granterPermissions: ['admin.users', 'dashboard.view'], granterRoleSlugs: ['people_admin'] }
+
+  it('admin may grant any tenant system role to someone else', () => {
+    for (const s of TENANT_ROLE_SLUGS) {
+      expect(canGrantRole({ ...admin, roleSlug: s, rolePermissions: SYSTEM_ROLES[s].permissions, self: false }).ok, s).toBe(true)
+    }
+  })
+
+  it('nobody changes their own roles', () => {
+    expect(canGrantRole({ ...admin, roleSlug: 'viewer', rolePermissions: [], self: true })).toEqual({ ok: false, code: 'self_grant' })
+  })
+
+  it('platform roles and permissions are never grantable by a tenant', () => {
+    expect(canGrantRole({ ...admin, roleSlug: 'platform_operator', rolePermissions: [], self: false }).ok).toBe(false)
+    expect(canGrantRole({ ...admin, roleSlug: 'custom', rolePermissions: ['platform.emission_factors'], self: false }).ok).toBe(false)
+  })
+
+  it('cannot grant above own rank', () => {
+    const d = canGrantRole({ ...hr, roleSlug: 'platform_admin', rolePermissions: SYSTEM_ROLES.platform_admin.permissions, self: false })
+    expect(d).toMatchObject({ ok: false, code: 'rank_exceeded' })
+  })
+
+  it('cannot hand out permissions one does not hold', () => {
+    const d = canGrantRole({ granterPermissions: ['admin.users', 'dashboard.view'], granterRoleSlugs: ['group_sustainability_officer'],
+      roleSlug: 'custom', rolePermissions: ['admin.roles'], self: false })
+    expect(d).toMatchObject({ ok: false, code: 'permission_escalation', detail: 'admin.roles' })
+  })
+
+  it('requires admin.users', () => {
+    expect(canGrantRole({ granterPermissions: ['dashboard.view'], granterRoleSlugs: ['platform_admin'], roleSlug: 'viewer', rolePermissions: [], self: false }))
+      .toMatchObject({ ok: false, code: 'missing_admin_users' })
+  })
+})

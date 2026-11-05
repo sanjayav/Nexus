@@ -1,6 +1,5 @@
 {
   "title": "System status",
-  "eyebrow": "Admin · System",
   "subtitle": "Live health of this deployment and which integrations are connected. Checks every 30 seconds.",
   "errors": {
     "unreachable": "Failed to reach /api/health",
@@ -41,7 +40,9 @@
     "ai": "AI drafting",
     "sentry": "Error monitoring",
     "euRegion": "EU data residency",
-    "apacRegion": "APAC data residency"
+    "apacRegion": "APAC data residency",
+    "cnRegion": "Mainland China data (Alibaba Cloud Shanghai)",
+    "sms": "SMS sign-in codes (mainland provider)"
   },
   "footer": {
     "version": "Version",

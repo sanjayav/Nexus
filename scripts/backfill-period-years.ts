@@ -26,12 +26,12 @@
  *   npx tsx scripts/backfill-period-years.ts --apply [--org …]   # perform it
  *
  * Recommended: dry run, then --apply against a Neon branch, then production.
- * Idempotent — re-running is a no-op. /api/setup should have run first
- * (ensurePeriodYearSchema adds reporting_periods.reporting_year_id); without
+ * Idempotent — re-running is a no-op. db:migrate should have run first
+ * (db/migrations adds reporting_periods.reporting_year_id); without
  * the column, years are still created but periods are not linked.
  */
-import { neon } from '@neondatabase/serverless'
-import { config as loadEnv } from 'dotenv'
+import { createSql } from '../api/_db.js'
+import { loadLocalEnv } from './_env.js'
 import { dirname, resolve, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
@@ -44,7 +44,7 @@ if (process.env.CI || process.env.VERCEL) {
 }
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-loadEnv({ path: join(resolve(__dirname, '..'), '.env') })
+loadLocalEnv('backfill-period-years.ts')
 
 const APPLY = process.argv.includes('--apply')
 const orgArg = process.argv.indexOf('--org')
@@ -54,7 +54,7 @@ if (orgArg >= 0 && !/^[0-9a-f-]{36}$/i.test(ONLY_ORG ?? '')) {
 }
 
 if (!process.env.DATABASE_URL) { console.error('DATABASE_URL not set'); process.exit(1) }
-const sql = neon(process.env.DATABASE_URL)
+const sql = createSql(process.env.DATABASE_URL)
 
 const OPEN = new Set(['setup', 'active', 'locked'])
 
@@ -77,7 +77,7 @@ async function main() {
     WHERE table_name = 'reporting_periods' AND column_name = 'reporting_year_id'
   ` as unknown[]
   const hasLink = col.length > 0
-  if (!hasLink) console.log('⚠ reporting_periods.reporting_year_id missing — run /api/setup first to link periods.\n')
+  if (!hasLink) console.log('⚠ reporting_periods.reporting_year_id missing — run npm run db:migrate first to link periods.\n')
 
   // One row per org + year that has periods; the org's year for it, if any.
   const groups = await sql`

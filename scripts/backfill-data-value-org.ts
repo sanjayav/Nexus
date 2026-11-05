@@ -3,8 +3,8 @@
  *
  * Background (api/_tenancy.ts): data_value had no org_id, and the client
  * posted the demo org's reporting_year_id for every tenant, so several orgs'
- * values share one reporting year. ensureTenancySchema() (wired into
- * /api/setup) adds a nullable org_id column; new writes stamp it. Existing
+ * values share one reporting year. the baseline migration (formerly wired into
+ * /api/setup, now db/migrations) adds a nullable org_id column; new writes stamp it. Existing
  * rows stay NULL and are owned through the fallback chain until this script
  * is applied.
  *
@@ -26,20 +26,20 @@
  * Recommended: run the dry run, then --apply against a Neon branch first,
  * then against production. Idempotent — only rows with org_id IS NULL are
  * touched, and only when an owner resolves; re-running is a no-op.
- * Requires /api/setup to have run (the column must exist).
+ * Requires db:migrate to have run (the column must exist).
  */
-import { neon } from '@neondatabase/serverless'
-import { config as loadEnv } from 'dotenv'
+import { createSql } from '../api/_db.js'
+import { loadLocalEnv } from './_env.js'
 import { dirname, resolve, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-loadEnv({ path: join(resolve(__dirname, '..'), '.env') })
+loadLocalEnv('backfill-data-value-org.ts')
 
 const APPLY = process.argv.includes('--apply')
 
 if (!process.env.DATABASE_URL) { console.error('DATABASE_URL not set'); process.exit(1) }
-const sql = neon(process.env.DATABASE_URL)
+const sql = createSql(process.env.DATABASE_URL)
 
 // The resolution, shared by the report and the UPDATE.
 //   owner      — what the row will be stamped with
@@ -51,7 +51,7 @@ async function main() {
     WHERE table_name = 'data_value' AND column_name = 'org_id'
   `
   if (col.length === 0) {
-    console.error('data_value.org_id does not exist yet — run /api/setup (ensureTenancySchema) first.')
+    console.error('data_value.org_id does not exist yet — run npm run db:migrate first.')
     process.exit(1)
   }
 

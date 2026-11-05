@@ -1,6 +1,6 @@
 {
   "title": "设置",
-  "description": "工作区与个人设置。工作区设置对所有成员生效，并记入审计日志。",
+  "description": "组织与个人设置。组织设置对所有成员生效，并记入审计日志。",
   "tabs": {
     "aria": "设置分区",
     "attention": "需要处理",
@@ -20,11 +20,11 @@
     "saving": "正在保存…"
   },
   "org": {
-    "heroAria": "工作区概况",
-    "kicker": "工作区",
+    "heroAria": "组织概况",
+    "kicker": "组织",
     "summary": {
       "market": "市场",
-      "residency": "数据驻留",
+      "residency": "数据存储地域",
       "ai": "AI 服务商",
       "frameworks": "框架",
       "frameworksValue_one": "已启用 {{count}} 个",
@@ -35,7 +35,7 @@
       "title": "报告期",
       "description": "当前正在采集数据的报告期。可在“报告周期”中锁定并发布。",
       "emptyTitle": "尚无报告期",
-      "emptyBody": "请先创建本次报告的财年，指派任务才能开始采集数据。",
+      "emptyBody": "请先创建本次报告的报告年度，指派任务才能开始采集数据。",
       "create": "创建报告期",
       "manage": "管理报告周期",
       "noDates": "未设置日期",
@@ -62,7 +62,7 @@
         },
         "periods": {
           "label": "报告周期",
-          "hint": "开启、锁定并发布财年"
+          "hint": "开启、锁定并发布报告年度"
         },
         "apiKeys": {
           "label": "API 密钥",
@@ -85,7 +85,7 @@
   },
   "frameworks": {
     "heading": "框架",
-    "intro": "选择本工作区遵循的报告框架。当前启用的是 {{name}}，其他框架可按需开启。",
+    "intro": "选择本组织遵循的报告框架。当前启用的是{{name}}，其他框架可按需开启。",
     "currentlyActive": "当前启用",
     "comingSoon": "即将上线",
     "lineItems_one": "{{count}} 个条目",
@@ -93,8 +93,8 @@
     "enabledCount": "已启用 {{count}} / {{total}}",
     "regionAria": "按地区筛选",
     "keepOne": "请至少保留一个已开启的框架。",
-    "turnedOff": "已关闭 {{name}}",
-    "toggleAria": "使用 {{name}}",
+    "turnedOff": "已关闭{{name}}",
+    "toggleAria": "使用{{name}}",
     "regions": {
       "all": "全部",
       "global": "全球",
@@ -154,9 +154,9 @@
       "Risks": "风险",
       "Safeguards": "保障措施",
       "Safety": "安全",
-      "Scope 1": "范围一",
-      "Scope 2": "范围二",
-      "Scope 3": "范围三",
+      "Scope 1": "范围1",
+      "Scope 2": "范围2",
+      "Scope 3": "范围3",
       "Severe incidents": "严重事件",
       "Sites": "场地",
       "Social": "社会",
@@ -203,7 +203,7 @@
     },
     "anomaly": {
       "label": "我负责范围内出现异常时发送邮件",
-      "description": "异常检测引擎标记了您负责的数据值时触发。"
+      "description": "异常检测标记了您负责的数据值时触发。"
     },
     "digest": "摘要频率",
     "digestHint": "Nexus 将您的通知汇总为一封摘要邮件的频率。",
@@ -221,13 +221,13 @@
     "description": "将工作流通知推送至钉钉、飞书或企业微信群机器人。每个应用一个机器人；Webhook 地址与密钥加密保存，之后不再显示。"
   },
   "ai": {
-    "readOnly": "仅工作区管理员可修改 AI 设置。",
+    "readOnly": "仅组织管理员可修改 AI 设置。",
     "loadError": "无法加载 AI 设置",
     "saveFailed": "无法保存 AI 设置",
     "audited": "已记入审计日志。",
     "status": {
       "title": "当前运行",
-      "description": "本工作区用于 AI 撰写、信息提取与差距分析的服务商和模型。"
+      "description": "本组织用于 AI 撰写、信息提取与差距分析的服务商和模型。"
     },
     "state": {
       "ready": "可用",
@@ -253,15 +253,15 @@
     },
     "controls": {
       "title": "控制",
-      "description": "完全关闭 AI，或选择用于撰写内容的服务商。更改对工作区所有成员生效。"
+      "description": "完全关闭 AI，或选择用于撰写内容的服务商。更改对本组织所有成员生效。"
     },
     "enabled": {
-      "label": "在本工作区使用 AI",
+      "label": "在本组织使用 AI",
       "hint": "关闭后，所有成员都将看不到 AI 撰写、文档提取与叙述建议。"
     },
     "provider": {
       "label": "服务商",
-      "hint": "中国大陆工作区应使用境内服务商，确保提示词与数据留存境内。"
+      "hint": "中国大陆企业应使用境内服务商，确保提示词与数据留存境内。"
     },
     "providers": {
       "auto": {
@@ -280,7 +280,7 @@
     "effective": "当前生效：{{provider}}。",
     "toast": {
       "on": "已开启 AI",
-      "off": "已为本工作区关闭 AI",
+      "off": "已为本组织关闭 AI",
       "provider": "AI 服务商已设为 {{provider}}"
     }
   },
@@ -289,7 +289,7 @@
   },
   "export": {
     "heading": "数据导出",
-    "body": "下载包含此工作区全部数据的可移植 ZIP 压缩包，涵盖用户、设施、活动数据、任务分配、数据值、工作流任务、通知、报告及审计日志。密码哈希、MFA 密钥以及 SCIM/API 令牌哈希绝不包含在内。",
+    "body": "下载包含本组织全部数据的可移植 ZIP 压缩包，涵盖用户、设施、活动数据、任务分配、数据值、工作流任务、通知、报告及审计日志。密码哈希、MFA 密钥以及 SCIM/API 令牌哈希绝不包含在内。",
     "lastExport": "上次导出：{{date}}",
     "none": "暂无导出记录。",
     "building": "正在生成压缩包…",
@@ -310,8 +310,8 @@
       "loadError": "无法加载已保存的语言",
       "resolved": "发给您的邮件与通知使用{{language}}。",
       "explicit": "已保存偏好：{{language}}。",
-      "following": "未保存偏好：跟随浏览器与工作区市场设置。",
-      "useDefault": "使用工作区默认",
+      "following": "未保存偏好：跟随浏览器与组织市场设置。",
+      "useDefault": "使用组织默认设置",
       "sync": "同时将邮件语言设为{{language}}"
     }
   },
@@ -321,7 +321,7 @@
     "appearance": "外观",
     "appearanceHint": "浅色模式清爽如纸，适合白天工作。“自动”跟随操作系统设置，并在系统切换浅色/深色时同步切换。",
     "density": "密度",
-    "densityHint": "立即应用于整个工作区。",
+    "densityHint": "立即应用于整个界面。",
     "densityAria": "显示密度",
     "comfortable": "舒适",
     "compact": "紧凑"

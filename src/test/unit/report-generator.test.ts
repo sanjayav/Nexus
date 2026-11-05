@@ -1,99 +1,99 @@
 /**
- * Report generator (api/_reportGenerator.ts) against a fake `sql` tag:
- * language selection with English fallback, framework metadata, and a
- * render smoke test that the Chinese PDF embeds Noto Sans SC.
+ * Rendering a frozen report version (api/_reportRender.ts → _reportPdf.tsx):
+ * every figure comes from the citations pinned in the version, printed the
+ * same way the editor shows it, and the zh PDF embeds Noto Sans SC.
  */
-import { assembleReportInput, renderReportPdf } from '../../../api/_reportGenerator'
-import { CN_ORG, REPORT_ARGS, cnMetricRows, makeReportSql } from './report-fixture'
+import { paragraphsOf, reportInputFromContent, ixbrlRowsFromContent } from '../../../api/_reportRender'
+import { renderReportPdf } from '../../../api/_reportGenerator'
+import type { ReportContent } from '../../../api/_reportLifecycle'
 
-describe('assembleReportInput — language', () => {
-  it('uses line_item_zh / section_zh / subsection_zh when the locale is zh', async () => {
-    const { sql } = makeReportSql()
-    const input = await assembleReportInput(sql, { ...REPORT_ARGS, locale: 'zh-CN' })
-    expect(input.locale).toBe('zh')
-    const raw = cnMetricRows()
-    expect(input.metrics[0].line_item).toBe(raw[0].line_item_zh)
-    expect(input.metrics[0].section).toBe('上市公司可持续发展报告指引')
-    expect(input.metrics[0].subsection).toBe(raw[0].subsection_zh)
-    expect(input.narratives.every(n => /[一-鿿]/.test(n.line_item))).toBe(true)
-    expect(input.contentIndex[0].line_item).toMatch(/[一-鿿]/)
-    expect(input.contentIndex[0].subsection).toMatch(/[一-鿿]/)
+const CITE = '11111111-1111-4111-8111-111111111111'
+
+function content(language: 'zh' | 'en' = 'zh'): ReportContent {
+  return {
+    schema: 'nexus.report.content.v1',
+    report: { id: 'r1', title: language === 'zh' ? '2026 年度可持续发展报告' : '2026 Sustainability Report', language, template: 'cn-sse', frameworkId: 'cn-sse' },
+    organisation: { id: 'o1', name: '绿源控股集团', legalName: '绿源控股集团股份有限公司', country: 'CN', stockCodeA: '600001', stockCodeH: null, uscc: null },
+    period: { id: 'p1', year: 2026, startDate: '2026-01-01', endDate: '2026-12-31' },
+    sections: [{
+      id: 's1', key: 'climate', number: '5.1', chapter: '五、环境', title: '应对气候变化',
+      owner: { id: 'u1', name: '何芸' }, finalisedBy: { id: 'u2', name: '张磊' }, finalisedAt: '2026-11-01T00:00:00Z',
+      body: { v: 1, blocks: [{ id: 'b1', type: 'p', runs: [{ t: 'text', text: '范围二排放为 ' }, { t: 'cite', id: CITE }, { t: 'text', text: '。' }] }] },
+    }],
+    citations: [{
+      id: CITE, sectionId: 's1', assignmentId: 'a1', approvalId: 'ap1', approvalHash: 'sha256:x', frameworkId: 'gri', code: '305-2',
+      lineItem: 'Gross location-based energy indirect (Scope 2) GHG emissions', label: '范围二排放', value: '273744', unit: 'tCO2e',
+      approvedAt: '2026-10-20T00:00:00Z', approvedBy: { id: 'u3', name: '王静' },
+    }],
+    contentIndex: [{ code: '305-2', lineItem: '范围二排放', status: 'fully', approved: 1, total: 1 }],
+  }
+}
+
+const fakeSql = (async (strings: TemplateStringsArray) => {
+  const text = strings.join('?')
+  if (/FROM organisations/.test(text)) return [{ primary_color: null, secondary_color: null, logo_mark: null, industry: null, headquarters: '中国上海', website: null }]
+  return []
+}) as never
+
+const META = {
+  versionLabel: 'v1.0', candidateLabel: 'v1.0-rc1', contentHash: 'a'.repeat(64), frozenAt: '2026-11-02T00:00:00Z', frozenByName: '张磊', final: true,
+  signatures: [{ name: '钱慧', signedAt: '2026-11-03T00:00:00Z' }], board: { meetingDate: '2026-11-04', resolutionNo: '第五届董事会第十次会议决议', session: null },
+}
+
+describe('frozen version → renderer input', () => {
+  it('prints cited figures from the pinned value in the report language', () => {
+    const c = content('zh')
+    const paras = paragraphsOf(c.sections[0].body, new Map(c.citations.map(x => [x.id, x])), 'zh')
+    expect(paras).toEqual([{ type: 'p', text: '范围二排放为 273,744 吨二氧化碳当量。' }])
+    const en = paragraphsOf(c.sections[0].body, new Map(c.citations.map(x => [x.id, x])), 'en')
+    expect(en[0].text).toContain('273,744 tCO₂e')
   })
 
-  it('falls back to English when a translation is missing', async () => {
-    const { sql } = makeReportSql()
-    const input = await assembleReportInput(sql, { ...REPORT_ARGS, locale: 'zh' })
-    const raw = cnMetricRows()
-    // Row 3 of the fixture has no zh text.
-    expect(input.metrics[3].line_item).toBe(raw[3].line_item)
-    expect(input.metrics[3].subsection).toBe(raw[3].subsection)
+  it('never prints a number for an unpinned citation, only the pending placeholder', () => {
+    const c = content('zh')
+    c.citations[0].value = null
+    const paras = paragraphsOf(c.sections[0].body, new Map(c.citations.map(x => [x.id, x])), 'zh')
+    expect(paras[0].text).toContain('【待审定数据：范围二排放】')
+    expect(paras[0].text).not.toMatch(/\d{3},\d{3}/)
   })
 
-  it('falls back to a localised "general disclosures" section when none is set', async () => {
-    const { sql } = makeReportSql({ metrics: [{ gri_code: 'X-1', line_item: 'Thing', line_item_zh: null, section: null, section_zh: null, subsection: '', subsection_zh: null, unit: 't', value: 1, entity_count: 1 }] })
-    const zh = await assembleReportInput(sql, { ...REPORT_ARGS, locale: 'zh' })
-    expect(zh.metrics[0].section).toBe('一般披露')
-    const en = await assembleReportInput(sql, { ...REPORT_ARGS, locale: 'en' })
-    expect(en.metrics[0].section).toBe('General disclosures')
+  it('builds a 年度 period label (never FY in zh) and carries the sign-off', async () => {
+    const input = await reportInputFromContent(fakeSql, { orgId: 'o1', content: content('zh'), meta: META, verification: { token: 'tok', baseUrl: 'http://x' }, publishedBy: '张磊', publishedAt: '2026-11-05T00:00:00Z' })
+    expect(input.period.label).toBe('2026 年度')
+    expect(input.framework.reportTitle).toBe('2026 年度可持续发展报告')
+    expect(input.signoff).toMatchObject({ versionLabel: 'v1.0', candidateLabel: 'v1.0-rc1', final: true })
+    expect(input.metrics).toEqual([expect.objectContaining({ gri_code: '305-2', display: '273,744', unit: '吨二氧化碳当量' })])
+    expect(input.narratives).toEqual([])
   })
 
-  it('keeps English text for an en report of the same data', async () => {
-    const { sql } = makeReportSql()
-    const input = await assembleReportInput(sql, { ...REPORT_ARGS, locale: 'en' })
-    expect(input.locale).toBe('en')
-    expect(input.metrics[0].line_item).toBe(cnMetricRows()[0].line_item)
-    expect(input.metrics[0].section).toBe('CN-SSE Sustainability Reporting Guidelines')
-    expect(input.framework.indexTitle).toBe('Sustainability Report Guideline Index')
-  })
-
-  it('reads localised columns schema-drift-safely via to_jsonb', async () => {
-    const { sql, queries } = makeReportSql()
-    await assembleReportInput(sql, { ...REPORT_ARGS, locale: 'zh' })
-    const all = queries.join('\n')
-    expect(all).toMatch(/to_jsonb\(qi\)->>'line_item_zh'/)
-    expect(all).toMatch(/to_jsonb\(qi\)->>'section_zh'/)
-    expect(all).toMatch(/to_jsonb\(qi\)->>'subsection_zh'/)
-    expect(all).toMatch(/to_jsonb\(o\)->>'name_zh'/)
-  })
-
-  it('maps CN frameworks to their own name and content-index title', async () => {
-    const { sql } = makeReportSql()
-    const input = await assembleReportInput(sql, { ...REPORT_ARGS, locale: 'zh' })
-    expect(input.framework.code).toBe('SSE')
-    expect(input.framework.name).toContain('可持续发展报告')
-    expect(input.framework.indexTitle).toBe('《可持续发展报告》指标索引')
-    expect(input.framework.name).not.toBe('cn-sse')
-  })
-
-  it('uses the Chinese legal name and CSAE 3101 default for a mainland org', async () => {
-    const { sql } = makeReportSql({
-      assurance: [{ auditor_firm: null, signed_by: null, signed_at: '2026-04-15T00:00:00Z', opinion_type: 'limited', isae_reference: null, notes: null }],
-    })
-    const input = await assembleReportInput(sql, { ...REPORT_ARGS, assuranceRequestId: 'ar-1', locale: 'zh' })
-    expect(input.org.legal_name).toBe(CN_ORG.legal_name_zh)
-    expect(input.assurance?.isae_reference).toContain('CSAE 3101')
-    expect(input.assurance?.firm).toBe('独立鉴证机构')
-  })
-
-  it('defaults a Thai org to the th locale', async () => {
-    const { sql } = makeReportSql({ org: { ...CN_ORG, country: 'TH', thai_name: 'บริษัท ตัวอย่าง จำกัด' } })
-    const input = await assembleReportInput(sql, { ...REPORT_ARGS, locale: 'en' })
-    expect(input.locale).toBe('th')
+  it('tags iXBRL facts from the frozen citations with the source framework and line item', () => {
+    expect(ixbrlRowsFromContent(content())).toEqual([expect.objectContaining({ framework_id: 'gri', gri_code: '305-2', value: 273744, status: 'approved' })])
   })
 })
 
-describe('renderReportPdf — Chinese', () => {
-  it('embeds Noto Sans SC and renders the signed (italic) assurance page', async () => {
-    const { sql } = makeReportSql({
-      assurance: [{ auditor_firm: '某会计师事务所', signed_by: '李明', signed_at: '2026-04-15T00:00:00Z', opinion_type: 'reasonable', isae_reference: null, notes: null }],
-    })
-    const input = await assembleReportInput(sql, { ...REPORT_ARGS, assuranceRequestId: 'ar-1', locale: 'zh' })
+describe('renderReportPdf — Chinese lifecycle report', () => {
+  it('embeds Noto Sans SC and renders chapters, KPI table and colophon', async () => {
+    const input = await reportInputFromContent(fakeSql, { orgId: 'o1', content: content('zh'), meta: META, verification: { token: 'tok', baseUrl: 'http://x' }, publishedBy: '张磊', publishedAt: '2026-11-05T00:00:00Z' })
     const { bytes, sha256 } = await renderReportPdf(input)
     const text = bytes.toString('latin1')
     expect(text).toContain('NotoSansSC')
     expect(text).not.toMatch(/\/BaseFont \/Helvetica\b/)
     expect(sha256).toMatch(/^[0-9a-f]{64}$/)
-    // Subsetting keeps the output small despite ~10 MB source fonts.
     expect(bytes.length).toBeLessThan(2 * 1024 * 1024)
+  }, 60_000)
+})
+
+describe('繁體中文（香港） edition (HKEX)', () => {
+  it('converts every human string with shared/zhHant.ts and keeps figures and hashes', async () => {
+    const { toHantEdition } = await import('../../../api/_reportRender')
+    const input = await reportInputFromContent(fakeSql, { orgId: 'o1', content: content('zh'), meta: META, verification: { token: 'tok', baseUrl: 'http://x' }, publishedBy: '张磊', publishedAt: '2026-11-05T00:00:00Z' })
+    const hant = await toHantEdition(input)
+    expect(hant.script).toBe('hant')
+    expect(hant.framework.reportTitle).toBe('2026 年度可持續發展報告')
+    expect(hant.sections![0].paragraphs[0].text).toContain('273,744')
+    expect(hant.sections![0].paragraphs[0].text).toMatch(/範圍|排放/)
+    expect(hant.signoff!.contentHash).toBe(META.contentHash)
+    const { bytes } = await renderReportPdf(hant)
+    expect(bytes.length).toBeGreaterThan(1000)
   }, 60_000)
 })

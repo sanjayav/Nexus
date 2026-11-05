@@ -25,7 +25,13 @@
     "lineage": "Evidence lineage",
     "chainIntact": "Hash chain intact",
     "chainBroken": "Hash chain break",
-    "trailFailed": "The audit trail didn't load"
+    "trailFailed": "The audit trail didn't load",
+    "entities_one": "{{count}} entity",
+    "entities_other": "{{count}} entities",
+    "periodYear": "{{year}} reporting period",
+    "hashVerified": "Content hash verified",
+    "hashMismatch": "Hash mismatch",
+    "approvedBy": "Approved by {{name}} · {{at}}"
   },
   "entryMode": {
     "Manual": "Manual",
@@ -40,7 +46,11 @@
     "rejected": "Sent back",
     "published": "Published",
     "assigned": "Assigned",
-    "overridden": "Overridden"
+    "overridden": "Overridden",
+    "edit": "Edited",
+    "routing": "Reviewer or deadline changed",
+    "comment": "Comment",
+    "evidence": "Evidence changed"
   },
   "upload": {
     "mustBePdf": "Statement must be a PDF.",

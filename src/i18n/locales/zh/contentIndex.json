@@ -10,7 +10,8 @@
   },
   "actions": {
     "print": "打印",
-    "savePdf": "另存为 PDF"
+    "savePdf": "另存为 PDF",
+    "openEditor": "在编辑器中打开"
   },
   "summary": {
     "aria": "披露状态，点击数字可筛选",
@@ -71,7 +72,7 @@
       "code": "GRI 披露项"
     },
     "cn-sse": {
-      "index": "《可持续发展报告》指标索引",
+      "index": "《可持续发展报告》对标索引表",
       "code": "议题／指标编号"
     },
     "cn-csds": {
@@ -107,7 +108,7 @@
       "code": "问题"
     },
     "cass-esg": {
-      "index": "CASS-ESG 5.0 指标索引",
+      "index": "CASS-ESG 5.0 对标索引表",
       "code": "指标编号"
     }
   }

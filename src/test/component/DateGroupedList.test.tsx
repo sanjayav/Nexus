@@ -3,9 +3,9 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { vi } from 'vitest'
 import type { QuestionAssignment, OrgEntity, OrgMember } from '../../lib/orgStore'
-import DateGroupedList from '../../components/mytasks/DateGroupedList'
+import DateGroupedList from '../../features/tasks/components/DateGroupedList'
 
-vi.mock('../../auth/AuthContext', () => ({
+vi.mock('../../features/auth/AuthContext', () => ({
   useAuth: () => ({ user: { id: 'u-me', email: 'me@aeiforo.com', name: 'Me' } }),
 }))
 

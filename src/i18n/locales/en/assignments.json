@@ -89,7 +89,9 @@
     "tabSwitcher": "Assignee will see a tab switcher to choose between {{modes}}.",
     "step6": "Deadline (optional)",
     "subtitle": "Route one {{framework}} disclosure to the person closest to the data.",
-    "progress": "{{done}} of {{total}} steps done"
+    "progress": "{{done}} of {{total}} steps done",
+    "step7": "Review and approval",
+    "dueDefault": "Leave empty to use the period’s data cut-off date."
   },
   "picker": {
     "change": "Change question",
@@ -174,5 +176,21 @@
     "dueFailed_other": "{{count}} assignments couldn't be updated"
   },
   "showing": "Showing {{shown}} of {{total}}.",
-  "clearFilters": "Clear filters"
+  "clearFilters": "Clear filters",
+  "raci": {
+    "reviewer": "Reviewer",
+    "approver": "Approver",
+    "anyoneInScope": "Anyone whose scope covers the entity",
+    "department": "Owning department",
+    "departmentPlaceholder": "For example: EHS, Human Resources",
+    "hint": "The contributor cannot review or approve their own figures; the reviewer and the approver must be different people."
+  },
+  "chase": {
+    "label": "Chase",
+    "aria": "Send a reminder for {{code}} ({{name}})",
+    "sent_one": "Reminder sent for {{code}}",
+    "sent_other": "Reminder sent to {{count}} people for {{code}}",
+    "tooSoon": "A reminder was already sent for this item in the last 24 hours.",
+    "failed": "Could not send the reminder"
+  }
 }

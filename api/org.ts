@@ -2,12 +2,14 @@ import type { VercelRequest, VercelResponse } from '@vercel/node'
 import * as crypto from 'crypto'
 import { getDb } from './_db.js'
 import { verifyToken, cors, requirePermission } from './_auth.js'
-import { contentDisposition } from './_http.js'
 import { z } from 'zod'
 
 // ── Per-action input schemas. Catch obviously malformed bodies before they
 //    reach SQL. We only validate field shape — semantic checks remain inline.
-const uuid = z.string().uuid()
+// z.guid(): any 8-4-4-4-12 hex id. z.string().uuid() (zod 4) is RFC-strict and
+// rejected the fixed demo-seed ids (…-00000000e001) with a 400. Ownership is
+// enforced separately (api/_ownership.ts), not by id shape.
+const uuid = z.guid()
 const emailStr = z.string().email().max(320)
 const entityActionSchema = z.object({
   id: uuid.optional(),
@@ -16,8 +18,9 @@ const entityActionSchema = z.object({
   name: z.string().min(1).max(300).optional(),
   code: z.string().max(100).nullable().optional(),
   country: z.string().max(120).nullable().optional(),
-  equity: z.number().nullable().optional(),
+  equity: z.number().min(0).max(100).nullable().optional(),
   industry: z.string().max(200).nullable().optional(),
+  included_from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
 })
 const memberActionSchema = z.object({
   id: uuid.optional(),
@@ -33,17 +36,32 @@ import { audit, auditIp } from './_audit.js'
 import type { AssignmentLike, HistoricalPoint, Anomaly } from './_anomalies.js'
 import { resolveRequestLocale } from './_orgSettings.js'
 import { syncPeriodReportingYearSafe } from './_periodYear.js'
+import { ensureOwned, wouldCreateCycle } from './_ownership.js'
+import * as collection from './_collection.js'
+import { checkRoleGrant } from './_grants.js'
+import { setUserRole } from './_roles.js'
+import { ENTITY_PARENT_TYPES } from '../shared/org/identifiers.js'
 
 /**
- * The PDF renderer (`@react-pdf/renderer` via _reportGenerator) and the
- * anomaly engine are heavy. Static-importing them at the top of this file
+ * GET view → permission. Views not listed need `dashboard.view` (held by every
+ * system role). verifyToken already refused deactivated users.
+ */
+const VIEW_PERMISSIONS: Record<string, string> = {
+  'assignments': 'workflow.view',
+  'content-index': 'reports.view',
+  'framework-progress': 'reports.view',
+  'assurance-requests': 'reports.view',
+  'assurance-upload-link': 'reports.publish',
+  'historical-reference': 'data.view',
+  'anomaly-scan': 'analytics.view',
+}
+
+/**
+ * The anomaly engine is heavy. Static-importing them at the top of this file
  * causes Vercel cold-starts to occasionally crash with FUNCTION_INVOCATION_FAILED
  * — the imports are loaded eagerly even on lightweight GET ?view=entities
  * requests that don't need them. We dynamic-import on demand instead.
  */
-async function loadReportGen() {
-  return import('./_reportGenerator.js')
-}
 async function loadAnomalies() {
   return import('./_anomalies.js')
 }
@@ -83,64 +101,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const sql = getDb()
 
   // ─── Public (unauthenticated) endpoints ──────────────────────
-  // Verify-report: anyone with the token can verify. This is the whole point
-  // of the cover QR — a third party receives a PDF and can confirm its hash
-  // was published by this platform at the stated time.
-  const publicView = req.method === 'GET' ? String(req.query.view || '') : ''
-  if (publicView === 'verify-report') {
-    try {
-      const token = String(req.query.token || '')
-      if (!token) return res.status(400).json({ error: 'token required' })
-      const rows = await sql`
-        SELECT ra.pdf_sha256, ra.pdf_size, ra.page_count, ra.version, ra.is_draft,
-               COALESCE(to_jsonb(ra)->>'locale', ra.metadata->>'locale') AS locale,
-               ra.anchor_tip_hash, ra.anchor_calendar_url, ra.anchored_at,
-               ra.published_at, ra.framework_id, ra.period_id,
-               rp.label AS period_label, rp.year AS period_year,
-               o.name AS org_name,
-               u.name AS published_by_name,
-               ar.auditor_firm, ar.signed_by, ar.signed_at, ar.opinion_type, ar.isae_reference
-        FROM report_artifacts ra
-        LEFT JOIN reporting_periods rp ON rp.id = ra.period_id
-        LEFT JOIN organisations o ON o.id = ra.org_id
-        LEFT JOIN users u ON u.id = ra.published_by
-        LEFT JOIN assurance_requests ar ON ar.id = ra.assurance_request_id AND ar.status = 'signed'
-        WHERE ra.verification_token = ${token}
-        LIMIT 1
-      ` as Array<{
-        pdf_sha256: string; pdf_size: number; page_count: number | null; version: number; is_draft: boolean
-        anchor_tip_hash: string | null; anchor_calendar_url: string | null; anchored_at: string | null
-        published_at: string; framework_id: string; period_id: string
-        period_label: string; period_year: number; org_name: string; published_by_name: string
-        auditor_firm: string | null; signed_by: string | null; signed_at: string | null; opinion_type: string | null; isae_reference: string | null
-      }>
-      if (rows.length === 0) return res.status(404).json({ error: 'Unknown verification token' })
-      const r = rows[0]
-      return res.status(200).json({
-        verified: true,
-        organisation: r.org_name,
-        framework: r.framework_id,
-        period: { label: r.period_label, year: r.period_year },
-        published: { at: r.published_at, by: r.published_by_name, version: r.version, is_draft: r.is_draft },
-        pdf: { sha256: r.pdf_sha256, size: r.pdf_size, pages: r.page_count },
-        anchor: r.anchor_tip_hash ? {
-          tip_hash: r.anchor_tip_hash,
-          calendar: r.anchor_calendar_url,
-          anchored_at: r.anchored_at,
-          note: 'Partial OpenTimestamps receipt stored. Public Bitcoin confirmation typically 1–6 hours after anchoring.',
-        } : null,
-        assurance: r.signed_at ? {
-          firm: r.auditor_firm,
-          signed_by: r.signed_by,
-          signed_at: r.signed_at,
-          opinion: r.opinion_type,
-          standard: r.isae_reference,
-        } : null,
-      })
-    } catch (e) {
-      return res.status(500).json({ error: e instanceof Error ? e.message : 'Verification failed' })
-    }
-  }
+  // Report verification, public links and every report output live in
+  // api/reports/index.ts (frozen versions only).
 
   // Auditor assurance-upload path uses a one-shot upload_token, not a JWT.
   // Keeps the external auditor out of our user table.
@@ -202,78 +164,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
   }
 
-  // Public read-only report — token-gated, optional password, returns only
-  // published-report shape (no draft values, no internal comments).
-  if (publicView === 'public-report') {
-    try {
-      const tokenStr = String(req.query.token || '')
-      if (!tokenStr) return res.status(400).json({ error: 'token required' })
-      const linkRows = await sql`
-        SELECT id, org_id, report_id, expires_at, password_hash, is_active, view_count
-        FROM report_share_links WHERE token = ${tokenStr}
-        LIMIT 1
-      ` as Array<{ id: string; org_id: string; report_id: string | null; expires_at: string | null; password_hash: string | null; is_active: boolean; view_count: number }>
-      if (linkRows.length === 0) return res.status(404).json({ error: 'Invalid link' })
-      const link = linkRows[0]
-      if (!link.is_active) return res.status(410).json({ error: 'This link has been revoked' })
-      if (link.expires_at && new Date(link.expires_at).getTime() < Date.now()) {
-        return res.status(410).json({ error: 'This link has expired' })
-      }
-      if (link.password_hash) {
-        const provided = String(req.query.p || '')
-        if (!provided) return res.status(401).json({ error: 'Password required', password_required: true })
-        const bcrypt = await import('bcryptjs')
-        const ok = await bcrypt.default.compare(provided, link.password_hash)
-        if (!ok) return res.status(401).json({ error: 'Invalid password', password_required: true })
-      }
-      // Load the published report — pull only the fields safe to disclose.
-      // (No internal comments, no draft values.)
-      let report: Record<string, unknown> | null = null
-      if (link.report_id) {
-        const rows = await sql`
-          SELECT ra.id, ra.framework_id, ra.version, ra.published_at, ra.is_draft,
-                 ra.pdf_sha256, ra.page_count, ra.anchor_tip_hash, ra.anchored_at,
-                 ra.verification_token,
-                 COALESCE(to_jsonb(ra)->>'locale', ra.metadata->>'locale') AS locale,
-                 rp.label AS period_label, rp.year AS period_year,
-                 o.name AS org_name,
-                 u.name AS published_by_name,
-                 ar.auditor_firm, ar.signed_by, ar.signed_at, ar.opinion_type, ar.isae_reference
-          FROM report_artifacts ra
-          LEFT JOIN reporting_periods rp ON rp.id = ra.period_id
-          LEFT JOIN organisations o ON o.id = ra.org_id
-          LEFT JOIN users u ON u.id = ra.published_by
-          LEFT JOIN assurance_requests ar ON ar.id = ra.assurance_request_id AND ar.status = 'signed'
-          WHERE ra.id = ${link.report_id} AND ra.org_id = ${link.org_id} AND ra.is_draft = false
-          LIMIT 1
-        ` as Array<Record<string, unknown>>
-        if (rows.length === 0) return res.status(404).json({ error: 'Report no longer published' })
-        report = rows[0]
-        // Pull approved (non-draft) disclosure values for this period+framework.
-        const sections = await sql`
-          SELECT gri_code, line_item, value, unit, narrative_body, response_type
-          FROM question_assignments
-          WHERE org_id = ${link.org_id}
-            AND framework_id = ${report.framework_id as string}
-            AND period_id = (SELECT period_id FROM report_artifacts WHERE id = ${link.report_id})
-            AND status = 'approved'
-          ORDER BY gri_code, line_item
-        ` as Array<{ gri_code: string; line_item: string; value: number | null; unit: string | null; narrative_body: string | null; response_type: string }>
-        report.sections = sections
-      }
-      // Bump view counter (best-effort).
-      await sql`UPDATE report_share_links SET view_count = view_count + 1 WHERE id = ${link.id}`.catch(() => {})
-      return res.status(200).json({
-        ok: true,
-        view_count: link.view_count + 1,
-        password_protected: !!link.password_hash,
-        report,
-      })
-    } catch (e) {
-      return res.status(500).json({ error: e instanceof Error ? e.message : 'Load failed' })
-    }
-  }
-
   // ─── Authenticated endpoints ─────────────────────────────────
   const token = await verifyToken(req)
   if (!token) return res.status(401).json({ error: 'Unauthorized' })
@@ -283,6 +173,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     if (req.method === 'GET') {
       const view = String(req.query.view || '')
+      const viewGate = await requirePermission(req, res, VIEW_PERMISSIONS[view] ?? 'dashboard.view')
+      if (!viewGate) return
       if (view === 'disclosure-standard') {
         // One row per disclosure (gri_code, line_item) with its canonical definition,
         // calc method, cadence, and ownership chain. Used by the Data Standard page.
@@ -359,7 +251,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
       if (view === 'entities') {
         const rows = await sql`
-          SELECT id, parent_id, type, name, code, country, equity, industry, created_at
+          SELECT id, parent_id, type, name, code, country, equity, industry, included_from::text AS included_from, created_at
           FROM org_entities WHERE org_id = ${orgId}
           ORDER BY created_at ASC
         `
@@ -374,66 +266,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return res.status(200).json(rows)
       }
       if (view === 'assignments') {
-        const rows = await sql`
-          SELECT id, framework_id, questionnaire_item_id AS question_id, gri_code, line_item,
-                 (SELECT to_jsonb(qi) ->> 'line_item_zh' FROM questionnaire_item qi
-                   WHERE qi.id = question_assignments.questionnaire_item_id) AS line_item_zh,
-                 unit, entity_id, assignee_email, assignee_name, assignee_user_id,
-                 entry_modes, used_mode, due_date, status, value, comment, evidence_ids,
-                 response_type, narrative_body, period_id, disclosure_position,
-                 formula,
-                 assigned_by, assigned_at, last_updated
-          FROM question_assignments WHERE org_id = ${orgId}
-          ORDER BY assigned_at DESC
-        `
-        return res.status(200).json(rows)
+        // Scoped to the caller's entity subtree / named roles (api/_collection.ts, M5).
+        return collection.listAssignments({ req, res, sql, token })
       }
       if (view === 'my-assignments') {
-        const overdueOnly = String(req.query.overdue ?? '') === '1'
-        const today = new Date().toISOString().slice(0, 10)
-        // Overdue = due_date < today AND status not yet through pipeline.
-        // We compute is_overdue server-side so the UI can sort/filter without
-        // re-deriving the rule client-side.
-        const rows = overdueOnly
-          ? await sql`
-              SELECT id, framework_id, questionnaire_item_id AS question_id, gri_code, line_item,
-                     (SELECT to_jsonb(qi) ->> 'line_item_zh' FROM questionnaire_item qi
-                       WHERE qi.id = question_assignments.questionnaire_item_id) AS line_item_zh,
-                     unit, entity_id, assignee_email, assignee_name, assignee_user_id,
-                     entry_modes, used_mode, due_date, status, value, comment, evidence_ids,
-                     response_type, narrative_body, period_id, disclosure_position,
-                     formula,
-                     assigned_by, assigned_at, last_updated,
-                     (due_date IS NOT NULL AND due_date < ${today}::date
-                       AND status NOT IN ('approved','reviewed','submitted')) AS is_overdue
-              FROM question_assignments
-              WHERE org_id = ${orgId}
-                AND lower(assignee_email) = ${token.email.toLowerCase()}
-                AND due_date IS NOT NULL AND due_date < ${today}::date
-                AND status NOT IN ('approved','reviewed','submitted')
-              ORDER BY due_date ASC
-            `
-          : await sql`
-              SELECT id, framework_id, questionnaire_item_id AS question_id, gri_code, line_item,
-                     (SELECT to_jsonb(qi) ->> 'line_item_zh' FROM questionnaire_item qi
-                       WHERE qi.id = question_assignments.questionnaire_item_id) AS line_item_zh,
-                     unit, entity_id, assignee_email, assignee_name, assignee_user_id,
-                     entry_modes, used_mode, due_date, status, value, comment, evidence_ids,
-                     response_type, narrative_body, period_id, disclosure_position,
-                     formula,
-                     assigned_by, assigned_at, last_updated,
-                     (due_date IS NOT NULL AND due_date < ${today}::date
-                       AND status NOT IN ('approved','reviewed','submitted')) AS is_overdue
-              FROM question_assignments
-              WHERE org_id = ${orgId}
-                AND lower(assignee_email) = ${token.email.toLowerCase()}
-              ORDER BY
-                (due_date IS NOT NULL AND due_date < ${today}::date
-                  AND status NOT IN ('approved','reviewed','submitted')) DESC,
-                due_date ASC NULLS LAST,
-                assigned_at DESC
-            `
-        return res.status(200).json(rows)
+        return collection.listAssignments({ req, res, sql, token }, { mine: true, overdueOnly: String(req.query.overdue ?? '') === '1' })
       }
       if (view === 'questions') {
         // The `questionnaire_item` table keeps one row per
@@ -449,7 +286,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           SELECT DISTINCT ON (gri_code, line_item)
                  id, section, subsection, gri_code, line_item, unit, scope_split,
                  default_workflow_role, entry_mode_default, target_fy2026, footnote_refs, reporting_scope, framework_id,
-                 to_jsonb(questionnaire_item) ->> 'line_item_zh' AS line_item_zh
+                 to_jsonb(questionnaire_item) ->> 'line_item_zh' AS line_item_zh,
+                 to_jsonb(questionnaire_item) ->> 'subsection_zh' AS subsection_zh
           FROM questionnaire_item
           WHERE framework_id = ${frameworkId}
           ORDER BY gri_code, line_item, id
@@ -492,7 +330,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
       if (view === 'periods') {
         const rows = await sql`
-          SELECT id, framework_id, year, label, status, start_date, end_date, submission_deadline,
+          SELECT id, framework_id, year, label, status, start_date, end_date, submission_deadline, data_cutoff,
                  locked_at, locked_by, published_at, published_by, publish_hash, notes, created_at
           FROM reporting_periods WHERE org_id = ${orgId}
           ORDER BY year DESC
@@ -611,67 +449,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         `
         return res.status(200).json(rows)
       }
-      // ─── Report artifacts + assurance ──────────────────
-      if (view === 'published-reports') {
-        const rows = await sql`
-          SELECT ra.id, ra.period_id, ra.framework_id, ra.version, ra.pdf_sha256, ra.pdf_size, ra.page_count,
-                 ra.is_draft, ra.verification_token, ra.published_at,
-                 ra.anchor_tip_hash, ra.anchored_at,
-                 ra.assurance_request_id,
-                 COALESCE(to_jsonb(ra)->>'locale', ra.metadata->>'locale') AS locale,
-                 u.name AS published_by_name,
-                 rp.label AS period_label, rp.year AS period_year,
-                 ar.status AS assurance_status, ar.auditor_firm, ar.signed_at
-          FROM report_artifacts ra
-          LEFT JOIN users u ON u.id = ra.published_by
-          LEFT JOIN reporting_periods rp ON rp.id = ra.period_id
-          LEFT JOIN assurance_requests ar ON ar.id = ra.assurance_request_id
-          WHERE ra.org_id = ${orgId}
-          ORDER BY ra.published_at DESC
-          LIMIT 50
-        `
-        return res.status(200).json(rows)
-      }
-
-      if (view === 'report-pdf') {
-        const id = String(req.query.id || '')
-        if (!id) return res.status(400).json({ error: 'id required' })
-        const rows = await sql`
-          SELECT pdf_content, pdf_sha256, verification_token, period_id, framework_id
-          FROM report_artifacts
-          WHERE id = ${id} AND org_id = ${orgId}
-        ` as Array<{ pdf_content: Buffer; pdf_sha256: string; verification_token: string; period_id: string; framework_id: string }>
-        if (rows.length === 0) return res.status(404).json({ error: 'Report not found' })
-        const { pdf_content } = rows[0]
-        res.setHeader('Content-Type', 'application/pdf')
-        res.setHeader('Content-Disposition', contentDisposition(`report-${rows[0].framework_id}-${rows[0].verification_token}.pdf`, 'inline'))
-        res.setHeader('X-Report-Sha256', rows[0].pdf_sha256)
-        res.setHeader('X-Verification-Token', rows[0].verification_token)
-        res.status(200).end(Buffer.from(pdf_content))
-        return
-      }
-
-      if (view === 'report-docx') {
-        // DOCX renderer — gated reports.view, mirrors the PDF data path.
-        const gate = await requirePermission(req, res, 'reports.view')
-        if (!gate) return
-        const id = String(req.query.id || '')
-        if (!id) return res.status(400).json({ error: 'id required' })
-        try {
-          const { generateDocx } = await import('./_reportDocx.js')
-          const out = await generateDocx({ orgId, reportArtifactId: id })
-          res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')
-          // Prefer the readable UTF-8 name (e.g. "2025年度") when _reportDocx
-          // provides one; contentDisposition adds the ASCII fallback itself.
-          res.setHeader('Content-Disposition', contentDisposition((out as { filenameUtf8?: string }).filenameUtf8 || out.filename))
-          res.setHeader('X-Report-Sha256', out.sha256)
-          res.status(200).end(out.bytes)
-          return
-        } catch (e) {
-          return res.status(500).json({ error: e instanceof Error ? e.message : 'DOCX render failed' })
-        }
-      }
-
+      // ─── Assurance (report artifacts and their outputs: api/reports) ──
       if (view === 'assurance-requests') {
         const period_id = req.query.period_id ? String(req.query.period_id) : null
         const rows = period_id
@@ -902,32 +680,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (req.method === 'POST') {
       const action = String(req.body?.action || '')
 
-      // ─── Workspace reset ──────────────────────────────────
-      // DESTRUCTIVE: wipes the workspace's onboarding data so it can be
-      // re-seeded for a fresh demo. Preserves the org row, users, roles,
-      // questionnaire catalogue, and audit trail. Admin-only.
-      if (action === 'reset-workspace') {
-        // Destructive workspace wipe → admin-only.
-        const gate = await requirePermission(req, res, 'admin.org')
-        if (!gate) return
-        const confirm = String(req.body?.confirm ?? '')
-        if (confirm !== 'RESET') {
-          return res.status(400).json({ error: 'Confirmation required (send confirm: "RESET").' })
-        }
-        // Best-effort cascade. Most child tables FK to org_entities with
-        // ON DELETE CASCADE, but we delete explicitly so the result is
-        // predictable across schema versions.
-        await sql`DELETE FROM assurance_requests       WHERE org_id = ${orgId}`.catch(() => {})
-        await sql`DELETE FROM published_reports        WHERE org_id = ${orgId}`.catch(() => {})
-        await sql`DELETE FROM question_assignments     WHERE org_id = ${orgId}`.catch(() => {})
-        await sql`DELETE FROM reporting_periods        WHERE org_id = ${orgId}`.catch(() => {})
-        await sql`DELETE FROM material_topics          WHERE org_id = ${orgId}`.catch(() => {})
-        await sql`DELETE FROM org_targets              WHERE org_id = ${orgId}`.catch(() => {})
-        await sql`DELETE FROM org_members              WHERE org_id = ${orgId}`.catch(() => {})
-        await sql`DELETE FROM org_entities             WHERE org_id = ${orgId}`.catch(() => {})
-        return res.status(200).json({ ok: true })
-      }
-
       // ─── Saved views ──────────────────────────────────────
       if (action === 'save-view') {
         const page = String(req.body?.page ?? '').slice(0, 100)
@@ -987,51 +739,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return res.status(200).json(rows[0])
       }
 
-      // ─── Public report share links ────────────────────────
-      if (action === 'create-share-link') {
-        const gate = await requirePermission(req, res, 'reports.publish')
-        if (!gate) return
-        const reportId = req.body?.reportId ? String(req.body.reportId) : null
-        const expiresInDays = Number(req.body?.expiresInDays ?? 0)
-        const password = req.body?.password ? String(req.body.password) : null
-        const token_str = crypto.randomBytes(24).toString('base64url')
-        let passwordHash: string | null = null
-        if (password) {
-          const bcrypt = await import('bcryptjs')
-          passwordHash = await bcrypt.default.hash(password, 10)
-        }
-        const expiresAt = expiresInDays > 0
-          ? new Date(Date.now() + expiresInDays * 86400_000).toISOString()
-          : null
-        const rows = await sql`
-          INSERT INTO report_share_links (org_id, report_id, token, expires_at, password_hash, created_by)
-          VALUES (${orgId}, ${reportId}, ${token_str}, ${expiresAt}, ${passwordHash}, ${token.sub})
-          RETURNING id, token, expires_at, created_at
-        ` as Array<{ id: string; token: string; expires_at: string | null; created_at: string }>
-        const r = rows[0]
-        await audit({
-          orgId, userId: token.sub, action: 'report.share_link_created',
-          resourceType: 'report', resourceId: reportId,
-          details: { share_id: r.id, expires_at: r.expires_at, password_protected: !!passwordHash },
-          ip: auditIp(req),
-        })
-        return res.status(201).json({
-          id: r.id,
-          token: r.token,
-          url: `/public/report/${r.token}`,
-          expires_at: r.expires_at,
-          created_at: r.created_at,
-        })
-      }
-      if (action === 'revoke-share-link') {
-        const gate = await requirePermission(req, res, 'reports.publish')
-        if (!gate) return
-        const id = String(req.body?.id ?? '')
-        if (!id) return res.status(400).json({ error: 'id required' })
-        await sql`UPDATE report_share_links SET is_active = false WHERE id = ${id} AND org_id = ${orgId}`
-        return res.status(200).json({ ok: true })
-      }
-
       // ─── Entities ─────────────────────────────────────────
       if (action === 'add-entity') {
         // Org-tree mutation → admin.org.
@@ -1041,13 +748,30 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           if (e instanceof z.ZodError) return res.status(400).json({ error: 'Invalid input', issues: e.issues })
           throw e
         }
-        const { parent_id, type, name, code, country, equity, industry } = req.body
+        const { parent_id, type, name, code, country, equity, industry, included_from } = req.body
         if (!type || !name) return res.status(400).json({ error: 'type and name required' })
-        const created = await sql`
-          INSERT INTO org_entities (org_id, parent_id, type, name, code, country, equity, industry)
-          VALUES (${orgId}, ${parent_id || null}, ${type}, ${name}, ${code || null}, ${country || null}, ${equity ?? null}, ${industry || null})
-          RETURNING id, parent_id, type, name, code, country, equity, industry, created_at
-        `
+        if (!(await ensureOwned(sql, res, orgId, [['org_entities', [parent_id]]]))) return
+        // Tree shape (集团 → 二级单位 → 基地): a child type sits under an allowed parent type.
+        const allowedParents = ENTITY_PARENT_TYPES[type]
+        if (!allowedParents) return res.status(400).json({ error: `Unknown entity type '${type}'`, code: 'invalid_type' })
+        if (parent_id) {
+          const parent = (await sql`SELECT type FROM org_entities WHERE id = ${parent_id} AND org_id = ${orgId}` as Array<{ type: string }>)[0]
+          if (!parent || !allowedParents.includes(parent.type)) {
+            return res.status(422).json({ error: `A ${type} cannot sit under a ${parent?.type ?? 'missing parent'}`, code: 'invalid_parent' })
+          }
+        } else if (type !== 'group') {
+          return res.status(422).json({ error: 'Only the group can be the top of the tree', code: 'invalid_parent' })
+        }
+        const newId = crypto.randomUUID()
+        const [created] = await sql.transaction([
+          sql`
+            INSERT INTO org_entities (id, org_id, parent_id, type, name, code, country, equity, industry, included_from)
+            VALUES (${newId}, ${orgId}, ${parent_id || null}, ${type}, ${name}, ${code || null}, ${country || null}, ${equity ?? null}, ${industry || null}, ${included_from || null})
+            RETURNING id, parent_id, type, name, code, country, equity, industry, included_from::text AS included_from, created_at
+          `,
+          sql`INSERT INTO audit_log (org_id, user_id, action, resource_type, resource_id, details, ip_address)
+              VALUES (${orgId}, ${token.sub}, 'entity.create', 'org_entity', ${newId}, ${JSON.stringify({ name, type, parent_id: parent_id || null })}::jsonb, ${auditIp(req)})`,
+        ]) as unknown as Array<Array<Record<string, unknown>>>
         return res.status(201).json(created[0])
       }
       if (action === 'update-entity') {
@@ -1058,8 +782,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           if (e instanceof z.ZodError) return res.status(400).json({ error: 'Invalid input', issues: e.issues })
           throw e
         }
-        const { id, name, code, country, equity, industry, parent_id } = req.body
+        const { id, name, code, country, equity, industry, parent_id, included_from } = req.body
         if (!id) return res.status(400).json({ error: 'id required' })
+        if (!(await ensureOwned(sql, res, orgId, [['org_entities', [id, parent_id]]]))) return
+        if (parent_id && await wouldCreateCycle(sql, orgId, id, parent_id)) {
+          return res.status(409).json({ error: 'An entity cannot be moved under itself or its descendants', code: 'cycle' })
+        }
         await sql`
           UPDATE org_entities SET
             name     = COALESCE(${name}, name),
@@ -1067,9 +795,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             country  = COALESCE(${country}, country),
             equity   = COALESCE(${equity}, equity),
             industry = COALESCE(${industry}, industry),
+            included_from = COALESCE(${included_from ?? null}::date, included_from),
             parent_id = COALESCE(${parent_id}, parent_id)
           WHERE id = ${id} AND org_id = ${orgId}
         `
+        await audit({ orgId, userId: token.sub, action: 'entity.update', resourceType: 'org_entity', resourceId: id, details: { name, parent_id: parent_id ?? null }, ip: auditIp(req) })
         return res.status(200).json({ ok: true })
       }
       if (action === 'remove-entity') {
@@ -1078,8 +808,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         if (!gate) return
         const { id } = req.body
         if (!id || !uuid.safeParse(id).success) return res.status(400).json({ error: 'valid id required' })
+        // An entity that already carries assignments is not deleted (the cascade would drop their data).
+        const used = await sql`
+          WITH RECURSIVE sub AS (
+            SELECT id FROM org_entities WHERE id = ${id} AND org_id = ${orgId}
+            UNION SELECT e.id FROM org_entities e JOIN sub ON e.parent_id = sub.id
+          ) SELECT count(*)::int AS n FROM question_assignments WHERE entity_id IN (SELECT id FROM sub)
+        ` as Array<{ n: number }>
+        if ((used[0]?.n ?? 0) > 0) return res.status(409).json({ error: 'This unit has assignments; reassign them first', code: 'entity_in_use', assignments: used[0].n })
         // Cascade via FK ON DELETE CASCADE
         await sql`DELETE FROM org_entities WHERE id = ${id} AND org_id = ${orgId}`
+        await audit({ orgId, userId: token.sub, action: 'entity.delete', resourceType: 'org_entity', resourceId: id, details: {}, ip: auditIp(req) })
         return res.status(200).json({ ok: true })
       }
 
@@ -1094,6 +833,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         }
         const { entity_id, email, name, role, user_id } = req.body
         if (!entity_id || !email || !name || !role) return res.status(400).json({ error: 'entity_id, email, name, role required' })
+        if (!(await ensureOwned(sql, res, orgId, [['org_entities', [entity_id]], ['users', [user_id]]]))) return
+        // One role model: the membership role is a role of this org, granted
+        // under the same rules as /api/users (tenant-owned, ≤ caller's rank and
+        // permissions, never self). For a linked user it becomes their role.
+        const roleRows = await sql`SELECT id FROM roles WHERE org_id = ${orgId} AND slug = ${role}` as Array<{ id: string }>
+        if (roleRows.length === 0) return res.status(404).json({ error: `Unknown role '${role}'`, code: 'role_not_found' })
+        const grant = await checkRoleGrant(sql, gate, [roleRows[0].id], user_id || null)
+        if (!grant.ok) return res.status(grant.status).json({ error: grant.error, code: grant.code })
+        if (user_id) await setUserRole(sql, user_id, orgId, role, token.sub)
         const created = await sql`
           INSERT INTO org_members (org_id, user_id, entity_id, email, name, role)
           VALUES (${orgId}, ${user_id || null}, ${entity_id}, ${email.toLowerCase().trim()}, ${name}, ${role})
@@ -1113,361 +861,31 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
 
       // ─── Assignments ──────────────────────────────────────
+      // ─── Collection workflow (api/_collection.ts) ─────────────
       if (action === 'add-assignment') {
-        // Assignment creation → admin.users (treat like assignment-management).
-        const gate = await requirePermission(req, res, 'admin.users')
+        const gate = await requirePermission(req, res, 'admin.assignments')
         if (!gate) return
-        const {
-          framework_id, question_id, gri_code, line_item, unit,
-          entity_id, assignee_email, assignee_name, assignee_user_id,
-          entry_modes, due_date, assigned_by, response_type, period_id,
-        } = req.body
-        if (!question_id || !gri_code || !entity_id || !assignee_email) {
-          return res.status(400).json({ error: 'question_id, gri_code, entity_id, assignee_email required' })
-        }
-        if (!uuid.safeParse(question_id).success || !uuid.safeParse(entity_id).success) {
-          return res.status(400).json({ error: 'question_id and entity_id must be UUIDs' })
-        }
-        if (!emailStr.safeParse(assignee_email).success) {
-          return res.status(400).json({ error: 'assignee_email must be a valid email' })
-        }
-        // Resolve period_id — default to active period for this framework if not provided
-        let resolvedPeriodId = period_id
-        if (!resolvedPeriodId) {
-          const activeRows = await sql`SELECT id FROM reporting_periods WHERE org_id = ${orgId} AND framework_id = ${framework_id || 'gri'} AND status = 'active' ORDER BY year DESC LIMIT 1` as Array<{ id: string }>
-          resolvedPeriodId = activeRows[0]?.id ?? null
-        }
-        const created = await sql`
-          INSERT INTO question_assignments
-            (org_id, framework_id, questionnaire_item_id, gri_code, line_item, unit,
-             entity_id, assignee_email, assignee_name, assignee_user_id,
-             entry_modes, due_date, assigned_by, response_type, period_id)
-          VALUES
-            (${orgId}, ${framework_id || 'gri'}, ${question_id}, ${gri_code}, ${line_item}, ${unit || null},
-             ${entity_id}, ${assignee_email.toLowerCase().trim()}, ${assignee_name || assignee_email}, ${assignee_user_id || null},
-             ${JSON.stringify(entry_modes || ['Manual'])}::jsonb, ${due_date || null}, ${assigned_by || token.email},
-             ${response_type || 'numeric'}, ${resolvedPeriodId})
-          RETURNING id, framework_id, questionnaire_item_id AS question_id, gri_code, line_item,
-                    (SELECT to_jsonb(qi) ->> 'line_item_zh' FROM questionnaire_item qi
-                      WHERE qi.id = question_assignments.questionnaire_item_id) AS line_item_zh,
-                    unit, entity_id, assignee_email, assignee_name, assignee_user_id,
-                    entry_modes, used_mode, due_date, status, value, comment, evidence_ids,
-                    response_type, narrative_body, period_id, disclosure_position,
-                    formula,
-                    assigned_by, assigned_at, last_updated
-        `
-        // Emit "you've been assigned" notification (DB row + email)
-        await notify({
-          orgId,
-          userId: assignee_user_id || null,
-          toEmail: assignee_email.toLowerCase().trim(),
-          kind: 'assignment_created',
-          subject: `New assignment · ${gri_code}`,
-          body: `${line_item} — due ${due_date || 'TBD'}`,
-          // Rendered in the recipient's language (api/_i18n.ts); subject/body above are the fallback.
-          message: {
-            key: 'notify.assignment_created',
-            params: { code: gri_code, item: line_item, due: due_date || '$t:common.tbd' },
-            paramsByLocale: created[0].line_item_zh ? { zh: { item: created[0].line_item_zh } } : undefined,
-          },
-          route: '/my-tasks',
-          relatedAssignmentId: created[0].id,
-        })
-        // Chain append
-        await appendChainRecord(sql, orgId, {
-          record_type: 'assignment_created',
-          reference_id: created[0].id,
-          event_type: 'Submitted',
-          facility_name: line_item,
-          metadata: { gri_code, assignee_email, entity_id, framework_id: framework_id || 'gri', actor: token.email },
-        })
-        await audit({
-          orgId,
-          userId: token.sub,
-          action: 'assignment.create',
-          resourceType: 'assignment',
-          resourceId: created[0].id,
-          details: {
-            framework_id: framework_id || 'gri',
-            gri_code,
-            line_item,
-            assignee_email: assignee_email.toLowerCase().trim(),
-            entity_id,
-            due_date: due_date ?? null,
-          },
-          ip: auditIp(req),
-        })
-        return res.status(201).json(created[0])
+        return collection.addAssignment({ req, res, sql, token }, gate)
       }
       if (action === 'bulk-add-assignments') {
-        // Bulk fan-out of question_assignments — used during setup so an admin
-        // can hand "all ESRS E1 to Jane" in one click. Caps at 500 items/call
-        // so a typo doesn't fan out the entire questionnaire by mistake.
-        const gate = await requirePermission(req, res, 'admin.users')
+        // Caps at 500 items/call so a typo doesn't fan out the whole questionnaire.
+        const gate = await requirePermission(req, res, 'admin.assignments')
         if (!gate) return
-        const bulkSchema = z.object({
-          framework_id: z.string().min(1).max(120),
-          entity_id: uuid.optional(),
-          filter: z.object({
-            sections: z.array(z.string()).optional(),
-            gri_codes: z.array(z.string()).optional(),
-          }).optional(),
-          assignee_email: emailStr,
-          assignee_name: z.string().min(1).max(200),
-          due_date: z.string().optional(),
-          entry_modes: z.array(z.string()).optional(),
-          reviewer_email: emailStr.optional(),
-          approver_email: emailStr.optional(),
-        })
-        let body: z.infer<typeof bulkSchema>
-        try { body = bulkSchema.parse(req.body) } catch (e) {
-          if (e instanceof z.ZodError) return res.status(400).json({ error: 'Invalid input', issues: e.issues })
-          throw e
-        }
-
-        // Pull matching questionnaire items.
-        const sections = body.filter?.sections ?? []
-        const gri_codes = body.filter?.gri_codes ?? []
-        const items = await sql`
-          SELECT DISTINCT ON (gri_code, line_item)
-                 id, gri_code, line_item, unit, section
-          FROM questionnaire_item
-          WHERE framework_id = ${body.framework_id}
-            AND (cardinality(${sections}::text[]) = 0 OR section = ANY(${sections}::text[]))
-            AND (cardinality(${gri_codes}::text[]) = 0 OR gri_code = ANY(${gri_codes}::text[]))
-          ORDER BY gri_code, line_item, id
-        ` as Array<{ id: string; gri_code: string; line_item: string; unit: string | null; section: string | null }>
-
-        if (items.length > 500) {
-          return res.status(400).json({ error: `Bulk-assign capped at 500 items per call; resolved ${items.length}. Narrow the filter.` })
-        }
-        if (items.length === 0) {
-          return res.status(200).json({ ok: true, totalCreated: 0, totalSkipped: 0, notificationSent: false })
-        }
-
-        // Resolve active period for the framework — assignments need one.
-        const periodRows = await sql`
-          SELECT id FROM reporting_periods
-          WHERE org_id = ${orgId} AND framework_id = ${body.framework_id} AND status = 'active'
-          ORDER BY year DESC LIMIT 1
-        ` as Array<{ id: string }>
-        const resolvedPeriodId = periodRows[0]?.id ?? null
-
-        // Entity to assign against — required for question_assignments (FK).
-        // If caller didn't pick one, fall back to the org's root entity.
-        let entityId = body.entity_id ?? null
-        if (!entityId) {
-          const root = await sql`SELECT id FROM org_entities WHERE org_id = ${orgId} AND parent_id IS NULL ORDER BY created_at ASC LIMIT 1` as Array<{ id: string }>
-          entityId = root[0]?.id ?? null
-        }
-        if (!entityId) return res.status(400).json({ error: 'entity_id required (and no root entity found to default to)' })
-
-        // Existing assignments to skip — same questionnaire_item + entity + assignee.
-        const existing = await sql`
-          SELECT questionnaire_item_id
-          FROM question_assignments
-          WHERE org_id = ${orgId}
-            AND entity_id = ${entityId}
-            AND lower(assignee_email) = ${body.assignee_email.toLowerCase()}
-            AND questionnaire_item_id = ANY(${items.map(i => i.id)}::uuid[])
-        ` as Array<{ questionnaire_item_id: string }>
-        const skipSet = new Set(existing.map(r => r.questionnaire_item_id))
-
-        const toCreate = items.filter(i => !skipSet.has(i.id))
-        const assigneeEmail = body.assignee_email.toLowerCase().trim()
-        const assigneeName = body.assignee_name
-        const entryModesJson = JSON.stringify(body.entry_modes ?? ['Manual'])
-        const dueDate = body.due_date ?? null
-
-        // Batch insert (1 round-trip per row keeps it simple; cap is 500 so
-        // worst-case it's 500 small inserts — Neon HTTP can handle this easily
-        // and we get clear per-row errors).
-        let created = 0
-        for (const it of toCreate) {
-          try {
-            await sql`
-              INSERT INTO question_assignments
-                (org_id, framework_id, questionnaire_item_id, gri_code, line_item, unit,
-                 entity_id, assignee_email, assignee_name,
-                 entry_modes, due_date, assigned_by, response_type, period_id)
-              VALUES
-                (${orgId}, ${body.framework_id}, ${it.id}, ${it.gri_code}, ${it.line_item}, ${it.unit},
-                 ${entityId}, ${assigneeEmail}, ${assigneeName},
-                 ${entryModesJson}::jsonb, ${dueDate}, ${token.email}, 'numeric', ${resolvedPeriodId})
-            `
-            created += 1
-          } catch {
-            // FK or constraint failure on a single row — skip and continue.
-          }
-        }
-
-        // Optional reviewer/approver fan-out — uses workflow_role_assignment
-        // (per-item × role × user). Maps reviewer→TL, approver→SO to match the
-        // existing enum. Resolves the user_id via email before insert; skips
-        // silently when the user isn't on the org yet.
-        const resolveUserId = async (email: string): Promise<string | null> => {
-          const rows = await sql`SELECT id FROM users WHERE lower(email) = ${email.toLowerCase().trim()} LIMIT 1` as Array<{ id: string }>
-          return rows[0]?.id ?? null
-        }
-        const fanOutRole = async (email: string, role: 'TL' | 'SO') => {
-          const uid = await resolveUserId(email)
-          if (!uid) return
-          for (const it of toCreate) {
-            await sql`
-              INSERT INTO workflow_role_assignment (user_id, questionnaire_item_id, section, workflow_role, assigned_by)
-              VALUES (${uid}, ${it.id}, ${it.section}, ${role}, ${token.sub})
-              ON CONFLICT DO NOTHING
-            `.catch(() => { /* schema drift safe */ })
-          }
-        }
-        if (body.reviewer_email) await fanOutRole(body.reviewer_email, 'TL')
-        if (body.approver_email) await fanOutRole(body.approver_email, 'SO')
-
-        // One summary notification (DB row + email) rather than N per-row.
-        let notificationSent = false
-        if (created > 0) {
-          await notify({
-            orgId,
-            toEmail: assigneeEmail,
-            kind: 'assignment_bulk_created',
-            subject: `${created} ${body.framework_id.toUpperCase()} item${created === 1 ? '' : 's'} assigned to you`,
-            body: `You've been assigned ${created} disclosures${dueDate ? `, due ${dueDate}` : ''}. Open My Tasks to start entering data.`,
-            message: {
-              key: 'notify.assignment_bulk_created',
-              params: { count: created, framework: body.framework_id.toUpperCase(), due: dueDate || null },
-              bodyVariant: dueDate ? 'body_due' : 'body',
-            },
-            route: '/my-tasks',
-          })
-          notificationSent = true
-        }
-
-        return res.status(200).json({
-          ok: true,
-          totalCreated: created,
-          totalSkipped: items.length - created,
-          notificationSent,
-        })
+        return collection.bulkAddAssignments({ req, res, sql, token }, gate)
       }
       if (action === 'update-assignment') {
-        // update-assignment is multi-purpose: the original assignee enters data
-        // (and progresses status), reviewers/approvers transition status, admins
-        // may also tweak metadata. Gate by *role* against the prior row.
-        const loaded = await import('./_auth.js').then(m => m.loadPermissions(token))
-        if (!loaded) return res.status(401).json({ error: 'User not found' })
-        const { id, patch } = req.body
-        if (!id || !patch) return res.status(400).json({ error: 'id and patch required' })
-        if (!uuid.safeParse(id).success) return res.status(400).json({ error: 'id must be a UUID' })
-        // Capture previous status + period lock so we can enforce write gates.
-        const priorRows = await sql`
-          SELECT qa.status, qa.assignee_email, qa.assignee_name, qa.gri_code, qa.line_item, qa.entity_id,
-                 qa.period_id, rp.status AS period_status
-          FROM question_assignments qa
-          LEFT JOIN reporting_periods rp ON rp.id = qa.period_id
-          WHERE qa.id = ${id} AND qa.org_id = ${orgId}
-        ` as Array<{ status: string; assignee_email: string; assignee_name: string; gri_code: string; line_item: string; entity_id: string; period_id: string | null; period_status: string | null }>
-        if (priorRows.length === 0) return res.status(404).json({ error: 'Assignment not found' })
-        const prior = priorRows[0]
-
-        // Authorisation: caller is allowed if any of:
-        //   • the original assignee (entering / submitting their own data)
-        //   • workflow.approve / data.approve permission (reviewers/approvers)
-        //   • admin.users (admin re-assigns / edits metadata)
-        const callerEmail = (token.email || '').toLowerCase()
-        const isAssignee = callerEmail === (prior.assignee_email || '').toLowerCase()
-        const canWorkflow = loaded.permissions.has('workflow.approve') || loaded.permissions.has('data.approve')
-        const isAdmin = loaded.permissions.has('admin.users') || loaded.permissions.has('admin.org')
-        if (!isAssignee && !canWorkflow && !isAdmin) {
-          return res.status(403).json({ error: 'Forbidden' })
-        }
-
-        // ── Period-lock: once a period is locked or published, nothing in it can change. ──
-        if (prior.period_status === 'locked' || prior.period_status === 'published') {
-          return res.status(423).json({ error: `Reporting period is ${prior.period_status}. No further edits allowed.` })
-        }
-
-        // ── Status-lock: once submitted/reviewed/approved, data fields are frozen. ──
-        // Only status transitions (review actions) and review `comment` are accepted.
-        const DATA_FIELDS = ['value', 'unit', 'narrative_body', 'evidence_ids', 'used_mode', 'entry_modes', 'formula'] as const
-        const isFrozen = prior.status === 'submitted' || prior.status === 'reviewed' || prior.status === 'approved'
-        if (isFrozen) {
-          const attempted = DATA_FIELDS.filter(f => patch[f] !== undefined)
-          if (attempted.length > 0) {
-            return res.status(409).json({
-              error: `Assignment is '${prior.status}'. Fields ${attempted.join(', ')} are frozen. Reject it back to 'in_progress' to edit.`,
-            })
-          }
-        }
-
-        if (patch.status !== undefined)     await sql`UPDATE question_assignments SET status = ${patch.status}, last_updated = now() WHERE id = ${id} AND org_id = ${orgId}`
-        if (patch.value !== undefined)      await sql`UPDATE question_assignments SET value = ${patch.value}, last_updated = now() WHERE id = ${id} AND org_id = ${orgId}`
-        if (patch.unit !== undefined)       await sql`UPDATE question_assignments SET unit = ${patch.unit}, last_updated = now() WHERE id = ${id} AND org_id = ${orgId}`
-        if (patch.comment !== undefined)    await sql`UPDATE question_assignments SET comment = ${patch.comment}, last_updated = now() WHERE id = ${id} AND org_id = ${orgId}`
-        if (patch.used_mode !== undefined)  await sql`UPDATE question_assignments SET used_mode = ${patch.used_mode}, last_updated = now() WHERE id = ${id} AND org_id = ${orgId}`
-        if (patch.due_date !== undefined)   await sql`UPDATE question_assignments SET due_date = ${patch.due_date}, last_updated = now() WHERE id = ${id} AND org_id = ${orgId}`
-        if (patch.narrative_body !== undefined) await sql`UPDATE question_assignments SET narrative_body = ${patch.narrative_body}, last_updated = now() WHERE id = ${id} AND org_id = ${orgId}`
-        if (patch.evidence_ids !== undefined) {
-          await sql`UPDATE question_assignments SET evidence_ids = ${JSON.stringify(patch.evidence_ids)}::jsonb, last_updated = now() WHERE id = ${id} AND org_id = ${orgId}`
-        }
-        if (patch.entry_modes !== undefined) {
-          await sql`UPDATE question_assignments SET entry_modes = ${JSON.stringify(patch.entry_modes)}::jsonb, last_updated = now() WHERE id = ${id} AND org_id = ${orgId}`
-        }
-        // Formula text — raw `=...` string entered in the spreadsheet. Null
-        // (or omitted) means the cell is a plain numeric value. We accept any
-        // string; HyperFormula validation already ran client-side and stored
-        // the computed result in `value`, so the server is just a passthrough.
-        if (patch.formula !== undefined) {
-          const formulaText = patch.formula === null
-            ? null
-            : (typeof patch.formula === 'string' && patch.formula.trim().startsWith('=') ? patch.formula : null)
-          await sql`UPDATE question_assignments SET formula = ${formulaText}, last_updated = now() WHERE id = ${id} AND org_id = ${orgId}`
-        }
-
-        // ── Notification + chain-record on status transitions ──
-        if (patch.status !== undefined && patch.status !== prior.status) {
-          await emitStatusTransitionNotifications(sql, orgId, id, prior, patch.status, token.email, patch.comment)
-          const eventType = patch.status === 'approved' ? 'Approved'
-            : patch.status === 'rejected' ? 'Corrected'
-            : patch.status === 'submitted' ? 'Submitted'
-            : patch.status === 'reviewed' ? 'Submitted'
-            : 'Submitted'
-          await appendChainRecord(sql, orgId, {
-            record_type: `assignment_${patch.status}`,
-            reference_id: id,
-            event_type: eventType,
-            facility_name: prior.line_item,
-            metadata: {
-              gri_code: prior.gri_code,
-              prior_status: prior.status,
-              new_status: patch.status,
-              value: patch.value,
-              actor: token.email,
-              comment: patch.comment,
-            },
-          })
-        }
-
-        const rows = await sql`
-          SELECT id, framework_id, questionnaire_item_id AS question_id, gri_code, line_item,
-                 (SELECT to_jsonb(qi) ->> 'line_item_zh' FROM questionnaire_item qi
-                   WHERE qi.id = question_assignments.questionnaire_item_id) AS line_item_zh,
-                 unit, entity_id, assignee_email, assignee_name, assignee_user_id,
-                 entry_modes, used_mode, due_date, status, value, comment, evidence_ids,
-                 response_type, narrative_body, period_id, disclosure_position,
-                 formula,
-                 assigned_by, assigned_at, last_updated
-          FROM question_assignments WHERE id = ${id} AND org_id = ${orgId}
-        `
-        return res.status(200).json(rows[0] ?? null)
+        // Data entry, workflow transitions (state machine + four-eyes + routing
+        // + entity scope), deadlines/RACI, with an optimistic version check.
+        return collection.updateAssignment({ req, res, sql, token })
       }
       if (action === 'remove-assignment') {
-        // Assignment removal → admin.users.
-        const gate = await requirePermission(req, res, 'admin.users')
+        const gate = await requirePermission(req, res, 'admin.assignments')
         if (!gate) return
-        const { id } = req.body
-        if (!id || !uuid.safeParse(id).success) return res.status(400).json({ error: 'valid id required' })
-        await sql`DELETE FROM question_assignments WHERE id = ${id} AND org_id = ${orgId}`
-        return res.status(200).json({ ok: true })
+        return collection.removeAssignment({ req, res, sql, token }, gate)
+      }
+      if (action === 'chase-assignment') {
+        // 催办: at most one manual reminder per item per 24 h.
+        return collection.chaseAssignment({ req, res, sql, token })
       }
 
       // ─── Framework enablement (per-tenant) ───────────
@@ -1477,6 +895,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         if (!gate) return
         const { framework_id } = req.body
         if (!framework_id) return res.status(400).json({ error: 'framework_id required' })
+        // Frameworks are licensed per tenant at provisioning (NULL = every catalogue framework).
+        const lic = await sql`SELECT licensed_frameworks FROM organisations WHERE id = ${orgId}` as Array<{ licensed_frameworks: string[] | null }>
+        if (lic[0]?.licensed_frameworks && !lic[0].licensed_frameworks.includes(String(framework_id))) {
+          return res.status(403).json({ error: 'Framework not licensed for this organisation', code: 'framework_not_licensed' })
+        }
         await sql`
           INSERT INTO org_framework_enablement (org_id, framework_id, enabled, enabled_by)
           VALUES (${orgId}, ${framework_id}, true, ${token.sub})
@@ -1590,12 +1013,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         if (!gate) return
         const { framework_id, year, label, start_date, end_date, submission_deadline, notes } = req.body
         if (!year || !label) return res.status(400).json({ error: 'year and label required' })
+        // 数据截止日 — the internal data cut-off; new assignments default their due date to it.
+        const cutoff = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional().safeParse(req.body.data_cutoff)
+        if (!cutoff.success) return res.status(400).json({ error: 'data_cutoff must be YYYY-MM-DD', code: 'invalid_input' })
+        if (cutoff.data && submission_deadline && cutoff.data > String(submission_deadline)) {
+          return res.status(422).json({ error: 'The data cut-off must be on or before the submission deadline', code: 'cutoff_after_deadline' })
+        }
         const rows = await sql`
-          INSERT INTO reporting_periods (org_id, framework_id, year, label, status, start_date, end_date, submission_deadline, notes)
-          VALUES (${orgId}, ${framework_id || 'gri'}, ${year}, ${label}, 'setup', ${start_date || null}, ${end_date || null}, ${submission_deadline || null}, ${notes || null})
+          INSERT INTO reporting_periods (org_id, framework_id, year, label, status, start_date, end_date, submission_deadline, data_cutoff, notes)
+          VALUES (${orgId}, ${framework_id || 'gri'}, ${year}, ${label}, 'setup', ${start_date || null}, ${end_date || null}, ${submission_deadline || null}, ${cutoff.data ?? null}, ${notes || null})
           ON CONFLICT (org_id, framework_id, year) DO UPDATE SET
             label = EXCLUDED.label, start_date = EXCLUDED.start_date, end_date = EXCLUDED.end_date,
-            submission_deadline = EXCLUDED.submission_deadline, notes = EXCLUDED.notes
+            submission_deadline = EXCLUDED.submission_deadline, data_cutoff = EXCLUDED.data_cutoff, notes = EXCLUDED.notes
           RETURNING id
         ` as Array<{ id: string }>
         // Create-or-link this org's reporting_year for the period's year, so
@@ -1665,6 +1094,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           is_request_for_review?: boolean
         }
         if (!assignment_id || !body) return res.status(400).json({ error: 'assignment_id and body required' })
+        if (!(await ensureOwned(sql, res, orgId, [['question_assignments', [assignment_id]]]))) return
         // Resolve author identity
         const userRows = await sql`SELECT name, email FROM users WHERE id = ${token.sub}` as Array<{ name: string; email: string }>
         const u = userRows[0] ?? { name: token.email, email: token.email }
@@ -1673,7 +1103,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         // this as a sibling reply (one level deep maximum).
         let resolvedParent: string | null = null
         if (parent_comment_id) {
-          const parentRows = await sql`SELECT id, parent_comment_id FROM assignment_comments WHERE id = ${parent_comment_id}` as Array<{ id: string; parent_comment_id: string | null }>
+          const parentRows = await sql`SELECT id, parent_comment_id FROM assignment_comments WHERE id = ${parent_comment_id} AND assignment_id = ${assignment_id}` as Array<{ id: string; parent_comment_id: string | null }>
           if (parentRows[0]) {
             resolvedParent = parentRows[0].parent_comment_id ?? parentRows[0].id
           }
@@ -1764,10 +1194,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         // the candidate reviewers for the work queue.
         if (requestReview) {
           const reviewers = await sql`
-            SELECT DISTINCT om.user_id, om.email, om.name
-            FROM org_members om
-            WHERE om.org_id = ${orgId}
-              AND om.role IN ('group_sustainability_officer', 'auditor', 'subsidiary_lead')
+            SELECT DISTINCT u.id AS user_id, u.email, u.name
+            FROM users u
+            JOIN user_roles ur ON ur.user_id = u.id
+            JOIN role_permissions rp ON rp.role_id = ur.role_id
+            JOIN permissions p ON p.id = rp.permission_id
+            WHERE u.org_id = ${orgId} AND u.is_active = true
+              AND p.resource = 'workflow' AND p.action IN ('review', 'approve')
           ` as Array<{ user_id: string | null; email: string; name: string }>
           for (const r of reviewers) {
             if (alreadyNotified.has(r.email.toLowerCase())) continue
@@ -1871,143 +1304,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return res.status(200).json({ ok: true })
       }
 
-      // ─── Reports ───────────────────────────────────────────
-      if (action === 'publish-report') {
-        // Publishing → reports.publish.
-        const gate = await requirePermission(req, res, 'reports.publish')
-        if (!gate) return
-        const { period_id, framework_id, assurance_request_id, base_url, locale: requestedLocale } = req.body ?? {}
-        if (!period_id) return res.status(400).json({ error: 'period_id required' })
-
-        // Resolve framework — either explicit or the period's framework.
-        let fwId: string = framework_id || ''
-        if (!fwId) {
-          const pRows = await sql`SELECT framework_id FROM reporting_periods WHERE id = ${period_id} AND org_id = ${orgId}` as Array<{ framework_id: string }>
-          if (pRows.length === 0) return res.status(404).json({ error: 'Period not found' })
-          fwId = pRows[0].framework_id
-        }
-
-        // Readiness gate — at least one approved disclosure.
-        const readinessRows = await sql`
-          SELECT
-            COUNT(*)::int AS total,
-            COUNT(*) FILTER (WHERE status = 'approved')::int AS approved
-          FROM question_assignments
-          WHERE org_id = ${orgId} AND framework_id = ${fwId}
-        ` as Array<{ total: number; approved: number }>
-        if (readinessRows[0].approved === 0) {
-          return res.status(409).json({ error: 'No approved disclosures to publish. Approve at least one assignment before publishing.' })
-        }
-
-        const who = await sql`SELECT name FROM users WHERE id = ${token.sub}` as Array<{ name: string }>
-        const publishedByName = who[0]?.name ?? token.email
-
-        // Derive base_url — prefer client-provided (so the QR matches the env), else request origin.
-        const origin = base_url
-          || (req.headers['x-forwarded-proto'] && req.headers.host ? `${req.headers['x-forwarded-proto']}://${req.headers.host}` : `https://${req.headers.host ?? 'app.aeiforo.com'}`)
-
-        const verificationToken = generateVerificationToken()
-
-        // Heavy: only loaded when a publish actually fires.
-        const { assembleReportInput, renderReportPdf, anchorPdfToOts } = await loadReportGen()
-
-        // Report language: the publisher's UI language (body.locale), else the
-        // user / org preference. assembleReportInput resolves it against the org
-        // (Thai orgs keep their bilingual cover) and returns the final locale.
-        let reportLocale: string | null = typeof requestedLocale === 'string' ? requestedLocale : null
-        if (!reportLocale) {
-          try { reportLocale = await resolveRequestLocale(sql, req, token) } catch { reportLocale = null }
-        }
-
-        const input = await assembleReportInput(sql as any, {
-          orgId,
-          periodId: period_id,
-          frameworkId: fwId,
-          publishedBy: publishedByName,
-          publishedAt: new Date().toISOString(),
-          verificationToken,
-          baseUrl: String(origin).replace(/\/$/, ''),
-          assuranceRequestId: assurance_request_id ?? null,
-          locale: reportLocale,
-        })
-        const artifactLocale = input.locale ?? 'en'
-
-        const { bytes, sha256, byteLength } = await renderReportPdf(input)
-
-        // Anchor. If OTS is unreachable (dev offline, etc) we still store the artifact
-        // without a receipt — the hash itself is saved and can be anchored later.
-        const anchor = await anchorPdfToOts(sha256)
-
-        // Version — existing rows +1 per period+framework.
-        const vRows = await sql`
-          SELECT COALESCE(MAX(version), 0)::int AS v FROM report_artifacts
-          WHERE org_id = ${orgId} AND period_id = ${period_id} AND framework_id = ${fwId}
-        ` as Array<{ v: number }>
-        const version = vRows[0].v + 1
-
-        // Save artifact. is_draft stays true until an assurance statement is linked + signed.
-        const created = await sql`
-          INSERT INTO report_artifacts (
-            org_id, period_id, framework_id, version,
-            pdf_content, pdf_sha256, pdf_size, page_count,
-            is_draft, assurance_request_id,
-            anchor_receipt, anchor_tip_hash, anchor_calendar_url, anchored_at,
-            verification_token, published_by, metadata
-          ) VALUES (
-            ${orgId}, ${period_id}, ${fwId}, ${version},
-            ${bytes}, ${sha256}, ${byteLength}, ${null},
-            ${input.assurance == null}, ${assurance_request_id ?? null},
-            ${anchor?.receipt ?? null}, ${anchor?.anchoredAt ? sha256 : null}, ${anchor?.calendarUrl ?? null}, ${anchor?.anchoredAt ?? null},
-            ${verificationToken}, ${token.sub}, ${JSON.stringify({ metrics: input.metrics.length, narratives: input.narratives.length, locale: artifactLocale })}::jsonb
-          )
-          RETURNING id
-        ` as Array<{ id: string }>
-
-        // report_artifacts.locale (api/_reportSchema.ts). Best-effort so a deploy
-        // that precedes the migration still publishes; metadata.locale above is
-        // the fallback every reader checks.
-        try {
-          await sql`UPDATE report_artifacts SET locale = ${artifactLocale} WHERE id = ${created[0].id}`
-        } catch { /* column not migrated yet */ }
-
-        // Append to hash chain
-        await appendChainRecord(sql, orgId, {
-          record_type: 'report_published',
-          reference_id: created[0].id,
-          event_type: 'Report Generated',
-          facility_name: input.period.label,
-          metadata: {
-            pdf_sha256: sha256,
-            pdf_size: byteLength,
-            framework: fwId,
-            version,
-            anchor_tip: anchor ? sha256 : null,
-            verification_token: verificationToken,
-            locale: artifactLocale,
-          },
-        })
-
-        return res.status(201).json({
-          ok: true,
-          id: created[0].id,
-          version,
-          pdf_sha256: sha256,
-          pdf_size: byteLength,
-          verification_token: verificationToken,
-          verify_url: `${origin.replace(/\/$/, '')}/verify/${verificationToken}`,
-          anchored: !!anchor,
-          anchor_calendar: anchor?.calendarUrl ?? null,
-          is_draft: input.assurance == null,
-          locale: artifactLocale,
-        })
-      }
-
+      // Publishing is the report lifecycle's (api/reports/index.ts): only a
+      // locked, signed version can be published.
       if (action === 'request-assurance') {
         // Assurance request → reports.publish (same audience that publishes).
         const gate = await requirePermission(req, res, 'reports.publish')
         if (!gate) return
         const { period_id, auditor_name, auditor_email, auditor_firm, opinion_type, isae_reference, notes } = req.body ?? {}
         if (!period_id || !auditor_email) return res.status(400).json({ error: 'period_id and auditor_email required' })
+        if (!(await ensureOwned(sql, res, orgId, [['reporting_periods', [period_id]]]))) return
         const uploadToken = generateVerificationToken()
         const rows = await sql`
           INSERT INTO assurance_requests (
@@ -2141,64 +1446,5 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unknown error'
     return res.status(500).json({ error: message })
-  }
-}
-
-/**
- * Emit notifications on assignment status transitions. Keeps handlers clean.
- *   not_started/in_progress → submitted  → notify subsidiary_lead + plant_manager members in the entity's subtree
- *   submitted → reviewed                 → notify group_sustainability_officer members
- *   submitted/reviewed → approved        → notify the original assignee ("approved")
- *   any → rejected                       → notify the assignee with the rejection reason
- */
-async function emitStatusTransitionNotifications(
-  sql: ReturnType<typeof getDb>,
-  orgId: string,
-  assignmentId: string,
-  prior: { assignee_email: string; assignee_name: string; gri_code: string; line_item: string; entity_id: string },
-  newStatus: string,
-  actorEmail: string,
-  comment?: string,
-): Promise<void> {
-  const subjectBase = `${prior.gri_code} · ${prior.line_item.slice(0, 60)}`
-
-  async function notifyOne(email: string, kind: string, subject: string, body: string, route: string) {
-    if (!email) return
-    if (email.toLowerCase() === actorEmail.toLowerCase()) return // skip self
-    await notify({
-      orgId, toEmail: email, kind, subject, body, route, relatedAssignmentId: assignmentId,
-      // notify.status.{review_requested|approval_requested|approved|rejected} in api/_i18n.ts
-      message: {
-        key: `notify.status.${kind}`,
-        params: { ref: subjectBase, assignee: prior.assignee_name, comment: comment || '$t:notify.status.rejected.body_default' },
-      },
-    })
-  }
-
-  if (newStatus === 'submitted') {
-    // Find reviewers (subsidiary_lead) in the path up the org tree
-    const reviewers = await sql`
-      WITH RECURSIVE path AS (
-        SELECT id, parent_id FROM org_entities WHERE id = ${prior.entity_id}
-        UNION ALL
-        SELECT e.id, e.parent_id FROM org_entities e JOIN path p ON e.id = p.parent_id
-      )
-      SELECT DISTINCT m.email FROM org_members m WHERE m.entity_id IN (SELECT id FROM path)
-        AND m.role IN ('subsidiary_lead','plant_manager') AND m.org_id = ${orgId}
-    ` as Array<{ email: string }>
-    for (const r of reviewers) {
-      await notifyOne(r.email, 'review_requested', `Review requested · ${subjectBase}`, `${prior.assignee_name} submitted a value for review.`, '/workflow/review')
-    }
-  } else if (newStatus === 'reviewed') {
-    const approvers = await sql`
-      SELECT email FROM org_members WHERE org_id = ${orgId} AND role IN ('group_sustainability_officer','platform_admin')
-    ` as Array<{ email: string }>
-    for (const r of approvers) {
-      await notifyOne(r.email, 'approval_requested', `Approval needed · ${subjectBase}`, `A subsidiary lead passed this figure on for group approval.`, '/workflow/approval')
-    }
-  } else if (newStatus === 'approved') {
-    await notifyOne(prior.assignee_email, 'approved', `Approved · ${subjectBase}`, `Your submission was approved by the sustainability officer.`, '/my-tasks')
-  } else if (newStatus === 'rejected') {
-    await notifyOne(prior.assignee_email, 'rejected', `Sent back · ${subjectBase}`, comment || 'Please review and resubmit.', '/my-tasks')
   }
 }

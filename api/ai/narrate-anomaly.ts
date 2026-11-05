@@ -258,7 +258,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       WHERE id = ${anomalyId} AND org_id = ${t.org}
     `
   } catch {
-    // ai_narrative_locale not migrated yet (api/_cnSchema.ts) — store without it.
+    // ai_narrative_locale not migrated yet (db/migrations/0000_baseline.sql) — store without it.
     await sql`
       UPDATE anomalies
       SET ai_narrative = ${result.text},

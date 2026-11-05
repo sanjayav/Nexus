@@ -10,7 +10,7 @@ import type { Sql } from './_db.js'
 //
 // Owner of a data_value row, in order of preference:
 //   1. dv.org_id                — stamped on every new write (nullable column
-//                                 added by ensureTenancySchema; legacy rows are
+//                                 added by db/migrations; legacy rows are
 //                                 NULL until scripts/backfill-data-value-org.ts
 //                                 is applied).
 //   2. eu.org_id                — org of the user who entered the value.
@@ -27,7 +27,7 @@ import type { Sql } from './_db.js'
 //     COALESCE((to_jsonb(dv) ->> 'org_id')::uuid, eu.org_id, ry.organisation_id) = ${orgId}
 //
 // `to_jsonb(dv) ->> 'org_id'` (rather than `dv.org_id`) keeps the query valid
-// on a database where /api/setup has not yet added the column — it yields
+// on a database where the migration has not yet added the column — it yields
 // NULL and the fallback chain applies. Same pattern as line_item_zh.
 //
 // The Neon tagged-template client can't splice SQL fragments, so the
@@ -83,7 +83,7 @@ let warnedMissingColumn = false
  * Record the owning org on a data_value row the caller has just written.
  *
  * Only fills a NULL org_id — it never re-assigns a row. Best-effort: if the
- * column hasn't been added yet (/api/setup not run since this deploy) the
+ * column hasn't been added yet (migrations not applied yet) the
  * ownership predicate's fallback chain still applies, so the write is not
  * failed over it.
  */
@@ -100,7 +100,7 @@ export async function stampDataValueOrg(
     if (code === UNDEFINED_COLUMN) {
       if (!warnedMissingColumn) {
         warnedMissingColumn = true
-        console.warn('[tenancy] data_value.org_id missing — run /api/setup (ensureTenancySchema)')
+        console.warn('[tenancy] data_value.org_id missing — run npm run db:migrate')
       }
       return
     }

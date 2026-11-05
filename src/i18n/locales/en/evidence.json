@@ -1,8 +1,4 @@
 {
-  "breadcrumbs": {
-    "data": "Data",
-    "evidence": "Evidence"
-  },
   "title": "Evidence",
   "description": {
     "loading": "Listing every file attached to disclosures across this org.",

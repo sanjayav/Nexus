@@ -32,7 +32,7 @@ describe('anomaly text', () => {
     const out = detectAnomaliesForAssignment(base, history, undefined, 'zh')
     const by = Object.fromEntries(out.map(a => [a.anomaly_type, a]))
     expect(by.missing_evidence.headline).toBe('GRI 305-1 未附佐证材料')
-    expect(by.yoy_spike.headline).toBe('较 2025 财年 +66.7%')
+    expect(by.yoy_spike.headline).toBe('较 2025 年度 +66.7%')
     expect(by.yoy_spike.detail).toMatch(/^本期 2,?000/)
     expect(by.yoy_spike.code).toBe('anomaly.yoy_spike')
     expect(by.yoy_spike.params).toMatchObject({ delta: '+66.7%', year: 2025 })

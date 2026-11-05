@@ -3,11 +3,11 @@ import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Check, Lock, ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useAuth } from '../auth/AuthContext'
+import { useAuth } from '../features/auth/AuthContext'
 import { computePipeline, nextAction, type StageKey, type StageStatus } from '../lib/journey'
 import { useOrgData } from '../lib/useOrgData'
 import { FrameworkContext } from '../lib/frameworks'
-import { spring } from '../motion/tokens'
+import { spring } from '../ui/motion'
 
 /**
  * Horizontal pipeline strip — Onboard → Assign → Collect → Review → Approve → Publish.

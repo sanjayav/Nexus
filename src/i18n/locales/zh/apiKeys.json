@@ -1,7 +1,4 @@
 {
-  "breadcrumbAdmin": "管理",
-  "breadcrumb": "API 密钥",
-  "eyebrow": "管理 · 集成",
   "title": "API 密钥",
   "subtitle": "为 CI 流水线、BI 工具和 ERP 推送连接器签发程序化访问令牌。作用域沿用与用户角色相同的权限模型。",
   "generateKey": "生成密钥",

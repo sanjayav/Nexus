@@ -3,7 +3,7 @@
  * WeCom (企业微信) custom-robot webhooks.
  *
  * Two configuration sources (see loadOrgImConfig):
- *   1. Per-org rows in `org_notify_channels` (api/_cnSchema.ts), managed by
+ *   1. Per-org rows in `org_notify_channels` (db/migrations/0000_baseline.sql), managed by
  *      admins through /api/org-webhooks. URL + secret are stored encrypted
  *      (api/_crypto.ts). When an org has ANY row, the rows are authoritative
  *      for that org (a disabled row is not overridden by env).

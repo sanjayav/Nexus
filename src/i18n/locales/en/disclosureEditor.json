@@ -4,7 +4,7 @@
     "saveFailed": "Save failed",
     "notFound": "Framework not found",
     "noMatch": "No framework matches “{{id}}”.",
-    "backToTemplates": "Back to templates",
+    "backToLibrary": "Back to disclosure library",
     "unableToLoad": "Unable to load disclosures",
     "retry": "Retry",
     "emptyTitle": "No disclosures yet",
@@ -13,20 +13,16 @@
     "cleared": "{{code}} cleared",
     "approved": "{{code}} approved",
     "rejected": "{{code}} sent back for changes",
-    "actionFailed": "That action didn't go through"
+    "actionFailed": "That action didn't go through",
+    "notAssigned": "{{code}} is not assigned to you, so it cannot be edited here.",
+    "reviewed": "{{code}} reviewed and sent for approval"
   },
   "progress": {
     "status": {
       "draft": "Draft",
       "inReview": "In review",
-      "published": "Published"
+      "complete": "All submitted"
     },
-    "noPermission": "You don’t have permission to publish reports",
-    "remaining_one": "{{count}} cell still needs values",
-    "remaining_other": "{{count}} cells still need values",
-    "publishing": "Publishing…",
-    "publishReport": "Publish report",
-    "publish": "Publish",
     "of": "of",
     "cellsComplete": "cells complete",
     "toEdit": "Switch to edit mode",
@@ -38,11 +34,13 @@
     "user": "User",
     "moreInRoom_one": "{{count}} more in this room",
     "moreInRoom_other": "{{count}} more in this room",
-    "noYear": "Open a reporting year to publish",
     "railAria": "{{done}} of {{total}} cells complete",
     "legendApproved": "Approved {{count}}",
     "legendReview": "In review {{count}}",
-    "legendDraft": "Drafted {{count}}"
+    "legendDraft": "Drafted {{count}}",
+    "toReports": "Reports from approved data",
+    "toReportsShort": "Reports",
+    "toReportsHint": "Reports cite approved figures only. Build and publish them under Reports."
   },
   "tree": {
     "search": "Search disclosures…",
@@ -115,7 +113,20 @@
     "tabEntry": "Entry",
     "assignedToName": "Assigned to {{name}}",
     "factDetails": "Fact details",
-    "auditFailed": "The audit trail couldn't be loaded."
+    "auditFailed": "The audit trail couldn't be loaded.",
+    "passReview": "Pass review",
+    "returnNoteLabel": "What needs to change? (required)",
+    "returnNotePlaceholder": "For example: attach the meter readings for Q3.",
+    "returnNoteRequired": "Add a note so the contributor knows what to fix.",
+    "sendBack": "Return to contributor",
+    "approvalHash": "Approval hash",
+    "event": {
+      "edit": "Edited",
+      "routing": "Reviewer or deadline changed",
+      "comment": "Comment",
+      "evidence": "Evidence changed",
+      "reminder": "Reminder sent to {{to}}"
+    }
   },
   "fact": {
     "addFailed": "Failed to add footnote",
@@ -198,16 +209,5 @@
     "allFilled": "Every cell in this subsection has a value.",
     "hint": "Pick a cell to enter its value, attach evidence and see its history.",
     "wholeFramework": "All disclosures"
-  },
-  "publish": {
-    "title": "Publish {{framework}} FY{{year}}?",
-    "body": "Publishing generates the report and anchors its hash. It can't be undone — a correction needs a new version.",
-    "ready": "{{done}} of {{total}} cells submitted or approved",
-    "approved_one": "{{count}} approved value",
-    "approved_other": "{{count}} approved values",
-    "inReview_one": "{{count}} value still in review",
-    "inReview_other": "{{count}} values still in review",
-    "done": "Report published",
-    "failed": "Publishing failed"
   }
 }

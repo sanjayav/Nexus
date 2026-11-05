@@ -5,10 +5,10 @@ import {
   Check, RotateCcw, Filter, Reply as ReplyIcon,
 } from 'lucide-react'
 import { orgStore, type AssignmentComment, type OrgMember } from '../lib/orgStore'
-import { useAuth } from '../auth/AuthContext'
+import { useAuth } from '../features/auth/AuthContext'
 import { useTranslation } from 'react-i18next'
-import { notify } from './ui/toast'
-import { Skeleton } from './Skeleton'
+import { notify } from '../ui/toast'
+import { Skeleton } from '../ui/Skeleton'
 
 /**
  * Threaded comments on an assignment — Workiva-grade.

@@ -4,15 +4,15 @@
  * Covers the four questionnaire_item seeders (CN-SSE, CN-CSDS, HKEX ESG,
  * CASS-ESG) without touching a database: item-level invariants on the exported
  * catalogues, a fake `sql` tag to check the statements the seeders issue, and
- * source-level checks that they are registered in api/setup.ts and never
+ * source-level checks that they are registered in the reference seed and never
  * auto-enable themselves for an org.
  */
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { CN_SSE_ITEMS, seedCNSSE } from '../../../api/_cnSseSeed'
-import { CN_CSDS_ITEMS, seedCNCSDS } from '../../../api/_cnCsdsSeed'
-import { HKEX_ESG_ITEMS, seedHKEXESG } from '../../../api/_hkexEsgSeed'
-import { CASS_ESG_ITEMS, seedCASSESG } from '../../../api/_cassEsgSeed'
+import { CN_SSE_ITEMS, seedCNSSE } from '../../../db/seeds/reference/frameworks/cn-sse'
+import { CN_CSDS_ITEMS, seedCNCSDS } from '../../../db/seeds/reference/frameworks/cn-csds'
+import { HKEX_ESG_ITEMS, seedHKEXESG } from '../../../db/seeds/reference/frameworks/hkex-esg'
+import { CASS_ESG_ITEMS, seedCASSESG } from '../../../db/seeds/reference/frameworks/cass-esg'
 import type { Sql } from '../../../api/_db'
 import { getFramework } from '../../lib/frameworks'
 
@@ -41,10 +41,10 @@ interface PackEntry {
 }
 
 const PACK: PackEntry[] = [
-  { id: 'cn-sse', file: 'api/_cnSseSeed.ts', prefix: 'CNSSE-', items: CN_SSE_ITEMS, seed: seedCNSSE, seedFn: 'seedCNSSE', min: 60, max: 90 },
-  { id: 'cn-csds', file: 'api/_cnCsdsSeed.ts', prefix: 'CSDS-', items: CN_CSDS_ITEMS, seed: seedCNCSDS, seedFn: 'seedCNCSDS', min: 25, max: 40 },
-  { id: 'hkex-esg', file: 'api/_hkexEsgSeed.ts', prefix: 'HKEX-', items: HKEX_ESG_ITEMS, seed: seedHKEXESG, seedFn: 'seedHKEXESG', min: 50, max: 80 },
-  { id: 'cass-esg', file: 'api/_cassEsgSeed.ts', prefix: 'CASS-', items: CASS_ESG_ITEMS, seed: seedCASSESG, seedFn: 'seedCASSESG', min: 25, max: 40 },
+  { id: 'cn-sse', file: 'db/seeds/reference/frameworks/cn-sse.ts', prefix: 'CNSSE-', items: CN_SSE_ITEMS, seed: seedCNSSE, seedFn: 'seedCNSSE', min: 60, max: 90 },
+  { id: 'cn-csds', file: 'db/seeds/reference/frameworks/cn-csds.ts', prefix: 'CSDS-', items: CN_CSDS_ITEMS, seed: seedCNCSDS, seedFn: 'seedCNCSDS', min: 25, max: 40 },
+  { id: 'hkex-esg', file: 'db/seeds/reference/frameworks/hkex-esg.ts', prefix: 'HKEX-', items: HKEX_ESG_ITEMS, seed: seedHKEXESG, seedFn: 'seedHKEXESG', min: 50, max: 80 },
+  { id: 'cass-esg', file: 'db/seeds/reference/frameworks/cass-esg.ts', prefix: 'CASS-', items: CASS_ESG_ITEMS, seed: seedCASSESG, seedFn: 'seedCASSESG', min: 25, max: 40 },
 ]
 
 const ROOT = resolve(__dirname, '../../..')
@@ -130,13 +130,14 @@ describe.each(PACK)('$id seed catalogue', ({ id, file, prefix, items, seed, min,
     expect(readSource(file)).not.toMatch(/org_framework_enablement/i)
   })
 
-  it('adds line_item_zh and upserts every item in one transaction', async () => {
+  it('issues no DDL (schema lives in db/migrations) and upserts every item in one transaction', async () => {
     const { sql, statements, txnStatements } = fakeSql()
     await seed(sql)
 
-    const ddl = statements.map(s => s.text).join('\n')
-    expect(ddl).toMatch(/ADD COLUMN IF NOT EXISTS line_item_zh TEXT/)
-    expect(ddl).not.toMatch(/org_framework_enablement/i)
+    const outside = statements.map(s => s.text).join('\n')
+    expect(outside).not.toMatch(/\b(ALTER|CREATE|DROP) (TABLE|INDEX)\b/i)
+    expect(outside).not.toMatch(/org_framework_enablement/i)
+    expect(readSource('db/migrations/0000_baseline.sql')).toMatch(/ADD COLUMN IF NOT EXISTS line_item_zh TEXT/)
 
     expect(txnStatements).toHaveLength(items.length)
     for (const [i, q] of txnStatements.entries()) {
@@ -151,11 +152,11 @@ describe.each(PACK)('$id seed catalogue', ({ id, file, prefix, items, seed, min,
     }
   })
 
-  it('is registered in api/setup.ts', () => {
-    const setup = readSource('api/setup.ts')
+  it('is registered in the reference seed (db/seeds/reference/index.ts)', () => {
+    const ref = readSource('db/seeds/reference/index.ts')
     const { seedFn } = PACK.find(p => p.id === id)!
-    expect(setup).toContain(`import { ${seedFn} } from './${file.replace('api/', '').replace('.ts', '.js')}'`)
-    expect(setup).toContain(`await ${seedFn}(sql)`)
+    expect(ref).toContain(`import { ${seedFn} } from './${file.replace('db/seeds/reference/', '').replace('.ts', '.js')}'`)
+    expect(ref).toMatch(new RegExp(`\\b${seedFn}\\b`))
   })
 })
 

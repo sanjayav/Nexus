@@ -149,8 +149,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const sql = getDb()
 
-  // Pull the evidence row scoped to this org. Evidence has no direct org_id
-  // column, so we join through data_value → reporting_year → organisation_id.
+  // Pull the evidence row scoped to this org: assignment evidence carries
+  // org_id; legacy files hang off a data_value (owner predicate, api/_tenancy.ts).
   let rows: Array<{
     id: string
     filename: string
@@ -161,11 +161,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     rows = (await sql`
       SELECT e.id, e.filename, e.file_type, e.file_bytes
       FROM evidence e
-      JOIN data_value dv ON dv.id = e.data_value_id
-      JOIN reporting_year ry ON ry.id = dv.reporting_year_id
+      LEFT JOIN data_value dv ON dv.id = e.data_value_id
+      LEFT JOIN reporting_year ry ON ry.id = dv.reporting_year_id
       LEFT JOIN users eu ON eu.id = dv.entered_by
       WHERE e.id = ${body.evidenceId}
-        AND COALESCE((to_jsonb(dv) ->> 'org_id')::uuid, eu.org_id, ry.organisation_id) = ${token.org}
+        AND (e.org_id = ${token.org}
+             OR (e.org_id IS NULL AND COALESCE((to_jsonb(dv) ->> 'org_id')::uuid, eu.org_id, ry.organisation_id) = ${token.org}))
       LIMIT 1
     `) as typeof rows
   } catch (err) {

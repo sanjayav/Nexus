@@ -5,7 +5,7 @@ import i18n from '../i18n'
 /**
  * fmt — locale-aware number, unit and date formatting (Intl only).
  *
- * Locale follows the UI language (i18n): zh → zh-CN, th → th-TH, else en-GB.
+ * Locale follows the UI language (i18n): zh → zh-CN, else en-GB.
  * Rules of use:
  *   · Review / approval / entry show EXACT values: `fmt.exact(1937.3, 'tCO2e')`
  *     → "1,937.3 tCO₂e". Never compact a figure someone is signing off.
@@ -25,7 +25,6 @@ export const EMPTY = '—'
 export function localeFor(lng?: string): string {
   const l = (lng ?? i18n.language ?? 'en').toLowerCase()
   if (l.startsWith('zh')) return 'zh-CN'
-  if (l.startsWith('th')) return 'th-TH'
   return 'en-GB'
 }
 

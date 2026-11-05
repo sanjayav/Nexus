@@ -6,7 +6,7 @@ import { SUPPORTED_LOCALES } from './_i18n.js'
 import { loadUserLocale, resolveRequestLocale } from './_orgSettings.js'
 
 /**
- * The signed-in user's language preference (users.locale, api/_cnSchema.ts).
+ * The signed-in user's language preference (users.locale, db/migrations/0000_baseline.sql).
  *
  *   GET /api/user-locale
  *     → { locale: 'en'|'zh'|'th'|null, resolved, supported }

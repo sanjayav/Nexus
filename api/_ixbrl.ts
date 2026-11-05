@@ -12,7 +12,7 @@
  *
  * We deliberately stop short of running the official EFRAG ESRS XSD against
  * the document — that's an 80MB linkbase ride best delegated to CoreFiling /
- * ParsePort / IRIS Carbon as a paid SDK integration. See docs/IXBRL.md.
+ * ParsePort / IRIS Carbon as a paid SDK integration. See README §8.5.
  */
 
 import { getDb } from './_db.js'
@@ -320,6 +320,11 @@ export interface GenerateOptions {
   approvedOnly?: boolean
   /** Document language ('en' | 'zh' | 'zh-CN'). Sets xml:lang and the labels. */
   locale?: string | null
+  /**
+   * Facts to tag instead of reading live values — a published report passes
+   * the figures frozen in its version, so the iXBRL matches the signed PDF.
+   */
+  rows?: DataValueRow[]
 }
 
 export interface GenerateResult {
@@ -480,7 +485,7 @@ export async function generateIxbrlDeep(opts: GenerateOptions): Promise<Generate
     warnings.push('Organisation has no LEI — using placeholder scheme. Set organisations.lei for production filing.')
   }
 
-  const rows = await loadDataValues(orgId, reportingYear, frameworkIds, approvedOnly)
+  const rows = opts.rows ?? await loadDataValues(orgId, reportingYear, frameworkIds, approvedOnly)
 
   const facts: IXBRLFact[] = []
   const descriptors: ContextDescriptor[] = []
@@ -751,7 +756,7 @@ export interface ValidationResult {
  * concept-name presence, numeric parsability, ISO date format).
  *
  * A "real" validation pass would shell out to CoreFiling / ParsePort and
- * apply the full EFRAG linkbase rules — see docs/IXBRL.md.
+ * apply the full EFRAG linkbase rules — see README §8.5.
  */
 export function validateIxbrl(xhtml: string): ValidationResult {
   const errors: ValidationError[] = []

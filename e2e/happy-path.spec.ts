@@ -8,7 +8,7 @@ test.describe('happy path', () => {
     await page.getByLabel(/email/i).fill('admin@aeiforo.com')
     await page.getByLabel(/password/i).fill(process.env.E2E_DEMO_PASSWORD!)
     await page.getByRole('button', { name: /sign in/i }).click()
-    await expect(page).toHaveURL(/\/(dashboard|home|$)/, { timeout: 15_000 })
+    await expect(page).toHaveURL(/\/$/, { timeout: 15_000 })
     await expect(page.locator('main')).toBeVisible()
 
     await page.goto('/my-tasks')

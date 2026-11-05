@@ -273,7 +273,7 @@ export const FRAMEWORKS: Framework[] = [
     questionCount: 24,
     nameZh: 'SEC 气候披露规则',
     bodyZh: '美国证券交易委员会',
-    descriptionZh: '2024 年 SEC 最终规则：重大气候风险、治理、目标、范围一和范围二排放（如重大）及极端天气对财务报表的影响。',
+    descriptionZh: '2024 年 SEC 最终规则：重大气候风险、治理、目标、范围1 和范围2 排放（如重大）及极端天气对财务报表的影响。',
   },
   {
     id: 'ca-sb253',
@@ -288,7 +288,7 @@ export const FRAMEWORKS: Framework[] = [
     questionCount: 13,
     nameZh: '加州 SB 253（气候企业数据问责法案）',
     bodyZh: '加州空气资源委员会',
-    descriptionZh: '适用于在加州开展业务、年收入超过 10 亿美元的实体：自 2026 财年起披露范围一和范围二，自 2027 财年起披露范围三，并分阶段引入第三方鉴证。',
+    descriptionZh: '适用于在加州开展业务、年收入超过 10 亿美元的实体：自 2026 会计年度起披露范围1 和范围2 排放，自 2027 会计年度起披露范围3 排放，并分阶段引入第三方鉴证。',
   },
   {
     id: 'ca-sb261',
@@ -367,7 +367,7 @@ export const FRAMEWORKS: Framework[] = [
     questionCount: 74,
     nameZh: '香港联交所《环境、社会及管治守则》（附录 C2）',
     bodyZh: '香港交易及结算所',
-    descriptionZh: '强制披露规定（董事会声明、汇报原则、汇报范围），与 IFRS S2 一致的气候相关披露（含范围1、2、3排放），环境范畴 A1–A3 及社会范畴 B1–B8 关键绩效指标。',
+    descriptionZh: '强制披露规定（董事会声明、汇报原则、汇报范围），与 IFRS S2 一致的气候相关披露（含范围1、2、3 排放），环境范畴 A1–A3 及社会范畴 B1–B8 关键绩效指标。',
   },
   {
     id: 'cass-esg',

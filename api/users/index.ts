@@ -1,17 +1,17 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import * as bcrypt from 'bcryptjs'
-import * as crypto from 'crypto'
 import { z } from 'zod'
 import { getDb } from '../_db.js'
 import { verifyToken, cors, requirePermission } from '../_auth.js'
 import { audit, auditIp } from '../_audit.js'
+import { checkRoleGrant, checkTargetRank } from '../_grants.js'
+import { primaryRole } from '../../shared/access/index.js'
 
 const createUserSchema = z.object({
   email: z.string().email().max(320),
   name: z.string().min(1).max(200).optional(),
   password: z.string().min(6).max(200).optional(),
   roleId: z.string().uuid().optional(),
-  mode: z.enum(['invite', 'create']).optional(),
 })
 const updateUserSchema = z.object({
   name: z.string().min(1).max(200).optional(),
@@ -20,10 +20,11 @@ const updateUserSchema = z.object({
 })
 
 /**
- * Unified users handler — list, create, invite, update, deactivate.
+ * Unified users handler — list, create, update, deactivate.
  * Routes:
  *   GET  /api/users             → list
- *   POST /api/users             → create or invite (body.mode='invite')
+ *   POST /api/users             → create with a password (SCIM / service accounts;
+ *                                 people are invited through /api/invitations)
  *   PUT  /api/users?id=<uuid>   → update (name, isActive, roleIds)
  *   DELETE /api/users?id=<uuid> → deactivate
  */
@@ -44,18 +45,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // POST /api/users?action=preferences {body}   → upsert caller's prefs
     if (action === 'preferences') {
       if (req.method === 'GET') {
-        // Self-bootstrapping: schema created on first read so demo envs work
-        // without re-running /api/setup.
-        await sql`
-          CREATE TABLE IF NOT EXISTS user_preferences (
-            user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-            email_on_assignment BOOLEAN DEFAULT true,
-            email_on_review_request BOOLEAN DEFAULT true,
-            email_on_anomaly BOOLEAN DEFAULT true,
-            digest_frequency TEXT DEFAULT 'daily' CHECK (digest_frequency IN ('none','daily','weekly')),
-            updated_at TIMESTAMPTZ DEFAULT now()
-          )
-        `
+        // Table: db/migrations/0001_handler_ddl.sql (no DDL in request handlers).
         const rows = await sql`
           SELECT email_on_assignment, email_on_review_request, email_on_anomaly,
                  digest_frequency, updated_at
@@ -77,16 +67,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
       if (req.method === 'POST' || req.method === 'PUT') {
         // Self-edit only — gating done by token.sub matching the row's user_id.
-        await sql`
-          CREATE TABLE IF NOT EXISTS user_preferences (
-            user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-            email_on_assignment BOOLEAN DEFAULT true,
-            email_on_review_request BOOLEAN DEFAULT true,
-            email_on_anomaly BOOLEAN DEFAULT true,
-            digest_frequency TEXT DEFAULT 'daily' CHECK (digest_frequency IN ('none','daily','weekly')),
-            updated_at TIMESTAMPTZ DEFAULT now()
-          )
-        `
+        // Table: db/migrations/0001_handler_ddl.sql.
         const prefSchema = z.object({
           email_on_assignment: z.boolean().optional(),
           email_on_review_request: z.boolean().optional(),
@@ -133,7 +114,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
                array_agg(DISTINCT jsonb_build_object('id', r.id, 'name', r.name, 'slug', r.slug)) AS roles
         FROM users u
         LEFT JOIN user_roles ur ON ur.user_id = u.id
-        LEFT JOIN roles r ON r.id = ur.role_id
+        LEFT JOIN roles r ON r.id = ur.role_id AND r.org_id = u.org_id
         WHERE u.org_id = ${token.org}
         GROUP BY u.id
         ORDER BY u.created_at DESC
@@ -144,43 +125,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       })))
     }
 
-    // POST — create or invite
+    // POST — direct creation (invitations live in /api/invitations)
     if (req.method === 'POST') {
-      // Creating users / sending invites → admin.users.
+      // Creating users → admin.users.
       const gate = await requirePermission(req, res, 'admin.users')
       if (!gate) return
       try { createUserSchema.parse(req.body) } catch (e) {
         if (e instanceof z.ZodError) return res.status(400).json({ error: 'Invalid input', issues: e.issues })
         throw e
       }
-      const { email, name, password, roleId, mode } = req.body ?? {}
+      const { email, name, password, roleId } = req.body ?? {}
       if (!email) return res.status(400).json({ error: 'Email required' })
-
-      if (mode === 'invite') {
-        const invToken = crypto.randomBytes(32).toString('hex')
-        const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
-        await sql`
-          INSERT INTO invitations (org_id, email, role_id, invited_by, token, expires_at)
-          VALUES (${token.org}, ${email.toLowerCase().trim()}, ${roleId || null}, ${token.sub}, ${invToken}, ${expiresAt.toISOString()})
-        `
-        const appBaseUrl = process.env.APP_BASE_URL ?? 'http://localhost:5173'
-        const inviteUrl = `${appBaseUrl}/register?token=${invToken}`
-        // When email isn't configured, surface a clear warning + the invite
-        // URL so the admin can copy-paste the link manually to the invitee.
-        // We keep status 201 so the front-end success branch fires; the
-        // `warning` field is the signal callers should display.
-        if (!process.env.RESEND_API_KEY) {
-          // eslint-disable-next-line no-console
-          console.warn('[users.invite] RESEND_API_KEY not set — invite email NOT sent for', email)
-          return res.status(201).json({
-            ok: true,
-            inviteToken: invToken,
-            email,
-            inviteUrl,
-            warning: 'Email service not configured — share the invite link manually with the user.',
-          })
-        }
-        return res.status(201).json({ ok: true, inviteToken: invToken, email, inviteUrl })
+      // The role being handed out must be this org's, and grantable by the caller.
+      if (roleId) {
+        const g = await checkRoleGrant(sql, gate, [roleId], null)
+        if (!g.ok) return res.status(g.status).json({ error: g.error, code: g.code })
       }
 
       if (!name || !password) return res.status(400).json({ error: 'Name and password required for direct creation' })
@@ -224,6 +183,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const check = await sql`SELECT id FROM users WHERE id = ${userId} AND org_id = ${token.org}`
       if (check.length === 0) return res.status(404).json({ error: 'User not found' })
 
+      // Role changes: tenant-owned roles only, never above the caller's rank or
+      // permissions, never on yourself. Deactivation: not yourself, not a superior.
+      if (roleIds !== undefined && Array.isArray(roleIds)) {
+        const g = await checkRoleGrant(sql, gate, roleIds, userId)
+        if (!g.ok) return res.status(g.status).json({ error: g.error, code: g.code })
+      }
+      if (isActive !== undefined) {
+        if (userId === token.sub) return res.status(403).json({ error: 'You cannot change your own active status', code: 'self_grant' })
+        const r = await checkTargetRank(sql, gate, userId)
+        if (!r.ok) return res.status(r.status).json({ error: r.error, code: r.code })
+      }
+
       if (name !== undefined) await sql`UPDATE users SET name = ${name} WHERE id = ${userId}`
       if (isActive !== undefined) await sql`UPDATE users SET is_active = ${isActive} WHERE id = ${userId}`
       if (roleIds !== undefined && Array.isArray(roleIds)) {
@@ -231,6 +202,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         for (const rid of roleIds) {
           await sql`INSERT INTO user_roles (user_id, role_id, assigned_by) VALUES (${userId}, ${rid}, ${token.sub})`
         }
+        // One role model: entity memberships mirror the user's most senior role.
+        await syncMembershipRole(sql, userId)
         // Role assignments are security-critical — log them separately from
         // the broader user.update so they're easy to filter on in the UI.
         await audit({
@@ -263,14 +236,34 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const gate = await requirePermission(req, res, 'admin.users')
       if (!gate) return
       if (!userId) return res.status(400).json({ error: 'User ID required (pass ?id=)' })
+      if (userId === token.sub) return res.status(403).json({ error: 'You cannot deactivate yourself', code: 'self_grant' })
+      const r = await checkTargetRank(sql, gate, userId)
+      if (!r.ok) return res.status(r.status).json({ error: r.error, code: r.code })
       await sql`UPDATE users SET is_active = false WHERE id = ${userId} AND org_id = ${token.org}`
+      await audit({
+        orgId: token.org, userId: token.sub, action: 'user.deactivate',
+        resourceType: 'user', resourceId: userId, details: {}, ip: auditIp(req),
+      })
       return res.status(200).json({ ok: true })
     }
 
     return res.status(405).json({ error: 'Method not allowed' })
   } catch (err: unknown) {
-    return res.status(500).json({ error: err instanceof Error ? err.message : 'Unknown error' })
+    // eslint-disable-next-line no-console
+    console.error('[users]', err instanceof Error ? err.message : err)
+    return res.status(500).json({ error: 'Request failed' })
   }
+}
+
+/** Keep org_members.role equal to the user's most senior role (shared/access rank). */
+export async function syncMembershipRole(sql: ReturnType<typeof getDb>, userId: string): Promise<void> {
+  const rows = await sql`
+    SELECT r.slug FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = ${userId}
+  ` as Array<{ slug: string }>
+  if (rows.length === 0) return
+  const slugs = rows.map(r => r.slug)
+  const slug = primaryRole(slugs)?.slug ?? slugs[0]
+  await sql`UPDATE org_members SET role = ${slug} WHERE user_id = ${userId} AND role IS DISTINCT FROM ${slug}`
 }
 
 async function loadUser(sql: ReturnType<typeof getDb>, id: string) {

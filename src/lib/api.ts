@@ -93,7 +93,6 @@ export function currentLanguageTag(): string {
     lng = i18next.language || ''
   }
   if (lng.startsWith('zh')) return 'zh-CN'
-  if (lng.startsWith('th')) return 'th-TH'
   return 'en'
 }
 
@@ -159,6 +158,18 @@ export interface AuthUser {
   roles: string[]
   roleNames: string[]
   permissions: string[]
+  /** Session payload (api/_session.ts): most senior system role, landing route, Nexus staff flag. */
+  primaryRole?: string | null
+  homeRoute?: string
+  isPlatformOperator?: boolean
+  locale?: string | null
+  /** Where the user may act: whole tenant, or these entities and their descendants. */
+  scope?: SessionScope
+}
+
+export interface SessionScope {
+  orgWide: boolean
+  entities: Array<{ id: string; name: string; type: string }>
 }
 
 export interface LoginResponse {
@@ -198,7 +209,12 @@ export const auth = {
   ssoInitiate: (body: { email?: string; connectionId?: string; organisationId?: string }) =>
     request<{ authorizationUrl: string }>('/auth/sso/initiate', { method: 'POST', body: JSON.stringify(body) }),
 
-  register: (data: { email: string; name: string; password: string; workspaceName?: string; inviteToken?: string }) =>
+  /** What an invitation link is for (public; api/auth/register.ts). */
+  lookupInvite: (token: string) =>
+    request<InvitationLookup>(`/auth/register?token=${encodeURIComponent(token)}`),
+
+  /** Accept an invitation: creates the account and returns a session. */
+  acceptInvite: (data: { token: string; name: string; password: string; consent: true; locale?: 'en' | 'zh' }) =>
     request<LoginResponse>('/auth/register', { method: 'POST', body: JSON.stringify(data) }),
 
   me: () => request<AuthUser>('/auth/me'),
@@ -224,8 +240,27 @@ export const auth = {
       body: JSON.stringify({ tempToken, code }),
     }),
 
+  // ── Phone + SMS code (api/auth/otp.ts) ──
+  otpSend: (countryCode: string, phone: string) =>
+    request<{ sent: true; resendIn: number; expiresIn: number; demo: boolean; maskedPhone: string }>('/auth/otp', {
+      method: 'POST', body: JSON.stringify({ action: 'send', countryCode, phone }),
+    }),
+
+  otpVerify: (countryCode: string, phone: string, code: string) =>
+    request<LoginOrMfaResponse>('/auth/otp', {
+      method: 'POST', body: JSON.stringify({ action: 'verify', countryCode, phone, code }),
+    }),
+
   mfaDisable: (password: string) =>
     request<{ ok: true }>('/auth/mfa/disable', { method: 'POST', body: JSON.stringify({ password }) }),
+}
+
+// ── Persona home (api/dashboard/home.ts) ──
+export const home = {
+  get: () => request<import('../../shared/home').HomeResponse>('/dashboard/home'),
+  /** 催办: one manual reminder per item per 24 h (E2's chase-assignment; 429 chase_too_soon otherwise). */
+  chase: (id: string) =>
+    request<{ ok: true }>('/org', { method: 'POST', body: JSON.stringify({ action: 'chase-assignment', id }) }),
 }
 
 // ── Users ─────────────────────────────────
@@ -242,24 +277,6 @@ export interface ApiUser {
 
 export const users = {
   list: () => request<ApiUser[]>('/users'),
-
-  create: (data: { email: string; name: string; password: string; roleId?: string }) =>
-    request<ApiUser>('/users', { method: 'POST', body: JSON.stringify(data) }),
-
-  invite: (email: string, roleId?: string) =>
-    request<{
-      ok: boolean
-      inviteToken: string
-      email: string
-      /** Only set when the email service is not configured — surface this to the
-       *  inviter so they can share the link manually. */
-      warning?: string
-      /** Always set so the caller can show a copy-link affordance. */
-      inviteUrl?: string
-    }>('/users', {
-      method: 'POST',
-      body: JSON.stringify({ email, roleId, mode: 'invite' }),
-    }),
 
   update: (id: string, data: { name?: string; isActive?: boolean; roleIds?: string[] }) =>
     request<ApiUser>(`/users?id=${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(data) }),
@@ -324,10 +341,6 @@ export const permissions = {
 }
 
 // ── Setup ─────────────────────────────────
-export const setup = {
-  run: () => request<{ ok: boolean; message: string }>('/setup', { method: 'POST' }),
-}
-
 // ── Facilities ───────────────────────────
 export interface ApiFacility {
   id: string
@@ -508,24 +521,7 @@ export const blockchain = {
   anchorReceiptUrl: (anchorId: string) => `/api/blockchain?view=anchor-receipt&anchor_id=${encodeURIComponent(anchorId)}`,
 }
 
-// ── Reports ──────────────────────────────
-export interface ApiReport {
-  id: string
-  framework_id: string | null
-  framework_name: string | null
-  title: string
-  period: string | null
-  status: 'draft' | 'in_review' | 'published' | 'archived'
-  format: string
-  pages: number
-  assurance_status: string
-  generated_by: string | null
-  generated_by_name: string | null
-  published_at: string | null
-  file_url: string | null
-  created_at: string
-}
-
+// ── iXBRL preview / validation (report lifecycle client: src/features/reports/api.ts) ──
 export interface IxbrlPreviewResult {
   xhtml: string
   concepts: number
@@ -549,15 +545,9 @@ export interface IxbrlValidationResult {
   stats: { facts: number; contexts: number; units: number; unknownConcepts: number }
 }
 
-export const reports = {
-  list: () => request<ApiReport[]>('/reports'),
-  get: (id: string) => request<ApiReport>(`/reports/${id}`),
-  create: (data: Partial<ApiReport>) =>
-    request<ApiReport>('/reports', { method: 'POST', body: JSON.stringify(data) }),
-  update: (id: string, data: Partial<ApiReport>) =>
-    request<ApiReport>(`/reports/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+export const ixbrl = {
   /** Generate a deep iXBRL preview (concept coverage + XHTML body). */
-  previewIxbrl: (params: { year: number; frameworks: string[]; includeUnapproved?: boolean }) => {
+  preview: (params: { year: number; frameworks: string[]; includeUnapproved?: boolean }) => {
     const qs = new URLSearchParams({
       year: String(params.year),
       frameworks: params.frameworks.join(','),
@@ -566,7 +556,7 @@ export const reports = {
     return request<IxbrlPreviewResult>(`/ixbrl/preview?${qs.toString()}`)
   },
   /** Validate an iXBRL XHTML document. */
-  validateIxbrl: (xhtml: string) =>
+  validate: (xhtml: string) =>
     request<IxbrlValidationResult>('/ixbrl/validate', {
       method: 'POST',
       body: JSON.stringify({ xhtml }),
@@ -591,16 +581,6 @@ export interface ApiAnomaly {
   detected_at: string
   resolved_at: string | null
   created_at: string
-}
-
-export interface AnalyticsData {
-  anomalies: ApiAnomaly[]
-  emissionsHistory: { year: number; scope1: number; scope2: number; scope3: number; total: number }[]
-  facilityComparison: { facility_name: string; scope1: number; scope2: number; scope3: number; total: number }[]
-}
-
-export const analytics = {
-  get: () => request<AnalyticsData>('/analytics'),
 }
 
 // ── Disclosures ──────────────────────────
@@ -743,57 +723,12 @@ export const nexus = {
   historical: (questionId: string) =>
     request<NexusHistoricalPoint[]>(`/workflow?view=historical&question_id=${encodeURIComponent(questionId)}`),
 
-  // Queues
-  reviewQueue: () => request<NexusDataValue[]>('/workflow?view=review-queue'),
-  approvalQueue: () => request<NexusDataValue[]>('/workflow?view=approval-queue'),
+  /** Evidence files on an assignment (the one record a figure travels through). */
+  listEvidence: (assignment_id: string) =>
+    request<NexusEvidence[]>(`/workflow?view=evidence&assignment_id=${encodeURIComponent(assignment_id)}`),
 
-  // Actions
-  enterValue: (body: {
-    question_id: string
-    reporting_year_id: string
-    facility_id?: string | null
-    scope_key?: string | null
-    value: number
-    unit?: string
-    mode?: 'Manual' | 'Calculator' | 'Connector'
-    comment?: string
-    /** Raw formula text (e.g. "=SUM(D2:D5)"). When present the server stores
-     *  both the formula and the precomputed `value`/`computed_value`. */
-    formula?: string | null
-  }) =>
-    request<NexusDataValue & { value_hash: string }>('/workflow', {
-      method: 'POST',
-      body: JSON.stringify({ action: 'enter-value', ...body }),
-    }),
-
-  submit: (data_value_id: string) =>
-    request<{ ok: true; value_hash: string }>('/workflow', {
-      method: 'POST',
-      body: JSON.stringify({ action: 'submit', data_value_id }),
-    }),
-
-  review: (data_value_id: string, decision: 'pass' | 'reject', comment?: string) =>
-    request<{ ok: true; new_status: string; value_hash: string }>('/workflow', {
-      method: 'POST',
-      body: JSON.stringify({ action: 'review', data_value_id, decision, comment }),
-    }),
-
-  approve: (data_value_id: string, decision: 'approve' | 'reject', comment?: string) =>
-    request<{ ok: true; new_status: string; value_hash: string }>('/workflow', {
-      method: 'POST',
-      body: JSON.stringify({ action: 'approve', data_value_id, decision, comment }),
-    }),
-
-  publish: (reporting_year_id: string) =>
-    request<{ ok: true; publish_hash: string }>('/workflow', {
-      method: 'POST',
-      body: JSON.stringify({ action: 'publish', reporting_year_id }),
-    }),
-
-  listEvidence: (data_value_id: string) =>
-    request<NexusEvidence[]>(`/workflow?view=evidence&data_value_id=${encodeURIComponent(data_value_id)}`),
-
-  uploadEvidence: async (data_value_id: string, file: File): Promise<NexusEvidence> => {
+  /** Upload a file onto an assignment; the server records it in evidence_ids and bumps the version. */
+  uploadEvidence: async (assignment_id: string, file: File, expected_version?: number): Promise<NexusEvidence & { row_version: number }> => {
     const content_base64 = await new Promise<string>((resolve, reject) => {
       const reader = new FileReader()
       reader.onload = () => {
@@ -803,21 +738,21 @@ export const nexus = {
       reader.onerror = () => reject(reader.error)
       reader.readAsDataURL(file)
     })
-    return request<NexusEvidence>('/workflow', {
+    return request<NexusEvidence & { row_version: number }>('/workflow', {
       method: 'POST',
       body: JSON.stringify({
         action: 'upload-evidence',
-        data_value_id,
+        assignment_id,
         filename: file.name,
         file_type: file.type || null,
-        size: file.size,
         content_base64,
+        ...(expected_version != null ? { expected_version } : {}),
       }),
     })
   },
 
   removeEvidence: (evidence_id: string) =>
-    request<{ ok: true }>('/workflow', {
+    request<{ ok: true; row_version: number }>('/workflow', {
       method: 'POST',
       body: JSON.stringify({ action: 'remove-evidence', evidence_id }),
     }),
@@ -825,18 +760,58 @@ export const nexus = {
   evidenceDownloadUrl: (evidence_id: string) =>
     `/api/workflow?view=evidence-file&evidence_id=${encodeURIComponent(evidence_id)}`,
 
-  connectorPull: (body: { question_id: string; reporting_year_id: string; connector: string; facility_id?: string | null }) =>
-    request<NexusDataValue & { value_hash: string; receipt_hash: string }>('/workflow', {
-      method: 'POST',
-      body: JSON.stringify({ action: 'connector-pull', ...body }),
-    }),
-
   // Blockchain trail
   trail: (data_value_id: string) =>
     request<NexusAuditEvent[]>(`/blockchain?view=trail&data_value_id=${encodeURIComponent(data_value_id)}`),
 
   hash: (data_value_id: string) =>
     request<{ value_hash: string; status: string }>(`/blockchain?view=hash&data_value_id=${encodeURIComponent(data_value_id)}`),
+}
+
+// ── Approved values + assignment history (api/_approvedValues.ts) ──
+/** An approved figure as reports cite it: immutable approval id + content hash. */
+export interface ApprovedValue {
+  approvalId: string
+  assignmentId: string
+  questionId: string
+  frameworkId: string
+  griCode: string
+  lineItem: string
+  lineItemZh: string | null
+  entityId: string
+  periodId: string
+  responseType: string
+  value: number | null
+  valueText: string | null
+  unit: string | null
+  narrativeBody: string | null
+  evidenceIds: string[]
+  approvedBy: string | null
+  approvedByName: string | null
+  approvedAt: string
+  contentHash: string
+  current: boolean
+  supersededAt: string | null
+  supersededReason: string | null
+}
+
+export interface AssignmentHistory {
+  events: Array<{ id: string; action: string; kind: string | null; from: string | null; to: string | null; comment: string | null; actor_name: string | null; actor_email: string | null; at: string }>
+  reminders: Array<{ id: string; kind: string; recipient: string; note: string | null; sender_name: string | null; at: string }>
+  approvals: ApprovedValue[]
+}
+
+export const collection = {
+  approvedValues: (q: { periodId: string; entityId?: string; questionId?: string; frameworkId?: string; griCode?: string }) => {
+    const p = new URLSearchParams({ view: 'approved-values', period_id: q.periodId })
+    if (q.entityId) p.set('entity_id', q.entityId)
+    if (q.questionId) p.set('question_id', q.questionId)
+    if (q.frameworkId) p.set('framework_id', q.frameworkId)
+    if (q.griCode) p.set('gri_code', q.griCode)
+    return request<ApprovedValue[]>(`/workflow?${p.toString()}`)
+  },
+  approval: (id: string) => request<ApprovedValue>(`/workflow?view=approval&id=${encodeURIComponent(id)}`),
+  history: (assignmentId: string) => request<AssignmentHistory>(`/workflow?view=assignment-history&id=${encodeURIComponent(assignmentId)}`),
 }
 
 // ── Concept mappings (linked-data propagation) ──────────────
@@ -990,7 +965,7 @@ export const ai = {
       method: 'POST',
       body: JSON.stringify(data),
     }),
-  acceptExtraction: (data: { extractionId: string; dataValueId: string }) =>
+  acceptExtraction: (data: { extractionId: string; assignmentId: string }) =>
     request<{ ok: true }>('/ai/accept-extraction', {
       method: 'POST',
       body: JSON.stringify(data),
@@ -1181,6 +1156,8 @@ export interface HealthResponse {
     sentry:     { configured: boolean }
     euRegion:   { configured: boolean }
     apacRegion: { configured: boolean }
+    cnRegion?:  { configured: boolean }
+    sms?:       { configured: boolean }
   }
 }
 
@@ -1577,7 +1554,8 @@ export interface OrgSettings {
   updated_by: string | null
 }
 
-export type OrgSettingsPatch = Partial<Omit<OrgSettings, 'org_id' | 'updated_at' | 'updated_by'>>
+/** Data residency is fixed at provisioning: the server refuses a change (409 `residency_fixed`). */
+export type OrgSettingsPatch = Partial<Omit<OrgSettings, 'org_id' | 'updated_at' | 'updated_by' | 'data_residency_region'>>
 
 export interface OrgAiAvailability {
   enabled: boolean
@@ -1670,11 +1648,10 @@ export const userLocale = {
     request<UserLocaleResponse>('/user-locale', { method: 'PUT', body: JSON.stringify({ locale }) }),
 }
 
-/** Map an i18next language ('zh-CN', 'th', 'en-GB') to the server locale. */
+/** Map an i18next language ('zh-CN', 'en-GB') to the server locale. */
 export function toAppLocale(lng: string | null | undefined): AppLocale {
   if (!lng) return 'en'
   if (lng.startsWith('zh')) return 'zh'
-  if (lng.startsWith('th')) return 'th'
   return 'en'
 }
 
@@ -1818,4 +1795,152 @@ export const greenLedger = {
     request<{ credit: CarbonCredit }>(`/green-certificates?kind=credit&id=${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(patch) }),
   removeCredit: (id: string) =>
     request<{ ok: true }>(`/green-certificates?kind=credit&id=${encodeURIComponent(id)}`, { method: 'DELETE' }),
+}
+
+// ── Invitations, setup checklist, platform console (tenancy & onboarding) ──
+
+export type InvitationStatus = 'pending' | 'expired' | 'accepted' | 'revoked'
+
+export interface InvitationLookup {
+  status: InvitationStatus | 'suspended'
+  email: string
+  name: string | null
+  orgName: string
+  orgNameZh: string | null
+  market: 'cn' | 'global'
+  roleSlug: string | null
+  roleName: string | null
+  roleNameZh: string | null
+  entityName: string | null
+  expiresAt: string
+  locale: string | null
+}
+
+export interface Invitation {
+  id: string
+  email: string
+  name: string | null
+  kind: 'member' | 'first_admin'
+  status: InvitationStatus
+  roleId: string | null
+  roleSlug: string | null
+  roleName: string | null
+  entityId: string | null
+  entityName: string | null
+  locale: string | null
+  invitedByName: string | null
+  createdAt: string
+  expiresAt: string
+  lastSentAt: string | null
+  sendCount: number
+  acceptedAt: string | null
+}
+
+export interface NewInvitation { email: string; name: string; roleId: string; entityId?: string | null; locale?: 'en' | 'zh' | null }
+export interface InvitationLink { id: string; email: string; inviteUrl: string; delivered: boolean }
+
+export const invitations = {
+  list: () => request<Invitation[]>('/invitations'),
+  create: (rows: NewInvitation[]) =>
+    request<{ invitations: InvitationLink[]; emailConfigured: boolean }>('/invitations', { method: 'POST', body: JSON.stringify({ invitations: rows }) }),
+  resend: (id: string) =>
+    request<{ invitation: Invitation; inviteUrl: string; delivered: boolean }>(`/invitations?action=resend&id=${encodeURIComponent(id)}`, { method: 'POST' }),
+  revoke: (id: string) =>
+    request<{ invitation: Invitation }>(`/invitations?action=revoke&id=${encodeURIComponent(id)}`, { method: 'POST' }),
+}
+
+export type SetupStepKey = 'profile' | 'entities' | 'period' | 'roles' | 'invite' | 'assign' | 'kickoff'
+export interface SetupStepState { key: SetupStepKey; done: boolean; missing: string[]; counts?: Record<string, number> }
+export interface OrgProfile {
+  name: string; nameZh: string | null; legalName: string | null; legalNameZh: string | null
+  uscc: string | null; stockCodeA: string | null; stockCodeH: string | null; listingVenue: string | null
+  industry: string | null; consolidationMethod: string | null; country: string | null
+}
+export interface SetupPeriod { id: string; frameworkId: string; year: number; label: string; status: string; startDate: string | null; endDate: string | null; submissionDeadline: string | null }
+export interface SetupChecklistState {
+  orgId: string
+  market: 'cn' | 'global'
+  steps: SetupStepState[]
+  completed: number
+  total: number
+  readyForKickoff: boolean
+  kickoffAt: string | null
+  kickoffYear: number | null
+  year: number | null
+  profile: OrgProfile
+  licensedFrameworks: string[] | null
+  enabledFrameworks: string[]
+  availableFrameworks: string[]
+  periods: SetupPeriod[]
+  notified?: number
+}
+
+export interface SetupQuestion {
+  id: string; section: string; subsection: string; subsection_zh?: string | null
+  gri_code: string; line_item: string; line_item_zh?: string | null; unit: string | null
+}
+
+export const setupChecklist = {
+  get: () => request<SetupChecklistState>('/setup-checklist'),
+  /** One row per (code, line item) of a framework's questionnaire — for the assign step. */
+  questions: (frameworkId: string) => request<SetupQuestion[]>(`/org?view=questions&framework_id=${encodeURIComponent(frameworkId)}`),
+  saveProfile: (p: Omit<OrgProfile, 'country'> & { country?: string | null }) =>
+    request<SetupChecklistState>('/setup-checklist', { method: 'POST', body: JSON.stringify({ action: 'profile', ...p }) }),
+  savePeriod: (p: { year: number; startDate: string; endDate: string; submissionDeadline: string; frameworks: string[] }) =>
+    request<SetupChecklistState>('/setup-checklist', { method: 'POST', body: JSON.stringify({ action: 'period', ...p }) }),
+  confirmRoles: () => request<SetupChecklistState>('/setup-checklist', { method: 'POST', body: JSON.stringify({ action: 'confirm-roles' }) }),
+  kickoff: () => request<SetupChecklistState>('/setup-checklist', { method: 'POST', body: JSON.stringify({ action: 'kickoff' }) }),
+}
+
+export interface SupportGrant {
+  id: string; operator_email: string; reason: string; duration_minutes: number
+  status: 'pending' | 'approved' | 'denied' | 'revoked'
+  requested_at: string; decided_at: string | null; expires_at: string | null; active?: boolean; decided_by_name?: string | null
+}
+
+export const supportAccess = {
+  list: () => request<SupportGrant[]>('/support-access'),
+  decide: (id: string, action: 'approve' | 'deny' | 'revoke') =>
+    request<SupportGrant>(`/support-access?action=${action}&id=${encodeURIComponent(id)}`, { method: 'POST' }),
+}
+
+export interface TenantSummary {
+  id: string; name: string; nameZh: string | null; legalName: string | null; legalNameZh: string | null; slug: string
+  status: 'active' | 'suspended'; plan: 'trial' | 'standard' | 'enterprise'; region: string; market: 'cn' | 'global'; residency: string | null
+  seatLimit: number | null; uscc: string | null; licensedFrameworks: string[] | null
+  createdAt: string; provisionedAt: string | null; suspendedAt: string | null; suspendedReason: string | null
+  members: number; admins: number; pendingInvites: number; expiredInvites: number; lastActivity: string | null; kickoffAt: string | null
+  setup?: { completed: number; total: number; kickedOff: boolean }
+  health?: string[]
+}
+export interface TenantDetail extends Omit<TenantSummary, 'setup'> {
+  setup: { steps: Array<{ key: SetupStepKey; done: boolean }>; completed: number; total: number; kickoffAt: string | null } | null
+  adminInvitations: Array<{ id: string; email: string; name: string | null; status: InvitationStatus; expires_at: string; created_at: string; accepted_at: string | null; send_count: number }>
+  supportGrants: Array<SupportGrant & { active: boolean }>
+  audit: Array<{ id: string; operator_email: string; action: string; details: Record<string, unknown>; created_at: string }>
+}
+export interface ProvisionInput {
+  name: string; nameZh?: string | null; legalName?: string | null; legalNameZh?: string | null; uscc?: string | null
+  market: 'cn' | 'global'; region: string; plan: 'trial' | 'standard' | 'enterprise'; seatLimit?: number | null
+  frameworks: string[]; admin: { name: string; email: string; locale?: 'en' | 'zh' | null }
+}
+export interface OperatorAuditRow { id: string; operator_email: string; action: string; target_org_id: string | null; target_name: string | null; details: Record<string, unknown>; created_at: string }
+
+export const platform = {
+  meta: () => request<{ regions: string[]; allRegions: string[]; frameworks: string[]; plans: string[]; inviteTtlDays: number }>('/platform/tenants?view=meta'),
+  tenants: () => request<TenantSummary[]>('/platform/tenants'),
+  tenant: (id: string) => request<TenantDetail>(`/platform/tenants?id=${encodeURIComponent(id)}`),
+  audit: () => request<OperatorAuditRow[]>('/platform/tenants?view=audit'),
+  provision: (input: ProvisionInput) =>
+    request<{ tenant: TenantSummary; invitation: { id: string; email: string; inviteUrl: string; expiresAt: string; delivered: boolean } }>('/platform/tenants', { method: 'POST', body: JSON.stringify(input) }),
+  suspend: (id: string, reason: string) =>
+    request<TenantSummary>(`/platform/tenants?id=${encodeURIComponent(id)}&action=suspend`, { method: 'POST', body: JSON.stringify({ reason }) }),
+  reactivate: (id: string) =>
+    request<TenantSummary>(`/platform/tenants?id=${encodeURIComponent(id)}&action=reactivate`, { method: 'POST', body: JSON.stringify({}) }),
+  resendAdminInvite: (id: string) =>
+    request<{ email: string; inviteUrl: string; expiresAt: string; delivered: boolean }>(`/platform/tenants?id=${encodeURIComponent(id)}&action=resend-invite`, { method: 'POST', body: JSON.stringify({}) }),
+  requestSupport: (id: string, reason: string, minutes: number) =>
+    request<{ id: string; status: string }>(`/platform/tenants?id=${encodeURIComponent(id)}&action=request-support`, { method: 'POST', body: JSON.stringify({ reason, minutes }) }),
+  supportSnapshot: (id: string) =>
+    request<{ grant: { id: string; expires_at: string }; setup: SetupChecklistState; entities: Array<{ id: string; parent_id: string | null; type: string; name: string }>; members: Array<{ name: string; email: string; is_active: boolean; roles: string[] }>; invitations: Invitation[] }>(`/platform/tenants?id=${encodeURIComponent(id)}&view=support`),
 }

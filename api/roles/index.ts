@@ -1,6 +1,8 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { getDb } from '../_db.js'
 import { verifyToken, cors, requirePermission } from '../_auth.js'
+import { checkPermissionIds } from '../_grants.js'
+import { canonicalRoleSlug } from '../../shared/access/index.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   cors(res, req)
@@ -32,8 +34,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         userCount: Number(r.user_count),
       })))
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Unknown error'
-      return res.status(500).json({ error: message })
+      // eslint-disable-next-line no-console
+      console.error('[roles]', err instanceof Error ? err.message : err)
+      return res.status(500).json({ error: 'Request failed' })
     }
   }
 
@@ -44,6 +47,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!gate) return
     const { name, slug, description, permissionIds } = req.body ?? {}
     if (!name || !slug) return res.status(400).json({ error: 'Name and slug required' })
+    if (typeof slug !== 'string' || !/^[a-z0-9][a-z0-9_-]{1,62}$/.test(slug)) {
+      return res.status(400).json({ error: 'slug must be lowercase letters, digits, - or _' })
+    }
+    // System slugs (and their legacy aliases) are reserved for the catalogue.
+    if (canonicalRoleSlug(slug)) return res.status(409).json({ error: `'${slug}' is a reserved system role`, code: 'reserved_slug' })
+    const g = await checkPermissionIds(sql, gate, permissionIds)
+    if (!g.ok) return res.status(g.status).json({ error: g.error, code: g.code })
 
     try {
       const created = await sql`
@@ -61,8 +71,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
       return res.status(201).json({ id: roleId, name, slug, description })
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Unknown error'
-      return res.status(500).json({ error: message })
+      // eslint-disable-next-line no-console
+      console.error('[roles]', err instanceof Error ? err.message : err)
+      return res.status(500).json({ error: 'Request failed' })
     }
   }
 

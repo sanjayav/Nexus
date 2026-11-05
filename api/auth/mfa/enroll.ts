@@ -84,6 +84,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             recovery_codes_enc = EXCLUDED.recovery_codes_enc,
             enabled = false,
             last_used_at = NULL
+        WHERE user_mfa.enabled = false
     `
 
     return res.status(200).json({

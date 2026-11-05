@@ -1,6 +1,6 @@
 import type { OrgEntity, OrgMember, QuestionAssignment } from './orgStore'
 import { resolveRole, resolvePermissions, hasPermission, type PlatformRole } from './rbac'
-import type { User } from '../auth/AuthContext'
+import type { User } from '../features/auth/AuthContext'
 import i18n from '../i18n'
 
 export type StageKey = 'onboard' | 'assign' | 'collect' | 'review' | 'approve' | 'publish'
@@ -17,7 +17,7 @@ export interface Stage {
 export const PIPELINE: Stage[] = [
   { key: 'onboard', label: 'Set up org',
     description: 'Build the reporting tree and add members',
-    route: '/onboarding', owners: ['platform_admin'],
+    route: '/setup', owners: ['platform_admin'],
     cta: 'Start with your group' },
   { key: 'assign', label: 'Assign',
     description: 'Pick GRI line items and hand them to people',
@@ -30,11 +30,11 @@ export const PIPELINE: Stage[] = [
     cta: 'Open my tasks' },
   { key: 'review', label: 'Review',
     description: 'Subsidiary lead checks plant submissions',
-    route: '/work/review', owners: ['subsidiary_lead', 'plant_manager'],
+    route: '/workflow/review', owners: ['subsidiary_lead', 'plant_manager'],
     cta: 'Review submissions' },
   { key: 'approve', label: 'Approve',
     description: 'Sustainability officer signs off the rollup',
-    route: '/work/approval',
+    route: '/workflow/approval',
     owners: ['group_sustainability_officer', 'platform_admin'],
     cta: 'Approve rollups' },
   { key: 'publish', label: 'Publish',
@@ -332,8 +332,8 @@ export function nextAction(user: User | null, input: NextActionInput): NextActio
     return make(top.status === 'rejected' ? 'fix' : 'answer', 'collect', taskRoute(top), top)
   }
   // 2. Queues that are blocked on me.
-  if (reviewCount > 0) return make('review', 'review', '/work/review')
-  if (approvalCount > 0) return make('approve', 'approve', '/work/approval')
+  if (reviewCount > 0) return make('review', 'review', '/workflow/review')
+  if (approvalCount > 0) return make('approve', 'approve', '/workflow/approval')
   // 3. My remaining open work.
   if (top) return make('answer', 'collect', taskRoute(top), top)
 

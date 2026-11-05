@@ -27,8 +27,8 @@ import {
 } from 'docx'
 import type { ReportInput } from './_reportPdf.js'
 import { displayCode, formatReportDate, makeReportT, type ReportLocale, type ReportT } from './_reportI18n.js'
-import { assembleReportInput } from './_reportGenerator.js'
 import { getDb } from './_db.js'
+import { prepareHantHK, toHantHKSync } from '../shared/zhHant.js'
 import * as crypto from 'crypto'
 
 /** Latin fonts plus an East Asian font so Chinese never falls back to a random theme font. */
@@ -150,11 +150,26 @@ function contentIndexTable(input: ReportInput, t: ReportT, codeColumn: string): 
   })
 }
 
+function sectionParagraphs(sections: NonNullable<ReportInput['sections']>): Paragraph[] {
+  const out: Paragraph[] = []
+  let chapter = ''
+  for (const sec of sections) {
+    if (sec.chapter !== chapter) {
+      chapter = sec.chapter
+      out.push(heading(sec.chapter, HeadingLevel.HEADING_1))
+    }
+    out.push(heading(`${sec.number} ${sec.title}`, HeadingLevel.HEADING_2))
+    for (const para of sec.paragraphs) out.push(para.type === 'h' ? p(para.text, { bold: true }) : p(para.text))
+  }
+  return out
+}
+
 /** Build the docx Document from a pre-assembled ReportInput. */
 export function buildDocx(input: ReportInput, sha256: string): Document {
   const { org, framework, period, metrics, narratives, contentIndex, assurance, verification, publishedBy, publishedAt } = input
   const locale: ReportLocale = input.locale ?? 'en'
-  const t = makeReportT(locale)
+  const baseT = makeReportT(locale)
+  const t: ReportT = input.script === 'hant' ? (k, v) => toHantHKSync(baseT(k, v)) : baseT
   const date = (v: string) => formatReportDate(v, locale)
   const indexTitle = framework.indexTitle || `${framework.code} Content Index`
   const codeColumn = framework.codeColumn || t('metrics.col.code')
@@ -200,22 +215,28 @@ export function buildDocx(input: ReportInput, sha256: string): Document {
       p(t('docx.verificationUrl', { url: verifyUrl }), { size: 20 }),
       new Paragraph({ children: [new PageBreak()] }),
 
-      // ── Executive summary ──
-      heading(t('docx.execSummary'), HeadingLevel.HEADING_1),
-      p(t('docx.summaryScope', { org: org.name, label: period.label, frameworkName: framework.name })),
-      p(t('docx.summaryCounts', { metrics: metrics.length, narratives: narratives.length, sections: new Set(metrics.map(m => m.section)).size })),
-      new Paragraph({ children: [new PageBreak()] }),
+      // ── Executive summary (live-data reports only; a lifecycle report opens with its own chapters) ──
+      ...(input.sections ? [] : [
+        heading(t('docx.execSummary'), HeadingLevel.HEADING_1),
+        p(t('docx.summaryScope', { org: org.name, label: period.label, frameworkName: framework.name })),
+        p(t('docx.summaryCounts', { metrics: metrics.length, narratives: narratives.length, sections: new Set(metrics.map(m => m.section)).size })),
+        new Paragraph({ children: [new PageBreak()] }),
+      ]),
 
-      // ── Narrative disclosures ──
-      heading(t('docx.narrativeTitle'), HeadingLevel.HEADING_1),
-      ...(narratives.length === 0
-        ? [p(t('docx.noNarratives'), { italics: true })]
-        : narratives.flatMap(n => [
-            heading(`${displayCode(n.gri_code, framework)} — ${n.line_item}`, HeadingLevel.HEADING_2),
-            p(t('docx.sectionLine', { section: n.subsection ? `${n.section} · ${n.subsection}` : n.section }), { italics: locale !== 'zh', size: 18 }),
-            ...n.body.split(/\n+/).map(line => p(line)),
-          ])
-      ),
+      // ── Authored chapters (lifecycle report) or approved narrative disclosures ──
+      ...(input.sections
+        ? sectionParagraphs(input.sections)
+        : [
+            heading(t('docx.narrativeTitle'), HeadingLevel.HEADING_1),
+            ...(narratives.length === 0
+              ? [p(t('docx.noNarratives'), { italics: true })]
+              : narratives.flatMap(n => [
+                  heading(`${displayCode(n.gri_code, framework)} — ${n.line_item}`, HeadingLevel.HEADING_2),
+                  p(t('docx.sectionLine', { section: n.subsection ? `${n.section} · ${n.subsection}` : n.section }), { italics: locale !== 'zh', size: 18 }),
+                  ...n.body.split(/\n+/).map(line => p(line)),
+                ])
+            ),
+          ]),
       new Paragraph({ children: [new PageBreak()] }),
 
       // ── Metrics table ──
@@ -241,6 +262,20 @@ export function buildDocx(input: ReportInput, sha256: string): Document {
           ]
         : [p(t('assurance.none'), { italics: true })]
       ),
+
+      ...(input.signoff
+        ? [
+            heading(t('colophon.title'), HeadingLevel.HEADING_1),
+            p(t('colophon.version', { label: input.signoff.versionLabel, candidate: input.signoff.candidateLabel })),
+            p(t('colophon.hash', { hash: input.signoff.contentHash }), { size: 18 }),
+            p(t('colophon.frozen', { date: date(input.signoff.frozenAt), name: input.signoff.frozenBy })),
+            p(t('colophon.signatures')),
+            ...input.signoff.signatures.map(sig => p(t('colophon.signature', { name: sig.name, date: date(sig.signedAt) }))),
+            p(input.signoff.board
+              ? t('colophon.board', { no: input.signoff.board.resolutionNo, date: date(input.signoff.board.meetingDate), session: input.signoff.board.session ? t('colophon.boardSession', { session: input.signoff.board.session }) : '' })
+              : t('colophon.boardMissing')),
+          ]
+        : []),
 
       heading(t('docx.auditTrail'), HeadingLevel.HEADING_1),
       p(t('docx.sha', { sha: sha256 }), { size: 18 }),
@@ -289,7 +324,15 @@ export function docxFilenames(input: Pick<ReportInput, 'framework' | 'period' | 
   }
 }
 
-/** Convenience: pull the report data, render the DOCX, return bytes. */
+/** The artifact predates publish snapshots (0005_report_snapshot); re-publish to get a DOCX. */
+export class ReportSnapshotMissingError extends Error {
+  constructor() {
+    super('This report was published before frozen snapshots existed. Re-publish it to export DOCX.')
+    this.name = 'ReportSnapshotMissingError'
+  }
+}
+
+/** Convenience: load the frozen report snapshot, render the DOCX, return bytes. */
 export async function generateDocx(args: {
   orgId: string
   reportArtifactId: string
@@ -302,7 +345,8 @@ export async function generateDocx(args: {
   const rows = await sql`
     SELECT ra.id, ra.org_id, ra.period_id, ra.framework_id, ra.verification_token,
            ra.published_at, ra.assurance_request_id, u.name AS published_by_name,
-           COALESCE(to_jsonb(ra)->>'locale', ra.metadata->>'locale') AS locale
+           COALESCE(to_jsonb(ra)->>'locale', ra.metadata->>'locale') AS locale,
+           ra.snapshot
     FROM report_artifacts ra
     LEFT JOIN users u ON u.id = ra.published_by
     WHERE ra.id = ${args.reportArtifactId} AND ra.org_id = ${args.orgId}
@@ -311,26 +355,15 @@ export async function generateDocx(args: {
     verification_token: string; published_at: string
     assurance_request_id: string | null; published_by_name: string | null
     locale: string | null
+    snapshot: ReportInput | null
   }>
   if (rows.length === 0) throw new Error('Report artifact not found')
   const ra = rows[0]
 
-  const baseUrl = process.env.PUBLIC_BASE_URL || 'https://app.aeiforo.com'
-
-  const input = await assembleReportInput(
-    sql as unknown as (strings: TemplateStringsArray, ...values: unknown[]) => Promise<unknown[]>,
-    {
-      orgId: args.orgId,
-      periodId: ra.period_id,
-      frameworkId: ra.framework_id,
-      publishedBy: ra.published_by_name || 'System',
-      publishedAt: typeof ra.published_at === 'string' ? ra.published_at : new Date(ra.published_at).toISOString(),
-      verificationToken: ra.verification_token,
-      baseUrl,
-      assuranceRequestId: ra.assurance_request_id,
-      locale: ra.locale,
-    },
-  )
+  // The DOCX is a rendition of the PUBLISHED report: built from the snapshot
+  // frozen at publish time, never from live (possibly edited) assignments.
+  if (!ra.snapshot) throw new ReportSnapshotMissingError()
+  const input: ReportInput = ra.snapshot
 
   // Hash a stable JSON form of the report payload so the DOCX carries an
   // audit fingerprint. (Separate from the PDF sha; same input but different
@@ -343,8 +376,10 @@ export async function generateDocx(args: {
     narratives: input.narratives,
     publishedAt: input.publishedAt,
   })
-  const sha256 = crypto.createHash('sha256').update(payload).digest('hex')
+  // A lifecycle report carries the content hash its signatories signed.
+  const sha256 = input.signoff?.contentHash ?? crypto.createHash('sha256').update(payload).digest('hex')
 
+  if (input.script === 'hant') await prepareHantHK()
   const doc = buildDocx(input, sha256)
   const bytes = await Packer.toBuffer(doc)
   const { filename, filenameUtf8 } = docxFilenames(input)

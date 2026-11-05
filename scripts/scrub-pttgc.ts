@@ -25,7 +25,12 @@
  *
  * Prints a per-table summary of rows changed.
  */
-import { neon } from '@neondatabase/serverless'
+import { createSql } from '../api/_db.js'
+import { loadLocalEnv } from './_env.js'
+
+// Loads .env.development.local / .env and refuses a remote Neon URL unless
+// NEXUS_ALLOW_REMOTE_DB=1 (this script is meant for deliberate live cleanups).
+loadLocalEnv('scrub-pttgc.ts')
 
 const url = process.env.DATABASE_URL
 if (!url) {
@@ -34,7 +39,7 @@ if (!url) {
   process.exit(1)
 }
 
-const sql = neon(url)
+const sql = createSql(url)
 
 // Facility-name remapping: old PTTGC seed → neutral demo names
 const FACILITY_REMAP: Record<string, string> = {
@@ -166,7 +171,7 @@ async function scrubMaterialTopics(): Promise<number> {
 async function scrubReports(): Promise<number> {
   let total = 0
   const t = await sql`
-    UPDATE reports
+    UPDATE reports_legacy
     SET title = REGEXP_REPLACE(title, 'PTT(GC)?|GC Group', 'Demo', 'gi')
     WHERE title ILIKE '%PTT%'
     RETURNING id
@@ -176,9 +181,9 @@ async function scrubReports(): Promise<number> {
 }
 
 async function tableExists(name: string): Promise<boolean> {
-  const res = await sql<{ exists: boolean }[]>`
+  const res = await sql`
     SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = ${name}) AS exists
-  `
+  ` as Array<{ exists: boolean }>
   return res[0]?.exists ?? false
 }
 
@@ -206,7 +211,7 @@ async function main(): Promise<void> {
   await safeRun('blockchain_records', scrubBlockchainRecords, 'blockchain_records')
   await safeRun('anomalies', scrubAnomalies, 'anomalies')
   await safeRun('material_topics', scrubMaterialTopics, 'material_topics')
-  await safeRun('reports', scrubReports, 'reports')
+  await safeRun('reports_legacy', scrubReports, 'reports_legacy')
   console.log('─'.repeat(60))
 
   // Verification: count any remaining matches

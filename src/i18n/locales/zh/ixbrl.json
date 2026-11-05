@@ -1,7 +1,7 @@
 {
   "breadcrumbReports": "报告",
   "breadcrumb": "iXBRL 申报",
-  "title": "iXBRL 预览 · {{year}} 财年",
+  "title": "iXBRL 预览 · {{year}} 年度",
   "summary": "{{concepts}} 个概念 · {{contexts}} 个上下文 · {{units}} 个单位 · {{warnings}} 条警告",
   "emptyDescription": "生成内联 XBRL 草稿，用于申报或校验工具审阅。",
   "sep": " · ",
@@ -93,7 +93,7 @@
   "iframeTitle": "iXBRL 文档预览",
   "previewNote": "在沙箱中按生成结果原样呈现。渲染视图中不显示标记，请查看“已标记事实”。",
   "empty": {
-    "title": "{{year}} 财年没有事实",
+    "title": "{{year}} 年度暂无事实",
     "body": "所选框架在该年度均无已映射数值。请检查框架列表或报告年度。",
     "cta": "编辑框架"
   },

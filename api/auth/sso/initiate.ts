@@ -35,7 +35,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
 
   const allowedInit = await checkRateLimit(req, res, {
-    key: `register:${clientIp(req)}`,
+    key: `sso-initiate:${clientIp(req)}`,
     windowSeconds: 600,
     max: 5,
   })

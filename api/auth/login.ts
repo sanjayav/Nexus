@@ -5,6 +5,8 @@ import { getDb } from '../_db.js'
 import { signToken, signPurposeToken, cors } from '../_auth.js'
 import { checkRateLimit, clientIp } from '../_rateLimit.js'
 import { audit } from '../_audit.js'
+import { loadSessionUser } from '../_session.js'
+import { orgRegion } from '../../shared/regions.js'
 
 const loginSchema = z.object({
   email: z.string().email().max(320),
@@ -17,10 +19,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
 
   // Rate limit BEFORE bcrypt — prevents brute-force CPU exhaustion + credential stuffing.
+  // Two buckets, both fail-closed: per client IP (clientIp() trusts proxy headers
+  // only behind a configured proxy) and per target account, so rotating a
+  // spoofed / proxied IP cannot brute-force one mailbox.
   const allowed = await checkRateLimit(req, res, {
-    key: `login:${clientIp(req)}`,
+    key: `login:ip:${clientIp(req)}`,
     windowSeconds: 60,
     max: 10,
+    failClosed: true,
   })
   if (!allowed) return
 
@@ -31,13 +37,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const { email, password } = req.body ?? {}
   if (!email || !password) return res.status(400).json({ error: 'Email and password required' })
 
+  const allowedAccount = await checkRateLimit(req, res, {
+    key: `login:acct:${String(email).toLowerCase().trim()}`,
+    windowSeconds: 300,
+    max: 20,
+    failClosed: true,
+  })
+  if (!allowedAccount) return
+
   const sql = getDb()
 
   try {
     const rows = await sql`
       SELECT u.id, u.org_id, u.email, u.name, u.password_hash, u.is_active, u.avatar_url,
              u.preferred_framework_id,
-             o.region AS org_region,
+             o.region AS org_region, o.status AS org_status,
              array_agg(DISTINCT r.slug) AS role_slugs,
              array_agg(DISTINCT r.name) AS role_names,
              array_agg(DISTINCT p.resource || '.' || p.action) AS permissions
@@ -48,7 +62,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       LEFT JOIN role_permissions rp ON rp.role_id = r.id
       LEFT JOIN permissions p ON p.id = rp.permission_id
       WHERE u.email = ${email.toLowerCase().trim()}
-      GROUP BY u.id, o.region
+      GROUP BY u.id, o.region, o.status
     `
 
     if (rows.length === 0) return res.status(401).json({ error: 'Invalid credentials' })
@@ -64,8 +78,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const valid = bcrypt.compareSync(password, user.password_hash)
     if (!valid) return res.status(401).json({ error: 'Invalid credentials' })
+    // Checked after the password so a suspension does not reveal which emails exist.
+    if (user.org_status === 'suspended') {
+      return res.status(403).json({ error: 'This organisation has been suspended. Contact Nexus support.', code: 'tenant_suspended' })
+    }
 
-    const region = (user.org_region === 'eu' || user.org_region === 'apac') ? user.org_region : 'us'
+    const region = orgRegion(user.org_region)
 
     // MFA gate: if the user has TOTP enabled, don't issue the full session JWT.
     // Instead, issue a short-lived purpose='mfa' temp token; the client posts
@@ -107,22 +125,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       org_region: region,
     })
 
-    return res.status(200).json({
-      token,
-      user: {
-        id: user.id,
-        orgId: user.org_id,
-        email: user.email,
-        name: user.name,
-        avatarUrl: user.avatar_url,
-        preferredFrameworkId: user.preferred_framework_id ?? 'gri',
-        roles: (user.role_slugs ?? []).filter(Boolean),
-        roleNames: (user.role_names ?? []).filter(Boolean),
-        permissions: (user.permissions ?? []).filter(Boolean),
-      },
-    })
+    const sessionUser = await loadSessionUser(sql, user.id)
+    return res.status(200).json({ token, user: sessionUser })
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Unknown error'
-    return res.status(500).json({ error: message })
+    // eslint-disable-next-line no-console
+    console.error('[auth/login]', err instanceof Error ? err.message : err)
+    return res.status(500).json({ error: 'Login failed' })
   }
 }

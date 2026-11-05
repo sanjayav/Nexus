@@ -128,7 +128,6 @@
     "noActuals": "Awaiting actuals",
     "noActualsBody": "No recorded emissions after the baseline year yet. Approved Scope 1–3 figures will plot here.",
     "required": "Required average abatement",
-    "perYear": " per year to reach the target",
-    "partial": "Server history unavailable — showing approved figures only"
+    "perYear": " per year to reach the target"
   }
 }

@@ -1,13 +1,13 @@
 /**
  * AI extraction accept — POST /api/ai/accept-extraction
  *
- * Marks an `ai_extractions` row as accepted by the current user and links
- * it to the data_value the user is about to save. Pure audit-trail
- * bookkeeping: the actual value fill happens client-side; this endpoint
- * just records "user U accepted extraction E into data_value D".
+ * Marks an `ai_extractions` row as accepted by the current user and links it
+ * to the assignment whose value the user is about to save. Pure audit-trail
+ * bookkeeping: the value itself travels through update-assignment.
  *
- * Org-scoped via the evidence row (evidence → data_value → reporting_year
- * → organisation_id). Same guard as the extract endpoint.
+ * Org-scoped: the extraction's evidence must belong to the caller's org
+ * (evidence.org_id, or the legacy data_value owner predicate), and so must
+ * the assignment.
  */
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { z } from 'zod'
@@ -15,8 +15,8 @@ import { cors, requirePermission } from '../_auth.js'
 import { getDb } from '../_db.js'
 
 const schema = z.object({
-  extractionId: z.string().uuid(),
-  dataValueId: z.string().uuid(),
+  extractionId: z.guid(),
+  assignmentId: z.guid(),
 })
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -37,9 +37,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const sql = getDb()
 
-  // Verify the extraction belongs to the same org as the data_value the
-  // caller wants to link to. Going through the evidence row's data_value →
-  // reporting_year keeps the scope check at the same level as the upload.
   const ownership = (await sql`
     SELECT ax.id
     FROM ai_extractions ax
@@ -48,31 +45,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     LEFT JOIN reporting_year ry ON ry.id = dv.reporting_year_id
     LEFT JOIN users eu ON eu.id = dv.entered_by
     WHERE ax.id = ${body.extractionId}
-      AND COALESCE((to_jsonb(dv) ->> 'org_id')::uuid, eu.org_id, ry.organisation_id) = ${token.org}
+      AND (e.org_id = ${token.org}
+           OR (e.org_id IS NULL AND COALESCE((to_jsonb(dv) ->> 'org_id')::uuid, eu.org_id, ry.organisation_id) = ${token.org}))
     LIMIT 1
   `) as Array<{ id: string }>
   if (ownership.length === 0) return res.status(404).json({ error: 'Extraction not found' })
 
-  // Also confirm the target data_value belongs to the same org.
-  const dvCheck = (await sql`
-    SELECT dv.id
-    FROM data_value dv
-    JOIN reporting_year ry ON ry.id = dv.reporting_year_id
-    LEFT JOIN users eu ON eu.id = dv.entered_by
-    WHERE dv.id = ${body.dataValueId}
-      AND COALESCE((to_jsonb(dv) ->> 'org_id')::uuid, eu.org_id, ry.organisation_id) = ${token.org}
-    LIMIT 1
-  `) as Array<{ id: string }>
-  if (dvCheck.length === 0) return res.status(404).json({ error: 'data_value not found' })
-
-  await sql`
+  const updated = (await sql`
     UPDATE ai_extractions
-    SET accepted = true,
-        accepted_by = ${token.sub},
-        accepted_at = now(),
-        data_value_id = ${body.dataValueId}
+    SET accepted = true, accepted_by = ${token.sub}, accepted_at = now(), assignment_id = ${body.assignmentId}
     WHERE id = ${body.extractionId}
-  `
+      AND EXISTS (SELECT 1 FROM question_assignments qa WHERE qa.id = ${body.assignmentId} AND qa.org_id = ${token.org})
+    RETURNING id
+  `) as Array<{ id: string }>
+  if (updated.length === 0) return res.status(404).json({ error: 'Assignment not found' })
 
   return res.status(200).json({ ok: true })
 }

@@ -250,7 +250,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         RETURNING id
       `) as Array<{ id: string }>
     } catch {
-      // locale/provider columns not migrated yet (api/_cnSchema.ts).
+      // locale/provider columns not migrated yet (db/migrations/0000_baseline.sql).
       inserted = (await sql`
         INSERT INTO ai_gap_analyses
           (org_id, framework_id, reporting_year, question,

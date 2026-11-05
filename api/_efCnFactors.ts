@@ -1,9 +1,9 @@
 /**
  * Mainland China emission factors for the DB-backed EF library
- * (`emission_factors` table, see api/setup.ts).
+ * (`emission_factors` table, see db/migrations).
  *
  * Row shape is identical to the `EFRow` tuple used by the main EF seed in
- * api/setup.ts, and the insert below is the same idempotent
+ * db/seeds/reference/emission-factors.ts, and the insert below is the same idempotent
  * `ON CONFLICT DO NOTHING` statement, so calling this from setup is safe to
  * re-run. It is NOT wired into setup automatically — the caller (setup.ts
  * owner) adds `await seedCnEmissionFactors(sql)` right after the main
@@ -130,7 +130,7 @@ export const CN_EMISSION_FACTORS: CnEFRow[] = [
 
 /**
  * Idempotent insert of the China factors. Same statement as the main EF seed
- * in api/setup.ts; the UNIQUE(scope, category, fuel_or_activity, region,
+ * in db/seeds/reference; uq_emission_factors_global (scope, category, fuel_or_activity, region,
  * source, source_version, valid_from) constraint makes re-runs a no-op, and
  * the existing IEA 'CN' grid row is untouched (different source).
  */

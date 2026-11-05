@@ -23,6 +23,12 @@ import { describeAiAvailability } from './_llm.js'
  *     Body: partial OrgSettings patch (see orgSettingsPatchSchema). Unknown
  *     keys are rejected. Audit-logged as `org_settings.update` with a
  *     field-level diff.
+ *
+ * Data residency is fixed when the platform operator provisions the tenant
+ * (api/platform/tenants.ts writes organisations.region and
+ * org_settings.data_residency_region together; DB routing reads the former).
+ * A tenant can never change it: a patch that names a different region is
+ * refused with 409 `residency_fixed`; repeating the current value is a no-op.
  */
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   cors(res, req)
@@ -51,7 +57,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Invalid body', issues: parsed.error.issues })
       }
       const sql = getDb()
-      const { before, after } = await saveOrgSettings(sql, t.org, parsed.data, t.sub)
+      const patch = { ...parsed.data }
+      if ('data_residency_region' in patch) {
+        const current = await loadOrgSettings(sql, t.org)
+        if ((patch.data_residency_region ?? null) !== current.data_residency_region) {
+          return res.status(409).json({
+            error: 'Data residency is set when the organisation is provisioned and cannot be changed by the organisation',
+            code: 'residency_fixed',
+          })
+        }
+        delete patch.data_residency_region
+      }
+      const { before, after } = await saveOrgSettings(sql, t.org, patch, t.sub)
       const changes = diffSettings(before, after)
       await audit({
         orgId: t.org,

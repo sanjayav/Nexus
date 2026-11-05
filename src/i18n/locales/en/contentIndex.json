@@ -10,7 +10,8 @@
   },
   "actions": {
     "print": "Print",
-    "savePdf": "Save as PDF"
+    "savePdf": "Save as PDF",
+    "openEditor": "Open in editor"
   },
   "summary": {
     "aria": "Disclosure status — select a figure to filter",

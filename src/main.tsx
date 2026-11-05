@@ -1,14 +1,14 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { MotionConfig } from 'framer-motion'
-import App from './App'
+import App from './app/App'
 import './index.css'
-import { AuthProvider } from './auth/AuthContext'
-import { ThemeProvider } from './theme/ThemeContext'
+import { AuthProvider } from './features/auth/AuthContext'
+import { ThemeProvider } from './ui/theme'
 import { FrameworkProvider } from './lib/FrameworkProvider'
 import { DensityProvider } from './lib/density'
 import { initSentry } from './lib/sentry'
-import { defaultTransition } from './motion/tokens'
+import { defaultTransition } from './ui/motion'
 // Initialise i18n side-effect-style so it's ready before any component renders.
 import './i18n'
 

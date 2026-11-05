@@ -11,14 +11,12 @@ const REQUIRED_NAMESPACES = [
   'users',
   'roles',
   'permissions',
-  'setup',
   'facilities',
   'activityData',
   'dashboard',
   'workflow',
   'blockchain',
-  'reports',
-  'analytics',
+  'ixbrl',
   'disclosures',
   'nexus',
   'ai',
@@ -39,6 +37,12 @@ describe('src/lib/api.ts shape', () => {
   it('exports setToken / clearToken token helpers', () => {
     expect(typeof api.setToken).toBe('function')
     expect(typeof api.clearToken).toBe('function')
+  })
+
+  it('has no legacy report CRUD client (reports live in src/features/reports/api.ts)', () => {
+    expect((api as unknown as Record<string, unknown>).reports).toBeUndefined()
+    expect(typeof api.ixbrl.preview).toBe('function')
+    expect(typeof api.ixbrl.validate).toBe('function')
   })
 
   it('auth namespace has login + me', () => {

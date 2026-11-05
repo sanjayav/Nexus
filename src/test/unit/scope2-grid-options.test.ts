@@ -52,6 +52,6 @@ describe('Scope 2 grid options', () => {
       expect(opt.label, value).toMatch(/中国/)
       expect(opt.note, value).toMatch(/生态环境部/)
     }
-    expect(zh.footnotes!.some(f => f.startsWith('中国电网排放因子'))).toBe(true)
+    expect(zh.footnotes!.some(f => f.startsWith('中国电力二氧化碳排放因子'))).toBe(true)
   })
 })

@@ -2,10 +2,32 @@
   "functions": {
     "api/org.ts": {
       "includeFiles": "api/_fonts/**"
+    },
+    "api/reports/index.ts": {
+      "includeFiles": "api/_fonts/**"
     }
   },
+  "redirects": [
+    {
+      "source": "/(about|features|pricing|contact|how-it-works|compare)",
+      "destination": "/login",
+      "permanent": true
+    }
+  ],
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/$1" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/$1"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/escalate",
+      "schedule": "0 1 * * *"
+    }
   ]
 }

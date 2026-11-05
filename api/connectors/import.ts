@@ -168,6 +168,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             const efRows = await sql`
               SELECT id, co2e_per_unit, source, unit FROM emission_factors
               WHERE scope = ${rowScope}
+                AND (org_id IS NULL OR org_id = ${token.org})
+                AND COALESCE(is_active, true) = true
                 AND (region = ${region} OR region = 'GLOBAL')
                 AND (category = ${lookupCategory} OR category ILIKE ${'%' + lookupCategory + '%'})
                 AND (fuel_or_activity ILIKE ${'%' + lookupFA + '%'})

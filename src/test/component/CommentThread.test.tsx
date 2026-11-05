@@ -3,7 +3,7 @@ import { vi } from 'vitest'
 import { orgStore, type AssignmentComment, type OrgMember } from '../../lib/orgStore'
 
 // AuthContext gives us `user.id` + `user.email` used by the rail.
-vi.mock('../../auth/AuthContext', () => ({
+vi.mock('../../features/auth/AuthContext', () => ({
   useAuth: () => ({
     user: { id: 'u-me', email: 'me@aeiforo.com', name: 'Me' },
   }),

@@ -2,15 +2,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { vi } from 'vitest'
-import { AuthProvider } from '../../auth/AuthContext'
-
-// Stub the 3D scene so jsdom doesn't try to load WebGL.
-vi.mock('../../components/SplineScene', () => ({
-  SplineScene: () => null,
-}))
-vi.mock('../../components/Spotlight', () => ({
-  Spotlight: () => null,
-}))
+import { AuthProvider } from '../../features/auth/AuthContext'
 
 // Mock useNavigate so we can assert navigation without re-rendering.
 const navigateMock = vi.fn()
@@ -19,7 +11,7 @@ vi.mock('react-router-dom', async () => {
   return { ...actual, useNavigate: () => navigateMock }
 })
 
-import Login from '../../pages/Login'
+import Login from '../../features/auth/Login'
 
 function renderLogin() {
   return render(
@@ -66,13 +58,10 @@ describe('<Login />', () => {
     }, { timeout: 3000 })
   })
 
-  it('switches to register mode and surfaces Name + Workspace fields', async () => {
-    const user = userEvent.setup()
+  it('offers no self-registration: accounts come from invitations', () => {
     renderLogin()
-    const toggle = screen.getByRole('button', { name: /create one/i })
-    await user.click(toggle)
-    expect(screen.getByLabelText(/full name/i)).toBeInTheDocument()
-    expect(screen.getByLabelText(/workspace/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /create account/i })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /create one/i })).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/workspace/i)).not.toBeInTheDocument()
+    expect(screen.getByText(/created by invitation/i)).toBeInTheDocument()
   })
 })

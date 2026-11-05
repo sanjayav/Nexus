@@ -1,7 +1,7 @@
 import '../../i18n'
 import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import GapAnalysisPanel from '../../components/disclosure-editor/GapAnalysisPanel'
+import GapAnalysisPanel from '../../features/disclosure/editor/GapAnalysisPanel'
 import type { NexusQuestionnaireItem } from '../../lib/api'
 
 const ITEMS: NexusQuestionnaireItem[] = [

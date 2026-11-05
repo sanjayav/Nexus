@@ -12,7 +12,7 @@
     "selectPrompt": "Choose one of the 15 GHG Protocol categories to see its methods and inputs.",
     "method": "Method",
     "savedAsActivity": "Saved as activity data.",
-    "viewInIngestion": "View in data ingestion",
+    "viewInIngestion": "View in spreadsheet",
     "sentenceEnd": ".",
     "computeHint": "Compute first, then save the result to activity data as a draft.",
     "saveToActivity": "Save to activity data",

@@ -24,10 +24,10 @@
   "history": {
     "loadFailedTitle": "历史数据未能加载",
     "loadFailedBody": "无法获取往年数值，因此未进行趋势检查。",
-    "pending": "FY{{year}} 填报值",
+    "pending": "{{year}} 年度填报值",
     "reported": "已报告",
     "vsAvg": "较 {{n}} 年均值变动",
-    "yoyTitle": "较 FY{{year}} 变动",
+    "yoyTitle": "较 {{year}} 年度变动",
     "zWarnTitle": "超出 2σ（|z| = {{z}}）"
   }
 }

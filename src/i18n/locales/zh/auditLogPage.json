@@ -37,9 +37,9 @@
   },
   "empty": {
     "title": "没有匹配的审计事件",
-    "body": "请尝试扩大日期范围或清除筛选条件。工作区内的每一项变更都会记录于此，以供鉴证使用。",
+    "body": "请尝试扩大日期范围或清除筛选条件。本组织内的每一项变更都会记录于此，以供鉴证使用。",
     "noneTitle": "暂无审计事件",
-    "noneBody": "工作区内的每一次登录、角色变更和编辑都会记录于此，以供鉴证使用。"
+    "noneBody": "本组织内的每一次登录、角色变更和编辑都会记录于此，以供鉴证使用。"
   },
   "pagination": {
     "pageOf": "第 {{page}} 页，共 {{total}} 页",
@@ -76,7 +76,7 @@
       "activated": "开启报告周期"
     },
     "evidence": {
-      "uploaded": "上传证据"
+      "uploaded": "上传佐证材料"
     },
     "report": {
       "share_link_created": "创建报告分享链接"
@@ -88,7 +88,7 @@
       "status_change": "变更异常状态"
     },
     "org_settings": {
-      "update": "更新工作区设置"
+      "update": "更新组织设置"
     },
     "org_webhook": {
       "upsert": "保存 Webhook",
@@ -117,7 +117,7 @@
     "organisation": "组织",
     "report": "报告",
     "reporting_period": "报告周期",
-    "evidence": "证据",
+    "evidence": "佐证材料",
     "period": "报告周期"
   }
 }

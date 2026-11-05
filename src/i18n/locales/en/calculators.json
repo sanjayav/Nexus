@@ -19,7 +19,7 @@
     "coverageGapNote": "— marked as Calculator mode in the seed but no typed formula registered yet.",
     "andMore_one": "…and {{count}} more",
     "andMore_other": "…and {{count}} more",
-    "openGriTree": "Open GRI tree",
+    "openGriTree": "Open disclosure library",
     "dataEntry": "Data entry"
   },
   "placeholderExample": "e.g. {{value}}",

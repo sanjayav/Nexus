@@ -2,7 +2,7 @@ import '../../i18n'
 import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { vi } from 'vitest'
-import { AuthProvider } from '../../auth/AuthContext'
+import { AuthProvider } from '../../features/auth/AuthContext'
 
 // Pre-seed the auth state so DisclosureEditor renders behind ProtectedRoute-like checks.
 beforeEach(() => {
@@ -22,7 +22,7 @@ beforeAll(() => {
   }
 })
 
-import DisclosureEditor from '../../pages/DisclosureEditor'
+import DisclosureEditor from '../../features/disclosure/DisclosureEditor'
 
 function renderEditor(frameworkId = 'csrd-e1') {
   return render(

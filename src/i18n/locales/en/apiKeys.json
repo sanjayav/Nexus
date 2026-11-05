@@ -1,7 +1,4 @@
 {
-  "breadcrumbAdmin": "Admin",
-  "breadcrumb": "API keys",
-  "eyebrow": "Admin · Integrations",
   "title": "API keys",
   "subtitle": "Issue programmatic tokens for CI pipelines, BI tools and ERP push connectors. Scopes follow the same permission model as user roles.",
   "generateKey": "Generate key",

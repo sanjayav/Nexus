@@ -1,0 +1,157 @@
+{
+  "title": "平台运营后台",
+  "staff": "Nexus 运营人员 · {{name}}",
+  "signOut": "退出登录",
+  "nav": {
+    "tenants": "租户管理",
+    "audit": "运维审计"
+  },
+  "tenants": {
+    "title": "租户管理",
+    "intro": "开通租户、跟进开通进度，并处理需关注的租户。此处不显示任何租户 ESG 数据。",
+    "new": "新建租户",
+    "filter": "筛选租户",
+    "search": "按企业名称、统一社会信用代码或租户 ID 搜索",
+    "tabs": {
+      "all": "全部",
+      "setup": "开通中",
+      "attention": "需关注",
+      "suspended": "已停用"
+    },
+    "setupValue": "{{done}}/{{total}}",
+    "membersValue": "{{count}} 名成员 · {{pending}} 份待接受",
+    "emptyTitle": "暂无租户",
+    "emptyBody": "新建首个租户，开始组织开通。",
+    "noMatch": "没有符合条件的租户",
+    "errorTitle": "无法加载租户列表。"
+  },
+  "cols": {
+    "region": "部署区域"
+  },
+  "status": {
+    "active": "已开通",
+    "suspended": "已停用"
+  },
+  "plans": {
+    "trial": "试用版",
+    "standard": "标准版",
+    "enterprise": "企业版"
+  },
+  "market": {
+    "cn": "中国（A 股 / H 股）",
+    "global": "全球"
+  },
+  "health": {
+    "ok": "良好",
+    "no_active_admin": "无活跃管理员",
+    "invites_expired": "有邀请已过期",
+    "setup_stalled": "开通停滞超过 7 天"
+  },
+  "provision": {
+    "title": "新建租户",
+    "intro": "一步完成：创建组织、角色和集团主体，并邀请首位管理员。",
+    "sections": {
+      "org": "组织信息",
+      "hosting": "部署区域与套餐",
+      "admin": "首位管理员"
+    },
+    "market": "市场",
+    "marketCnHint": "中文界面、沪深 / 港交所披露框架，AI 功能在备案前关闭。",
+    "marketGlobalHint": "英文界面、国际披露框架。",
+    "name": "组织名称",
+    "nameZh": "中文名称",
+    "legalNameZh": "中文全称",
+    "uscc": "统一社会信用代码（选填）",
+    "usccHint": "租户管理员可在开通时补充。",
+    "region": "数据存储地域",
+    "plan": "套餐",
+    "seats": "席位上限",
+    "seatsHint": "留空表示不限。",
+    "seatsInvalid": "请输入整数。",
+    "regionWarning": "数据存储地域在租户创建后不可更改。仅显示当前部署已配置的地域。",
+    "frameworks": "授权披露框架",
+    "needFramework": "请至少授权 1 个披露框架。",
+    "adminName": "姓名",
+    "adminEmail": "邮箱",
+    "adminLocale": "邀请语言",
+    "submit": "创建租户并邀请管理员",
+    "required": "必填。",
+    "fixErrors": "请修正标出的字段。",
+    "emailTaken": "该邮箱已注册 Nexus 账号。",
+    "regionUnavailable": "当前部署未配置该地域。",
+    "failed": "租户创建失败，请重试。",
+    "metaFailed": "无法加载地域和披露框架。",
+    "mobileHint": "建议在电脑上完成。",
+    "doneTitle": "租户已创建",
+    "sendLink": "请将邀请链接发送给 {{email}}，链接将于 {{date}} 失效。",
+    "delivered": "邀请邮件已发送至 {{email}}。",
+    "inviteLink": "邀请链接",
+    "tenantId": "租户 ID",
+    "close": "完成"
+  },
+  "detail": {
+    "loading": "租户",
+    "overview": "概况",
+    "status": "状态",
+    "market": "市场",
+    "residency": "数据存储地域",
+    "uscc": "统一社会信用代码",
+    "members": "成员",
+    "seats_other": "{{count}} 个席位",
+    "created": "开通时间",
+    "id": "租户 ID",
+    "setup": "开通进度 {{done}} / {{total}}",
+    "adminInvite": "首位管理员",
+    "resend": "重新发送邀请",
+    "danger": "危险操作",
+    "suspend": "停用租户",
+    "suspendReason": "操作原因（必填，将记入运维审计）",
+    "suspendConfirm": "确定停用“{{name}}”？",
+    "suspendBody": "停用后成员将无法登录，数据保留。",
+    "suspended": "租户已停用",
+    "reactivate": "恢复租户",
+    "reactivated": "租户已恢复",
+    "suspendedNote": "已于 {{date}} 停用。原因：{{reason}}",
+    "activity": "运维记录",
+    "failed": "操作失败，请重试。"
+  },
+  "support": {
+    "heading": "支持访问",
+    "intro": "仅在租户管理员批准后，只读查看该租户的配置（不含 ESG 数据）。每次查看都会记入其操作记录。",
+    "reason": "原因",
+    "reasonPlaceholder": "如：协助配置披露框架",
+    "duration": "时长",
+    "minutes_other": "{{count}} 分钟",
+    "hours_other": "{{count}} 小时",
+    "request": "申请访问",
+    "requested": "已向租户管理员发送申请。",
+    "waiting": "等待租户管理员批准（申请 {{minutes}} 分钟）。",
+    "activeUntil": "访问已批准，有效期至 {{time}}。",
+    "open": "查看配置",
+    "snapshot": "配置（只读）",
+    "entities_other": "{{count}} 个单位",
+    "members_other": "{{count}} 名成员",
+    "status": {
+      "pending": "待批准",
+      "approved": "已批准",
+      "denied": "已拒绝",
+      "revoked": "已结束"
+    }
+  },
+  "audit": {
+    "title": "运维审计",
+    "intro": "Nexus 运营人员的全部操作，按时间倒序。",
+    "empty": "暂无运维操作"
+  },
+  "actions": {
+    "tenant_provision": "开通租户",
+    "tenant_suspend": "停用租户",
+    "tenant_reactivate": "恢复租户",
+    "tenant_resend_admin_invite": "重新发送管理员邀请",
+    "support_request": "申请支持访问",
+    "support_read": "查看配置",
+    "support_approve_by_tenant": "租户批准支持访问",
+    "support_deny_by_tenant": "租户拒绝支持访问",
+    "support_revoke_by_tenant": "租户结束支持访问"
+  }
+}

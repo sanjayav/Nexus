@@ -3,7 +3,7 @@
  * No Vercel login needed, no `vercel dev`. Just: `npm run dev:api`.
  *
  * Routing rules (match Vercel defaults):
- *   GET  /api/setup                 → api/setup.ts
+ *   GET  /api/health                → api/health.ts
  *   POST /api/auth/login            → api/auth/login.ts
  *   GET  /api/users                 → api/users/index.ts
  *   PUT  /api/users/abc-123         → api/users/[id].ts  (req.query.id = 'abc-123')
@@ -12,18 +12,21 @@
  */
 
 import { createServer, IncomingMessage, ServerResponse } from 'node:http'
-import { readdirSync, statSync, existsSync } from 'node:fs'
+import { readdirSync, statSync } from 'node:fs'
 import { join, dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { config as loadEnv } from 'dotenv'
+import { loadLocalEnv, dbHost } from './_env.js'
+import { shouldUsePg } from '../api/_pgSql.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(__dirname, '..')
 const API_DIR = join(ROOT, 'api')
 const PORT = Number(process.env.API_PORT || 3000)
 
-// Load .env into process.env so api files see DATABASE_URL + JWT_SECRET.
-loadEnv({ path: join(ROOT, '.env') })
+// Load .env.development.local, then .env, so api files see DATABASE_URL +
+// JWT_SECRET. Refuses to start against a remote Neon DB outside production
+// unless NEXUS_ALLOW_REMOTE_DB=1 (see scripts/_env.ts).
+const { files: ENV_FILES } = loadLocalEnv('dev-api.ts')
 
 interface Route {
   method: '*'
@@ -192,11 +195,11 @@ const server = createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   console.log(`[dev-api] listening on http://localhost:${PORT}`)
-  if (!existsSync(join(ROOT, '.env'))) {
-    console.warn('[dev-api] ⚠ .env not found — DATABASE_URL and JWT_SECRET must be set manually')
-  } else if (!process.env.DATABASE_URL) {
-    console.warn('[dev-api] ⚠ DATABASE_URL not loaded from .env')
+  console.log(`[dev-api] env files: ${ENV_FILES.length ? ENV_FILES.map(f => f.replace(ROOT + '/', '')).join(' → ') : '(none)'}`)
+  const url = process.env.DATABASE_URL
+  if (!url) {
+    console.warn('[dev-api] ⚠ DATABASE_URL not set — create .env.development.local (see .env.local.example)')
   } else {
-    console.log('[dev-api] ✓ DATABASE_URL loaded')
+    console.log(`[dev-api] ✓ DATABASE_URL host=${dbHost(url)} driver=${shouldUsePg(url) ? 'pg' : 'neon'}`)
   }
 })

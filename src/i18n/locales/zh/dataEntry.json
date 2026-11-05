@@ -15,13 +15,13 @@
     "Connector": "连接器"
   },
   "scope": {
-    "Scope 1": "范围一",
-    "Scope 2": "范围二",
-    "Scope 3": "范围三"
+    "Scope 1": "范围1",
+    "Scope 2": "范围2",
+    "Scope 3": "范围3"
   },
   "entry": {
     "failedToLoad": "加载失败",
-    "saveDraftFirst": "请先保存草稿 — 证据将附加到已保存的数值上。",
+    "saveDraftFirst": "请先保存草稿 — 佐证材料将附加到已保存的数值上。",
     "unsupportedType": "不支持的文件类型：{{type}}。请使用 PDF、XLSX、CSV、PNG 或 JPG。",
     "tooLarge": "文件过大 — {{size}}MB 超过 5MB 的试点限制。",
     "uploadFailed": "上传失败",
@@ -30,7 +30,7 @@
     "pullFailed": "连接器获取数据失败",
     "autoExtracted": "由 Claude 从 {{file}} 自动提取",
     "autoExtractedPeriod": " · 期间 {{period}}",
-    "needEvidence": "提交前请至少附上一份证据。",
+    "needEvidence": "提交前请至少附上一份佐证材料。",
     "submitFailed": "提交失败",
     "notFound": "未找到问题",
     "notFoundBody": "当前报告年度中没有与此 ID 匹配的 GRI 指标项。",
@@ -38,12 +38,12 @@
     "allQuestions": "全部问题",
     "unit": "单位",
     "scope": "范围",
-    "target": "FY{{year}} 目标",
+    "target": "{{year}} 年度目标",
     "reporting": "报告范围",
     "jvParallel": "合资企业平行",
     "group": "集团",
     "yourSubmission": "您的填报",
-    "valueFor": "FY{{year}} 数值",
+    "valueFor": "{{year}} 年度数值",
     "valuePlaceholder": "输入数值，或使用上方的参考值",
     "calcIntro": "{{description}}。调整输入后，上方“对比来源”面板中的结果将实时更新。点击“使用此数值”即可填入手动输入框。",
     "connectorHint": "记录系统连接器 — 获取数据时生成回执哈希",
@@ -54,7 +54,7 @@
     "commentLabel": "备注（可选）",
     "commentPlaceholder": "方法学说明、重述原因等。",
     "saveDraft": "保存草稿",
-    "attachToSubmit": "附上证据后提交",
+    "attachToSubmit": "附上佐证材料后提交",
     "submitForReview": "提交审核",
     "viewInQueue": "在审核队列中查看 →",
     "select": "请选择…",
@@ -62,7 +62,7 @@
   },
   "evidence": {
     "uploading": "正在上传…",
-    "required": "需要证据 — 拖放原始文件或点击浏览",
+    "required": "需要佐证材料 — 拖放原始文件或点击浏览",
     "another": "附加其他文件",
     "formats": "PDF、XLSX、CSV、PNG、JPG · 最大 5 MB",
     "saveFirst": " · 请先保存草稿再附加",
@@ -77,7 +77,7 @@
     "error": "错误"
   },
   "compare": {
-    "lastFiled": "上次填报 · FY{{year}}",
+    "lastFiled": "上次填报 · {{year}} 年度",
     "priorYear": "来自上一年度经审计的报告",
     "avg4": "4 年平均值",
     "range": "范围 {{min}} – {{max}}",
@@ -91,7 +91,7 @@
   },
   "sheet": {
     "examples": {
-      "sum": "范围一各排放源合计",
+      "sum": "范围1 各排放源合计",
       "average": "区域平均值",
       "countif": "已批准行数",
       "sumif": "按代码条件求和",
@@ -134,7 +134,7 @@
     "clear": "清除",
     "formulaExamples": "公式示例",
     "closeHelp": "关闭公式帮助",
-    "poweredBy": "由 HyperFormula 提供支持。完整参考请见 docs/FORMULAS.md。",
+    "poweredBy": "由 HyperFormula 提供支持。",
     "noRows": "没有符合当前筛选条件的行。",
     "crossFramework": "跨框架",
     "footer_other": "{{framework}} · {{count}} 行。当前规模下未启用虚拟滚动 — 可见行超过约 500 行时请重新启用。",
@@ -154,6 +154,6 @@
     "entity": "主体",
     "due": "截止",
     "yearErrorTitle": "无法确认报告年度",
-    "yearNoneWithAssignment": "您仍可填写并保存数值。上传证据和提交需要先开放报告年度。"
+    "yearNoneWithAssignment": "您仍可填写并保存数值。上传佐证材料和提交需要先开放报告年度。"
   }
 }

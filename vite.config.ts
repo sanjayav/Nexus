@@ -22,15 +22,14 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         output: {
           // Split heavy deps into their own chunks so the main index-*.js stays small.
-          // Spline + react-pdf are route-specific; recharts/react-vendor are shared
+          // react-pdf is route-specific; recharts/react-vendor are shared
           // but still big enough to cache independently of app code.
           manualChunks: (id) => {
             // Keep Vite's preload helper out of feature chunks; otherwise Rollup
-            // parks it in the Spline chunk and every page preloads 1.5 MB of 3D runtime.
+            // parks it in an arbitrary heavy chunk that every page then preloads.
             if (id.includes('vite/preload-helper') || id.includes('commonjsHelpers')) return 'react-vendor'
             if (!id.includes('node_modules')) return undefined
-            if (id.includes('@splinetool')) return 'spline'
-            if (id.includes('@react-pdf') || id.includes('pdfjs-dist') || id.includes('pdf-lib')) return 'pdf'
+            if (id.includes('@react-pdf') || id.includes('pdfjs-dist')) return 'pdf'
             if (id.includes('recharts') || id.includes('d3-')) return 'recharts'
             if (
               id.includes('/react/') ||

@@ -166,7 +166,7 @@ export async function notify(args: NotifyArgs, deps: { sql?: Sql } = {}): Promis
            ${rendered.messageKey}, ${params}::jsonb, ${locale})
       `
     } catch (err: unknown) {
-      // message_key / params / locale not migrated yet (api/_cnSchema.ts) —
+      // message_key / params / locale not migrated yet (db/migrations/0000_baseline.sql) —
       // fall back to the original column set.
       if (!/column|does not exist/i.test(err instanceof Error ? err.message : String(err))) throw err
       await sql`

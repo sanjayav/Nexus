@@ -3,12 +3,6 @@
   "title": "Users & roles",
   "eyebrow": "Admin",
   "description": "Each person has one role, and each role bundles a set of permissions. Open any role to see exactly what it can do.",
-  "addUser": "Add user",
-  "demoBanner": {
-    "strong": "Demo mode",
-    "text": " — changes won't persist. Connect a Neon Postgres to make this real.",
-    "connect": "Connect database"
-  },
   "kpi": {
     "teamMembers": "Team members",
     "active": "Active",
@@ -83,21 +77,6 @@
     "saveChanges": "Save changes",
     "createRole": "Create role"
   },
-  "addUserModal": {
-    "title": "Add team member",
-    "subtitle": "They'll receive a temporary password to log in with.",
-    "fullName": "Full name",
-    "fullNamePlaceholder": "e.g. Sarah Chen",
-    "workEmail": "Work email",
-    "initialPassword": "Initial password",
-    "passwordPlaceholder": "Minimum 6 characters",
-    "moreCharsNeeded_one": "{{count}} more character needed",
-    "moreCharsNeeded_other": "{{count}} more characters needed",
-    "passwordHint": "They can change it after first login.",
-    "role": "Role",
-    "cancel": "Cancel",
-    "addUser": "Add user"
-  },
   "editRoleModal": {
     "title": "Change role",
     "cancel": "Cancel",
@@ -107,38 +86,18 @@
     "close": "Close",
     "notGranted": "Not granted"
   },
-  "dbSetup": {
-    "title": "Connect Postgres",
-    "subtitle": "Persist users, roles, and audit trail",
-    "bodySet": "Set ",
-    "bodyAnd": " and ",
-    "bodyRest": " in your Vercel project, then click below to create tables and seed demo data.",
-    "note": "Once connected, every change you make on this page persists. Until then, it's a sandbox.",
-    "cancel": "Cancel",
-    "settingUp": "Setting up…",
-    "runSetup": "Run setup"
-  },
   "toast": {
-    "dbConnected": "Database connected — tables created and seeded",
-    "setupFailed": "Setup failed: {{message}}",
     "unknownError": "Unknown error",
     "failed": "Failed: {{message}}",
-    "userAdded": "{{name}} added",
-    "userAddedDemo": "{{name}} added (demo)",
     "roleUpdated": "Role updated",
-    "roleUpdatedDemo": "Role updated (demo)",
     "quickLoginDisabled": "Quick-login is disabled — VITE_DEMO_PASSWORD not set in this build",
     "signInFailed": "Could not sign in as {{email}}. Has the user been seeded?",
     "roleCreated": "{{name}} created",
-    "roleCreatedDemo": "{{name}} created (demo)",
     "systemRoleDelete": "System roles cannot be deleted",
     "confirmDeleteRole": "Delete role \"{{name}}\"? Users with only this role will lose access.",
     "roleRemoved": "{{name}} removed",
-    "roleRemovedDemo": "{{name}} removed (demo)",
     "userReactivated": "{{name}} reactivated",
-    "userDeactivated": "{{name}} deactivated",
-    "userReactivatedDemo": "{{name}} reactivated (demo)",
-    "userDeactivatedDemo": "{{name}} deactivated (demo)"
+    "userDeactivated": "{{name}} deactivated"
   },
   "relative": {
     "justNow": "just now",
@@ -244,8 +203,6 @@
     "roleSubtitle_other": "Applies to {{count}} people",
     "roleChanged_one": "Role changed for {{count}} person",
     "roleChanged_other": "Role changed for {{count}} people",
-    "roleChangedDemo_one": "Role changed for {{count}} person (demo)",
-    "roleChangedDemo_other": "Role changed for {{count}} people (demo)",
     "deactivateTitle_one": "Deactivate {{count}} person?",
     "deactivateTitle_other": "Deactivate {{count}} people?",
     "deactivateBody": "They are signed out and can no longer sign in. Assignments, submissions and audit history are kept; you can reactivate them at any time.",
@@ -253,15 +210,41 @@
     "deactivateConfirm_other": "Deactivate {{count}}",
     "deactivated_one": "{{count}} person deactivated",
     "deactivated_other": "{{count}} people deactivated",
-    "deactivatedDemo_one": "{{count}} person deactivated (demo)",
-    "deactivatedDemo_other": "{{count}} people deactivated (demo)",
     "reactivated_one": "{{count}} person reactivated",
     "reactivated_other": "{{count}} people reactivated",
-    "reactivatedDemo_one": "{{count}} person reactivated (demo)",
-    "reactivatedDemo_other": "{{count}} people reactivated (demo)",
     "partialFailure": "{{failed}} of {{count}} updates failed. The list shows the current state."
   },
   "modal": {
     "close": "Close"
+  },
+  "roleLegend": "Role",
+  "invite": "Invite people",
+  "invitationsIntro": "Pending, expired and accepted invitations. Resend issues a new link.",
+  "inviteSheet": {
+    "title": "Invite people",
+    "description": "Each person gets a role and the unit they are responsible for."
+  },
+  "support": {
+    "heading": "Nexus support access",
+    "intro": "Nexus staff can see this organisation's configuration (never ESG data) only after you approve, for a limited time. Every view is logged in the activity history.",
+    "empty": "No support requests",
+    "active": "Active",
+    "status": {
+      "pending": "Waiting for you",
+      "approved": "Approved",
+      "denied": "Denied",
+      "revoked": "Ended"
+    },
+    "until": "Access until {{time}}",
+    "requested": "Requested {{time}} · {{minutes}} minutes",
+    "approve": "Approve",
+    "deny": "Deny",
+    "revoke": "End access",
+    "failed": "That didn't work. Try again.",
+    "done": {
+      "approve": "Support access approved",
+      "deny": "Request denied",
+      "revoke": "Support access ended"
+    }
   }
 }

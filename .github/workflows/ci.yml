@@ -1,0 +1,114 @@
+name: CI
+
+# check      every PR and push: typecheck (web + api), vitest (incl. the
+#            Postgres-backed API security suite), migrations from scratch twice
+#            (idempotency), reference seed, production build.
+# migrate    push to main only, after `check`: applies db/migrations and the
+#            reference seed to production BEFORE the new code is promoted.
+#            Replaces the old post-deploy workflow that POSTed /api/setup after
+#            Vercel had already shipped code expecting the new schema.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: nexus
+          POSTGRES_PASSWORD: nexus
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U nexus"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      # Enables src/test/node/api-security.integration.test.ts (creates and drops its own DB).
+      NEXUS_TEST_PG_URL: postgresql://nexus:nexus@localhost:5432/postgres
+      JWT_SECRET: ci-only-jwt-secret-0123456789abcdef0123456789abcdef
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Typecheck (web + api/scripts/db/shared)
+        run: npm run typecheck
+
+      - name: Unit + integration tests
+        run: npm test
+
+      - name: Migrations from an empty database (twice — must be a no-op the second time)
+        env:
+          DATABASE_URL: postgresql://nexus:nexus@localhost:5432/ci_fresh
+        run: |
+          PGPASSWORD=nexus psql -h localhost -U nexus -d postgres -c 'CREATE DATABASE ci_fresh'
+          npm run db:migrate
+          npm run db:seed:reference
+          npm run db:migrate
+          npm run db:seed:reference
+          npm run db:migrate:status
+
+      - name: Build
+        run: npm run build
+
+  migrate:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    concurrency:
+      group: migrate-production
+      cancel-in-progress: false
+    env:
+      NODE_ENV: production          # db/migrate.ts + db/seed.ts accept a remote DB only in production (or with NEXUS_ALLOW_REMOTE_DB=1)
+      NEXUS_DB_DRIVER: pg           # TCP for seeds too (faster than Neon HTTP for hundreds of upserts)
+      MIGRATE_DATABASE_URL: ${{ secrets.MIGRATE_DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Require the migration secret
+        run: |
+          if [ -z "$MIGRATE_DATABASE_URL" ]; then
+            echo "::error::Set the MIGRATE_DATABASE_URL secret (production environment) to the Neon *direct* (non-pooled) connection string."
+            exit 1
+          fi
+      - name: Pending migrations
+        run: npm run db:migrate:status
+      - name: Apply migrations
+        run: npm run db:migrate
+      - name: Reference seed (permissions/roles, factors, frameworks — never demo data)
+        run: npm run db:seed:reference
+
+      # Deploy AFTER migrating. Off until the owner opts in: set repo variable
+      # NEXUS_DEPLOY_FROM_CI=true, add VERCEL_TOKEN / VERCEL_ORG_ID /
+      # VERCEL_PROJECT_ID secrets, and turn off Vercel's automatic production
+      # deploys for main (vercel.json "git.deploymentEnabled.main": false).
+      - name: Deploy to Vercel (opt-in)
+        if: vars.NEXUS_DEPLOY_FROM_CI == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: npx --yes vercel@39 deploy --prod --token "$VERCEL_TOKEN"

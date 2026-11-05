@@ -1,5 +1,8 @@
 /**
- * Cross-tenant access to evidence and data values through /api/workflow.
+ * Cross-tenant access to legacy evidence through /api/workflow, and the
+ * retired data_value workflow (M8: one pipeline — its actions answer 410).
+ * Assignment evidence and the live pipeline are covered against a real
+ * Postgres in src/test/node/collection-workflow.integration.test.ts.
  *
  * Runs the real handler against a fake, in-memory `sql` (no database). The
  * fake behaves like Postgres would for the queries it recognises: it returns
@@ -27,6 +30,8 @@ let currentToken: Token = tokens.A
 vi.mock('../../../api/_auth', () => ({
   cors: () => {},
   verifyToken: async () => currentToken,
+  requirePermission: async () => currentToken,
+  loadPermissions: async () => ({ ...currentToken, permissions: new Set<string>(), roleSlugs: new Set<string>() }),
 }))
 // The role check is org-agnostic (and admins bypass it entirely), so model the
 // worst case: the caller passes every role check. Tenancy must still hold.
@@ -40,7 +45,6 @@ vi.mock('../../../api/_workflow', () => ({
   getWorkflowRolesForItem: async () => [],
 }))
 vi.mock('../../../api/_notify', () => ({ notify: async () => {} }))
-vi.mock('../../../api/_propagate', () => ({ propagateApprovedValue: async () => null }))
 
 // ─── In-memory tenant fixture ─────────────────────────────────────────
 
@@ -52,6 +56,8 @@ let years: Record<string, { organisation_id: string }>
 let dataValues: Record<string, Dv>
 let evidence: Record<string, Ev>
 let writes: string[]
+const EV_A = '0000000a-0000-4000-8000-00000000000a'
+const EV_B = '0000000b-0000-4000-8000-00000000000b'
 
 function resetDb() {
   users = { 'user-a': { org_id: 'org-a' }, 'user-b': { org_id: 'org-b' } }
@@ -65,8 +71,8 @@ function resetDb() {
     'dv-b-rev': { id: 'dv-b-rev', entered_by: 'user-b', reporting_year_id: 'ry-shared', status: 'reviewed', questionnaire_item_id: 'qi-1' },
   }
   evidence = {
-    'ev-a': { id: 'ev-a', data_value_id: 'dv-a', filename: '国网电费单.pdf', file_type: 'application/pdf', file_bytes: Buffer.from('%PDF-org-a') },
-    'ev-b': { id: 'ev-b', data_value_id: 'dv-b', filename: 'org-b-confidential.pdf', file_type: 'application/pdf', file_bytes: Buffer.from('%PDF-org-b') },
+    [EV_A]: { id: EV_A, data_value_id: 'dv-a', filename: '国网电费单.pdf', file_type: 'application/pdf', file_bytes: Buffer.from('%PDF-org-a') },
+    [EV_B]: { id: EV_B, data_value_id: 'dv-b', filename: 'org-b-confidential.pdf', file_type: 'application/pdf', file_bytes: Buffer.from('%PDF-org-b') },
   }
   writes = []
 }
@@ -159,7 +165,7 @@ beforeEach(resetDb)
 
 describe('GET view=evidence-file', () => {
   it('lets the owning org download its evidence, with a safe Chinese filename header', async () => {
-    const out = await call('A', { method: 'GET', query: { view: 'evidence-file', evidence_id: 'ev-a' } })
+    const out = await call('A', { method: 'GET', query: { view: 'evidence-file', evidence_id: EV_A } })
     expect(out.statusCode).toBe(200)
     expect(String(out.body)).toBe('%PDF-org-a')
     expect(out.headers['content-disposition']).toBe(
@@ -168,144 +174,47 @@ describe('GET view=evidence-file', () => {
   })
 
   it('returns 404 (not 403) for another org\'s evidence id', async () => {
-    const out = await call('B', { method: 'GET', query: { view: 'evidence-file', evidence_id: 'ev-a' } })
+    const out = await call('B', { method: 'GET', query: { view: 'evidence-file', evidence_id: EV_A } })
     expect(out.statusCode).toBe(404)
     expect(out.body).toEqual({ error: 'Not found' })
   })
 
   it('denies the reporting-year owner access to evidence another org entered in that shared year', async () => {
-    const out = await call('A', { method: 'GET', query: { view: 'evidence-file', evidence_id: 'ev-b' } })
+    const out = await call('A', { method: 'GET', query: { view: 'evidence-file', evidence_id: EV_B } })
     expect(out.statusCode).toBe(404)
   })
 })
 
-describe('GET view=evidence (list)', () => {
-  it('lists own evidence and hides foreign evidence metadata', async () => {
-    const own = await call('A', { method: 'GET', query: { view: 'evidence', data_value_id: 'dv-a' } })
-    expect((own.body as Ev[]).map(e => e.id)).toEqual(['ev-a'])
-    const foreign = await call('B', { method: 'GET', query: { view: 'evidence', data_value_id: 'dv-a' } })
-    expect(foreign.statusCode).toBe(200)
-    expect(foreign.body).toEqual([])
-  })
-})
-
-describe('POST evidence mutations', () => {
-  it('remove-evidence on a foreign id is a 404 and deletes nothing', async () => {
-    const out = await call('B', { method: 'POST', body: { action: 'remove-evidence', evidence_id: 'ev-a' } })
-    expect(out.statusCode).toBe(404)
-    expect(evidence['ev-a']).toBeDefined()
+describe('retired data_value workflow (M8)', () => {
+  it.each(['enter-value', 'submit', 'review', 'approve', 'publish'])('POST %s → 410 and no write', async action => {
+    const out = await call('A', { method: 'POST', body: { action, data_value_id: 'dv-a', reporting_year_id: 'ry-shared', question_id: 'qi-1', value: 1, decision: 'approve' } })
+    expect(out.statusCode).toBe(410)
+    expect(out.body).toMatchObject({ code: 'gone' })
     expect(writes).toEqual([])
   })
 
-  it('remove-evidence on an own draft value still works', async () => {
-    const out = await call('A', { method: 'POST', body: { action: 'remove-evidence', evidence_id: 'ev-a' } })
-    expect(out.statusCode).toBe(200)
-    expect(evidence['ev-a']).toBeUndefined()
+  it.each(['review-queue', 'approval-queue'])('GET %s → 410', async view => {
+    const out = await call('A', { method: 'GET', query: { view } })
+    expect(out.statusCode).toBe(410)
   })
 
-  it('upload-evidence onto a foreign data value is a 404 and inserts nothing', async () => {
-    const out = await call('B', {
-      method: 'POST',
-      body: { action: 'upload-evidence', data_value_id: 'dv-a', filename: 'x.pdf', content_base64: Buffer.from('x').toString('base64') },
-    })
-    expect(out.statusCode).toBe(404)
+  it('the simulated connector-pull action is gone (unknown action, no write)', async () => {
+    const out = await call('B', { method: 'POST', body: { action: 'connector-pull', question_id: 'qi-1', reporting_year_id: 'ry-b', connector: 'sap' } })
+    expect(out.statusCode).toBe(400)
+    expect(out.body).toMatchObject({ code: 'unknown_action' })
     expect(writes).toEqual([])
   })
 
-  it('upload-evidence onto an own data value is accepted', async () => {
-    const out = await call('A', {
-      method: 'POST',
-      body: { action: 'upload-evidence', data_value_id: 'dv-a', filename: '发票.pdf', content_base64: Buffer.from('x').toString('base64') },
-    })
-    expect(out.statusCode).toBe(201)
-  })
-})
-
-describe('POST workflow transitions on foreign data values', () => {
-  it.each([
-    ['submit', 'dv-a', {}],
-    ['review', 'dv-a-sub', { decision: 'pass' }],
-    ['approve', 'dv-a-rev', { decision: 'approve' }],
-  ])('%s → 404 and no write', async (action, id, extra) => {
-    const out = await call('B', { method: 'POST', body: { action, data_value_id: id, ...extra } })
-    expect(out.statusCode).toBe(404)
+  it('evidence can no longer be attached to a data value', async () => {
+    const out = await call('A', { method: 'POST', body: { action: 'upload-evidence', data_value_id: 'dv-a', filename: 'x.pdf', content_base64: Buffer.from('x').toString('base64') } })
+    expect(out.statusCode).toBe(400)
     expect(writes).toEqual([])
   })
 
-  it('submit on an own value still works', async () => {
-    const out = await call('A', { method: 'POST', body: { action: 'submit', data_value_id: 'dv-a' } })
-    expect(out.statusCode).toBe(200)
-  })
-})
-
-describe('review / approval queues', () => {
-  it('review-queue only lists the caller org\'s submissions', async () => {
-    const a = await call('A', { method: 'GET', query: { view: 'review-queue' } })
-    expect((a.body as Dv[]).map(r => r.id)).toEqual(['dv-a-sub'])
-    const b = await call('B', { method: 'GET', query: { view: 'review-queue' } })
-    expect((b.body as Dv[]).map(r => r.id)).toEqual(['dv-b-sub'])
-  })
-
-  it('approval-queue only lists the caller org\'s reviewed values', async () => {
-    const b = await call('B', { method: 'GET', query: { view: 'approval-queue' } })
-    expect((b.body as Dv[]).map(r => r.id)).toEqual(['dv-b-rev'])
-  })
-})
-
-describe('publish', () => {
-  it('refuses to publish another org\'s reporting year', async () => {
-    const out = await call('B', { method: 'POST', body: { action: 'publish', reporting_year_id: 'ry-shared' } })
+  it('remove-evidence on a legacy (data_value) or foreign file is a 404 and deletes nothing', async () => {
+    const out = await call('B', { method: 'POST', body: { action: 'remove-evidence', evidence_id: EV_A } })
     expect(out.statusCode).toBe(404)
+    expect(evidence[EV_A]).toBeDefined()
     expect(writes).toEqual([])
-  })
-
-  it('publishes the caller org\'s own reporting year', async () => {
-    const out = await call('B', { method: 'POST', body: { action: 'publish', reporting_year_id: 'ry-b' } })
-    expect(out.statusCode).toBe(200)
-  })
-})
-
-describe('enter-value / connector-pull reporting year', () => {
-  // Pre-fix the handler wrote into whatever reporting_year_id the client sent
-  // (the demo org's hard-coded year for every tenant).
-  it.each([
-    ['enter-value', { value: 1 }],
-    ['connector-pull', { connector: 'sap' }],
-  ])('%s into another org\'s reporting year → 404 and no insert', async (action, extra) => {
-    const out = await call('B', { method: 'POST', body: { action, question_id: 'qi-1', reporting_year_id: 'ry-shared', ...extra } })
-    expect(out.statusCode).toBe(404)
-    expect(out.body).toEqual({ error: 'Reporting year not found' })
-    expect(writes).toEqual([])
-  })
-
-  it.each([
-    ['enter-value', { value: 1 }],
-    ['connector-pull', { connector: 'sap' }],
-  ])('%s into the caller org\'s own year is accepted and stamps data_value.org_id', async (action, extra) => {
-    const out = await call('B', { method: 'POST', body: { action, question_id: 'qi-1', reporting_year_id: 'ry-b', ...extra } })
-    expect(out.statusCode).toBe(201)
-    const id = (out.body as { id: string }).id
-    expect(dataValues[id].reporting_year_id).toBe('ry-b')
-    expect(dataValues[id].org_id).toBe('org-b')
-  })
-})
-
-describe('ownership prefers data_value.org_id', () => {
-  it('a value stamped for org B is B\'s even though org A\'s user entered it in A\'s year', async () => {
-    dataValues['dv-stamped'] = { id: 'dv-stamped', entered_by: 'user-a', reporting_year_id: 'ry-shared', status: 'draft', questionnaire_item_id: 'qi-1', org_id: 'org-b' }
-    const a = await call('A', { method: 'POST', body: { action: 'submit', data_value_id: 'dv-stamped' } })
-    expect(a.statusCode).toBe(404)
-    const b = await call('B', { method: 'POST', body: { action: 'submit', data_value_id: 'dv-stamped' } })
-    expect(b.statusCode).toBe(200)
-  })
-})
-
-describe('publish only touches the caller org\'s values', () => {
-  it('publishing a year counts and flips only owned values', async () => {
-    const out = await call('A', { method: 'POST', body: { action: 'publish', reporting_year_id: 'ry-shared' } })
-    expect(out.statusCode).toBe(200)
-    const flip = writes.find(w => w.startsWith("UPDATE data_value SET status = 'published'"))
-    expect(flip).toBeDefined()
-    expect(flip).toContain(TENANCY)
   })
 })

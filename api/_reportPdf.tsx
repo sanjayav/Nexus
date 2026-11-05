@@ -19,6 +19,8 @@
  * `input.locale` (en / zh / th). Fonts: api/_reportFonts.ts — Helvetica for
  * all-Latin English reports, Noto Sans SC (with CJK line breaking) otherwise.
  */
+// React in scope: the local dev API (tsx) compiles this file with the classic JSX transform.
+import React from 'react'
 import { Document, Page, Text, View, StyleSheet, Image } from '@react-pdf/renderer'
 import {
   countryLabel,
@@ -31,6 +33,7 @@ import {
   type ReportT,
 } from './_reportI18n.js'
 import { isCjk, pickReportFontFamily, registerReportFonts } from './_reportFonts.js'
+import { toHantHKSync } from '../shared/zhHant.js'
 
 // ─── Types ──────────────────────────────────────────────────────
 
@@ -72,6 +75,8 @@ export interface ReportInput {
     unit: string | null
     value: number
     entity_count: number
+    /** Pre-formatted figure (lifecycle reports print the full approved value, never a compact one). */
+    display?: string
   }>
   /** Narrative disclosures — approved narratives keyed by gri_code */
   narratives: Array<{
@@ -114,6 +119,26 @@ export interface ReportInput {
   /** Published metadata */
   publishedBy: string
   publishedAt: string
+  /**
+   * Report built in the report lifecycle (api/_reportLifecycle.ts): authored
+   * chapters replace `narratives`, every figure in them is already resolved to
+   * its approved value, and the colophon prints the version, content hash,
+   * signatures and board resolution.
+   */
+  sections?: Array<{ number: string; chapter: string; title: string; paragraphs: Array<{ type: 'p' | 'h'; text: string }> }>
+  /** 'hant' = 繁體中文（香港） edition of a zh report (HKEX): every string goes through shared/zhHant.ts. */
+  script?: 'hans' | 'hant'
+  signoff?: {
+    versionLabel: string
+    candidateLabel: string
+    contentHash: string
+    frozenAt: string
+    frozenBy: string
+    signatures: Array<{ name: string; signedAt: string }>
+    board: { meetingDate: string; resolutionNo: string; session: string | null } | null
+    /** false → the candidate watermark (签批稿) is printed on the cover. */
+    final: boolean
+  }
 }
 
 // ─── Design tokens (mirror the Nexus brand) ──────────────────
@@ -279,7 +304,8 @@ export function deriveLogoMark(name: string, explicit?: string): string {
 
 function Cover({ ctx }: { ctx: Ctx }) {
   const { input, t, locale } = ctx
-  const isDraft = input.assurance == null
+  const isDraft = input.signoff ? !input.signoff.final : input.assurance == null
+  const bandText = input.signoff ? t('cover.candidateBand') : t('cover.draftBand')
   const primary = input.org.primary_color || '#1B6B7B'
   const secondary = input.org.secondary_color || '#134E5A'
   const displayName = input.org.name
@@ -302,7 +328,7 @@ function Cover({ ctx }: { ctx: Ctx }) {
         <View style={{ position: 'absolute', bottom: -60, left: -60, width: 180, height: 180, backgroundColor: 'white', opacity: 0.04, borderRadius: 90 }} />
 
         {isDraft && (
-          <Text style={[styles.draftBand, locale === 'zh' ? { letterSpacing: 2 } : {}]}>{t('cover.draftBand')}</Text>
+          <Text style={[styles.draftBand, locale === 'zh' ? { letterSpacing: 2 } : {}]}>{bandText}</Text>
         )}
 
         {/* Logo mark top-left */}
@@ -334,7 +360,9 @@ function Cover({ ctx }: { ctx: Ctx }) {
           </Text>
         )}
         <Text style={{ fontSize: 14, color: 'rgba(255,255,255,0.9)' }}>
-          {t('cover.fiscalYear', { label: input.period.label, year: input.period.year, yearBE: input.period.year + 543 })}
+          {input.sections
+            ? `${reportTitle} · ${t('cover.reportPeriod', { range: periodRange })}`
+            : t('cover.fiscalYear', { label: input.period.label, year: input.period.year, yearBE: input.period.year + 543 })}
         </Text>
       </View>
 
@@ -388,6 +416,25 @@ function Cover({ ctx }: { ctx: Ctx }) {
 
 function TOC({ ctx }: { ctx: Ctx }) {
   const { input, t } = ctx
+  if (input.sections) {
+    const chapters = [...new Set(input.sections.map(x => x.chapter))]
+    const items = [...chapters, t('toc.kpi'), ctx.indexTitle, t('assurance.title'), t('toc.colophon')]
+    return (
+      <Page size="A4" style={[styles.page, { fontFamily: ctx.font }]}>
+        <Header ctx={ctx} />
+        <Text style={styles.kicker}>{t('toc.kicker')}</Text>
+        <Text style={styles.h1}>{t('toc.title')}</Text>
+        <View style={{ marginTop: 20 }}>
+          {items.map(label => (
+            <View key={label} style={styles.tocItem}>
+              <Text style={styles.tocLabel}>{label}</Text>
+            </View>
+          ))}
+        </View>
+        <Footer ctx={ctx} />
+      </Page>
+    )
+  }
   const toc = [
     { label: t('toc.about'), page: 3 },
     { label: t('toc.assertion'), page: 4 },
@@ -507,6 +554,60 @@ function Narratives({ ctx }: { ctx: Ctx }) {
   )
 }
 
+// ─── Authored chapters (lifecycle reports) ──────────────────────
+
+function Sections({ ctx }: { ctx: Ctx }) {
+  const sections = ctx.input.sections ?? []
+  let lastChapter = ''
+  return (
+    <Page size="A4" style={[styles.page, { fontFamily: ctx.font }]}>
+      <Header ctx={ctx} />
+      {sections.map(sec => {
+        const showChapter = sec.chapter !== lastChapter
+        lastChapter = sec.chapter
+        return (
+          <View key={sec.number} wrap={true}>
+            {showChapter && <Text style={[styles.h2, { marginTop: 14 }]} minPresenceAhead={60}>{sec.chapter}</Text>}
+            <Text style={styles.h3} minPresenceAhead={40}>{`${sec.number} ${sec.title}`}</Text>
+            {sec.paragraphs.map((para, i) => (
+              para.type === 'h'
+                ? <Text key={i} style={{ fontSize: 10.5, fontWeight: 700, color: colors.ink, marginTop: 6, marginBottom: 2 }}>{para.text}</Text>
+                : <Text key={i} style={{ fontSize: 10, color: colors.ink2, lineHeight: ctx.locale === 'zh' ? 1.75 : 1.5, marginBottom: 6 }}>{para.text}</Text>
+            ))}
+          </View>
+        )
+      })}
+      <Footer ctx={ctx} />
+    </Page>
+  )
+}
+
+function Colophon({ ctx }: { ctx: Ctx }) {
+  const { input, t } = ctx
+  const so = input.signoff!
+  return (
+    <Page size="A4" style={[styles.page, { fontFamily: ctx.font }]}>
+      <Header ctx={ctx} />
+      <Text style={styles.h2}>{t('colophon.title')}</Text>
+      <Text style={styles.body}>{t('colophon.version', { label: so.versionLabel, candidate: so.candidateLabel })}</Text>
+      <Text style={styles.body}>{t('colophon.hash', { hash: '' })}<Text style={styles.mono}>{so.contentHash}</Text></Text>
+      <Text style={styles.body}>{t('colophon.frozen', { date: ctx.date(so.frozenAt), name: so.frozenBy })}</Text>
+      <Text style={[styles.body, { marginTop: 10, fontWeight: 700 }]}>{t('colophon.signatures')}</Text>
+      {so.signatures.map(sig => (
+        <Text key={sig.name + sig.signedAt} style={[styles.body, { marginLeft: 12 }]}>{t('colophon.signature', { name: sig.name, date: ctx.date(sig.signedAt) })}</Text>
+      ))}
+      <Text style={[styles.body, { marginTop: 10 }]}>
+        {so.board
+          ? t('colophon.board', { no: so.board.resolutionNo, date: ctx.date(so.board.meetingDate), session: so.board.session ? t('colophon.boardSession', { session: so.board.session }) : '' })
+          : t('colophon.boardMissing')}
+      </Text>
+      {!input.assurance && <Text style={[styles.body, { marginTop: 10 }]}>{t('colophon.unassured')}</Text>}
+      <Text style={[styles.body, { marginTop: 10 }]}>{t('colophon.verify', { url: `${input.verification.baseUrl}/verify/${input.verification.token}` })}</Text>
+      <Footer ctx={ctx} />
+    </Page>
+  )
+}
+
 // ─── Metrics tables ─────────────────────────────────────────────
 
 function Metrics({ ctx }: { ctx: Ctx }) {
@@ -531,8 +632,8 @@ function Metrics({ ctx }: { ctx: Ctx }) {
     <Page size="A4" style={[styles.page, { fontFamily: ctx.font }]}>
       <Header ctx={ctx} />
       <Text style={styles.kicker}>{kicker(ctx, 4)}</Text>
-      <Text style={styles.h2}>{t('metrics.title')}</Text>
-      <Text style={styles.body}>{t('metrics.intro')}</Text>
+      <Text style={styles.h2}>{input.sections ? t('toc.kpi') : t('metrics.title')}</Text>
+      <Text style={styles.body}>{input.sections ? t('kpi.intro') : t('metrics.intro')}</Text>
 
       {Object.entries(bySection).map(([section, rows]) => (
         <View key={section} wrap={true} style={{ marginTop: 10 }}>
@@ -553,7 +654,7 @@ function Metrics({ ctx }: { ctx: Ctx }) {
                   {r.subsection ? <Text style={{ color: colors.ink4, fontSize: 7 }}>{r.subsection}</Text> : null}
                 </View>
                 <Text style={{ width: '14%', color: colors.ink3 }}>{r.unit ?? '—'}</Text>
-                <Text style={{ width: '16%', textAlign: 'right', color: colors.ink, fontWeight: 700 }}>{formatReportValue(r.value, ctx.locale)}</Text>
+                <Text style={{ width: '16%', textAlign: 'right', color: colors.ink, fontWeight: 700 }}>{r.display ?? formatReportValue(r.value, ctx.locale)}</Text>
                 <Text style={{ width: '8%', textAlign: 'right', color: colors.ink3 }}>{r.entity_count}</Text>
               </View>
             ))}
@@ -643,6 +744,8 @@ function AssurancePage({ ctx }: { ctx: Ctx }) {
             {t('assurance.appended', { firm: a.firm })}
           </Text>
         </>
+      ) : input.sections ? (
+        <Text style={styles.body}>{t('colophon.unassured')}</Text>
       ) : (
         <View style={{ marginTop: 16, padding: 16, borderWidth: 1, borderColor: colors.amber, backgroundColor: '#FFF8E1' }}>
           <Text style={{ fontSize: 12, fontWeight: 700, color: colors.amber, marginBottom: 6 }}>
@@ -705,13 +808,18 @@ function collectText(input: ReportInput): string {
     const a = input.assurance
     parts.push(a.firm, a.signed_by, a.isae_reference, a.notes ?? '')
   }
+  for (const sec of input.sections ?? []) parts.push(sec.chapter, sec.title, ...sec.paragraphs.map(p => p.text))
+  if (input.signoff) parts.push(input.signoff.frozenBy, ...input.signoff.signatures.map(x => x.name), input.signoff.board?.resolutionNo ?? '', input.signoff.board?.session ?? '')
   return parts.join('\n')
 }
 
 export function ReportDocument({ input }: { input: ReportInput }) {
+  void React
   const locale: ReportLocale = input.locale ?? 'en'
   const fonts = registerReportFonts()
-  const t = makeReportT(locale, { thaiGlyphs: fonts.thai })
+  const baseT = makeReportT(locale, { thaiGlyphs: fonts.thai })
+  // The data strings of a 繁體 edition are converted before rendering; the dictionary is converted here.
+  const t: ReportT = input.script === 'hant' ? (k, v) => toHantHKSync(baseT(k, v)) : baseT
   const font = pickReportFontFamily({ locale, text: collectText(input), fonts })
 
   // Override the brand accent colors from the org so every internal page feels
@@ -739,15 +847,16 @@ export function ReportDocument({ input }: { input: ReportInput }) {
       keywords={t('doc.keywords', { code: input.framework.code, org: input.org.name })}
       creator="Nexus"
       producer="Nexus ESG Platform · by Aeiforo"
-      language={locale === 'zh' ? 'zh-CN' : locale === 'th' ? 'th' : 'en'}
+      language={locale === 'zh' ? (input.script === 'hant' ? 'zh-HK' : 'zh-CN') : locale === 'th' ? 'th' : 'en'}
     >
       <Cover ctx={ctx} />
       <TOC ctx={ctx} />
-      <AboutAndAssertion ctx={ctx} />
-      <Narratives ctx={ctx} />
+      {input.sections ? <Sections ctx={ctx} /> : <AboutAndAssertion ctx={ctx} />}
+      {!input.sections && <Narratives ctx={ctx} />}
       <Metrics ctx={ctx} />
       <ContentIndex ctx={ctx} />
       <AssurancePage ctx={ctx} />
+      {input.signoff && <Colophon ctx={ctx} />}
     </Document>
   )
 }

@@ -1,7 +1,6 @@
 {
   "failedToLoad": "Failed to load",
   "unableToLoad": "Unable to load workflow",
-  "retry": "Retry",
   "title": "Workflow · FY{{year}}",
   "subtitle": "Sustainability Officer dashboard. Track GRI line items from entry through approval to published report.",
   "reviewQueue": "Review queue",

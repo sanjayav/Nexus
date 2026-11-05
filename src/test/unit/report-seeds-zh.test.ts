@@ -1,11 +1,12 @@
 /**
  * Chinese section / subsection headings in the four China framework seeds.
  */
-import { CN_SSE_ITEMS, CN_SSE_SUBSECTION_ZH, seedCNSSE } from '../../../api/_cnSseSeed'
-import { CN_CSDS_ITEMS, CN_CSDS_SUBSECTION_ZH, seedCNCSDS } from '../../../api/_cnCsdsSeed'
-import { HKEX_ESG_ITEMS, HKEX_ESG_SUBSECTION_ZH, seedHKEXESG } from '../../../api/_hkexEsgSeed'
-import { CASS_ESG_ITEMS, CASS_ESG_SUBSECTION_ZH, seedCASSESG } from '../../../api/_cassEsgSeed'
+import { CN_SSE_ITEMS, CN_SSE_SUBSECTION_ZH, seedCNSSE } from '../../../db/seeds/reference/frameworks/cn-sse'
+import { CN_CSDS_ITEMS, CN_CSDS_SUBSECTION_ZH, seedCNCSDS } from '../../../db/seeds/reference/frameworks/cn-csds'
+import { HKEX_ESG_ITEMS, HKEX_ESG_SUBSECTION_ZH, seedHKEXESG } from '../../../db/seeds/reference/frameworks/hkex-esg'
+import { CASS_ESG_ITEMS, CASS_ESG_SUBSECTION_ZH, seedCASSESG } from '../../../db/seeds/reference/frameworks/cass-esg'
 import type { Sql } from '../../../api/_db'
+import { readFileSync } from 'node:fs'
 
 const CJK = /[一-鿿]/
 
@@ -40,12 +41,13 @@ describe.each(PACK)('$id zh headings', ({ items, map, seed }) => {
     for (const k of Object.keys(map)) expect(used.has(k), k).toBe(true)
   })
 
-  it('adds the columns and writes section_zh / subsection_zh on insert and conflict', async () => {
+  it('writes section_zh / subsection_zh on insert and conflict (columns come from db/migrations)', async () => {
     const { sql, statements, txn } = fakeSql()
     await seed(sql)
-    const ddl = statements.join('\n')
-    expect(ddl).toMatch(/ADD COLUMN IF NOT EXISTS section_zh TEXT/)
-    expect(ddl).toMatch(/ADD COLUMN IF NOT EXISTS subsection_zh TEXT/)
+    expect(statements.join('\n')).not.toMatch(/\b(ALTER|CREATE|DROP) (TABLE|INDEX)\b/i)
+    const baseline = readFileSync(process.cwd() + '/db/migrations/0000_baseline.sql', 'utf8')
+    expect(baseline).toMatch(/ADD COLUMN IF NOT EXISTS section_zh TEXT/)
+    expect(baseline).toMatch(/ADD COLUMN IF NOT EXISTS subsection_zh TEXT/)
     expect(txn).toHaveLength(items.length)
     for (const [i, q] of txn.entries()) {
       expect(q.text).toMatch(/section_zh = \$\?::text/)

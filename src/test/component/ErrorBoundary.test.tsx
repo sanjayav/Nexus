@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react'
 import { vi } from 'vitest'
-import ErrorBoundary from '../../components/ErrorBoundary'
+import ErrorBoundary from '../../app/ErrorBoundary'
 
 function BoomComponent({ shouldThrow = true }: { shouldThrow?: boolean }) {
   if (shouldThrow) throw new Error('kaboom')

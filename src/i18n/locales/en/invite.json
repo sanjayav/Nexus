@@ -1,0 +1,120 @@
+{
+  "cols": {
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "scope": "Responsible for"
+  },
+  "rowLabel": "{{field}}, row {{n}}",
+  "chooseRole": "Choose a role",
+  "chooseUnit": "Choose a unit",
+  "scopeAll": "Whole organisation",
+  "removeRow": "Remove row {{n}}",
+  "addRow": "Add another",
+  "paste": "Paste a list",
+  "pasteHint": "One person per line: name, email, role (English or Chinese role name). Separate with commas or tabs.",
+  "pastePlaceholder": "Liu Yang, liu.yang@company.com, Data Contributor",
+  "pasteApply": "Add to list",
+  "send": "Send invitation",
+  "sendMany_one": "Send {{count}} invitation",
+  "sendMany_other": "Send {{count}} invitations",
+  "sent_one": "{{count}} invitation created.",
+  "sent_other": "{{count}} invitations created.",
+  "noEmailTitle": "Send these links yourself",
+  "noEmail": "Email isn't configured on this deployment. Copy each link and send it to the person it belongs to.",
+  "linkFor": "Invitation link for {{email}}",
+  "copy": "Copy",
+  "copyLink": "Copy link",
+  "copied": "Copied",
+  "copyFailed": "Couldn't copy. Select the link and copy it manually.",
+  "expiryNote": "Invitation links expire after {{days}} days. Resending issues a new link and the old one stops working.",
+  "errors": {
+    "nameRequired": "Enter a name.",
+    "invalidEmail": "Enter a valid email address.",
+    "roleRequired": "Choose a role.",
+    "roleUnknown": "Role not recognised: {{role}}",
+    "scope_required": "Choose the unit this person is responsible for.",
+    "email_taken": "This email already has a Nexus account.",
+    "already_invited": "Already invited. Resend the existing invitation instead.",
+    "entity_not_found": "That unit no longer exists.",
+    "duplicate_row": "This email is listed twice.",
+    "fixRows": "Some rows need attention. Nothing was sent.",
+    "seatLimit": "Your plan's seat limit ({{limit}}) has been reached.",
+    "rank": "You can't grant a role above your own.",
+    "generic": "Couldn't send the invitations. Try again."
+  },
+  "status": {
+    "pending": "Pending",
+    "accepted": "Accepted",
+    "expired": "Expired",
+    "revoked": "Revoked"
+  },
+  "list": {
+    "heading": "Invitations",
+    "emptyTitle": "No invitations yet",
+    "emptyBody": "People you invite appear here until they accept.",
+    "expires": "expires {{date}}",
+    "expiredOn": "expired {{date}}",
+    "acceptedOn": "accepted {{date}}",
+    "resend": "Resend",
+    "revoke": "Revoke",
+    "revokeConfirm": "Revoke the invitation for {{email}}?",
+    "revokeBody": "The link stops working immediately.",
+    "resent": "Invitation sent again. The old link no longer works.",
+    "resentCopy": "New link ready. Copy it and send it; the old link no longer works."
+  },
+  "accept": {
+    "loading": "Checking your invitation…",
+    "kicker": "Invitation",
+    "title": "Join {{org}}",
+    "subtitle": "You have been invited as {{role}}. Set your name and a password to accept.",
+    "org": "Organisation",
+    "role": "Role",
+    "scope": "Responsible for",
+    "expires": "Link expires",
+    "email": "Email",
+    "name": "Your name",
+    "password": "Create a password",
+    "passwordHint": "At least 8 characters.",
+    "confirm": "Confirm password",
+    "nameRequired": "Enter your name.",
+    "passwordShort": "Use at least 8 characters.",
+    "mismatch": "The passwords don't match.",
+    "consent": "I have read and agree to the Terms of Service and the Privacy Policy.",
+    "consentCn": "I have read and agree to the Terms of Service and the Privacy Policy, and consent to Nexus processing my personal information to provide the service.",
+    "consentRequired": "Please read and agree to the Terms of Service and the Privacy Policy first.",
+    "submit": "Accept and sign in",
+    "emailTaken": "This email already has a Nexus account. Sign in instead.",
+    "failed": "We couldn't accept the invitation. Try again.",
+    "signIn": "Go to sign in",
+    "signedInTitle": "You're signed in as {{email}}",
+    "signedInBody": "Sign out first, then open the link again to accept the invitation for {{invited}}.",
+    "signOut": "Sign out",
+    "states": {
+      "invalid": {
+        "title": "This invitation link isn't valid",
+        "body": "Check that you copied the whole link, or ask your administrator for a new invitation."
+      },
+      "expired": {
+        "title": "This invitation has expired",
+        "body": "Ask your administrator to resend it."
+      },
+      "revoked": {
+        "title": "This invitation was withdrawn",
+        "body": "Contact your administrator if you still need access."
+      },
+      "accepted": {
+        "title": "This invitation has already been accepted",
+        "body": "Sign in with the email it was sent to."
+      },
+      "suspended": {
+        "title": "This organisation is unavailable",
+        "body": "Contact Nexus support."
+      },
+      "error": {
+        "title": "We couldn't check this invitation",
+        "body": "Check your connection and open the link again."
+      }
+    }
+  }
+}

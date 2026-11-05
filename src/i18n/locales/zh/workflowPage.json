@@ -1,8 +1,7 @@
 {
   "failedToLoad": "加载失败",
   "unableToLoad": "无法加载工作流",
-  "retry": "重试",
-  "title": "工作流 · FY{{year}}",
+  "title": "工作流 · {{year}} 年度",
   "subtitle": "可持续发展官看板。跟踪 GRI 指标项从填报、批准到报告发布的全过程。",
   "reviewQueue": "审核队列",
   "approvalQueue": "批准队列",

@@ -2,6 +2,18 @@ import { jwtVerify, SignJWT } from 'jose'
 import crypto from 'crypto'
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { getDb, type Region } from './_db.js'
+import { PLATFORM_PERMISSIONS } from '../shared/access/index.js'
+import { parseRegion } from '../shared/regions.js'
+
+/**
+ * Token types. Session tokens carry `typ: 'session'` + audience SESSION_AUD;
+ * purpose tokens (MFA challenge, …) carry `typ: 'purpose'` + a purpose-specific
+ * audience. `verifyToken` accepts ONLY session tokens, so a pre-MFA temp token
+ * can never be used as a session (the MFA bypass fixed here).
+ */
+export const TOKEN_ISSUER = 'nexus'
+export const SESSION_AUD = 'nexus:session'
+const purposeAud = (purpose: string) => `nexus:purpose:${purpose}`
 
 /**
  * JWT_SECRET is required at sign / verify time. We deliberately do NOT throw
@@ -54,8 +66,11 @@ export interface TokenPayload {
 }
 
 export async function signToken(payload: TokenPayload): Promise<string> {
-  return new SignJWT(payload as unknown as Record<string, unknown>)
-    .setProtectedHeader({ alg: 'HS256' })
+  const { sub, org, email, org_region } = payload
+  return new SignJWT({ sub, org, email, org_region, typ: 'session' })
+    .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
+    .setIssuer(TOKEN_ISSUER)
+    .setAudience(SESSION_AUD)
     .setIssuedAt()
     .setExpirationTime('7d')
     .sign(getSecret())
@@ -71,8 +86,10 @@ export async function signPurposeToken(
   payload: { sub: string; org: string; email: string; org_region?: Region; purpose: string },
   ttl: string = '5m',
 ): Promise<string> {
-  return new SignJWT(payload as unknown as Record<string, unknown>)
-    .setProtectedHeader({ alg: 'HS256' })
+  return new SignJWT({ ...payload, typ: 'purpose' } as unknown as Record<string, unknown>)
+    .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
+    .setIssuer(TOKEN_ISSUER)
+    .setAudience(purposeAud(payload.purpose))
     .setIssuedAt()
     .setExpirationTime(ttl)
     .sign(getSecret())
@@ -85,10 +102,41 @@ export async function verifyPurposeToken(
   let secret: Uint8Array
   try { secret = getSecret() } catch { return null }
   try {
-    const { payload } = await jwtVerify(rawToken, secret)
-    const purpose = (payload as Record<string, unknown>).purpose
-    if (purpose !== expectedPurpose) return null
+    const { payload } = await jwtVerify(rawToken, secret, {
+      issuer: TOKEN_ISSUER,
+      audience: purposeAud(expectedPurpose),
+      algorithms: ['HS256'],
+    })
+    const p = payload as Record<string, unknown>
+    if (p.typ !== 'purpose' || p.purpose !== expectedPurpose) return null
     return payload as unknown as TokenPayload & { purpose: string }
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Pure claim check for a bearer string: signature, issuer, audience, expiry,
+ * and `typ === 'session'` with no `purpose`. No DB access (see verifyToken).
+ */
+export async function verifySessionJwt(raw: string): Promise<TokenPayload | null> {
+  let secret: Uint8Array
+  try { secret = getSecret() } catch { return null }
+  try {
+    const { payload } = await jwtVerify(raw, secret, {
+      issuer: TOKEN_ISSUER,
+      audience: SESSION_AUD,
+      algorithms: ['HS256'],
+    })
+    const p = payload as Record<string, unknown>
+    if (p.typ !== 'session' || p.purpose !== undefined) return null
+    if (typeof p.sub !== 'string' || typeof p.org !== 'string') return null
+    return {
+      sub: p.sub,
+      org: p.org,
+      email: typeof p.email === 'string' ? p.email : '',
+      org_region: parseRegion(p.org_region),
+    }
   } catch {
     return null
   }
@@ -133,35 +181,48 @@ async function verifyApiKey(raw: string): Promise<ApiKeyAuth | null> {
   }
 }
 
+/**
+ * The ONE session check every authenticated route goes through:
+ *   1. bearer is a session JWT (verifySessionJwt — purpose/MFA tokens rejected);
+ *   2. the user still exists, is active, and still belongs to the token's org;
+ *   3. that organisation is not suspended.
+ * Deactivating a user therefore locks them out of every route, GETs included,
+ * on their next request — not at token expiry.
+ */
 export async function verifyToken(req: VercelRequest): Promise<TokenPayload | null> {
   const header = req.headers.authorization
   if (!header?.startsWith('Bearer ')) return null
   const raw = header.slice(7)
   // API keys are verified separately — they don't carry a `sub` user id.
   if (raw.startsWith(API_KEY_PREFIX)) return null
-  let secret: Uint8Array
-  try {
-    secret = getSecret()
-  } catch (e) {
-    // Surface the config error in Vercel logs but don't crash the function.
-    // Endpoint returns 401, which prompts the user to re-login; login itself
-    // throws clearly via signToken when the secret is misconfigured.
+  try { getSecret() } catch (e) {
     // eslint-disable-next-line no-console
     console.error('[verifyToken] JWT secret misconfigured:', e instanceof Error ? e.message : e)
     return null
   }
+  const claims = await verifySessionJwt(raw)
+  if (!claims) return null
   try {
-    const { payload } = await jwtVerify(raw, secret)
-    return payload as unknown as TokenPayload
-  } catch {
+    // A suspended tenant (platform console) locks out every member at once.
+    const rows = await getDb()`
+      SELECT u.is_active, u.org_id, o.status AS org_status
+      FROM users u LEFT JOIN organisations o ON o.id = u.org_id
+      WHERE u.id = ${claims.sub} LIMIT 1
+    ` as Array<{ is_active: boolean | null; org_id: string | null; org_status: string | null }>
+    const u = rows[0]
+    if (!u || u.is_active === false || u.org_id !== claims.org || u.org_status === 'suspended') return null
+  } catch (e) {
+    // Fail closed: if we cannot confirm the account is active, deny.
+    // eslint-disable-next-line no-console
+    console.error('[verifyToken] active-user check failed:', e instanceof Error ? e.message : e)
     return null
   }
+  return claims
 }
 
 /**
- * Region-aware DB accessor. Returns a Neon client scoped to the org's
- * residency region (defaults to 'us' for tokens without the field, so
- * existing call sites stay correct).
+ * Region-aware DB accessor. Fails closed: an EU/APAC/CN org whose region DB is
+ * not configured gets an error, never the US database (see getDb).
  */
 export function getDbForToken(token: TokenPayload) {
   return getDb(token.org_region ?? 'us')
@@ -207,17 +268,29 @@ export async function loadPermissions(token: TokenPayload): Promise<TokenWithPer
            array_agg(DISTINCT r.slug) AS slugs
     FROM users u
     LEFT JOIN user_roles ur ON ur.user_id = u.id
-    LEFT JOIN roles r ON r.id = ur.role_id
+    LEFT JOIN roles r ON r.id = ur.role_id AND r.org_id = u.org_id
     LEFT JOIN role_permissions rp ON rp.role_id = r.id
     LEFT JOIN permissions p ON p.id = rp.permission_id
-    WHERE u.id = ${token.sub} AND u.is_active = true
+    WHERE u.id = ${token.sub} AND u.is_active = true AND u.org_id = ${token.org}
     GROUP BY u.id
   ` as Array<{ perms: (string | null)[] | null; slugs: (string | null)[] | null }>
   if (rows.length === 0) return null
-  return {
-    ...token,
-    permissions: new Set((rows[0].perms ?? []).filter((x): x is string => Boolean(x))),
-    roleSlugs: new Set((rows[0].slugs ?? []).filter((x): x is string => Boolean(x))),
+  const permissions = new Set((rows[0].perms ?? []).filter((x): x is string => Boolean(x)))
+  const roleSlugs = new Set((rows[0].slugs ?? []).filter((x): x is string => Boolean(x)))
+  if (await isPlatformOperator(token.sub)) {
+    for (const p of PLATFORM_PERMISSIONS) permissions.add(p)
+    roleSlugs.add('platform_operator')
+  }
+  return { ...token, permissions, roleSlugs }
+}
+
+/** Rows in platform_operators (Nexus staff) get the platform.* permissions. Never via a tenant role. */
+export async function isPlatformOperator(userId: string): Promise<boolean> {
+  try {
+    const rows = await getDb()`SELECT 1 FROM platform_operators WHERE user_id = ${userId} LIMIT 1` as unknown[]
+    return rows.length > 0
+  } catch {
+    return false
   }
 }
 

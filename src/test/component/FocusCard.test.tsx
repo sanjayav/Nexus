@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { vi } from 'vitest'
 import type { QuestionAssignment } from '../../lib/orgStore'
-import FocusCard from '../../components/mytasks/FocusCard'
+import FocusCard from '../../features/tasks/components/FocusCard'
 
 function makeAssignment(over: Partial<QuestionAssignment> = {}): QuestionAssignment {
   return {

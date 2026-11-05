@@ -55,7 +55,7 @@ describe('ai.extractEvidence response shape', () => {
   it('ai.acceptExtraction returns {ok:true}', async () => {
     const res = await ai.acceptExtraction({
       extractionId: '00000000-0000-0000-0000-000000000099',
-      dataValueId: '22222222-2222-2222-2222-222222222222',
+      assignmentId: '22222222-2222-2222-2222-222222222222',
     })
     expect(res).toEqual({ ok: true })
   })

@@ -16,7 +16,7 @@
  *              on every load — see consumers in DataEntrySpreadsheet)
  *
  * Licence: HyperFormula is dual-licensed (GPLv3 / commercial). We use the
- * `gpl-v3` key for self-hosted use; see docs/FORMULAS.md.
+ * `gpl-v3` key for self-hosted use; see README → Spreadsheet formulas.
  */
 import { HyperFormula, type DetailedCellError } from 'hyperformula'
 

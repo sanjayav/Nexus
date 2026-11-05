@@ -1,10 +1,10 @@
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { vi } from 'vitest'
-import StateBoundary from '../../components/ui/StateBoundary'
-import StatusPill from '../../components/ui/StatusPill'
-import ConfirmSheet from '../../components/ui/ConfirmSheet'
-import StatLedger from '../../components/ui/StatLedger'
+import StateBoundary from '../../ui/StateBoundary'
+import StatusPill from '../../ui/StatusPill'
+import ConfirmSheet from '../../ui/ConfirmSheet'
+import StatLedger from '../../ui/StatLedger'
 
 describe('<StateBoundary />', () => {
   it('never claims "empty" while an error is present', () => {

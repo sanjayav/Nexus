@@ -35,7 +35,7 @@
     "errorTitle": "集成列表加载失败",
     "errorBody": "无法连接连接器注册表，加载完成前无法确认连接状态。",
     "emptyTitle": "暂无可用集成",
-    "emptyBody": "当前工作区未启用任何连接器。仍可使用下方的 CSV 导入。"
+    "emptyBody": "本组织未启用任何连接器。仍可使用下方的 CSV 导入。"
   },
   "categories": {
     "ERP": "ERP",

@@ -45,9 +45,10 @@
     "default": "Default ({{value}})",
     "residency": {
       "label": "Data residency region",
-      "hint": "Where this workspace's data must be stored. Changing it does not move existing data.",
+      "hint": "Set by Nexus when this organisation was provisioned. It decides which database holds your data, so it cannot be changed here. To move to another region, contact Nexus support.",
+      "fixed": "Fixed",
       "unset": "Not set (deployment default)",
-      "options": { "us": "United States", "eu": "European Union", "apac": "Asia-Pacific", "cn": "Mainland China" }
+      "options": { "us": "United States", "eu": "European Union", "apac": "Asia-Pacific", "cn": "Mainland China (Alibaba Cloud Shanghai)" }
     },
     "icp": {
       "label": "ICP filing number",

@@ -2,6 +2,8 @@ import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { jwtVerify } from 'jose'
 import { getDb } from '../../_db.js'
 import { cors, signToken } from '../../_auth.js'
+import { canonicalRoleSlug } from '../../../shared/access/index.js'
+import { orgRegion } from '../../../shared/regions.js'
 import { getWorkOS, getClientId, getAppBaseUrl, ssoUnavailable } from '../../_workos.js'
 
 async function verifyState(token: string): Promise<{ connectionId: string; nonce: string } | null> {
@@ -60,10 +62,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     // Find or provision user.
     let userRows = await sql`
-      SELECT id, org_id, email FROM users WHERE email = ${email} LIMIT 1
-    ` as Array<{ id: string; org_id: string; email: string }>
+      SELECT id, org_id, email, is_active FROM users WHERE email = ${email} LIMIT 1
+    ` as Array<{ id: string; org_id: string; email: string; is_active?: boolean }>
 
     let user = userRows[0]
+    // A tenant's IdP can only sign in that tenant's users: an assertion for an
+    // email that belongs to another organisation must never become a session there.
+    if (user && user.org_id !== orgId) {
+      return res.status(403).json({ error: 'This account belongs to a different organisation.' })
+    }
+    if (user && user.is_active === false) {
+      return res.status(403).json({ error: 'Account deactivated' })
+    }
     if (!user) {
       if (!autoProvision) {
         return res.status(403).json({ error: 'Auto-provisioning disabled. Ask admin to invite this user.' })
@@ -80,7 +90,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       await sql`
         INSERT INTO user_roles (user_id, role_id)
         SELECT ${user.id}, id FROM roles
-        WHERE org_id = ${orgId} AND slug = ${defaultRoleSlug}
+        WHERE org_id = ${orgId} AND slug = ${canonicalRoleSlug(defaultRoleSlug) ?? defaultRoleSlug}
+          AND slug <> 'platform_admin'
         LIMIT 1
         ON CONFLICT DO NOTHING
       `
@@ -88,7 +99,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     await sql`UPDATE users SET last_login = now() WHERE id = ${user.id}`
 
-    const token = await signToken({ sub: user.id, org: user.org_id, email: user.email })
+    const regionRows = await sql`SELECT region FROM organisations WHERE id = ${user.org_id}` as Array<{ region: string | null }>
+    const region = orgRegion(regionRows[0]?.region)
+    const token = await signToken({ sub: user.id, org: user.org_id, email: user.email, org_region: region })
 
     // TODO(v2): swap query-param token for an httpOnly cookie on the same origin
     // to avoid token leakage via referrer headers / browser history.
@@ -96,7 +109,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     res.setHeader('Location', dest)
     return res.status(302).end()
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Unknown error'
-    return res.status(500).json({ error: message })
+    // eslint-disable-next-line no-console
+    console.error('[auth/sso/callback]', err instanceof Error ? err.message : err)
+    return res.status(500).json({ error: 'SSO sign-in failed' })
   }
 }

@@ -9,7 +9,7 @@
     "searchPlaceholder": "搜索计算器或 GRI 代码…",
     "summaryCalculators": "个计算器，覆盖",
     "summaryLineItems": "个指标项",
-    "noMatch": "未找到与「{{query}}」匹配的计算器。",
+    "noMatch": "未找到与“{{query}}”匹配的计算器。",
     "lineItemCount_one": "{{count}} 个指标项",
     "lineItemCount_other": "{{count}} 个指标项",
     "methodology": "方法学：{{notes}}",
@@ -19,7 +19,7 @@
     "coverageGapNote": "——在种子数据中标记为计算器模式，但尚未注册类型化公式。",
     "andMore_one": "……另有 {{count}} 项",
     "andMore_other": "……另有 {{count}} 项",
-    "openGriTree": "打开 GRI 树",
+    "openGriTree": "打开披露项库",
     "dataEntry": "数据录入"
   },
   "placeholderExample": "例如 {{value}}",
@@ -40,8 +40,8 @@
     "wriGHGProtocol": "WRI 温室气体核算体系",
     "iso14064": "ISO 14064",
     "operationalControlApproach": "运营控制法",
-    "locationBasedMarketBasedPerGHG": "依据温室气体核算体系范围二指南，采用基于位置 + 基于市场方法",
-    "thailandGridEFTGOEGAT": "泰国电网排放因子：TGO / EGAT",
+    "locationBasedMarketBasedPerGHG": "依据温室气体核算体系范围2 指南，采用基于位置 + 基于市场方法",
+    "thailandGridEFTGOEGAT": "泰国电力排放因子：TGO / EGAT",
     "perGRI4039RateNormalised": "依据 GRI 403-9——比率按每 1,000,000 工作小时标准化",
     "iloOSHMSConvention": "ILO 职业安全健康管理体系（OSH-MS）惯例",
     "gri4011NewHireAnd": "GRI 401-1——新进员工比率与员工流动率",
@@ -55,11 +55,11 @@
     "gri3035WaterConsumptionPer": "GRI 303-5——单位产量耗水量",
     "gri3064WasteDivertedFrom": "GRI 306-4——从处置中转移的废弃物",
     "gri2011HumanCapitalROI": "GRI 201-1——人力资本投资回报率",
-    "chinaGridEFMEENBS": "中国电网排放因子：生态环境部 / 国家统计局 2023 年数据（2025-12-31 发布）— https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202512/t20251231_1139517.html"
+    "chinaGridEFMEENBS": "中国电力二氧化碳排放因子：生态环境部 / 国家统计局 2023 年数据（2025-12-31 发布）— https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202512/t20251231_1139517.html"
   },
   "registry": {
     "scope-1-fuel": {
-      "title": "范围一——燃料燃烧",
+      "title": "范围1——燃料燃烧",
       "description": "计算固定或移动燃烧产生的直接温室气体排放。排放量 = 活动数据 × 排放因子 × GWP。",
       "inputs": {
         "fuel": {
@@ -103,8 +103,8 @@
       }
     },
     "scope-2-electricity": {
-      "title": "范围二——外购电力",
-      "description": "计算外购电力产生的间接排放。排放量 = kWh × 电网排放因子。",
+      "title": "范围2——外购电力",
+      "description": "计算外购电力产生的间接排放。排放量 = kWh × 电力排放因子。",
       "inputs": {
         "grid": {
           "label": "电网 / 采购方式",
@@ -171,13 +171,13 @@
     },
     "ghg-intensity": {
       "title": "温室气体排放强度",
-      "description": "（范围一 + 范围二）÷ 产量。",
+      "description": "（范围1 + 范围2）÷ 产量。",
       "inputs": {
         "scope1": {
-          "label": "范围一排放"
+          "label": "范围1 排放"
         },
         "scope2": {
-          "label": "范围二排放"
+          "label": "范围2 排放"
         },
         "production": {
           "label": "产量"
@@ -351,7 +351,7 @@
     "gapTitle_other": "{{count}} 个指标项尚无公式",
     "gapBody": "这些指标项在问卷中标记为计算器模式，但尚未注册对应公式。目前请手动填报。",
     "moreTitle": "更多计算器",
-    "scope3Title": "范围三计算器",
+    "scope3Title": "范围3 计算器",
     "scope3Body": "涵盖温室气体核算体系全部 15 个类别",
     "pcafTitle": "PCAF 投融资排放",
     "pcafBody": "投资组合归因与数据质量"
@@ -402,27 +402,27 @@
       "market": "基于市场的剩余排放因子",
       "fossil": "化石能源电力排放因子"
     },
-    "cnGridTitle": "中国电网排放因子",
-    "cnGridSubtitle": "所在区域首选因子 · 范围二外购电力",
+    "cnGridTitle": "中国电力二氧化碳排放因子",
+    "cnGridSubtitle": "所在区域首选因子 · 范围2 外购电力",
     "nationalAverage": "全国电网平均排放因子（基于位置）",
     "regionalGrids": "区域电网",
     "nationalMarker": "全国平均值",
     "notPreferred": "非首选",
-    "cnGridFootnote": "由生态环境部、国家统计局发布，仅涵盖二氧化碳。已明确所属区域电网的场所，请采用区域电网排放因子。",
-    "cnEmptyTitle": "尚无中国电网排放因子",
+    "cnGridFootnote": "由生态环境部、国家统计局发布，仅涵盖二氧化碳。已明确所属区域电网的场所，请采用区域电力平均二氧化碳排放因子。",
+    "cnEmptyTitle": "尚无中国电力二氧化碳排放因子",
     "cnEmptyBody": "请在初始化设置中导入生态环境部因子包，或在排放因子库中手动添加。",
     "loadErrorTitle": "排放因子加载失败",
     "loadErrorBody": "为避免使用过期因子，此处暂不显示。请重试。",
     "openLibrary": "排放因子库",
-    "gridTitle": "首选电网排放因子",
-    "gridSubtitle": "范围二外购电力，按区域",
-    "emptyTitle": "暂无首选电网排放因子",
-    "emptyBody": "请在排放因子库中添加电网排放因子。",
-    "inlineError": "电网排放因子暂不可用。",
+    "gridTitle": "首选电力排放因子",
+    "gridSubtitle": "范围2 外购电力，按区域",
+    "emptyTitle": "暂无首选电力排放因子",
+    "emptyBody": "请在排放因子库中添加电力排放因子。",
+    "inlineError": "电力排放因子暂不可用。",
     "retry": "重试",
     "preferredForRegion": "所在区域首选",
     "preferred": "首选",
-    "preferredGridFactor": "首选电网排放因子",
+    "preferredGridFactor": "首选电力排放因子",
     "useFactor": "采用此因子"
   }
 }

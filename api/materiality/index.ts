@@ -3,42 +3,7 @@ import { z } from 'zod'
 import { getDb } from '../_db.js'
 import { verifyToken, cors, requirePermission } from '../_auth.js'
 
-// ─── Schema migration — idempotent on every cold start ─────────────────
-// (We don't have a migration runner here; a simple CREATE/ALTER IF NOT
-// EXISTS at startup keeps the endpoint self-bootstrapping in demo envs.)
-let schemaReady = false
-async function ensureSchema(sql: ReturnType<typeof getDb>) {
-  if (schemaReady) return
-  await sql`ALTER TABLE material_topics ADD COLUMN IF NOT EXISTS likelihood INTEGER`
-  await sql`ALTER TABLE material_topics ADD COLUMN IF NOT EXISTS severity INTEGER`
-  await sql`ALTER TABLE material_topics ADD COLUMN IF NOT EXISTS time_horizon TEXT`
-  await sql`ALTER TABLE material_topics ADD COLUMN IF NOT EXISTS is_material BOOLEAN DEFAULT false`
-  await sql`ALTER TABLE material_topics ADD COLUMN IF NOT EXISTS threshold NUMERIC DEFAULT 3.0`
-  await sql`
-    CREATE TABLE IF NOT EXISTS material_topic_iro (
-      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-      topic_id UUID REFERENCES material_topics(id) ON DELETE CASCADE,
-      type TEXT NOT NULL CHECK (type IN ('impact','risk','opportunity')),
-      description TEXT NOT NULL,
-      severity INTEGER,
-      likelihood INTEGER,
-      time_horizon TEXT,
-      scope TEXT,
-      created_at TIMESTAMPTZ DEFAULT now()
-    )
-  `
-  await sql`
-    CREATE TABLE IF NOT EXISTS material_topic_stakeholder (
-      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-      topic_id UUID REFERENCES material_topics(id) ON DELETE CASCADE,
-      stakeholder_group TEXT NOT NULL,
-      concern_rating INTEGER CHECK (concern_rating BETWEEN 1 AND 5),
-      notes TEXT,
-      created_at TIMESTAMPTZ DEFAULT now()
-    )
-  `
-  schemaReady = true
-}
+// Schema: db/migrations (0000_baseline + 0001_handler_ddl). No DDL in this handler.
 
 const UpsertTopic = z.object({
   id: z.string().uuid().optional(),
@@ -78,11 +43,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === 'OPTIONS') return res.status(204).end()
 
   const sql = getDb()
-  try {
-    await ensureSchema(sql)
-  } catch (e) {
-    return res.status(500).json({ error: e instanceof Error ? e.message : 'Schema bootstrap failed' })
-  }
 
   const token = await verifyToken(req)
   if (!token) return res.status(401).json({ error: 'Unauthorized' })

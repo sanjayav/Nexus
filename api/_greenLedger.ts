@@ -2,7 +2,7 @@
  * Green power / energy attribute certificates and carbon-credit ledger —
  * validation schemas and the pure totals calculation used by
  * /api/green-certificates. Tables: energy_attribute_certificates and
- * carbon_credits (api/_cnSchema.ts).
+ * carbon_credits (db/migrations/0000_baseline.sql).
  */
 import { z } from 'zod'
 

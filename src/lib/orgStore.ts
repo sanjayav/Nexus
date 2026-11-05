@@ -8,7 +8,7 @@ import { currentLanguageTag } from './api'
  */
 
 export type EntityType = 'group' | 'business_unit' | 'subsidiary' | 'plant' | 'office'
-export type EntryMode = 'Manual' | 'Calculator' | 'Connector'
+export type EntryMode = 'Manual' | 'Calculator'
 
 export interface OrgEntity {
   id: string
@@ -19,6 +19,8 @@ export interface OrgEntity {
   country?: string
   equity?: number
   industry?: string
+  /** 纳入合并范围日期 — data counts from this date (YYYY-MM-DD). */
+  includedFrom?: string
   createdAt: string
 }
 
@@ -98,6 +100,25 @@ export interface QuestionAssignment {
   /** Excel-style formula text (e.g. "=SUM(D2:D5)"). Null/undefined when the
    *  cell holds a plain numeric `value`. The server stores both. */
   formula?: string | null
+  /** Named reviewer / approver (RACI). Null = anyone whose scope covers the entity. */
+  reviewerId?: string | null
+  reviewerName?: string | null
+  approverId?: string | null
+  approverName?: string | null
+  /** 归口部门 — functional department that owns the figure. */
+  owningDepartment?: string | null
+  /** Optimistic-concurrency version; sent back on every data edit. */
+  rowVersion?: number
+  submitted_at?: string | null
+  reviewed_at?: string | null
+  approved_at?: string | null
+  /** Current approval record (what reports cite) and its content hash. */
+  approvalId?: string | null
+  approvalHash?: string | null
+  /** What the caller may do now (computed by the server's state machine). */
+  canReview?: boolean
+  canApprove?: boolean
+  canEdit?: boolean
 }
 
 export interface ReportingPeriod {
@@ -109,6 +130,8 @@ export interface ReportingPeriod {
   start_date: string | null
   end_date: string | null
   submission_deadline: string | null
+  /** 数据截止日 — internal data cut-off; new assignments default their due date to it. */
+  data_cutoff?: string | null
   locked_at: string | null
   locked_by: string | null
   published_at: string | null
@@ -183,13 +206,15 @@ interface EntityWire {
   country: string | null
   equity: number | null
   industry: string | null
+  included_from?: string | null
   created_at: string
 }
 function mapEntity(e: EntityWire): OrgEntity {
   return {
     id: e.id, parentId: e.parent_id, type: e.type, name: e.name,
     code: e.code ?? undefined, country: e.country ?? undefined,
-    equity: e.equity ?? undefined, industry: e.industry ?? undefined,
+    equity: e.equity != null ? Number(e.equity) : undefined, industry: e.industry ?? undefined,
+    includedFrom: e.included_from ?? undefined,
     createdAt: e.created_at,
   }
 }
@@ -238,8 +263,23 @@ interface AssignmentWire {
   last_updated: string
   is_overdue?: boolean
   formula: string | null
+  reviewer_user_id?: string | null
+  reviewer_name?: string | null
+  approver_user_id?: string | null
+  approver_name?: string | null
+  owning_department?: string | null
+  row_version?: number
+  submitted_at?: string | null
+  reviewed_at?: string | null
+  approved_at?: string | null
+  approval_id?: string | null
+  approval_hash?: string | null
+  can_review?: boolean
+  can_approve?: boolean
+  can_edit?: boolean
 }
 function mapAssignment(a: AssignmentWire): QuestionAssignment {
+  if (a.row_version != null) versionCache.set(a.id, Number(a.row_version))
   return {
     id: a.id,
     framework_id: a.framework_id,
@@ -268,7 +308,60 @@ function mapAssignment(a: AssignmentWire): QuestionAssignment {
     last_updated: a.last_updated,
     is_overdue: a.is_overdue ?? false,
     formula: a.formula ?? null,
+    reviewerId: a.reviewer_user_id ?? null,
+    reviewerName: a.reviewer_name ?? null,
+    approverId: a.approver_user_id ?? null,
+    approverName: a.approver_name ?? null,
+    owningDepartment: a.owning_department ?? null,
+    rowVersion: a.row_version != null ? Number(a.row_version) : undefined,
+    submitted_at: a.submitted_at ?? null,
+    reviewed_at: a.reviewed_at ?? null,
+    approved_at: a.approved_at ?? null,
+    approvalId: a.approval_id ?? null,
+    approvalHash: a.approval_hash ?? null,
+    canReview: a.can_review ?? false,
+    canApprove: a.can_approve ?? false,
+    canEdit: a.can_edit ?? false,
   }
+}
+
+/**
+ * Last row_version seen per assignment. Every data edit sends it back so the
+ * server can refuse a stale write (409 edit_conflict) instead of silently
+ * overwriting someone else's figures.
+ */
+const versionCache = new Map<string, number>()
+/** Writes to one assignment run one after another (each needs the previous version). */
+const writeQueue = new Map<string, Promise<unknown>>()
+
+/** API error with the server's status and machine-readable code. */
+export class OrgApiError extends Error {
+  readonly status: number
+  readonly code: string | null
+  readonly body: Record<string, unknown>
+  constructor(status: number, body: Record<string, unknown>) {
+    super(typeof body.error === 'string' ? body.error : `API error ${status}`)
+    this.name = 'OrgApiError'
+    this.status = status
+    this.code = typeof body.code === 'string' ? body.code : null
+    this.body = body
+  }
+}
+
+export function isEditConflict(e: unknown): e is OrgApiError {
+  return e instanceof OrgApiError && e.status === 409 && e.code === 'edit_conflict'
+}
+
+/** The server's current copy of the assignment carried by a 409, if any. */
+export function conflictCurrent(e: unknown): QuestionAssignment | null {
+  if (!(e instanceof OrgApiError)) return null
+  const cur = e.body.current as AssignmentWire | null | undefined
+  return cur ? mapAssignment(cur) : null
+}
+
+/** Record a version returned by another endpoint (e.g. evidence upload). */
+export function noteAssignmentVersion(id: string, version: number | null | undefined): void {
+  if (version != null) versionCache.set(id, Number(version))
 }
 
 // ── HTTP helpers ─────────────────────────────────────────────────
@@ -287,7 +380,7 @@ async function req<T>(path: string, opts: RequestInit = {}): Promise<T> {
   })
   if (!res.ok) {
     const body = await res.json().catch(() => ({ error: res.statusText }))
-    throw new Error(body.error || `API error ${res.status}`)
+    throw new OrgApiError(res.status, body && typeof body === 'object' ? body : { error: String(body) })
   }
   return res.json()
 }
@@ -307,6 +400,7 @@ export const orgStore = {
         action: 'add-entity',
         parent_id: data.parentId, type: data.type, name: data.name,
         code: data.code, country: data.country, equity: data.equity, industry: data.industry,
+        included_from: data.includedFrom,
       }),
     })
     return mapEntity(wire)
@@ -318,22 +412,12 @@ export const orgStore = {
         action: 'update-entity', id,
         name: patch.name, code: patch.code, country: patch.country,
         equity: patch.equity, industry: patch.industry, parent_id: patch.parentId,
+        included_from: patch.includedFrom,
       }),
     })
   },
   async removeEntity(id: string): Promise<void> {
     await req('/org', { method: 'POST', body: JSON.stringify({ action: 'remove-entity', id }) })
-  },
-
-  /**
-   * DESTRUCTIVE — wipes the calling user's workspace clean. Removes all
-   * entities, members, targets, materiality, periods, assignments,
-   * assurance requests, and published reports for the org. Preserves the
-   * org row, users (login still works), roles, and the questionnaire
-   * catalogue. Use to reset the demo between presentations.
-   */
-  async resetWorkspace(): Promise<void> {
-    await req('/org', { method: 'POST', body: JSON.stringify({ action: 'reset-workspace', confirm: 'RESET' }) })
   },
 
   // Members
@@ -384,11 +468,26 @@ export const orgStore = {
         assigned_by: data.assigned_by,
         response_type: data.response_type,
         period_id: data.period_id,
+        reviewer_user_id: data.reviewerId ?? undefined,
+        approver_user_id: data.approverId ?? undefined,
+        owning_department: data.owningDepartment ?? undefined,
       }),
     })
     return mapAssignment(wire)
   },
-  async updateAssignment(id: string, patch: Partial<QuestionAssignment>): Promise<void> {
+  /**
+   * Patch an assignment. Data edits carry the last version this tab saw; a
+   * stale one throws OrgApiError 409 `edit_conflict` (see conflictCurrent).
+   * Writes to the same id are serialised. Resolves with the server's row.
+   */
+  updateAssignment(id: string, patch: Partial<QuestionAssignment>): Promise<QuestionAssignment | null> {
+    const prev = writeQueue.get(id) ?? Promise.resolve()
+    const run = prev.catch(() => {}).then(() => this.updateAssignmentNow(id, patch))
+    writeQueue.set(id, run)
+    run.finally(() => { if (writeQueue.get(id) === run) writeQueue.delete(id) }).catch(() => {})
+    return run
+  },
+  async updateAssignmentNow(id: string, patch: Partial<QuestionAssignment>): Promise<QuestionAssignment | null> {
     const wire: Record<string, unknown> = {}
     if (patch.status !== undefined)         wire.status = patch.status
     if (patch.value !== undefined)          wire.value = patch.value
@@ -400,10 +499,25 @@ export const orgStore = {
     if (patch.entry_modes !== undefined)    wire.entry_modes = patch.entry_modes
     if (patch.narrative_body !== undefined) wire.narrative_body = patch.narrative_body
     if (patch.formula !== undefined)        wire.formula = patch.formula
-    await req('/org', {
-      method: 'POST',
-      body: JSON.stringify({ action: 'update-assignment', id, patch: wire }),
-    })
+    if (patch.reviewerId !== undefined)     wire.reviewer_user_id = patch.reviewerId
+    if (patch.approverId !== undefined)     wire.approver_user_id = patch.approverId
+    if (patch.owningDepartment !== undefined) wire.owning_department = patch.owningDepartment
+    const version = versionCache.get(id) ?? patch.rowVersion
+    try {
+      const row = await req<AssignmentWire | null>('/org', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'update-assignment', id, patch: wire, ...(version != null ? { expected_version: version } : {}) }),
+      })
+      return row ? mapAssignment(row) : null
+    } catch (e) {
+      // Keep the cache on the server's version so the user's retry is a deliberate overwrite.
+      conflictCurrent(e)
+      throw e
+    }
+  },
+  /** 催办 — remind whoever is holding the item up (at most once per 24 h per item). */
+  async chaseAssignment(id: string, note?: string): Promise<{ ok: true; recipients: string[] }> {
+    return req('/org', { method: 'POST', body: JSON.stringify({ action: 'chase-assignment', id, ...(note ? { note } : {}) }) })
   },
   async removeAssignment(id: string): Promise<void> {
     await req('/org', { method: 'POST', body: JSON.stringify({ action: 'remove-assignment', id }) })
@@ -539,6 +653,9 @@ export const orgStore = {
     entry_modes?: string[]
     reviewer_email?: string
     approver_email?: string
+    reviewer_user_id?: string | null
+    approver_user_id?: string | null
+    owning_department?: string | null
   }): Promise<{ ok: boolean; totalCreated: number; totalSkipped: number; notificationSent: boolean }> {
     return req('/org', {
       method: 'POST',
@@ -642,73 +759,9 @@ export const orgStore = {
   },
 
   // ── Reports ────────────────────────────────────────────────
+  /** Files published from locked report versions (api/reports). The report lifecycle client is src/features/reports/api.ts. */
   async listPublishedReports(): Promise<PublishedReport[]> {
-    return req<PublishedReport[]>('/org?view=published-reports')
-  },
-  /** `locale` is the report language (the UI language, e.g. 'zh-CN'); the server resolves it per org. */
-  async publishReport(period_id: string, assurance_request_id?: string, locale?: string): Promise<PublishReportResult> {
-    return req<PublishReportResult>('/org', {
-      method: 'POST',
-      body: JSON.stringify({
-        action: 'publish-report',
-        period_id,
-        assurance_request_id: assurance_request_id ?? null,
-        base_url: window.location.origin,
-        ...(locale ? { locale } : {}),
-      }),
-    })
-  },
-  reportPdfUrl(artifactId: string): string {
-    const token = localStorage.getItem('aeiforo_token')
-    return `/api/org?view=report-pdf&id=${encodeURIComponent(artifactId)}&_t=${token ? encodeURIComponent(token) : ''}`
-  },
-  async downloadReportPdf(artifactId: string, filename = 'sustainability-report.pdf'): Promise<void> {
-    const token = localStorage.getItem('aeiforo_token')
-    const res = await fetch(`/api/org?view=report-pdf&id=${encodeURIComponent(artifactId)}`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    })
-    if (!res.ok) throw new Error(`Download failed (${res.status})`)
-    const blob = await res.blob()
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = filename
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-    URL.revokeObjectURL(url)
-  },
-  async downloadReportDocx(artifactId: string, filename = 'sustainability-report.docx'): Promise<void> {
-    const token = localStorage.getItem('aeiforo_token')
-    const res = await fetch(`/api/org?view=report-docx&id=${encodeURIComponent(artifactId)}`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    })
-    if (!res.ok) throw new Error(`Download failed (${res.status})`)
-    const blob = await res.blob()
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = filename
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-    URL.revokeObjectURL(url)
-  },
-  async downloadReportIxbrl(artifactId: string, filename = 'sustainability-report.xhtml'): Promise<void> {
-    const token = localStorage.getItem('aeiforo_token')
-    const res = await fetch(`/api/reports/${encodeURIComponent(artifactId)}/ixbrl`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    })
-    if (!res.ok) throw new Error(`iXBRL download failed (${res.status})`)
-    const blob = await res.blob()
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = filename
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-    URL.revokeObjectURL(url)
+    return req<PublishedReport[]>('/reports?view=artifacts')
   },
 
   // ── Assurance ──────────────────────────────────────────────
@@ -872,14 +925,6 @@ export const orgStore = {
     return res.json()
   },
 
-  // ── Public report share links ────────────────────────────────
-  async createShareLink(input: { reportId?: string | null; expiresInDays?: number; password?: string }): Promise<{ id: string; token: string; url: string; expires_at: string | null; created_at: string }> {
-    return req('/org', { method: 'POST', body: JSON.stringify({ action: 'create-share-link', ...input }) })
-  },
-  async revokeShareLink(id: string): Promise<void> {
-    await req('/org', { method: 'POST', body: JSON.stringify({ action: 'revoke-share-link', id }) })
-  },
-
   // ── ESG Data Standard ────────────────────────────────────────
   async disclosureStandard(framework_id?: string): Promise<DisclosureStandard[]> {
     const qs = framework_id ? `&framework_id=${encodeURIComponent(framework_id)}` : ''
@@ -990,43 +1035,20 @@ export interface HistoricalReference {
   peers: Array<{ entity_id: string; entity_name: string; value: number }>
 }
 
+/** A file published from a locked report version (GET /api/reports?view=artifacts). */
 export interface PublishedReport {
-  /** Report language ('en' | 'zh' | 'th'); null for reports published before locale existed. */
-  locale?: string | null
   id: string
+  report_id: string | null
   period_id: string
   framework_id: string
   version: number
+  label: string | null
+  report_title: string | null
   pdf_sha256: string
-  pdf_size: number
-  page_count: number | null
-  is_draft: boolean
+  content_sha256: string | null
   verification_token: string
   published_at: string
-  anchor_tip_hash: string | null
-  anchored_at: string | null
-  assurance_request_id: string | null
-  published_by_name: string
-  period_label: string
-  period_year: number
-  assurance_status: 'pending' | 'signed' | 'rejected' | 'withdrawn' | null
-  auditor_firm: string | null
-  signed_at: string | null
-}
-
-export interface PublishReportResult {
-  /** Report language ('en' | 'zh' | 'th'); null for reports published before locale existed. */
-  locale?: string | null
-  ok: true
-  id: string
-  version: number
-  pdf_sha256: string
-  pdf_size: number
-  verification_token: string
-  verify_url: string
-  anchored: boolean
-  anchor_calendar: string | null
-  is_draft: boolean
+  locale: string | null
 }
 
 export interface AssuranceRequest {
@@ -1044,16 +1066,6 @@ export interface AssuranceRequest {
   has_upload_link: boolean
   statement_sha256: string | null
   notes: string | null
-}
-
-/** Public (no-auth) verification — for the /verify/:token page. */
-export async function verifyReport(token: string): Promise<VerifyReportResponse> {
-  const res = await fetch(`/api/org?view=verify-report&token=${encodeURIComponent(token)}`)
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: res.statusText }))
-    throw new Error(body.error || `API error ${res.status}`)
-  }
-  return res.json()
 }
 
 /** Auditor upload — no auth, uses one-shot upload_token. */
@@ -1076,19 +1088,6 @@ export async function submitAssuranceStatement(payload: {
     throw new Error(body.error || `API error ${res.status}`)
   }
   return res.json()
-}
-
-export interface VerifyReportResponse {
-  /** Report language ('en' | 'zh' | 'th'); null for reports published before locale existed. */
-  locale?: string | null
-  verified: boolean
-  organisation: string
-  framework: string
-  period: { label: string; year: number }
-  published: { at: string; by: string; version: number; is_draft: boolean }
-  pdf: { sha256: string; size: number; pages: number | null }
-  anchor: { tip_hash: string; calendar: string; anchored_at: string; note: string } | null
-  assurance: { firm: string | null; signed_by: string | null; signed_at: string; opinion: string | null; standard: string | null } | null
 }
 
 /** Row from GET /api/emission-factors with the org-specific preference flag. */

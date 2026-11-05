@@ -2,7 +2,7 @@ import { ReactNode, useState, useCallback, useEffect, useMemo } from 'react'
 import {
   FrameworkContext, FRAMEWORKS, DEFAULT_FRAMEWORK_ID, getFramework,
 } from './frameworks'
-import { useAuth } from '../auth/AuthContext'
+import { useAuth } from '../features/auth/AuthContext'
 import { orgStore } from './orgStore'
 
 /**
@@ -17,14 +17,19 @@ import { orgStore } from './orgStore'
 export function FrameworkProvider({ children }: { children: ReactNode }) {
   const { user, isAuthenticated, refreshUser } = useAuth()
   const [enabled, setEnabledState] = useState<string[]>([])
-
-  // Active framework — sourced from the user record.
+  // Active framework — the user's preference while the org has it enabled;
+  // otherwise the org's first enabled framework (a new China-market tenant
+  // that enabled only CN-SSE must not land on an empty GRI view).
   const active = useMemo(() => {
-    const preferred = user?.preferredFrameworkId
-    const fromCatalog = preferred ? getFramework(preferred) : undefined
-    if (fromCatalog && fromCatalog.status === 'active') return fromCatalog
-    return getFramework(DEFAULT_FRAMEWORK_ID)!
-  }, [user?.preferredFrameworkId])
+    const usable = (id: string | undefined) => {
+      const fw = id ? getFramework(id) : undefined
+      return fw && fw.status === 'active' ? fw : undefined
+    }
+    const preferred = usable(user?.preferredFrameworkId)
+    if (preferred && (enabled.length === 0 || enabled.includes(preferred.id))) return preferred
+    for (const id of enabled) { const fw = usable(id); if (fw) return fw }
+    return preferred ?? getFramework(DEFAULT_FRAMEWORK_ID)!
+  }, [user?.preferredFrameworkId, enabled])
 
   // On login, fetch the org's enabled-framework list.
   useEffect(() => {
