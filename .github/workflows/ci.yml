@@ -262,7 +262,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      # NODE_ENV=production would make npm skip devDependencies, and the migration
+      # runner needs tsx from them.
+      - run: npm ci --include=dev
       - name: Require the migration secret
         run: |
           if [ -z "$MIGRATE_DATABASE_URL" ]; then
