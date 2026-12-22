@@ -64,7 +64,7 @@ npm run dev:all           # Vite http://localhost:5173 + API http://localhost:30
 
 Trial dates are relative to the seeding day (`db/seeds/demo/trial-orgs.ts`, `db/seeds/demo/dates.ts`), so "12 days left" holds however old the local database is.
 
-- **Phone sign-in.** Every 绿源 user has a mobile number: +86 138 0000 0100 – 0110 (`CN_DEMO_PHONES` in `db/seeds/demo/personas.ts`), 张磊 +86 138 0000 0120, 何芸 +86 138 0000 0122 and 钱慧 +852 5123 0202. Outside production, with no SMS provider, the code is always `000000`, and the login page shows the phone tab because `GET /api/auth/providers` answers `{ phone: true }`.
+- **Phone sign-in.** Every 绿源 user has a mobile number: +86 138 0000 0100 – 0110 (`CN_DEMO_PHONES` in `db/seeds/demo/personas.ts`), 张磊 +86 138 0000 0120, 何芸 +86 138 0000 0122 and 钱慧 +852 5123 0202. In local development and CI, with no SMS provider, the code is always `000000`, and the login page shows the phone tab because `GET /api/auth/providers` answers `{ phone: true }`.
 - **Rate limits.** Login allows 10 attempts per minute per IP and 20 per 5 minutes per account; the other limits are in §6. The counters live in `rate_limit_buckets`. Reset them locally with `npm run db:reset:local -- --rate-limits` (empties that table only; no migrations, no seeds).
 - **Demo tiles.** The login page shows one-click demo tiles only in builds with `VITE_DEMO_PASSWORD`; Users & Roles shows a role switcher in such builds and in `npm run dev`. A production deploy build refuses the variable (§2).
 
@@ -90,7 +90,7 @@ Trial dates are relative to the seeding day (`db/seeds/demo/trial-orgs.ts`, `db/
 
 The only template is `.env.local.example` (copy it to `.env.development.local`). Production sets the values in the Vercel project, never from files. **F** = frontend (baked into the bundle at build time by Vite); **S** = server functions, scripts and seeds; **T** = tooling and tests only.
 
-**Never set in production.** `VITE_DEMO_PASSWORD` (it ships the demo password to every browser; a Vercel production build that has it fails in `vite.config.ts` `assertDeployEnvSafe`), `NEXUS_ALLOW_REMOTE_DB`, `DEMO_PASSWORD`, `CN_DEMO_PASSWORD`, `VITE_QUERY_DEVTOOLS`, and `SMS_PROVIDER` until an adapter exists (an unknown provider is refused). The demo seed also refuses `NODE_ENV=production`, and the demo OTP and sign-up code `000000` only exist outside production.
+**Never set in production.** `VITE_DEMO_PASSWORD` (it ships the demo password to every browser; a Vercel production build that has it fails in `vite.config.ts` `assertDeployEnvSafe`), `NEXUS_ALLOW_REMOTE_DB`, `DEMO_PASSWORD`, `CN_DEMO_PASSWORD`, `VITE_QUERY_DEVTOOLS`, and `SMS_PROVIDER` until an adapter exists (an unknown provider is refused). The demo seed also refuses `NODE_ENV=production`, and the demo OTP and sign-up code `000000` exist only in local development and CI: never on a deployment (`NODE_ENV=production` or any Vercel environment, previews included).
 
 **Core**
 
@@ -124,7 +124,7 @@ The only template is `.env.local.example` (copy it to `.env.development.local`).
 
 | Variable | Side | Required | Purpose |
 |---|---|---|---|
-| `SMS_PROVIDER`, `OTP_HMAC_KEY` | S | optional | Phone sign-in. No adapter ships (§14), so leave `SMS_PROVIDER` unset. Outside production the demo sender is used (code `000000`); in production phone sign-in is off and the login page hides it. `OTP_HMAC_KEY` (≥ 32 chars) keys the stored code HMAC and falls back to `JWT_SECRET`. |
+| `SMS_PROVIDER`, `OTP_HMAC_KEY` | S | optional | Phone sign-in. No adapter ships (§14), so leave `SMS_PROVIDER` unset. In local development and CI the demo sender is used (code `000000`); on any deployment, previews included, phone sign-in is off and the login page hides it. `OTP_HMAC_KEY` (≥ 32 chars) keys the stored code HMAC and falls back to `JWT_SECRET`. |
 | `WORKOS_API_KEY`, `WORKOS_CLIENT_ID`, `WORKOS_REDIRECT_URI` | S | optional | SAML SSO and SCIM through WorkOS. The redirect URI defaults to `${APP_BASE_URL}/api/auth/sso/callback`. Without them SSO is unavailable and password login still works. |
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | S | optional | Anthropic provider for AI drafting, extraction and matching (default model `claude-sonnet-4-6`). |
 | `LLM_CN_BASE_URL`, `LLM_CN_API_KEY`, `LLM_CN_MODEL`, `LLM_CN_VISION_MODEL`, `LLM_CN_LABEL` | S | optional | OpenAI-compatible mainland model, used for organisations with market `cn`. |
@@ -471,7 +471,7 @@ Requesting assurance creates a one-shot auditor upload link (`/assure/:token`, n
 ### 7.9 Self-serve free trial
 Anyone can create an organisation for their company and use the full platform free for 90 days. Clients only ever see "Free trial — N days left" (免费试用剩余 N 天) and one action, "Request full platform" (申请开通正式版). No prices or plan tiers appear anywhere in the product; the plan is an internal field shown only in the operator console.
 
-1. **Sign up** (`/signup`, linked from `/login`): name, work email, company, password, market (global or 中国大陆), language and consent (with the PIPL notice for 中国大陆). `POST /api/auth/signup` emails a 6-digit code; outside production with no email provider the code is `000000`.
+1. **Sign up** (`/signup`, linked from `/login`): name, work email, company, password, market (global or 中国大陆), language and consent (with the PIPL notice for 中国大陆). `POST /api/auth/signup` emails a 6-digit code. In local development and CI with no email provider the code is `000000`; a deployment with no provider (previews included) refuses sign-up with 503 `email_not_configured`.
 2. **Verify** (`/signup/verify`): `POST /api/auth/signup?action=verify` creates, in one transaction, the organisation exactly as operator provisioning does (§7.1), on a 90-day trial with 10 seats and every framework, with the user as `platform_admin`, and returns a session. The user lands on the setup checklist (`/setup`, §7.2). An address that already has an account can never verify (409 `email_taken`), and the verify screen always offers "sign in instead".
 3. **Trial.** The shell shows the trial banner with the days left (`src/features/subscription/TrialBanner.tsx`), and Settings → Workspace access (`/settings/workspace-access`) shows the trial status. The organisation's admins are reminded 14, 7 and 1 days before the end and when it ends (an email in each admin's language plus an in-app notification), by the daily cron `/api/cron/trial` (`0 2 * * *`) or `npm run jobs:trial`. Only the most urgent due notice is sent, and only once (`trial_notices`).
 4. **Request the full platform** (admin, `POST /api/billing`): an optional seat estimate, message and contact phone. The request is saved (one open request per organisation, 409 `request_open`), Aeiforo sales are emailed at `SALES_NOTIFY_EMAIL`, and the requester gets a confirmation. This works even while the organisation is read-only.

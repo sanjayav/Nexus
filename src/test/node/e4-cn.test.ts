@@ -69,6 +69,7 @@ describe('SMS provider gating', () => {
     expect(demo?.demo).toBe(true)
     expect(await demo!.sendCode('+8613800000000', 'zh')).toBe(DEMO_CODE)
     expect(smsSender({ NODE_ENV: 'production' })).toBeNull()
+    expect(smsSender({ VERCEL: '1', VERCEL_ENV: 'preview' })).toBeNull()
     expect(smsSender({ NODE_ENV: 'development', SMS_PROVIDER: 'nope' })).toBeNull()
     expect(smsConfigured({ NODE_ENV: 'development' })).toBe(false)
   })

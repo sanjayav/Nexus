@@ -57,9 +57,9 @@ import { TRIAL_DAYS, TRIAL_SEAT_LIMIT } from '../../shared/subscription.js'
  * trial_ends_at = now() + 90 days, plus the user as platform_admin and audit
  * rows on both sides.
  *
- * Email: with no provider configured, production answers 503
- * `email_not_configured` (verification would be impossible); elsewhere the
- * code is 000000 and the answer carries `demo: true`.
+ * Email: with no provider configured, a deployment (NODE_ENV=production or any
+ * Vercel environment) answers 503 `email_not_configured`; only local dev and CI
+ * fall back to the code 000000, with `demo: true` in the answer.
  */
 const startSchema = z.object({
   name: z.string().trim().min(1).max(200),
@@ -91,9 +91,21 @@ export function hashSignupCode(verificationId: string, code: string): string {
   return crypto.createHmac('sha256', hmacKey()).update(`nexus.signup.v1:${verificationId}:${code}`).digest('hex')
 }
 
-/** Outside production with no email provider the demo code is used (like the SMS demo sender). */
+/** A real deployment: production Node, or any Vercel environment (previews included). */
+export function isDeployed(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.NODE_ENV === 'production' || Boolean(env.VERCEL)
+}
+
+/**
+ * Local development and CI only: with no email provider the demo code is used
+ * (like the SMS demo sender). Never on a deployment, whatever NODE_ENV says.
+ */
+export function signupDemoMode(env: NodeJS.ProcessEnv = process.env, emailOn = emailConfigured()): boolean {
+  return !emailOn && !isDeployed(env)
+}
+
 function demoMode(): boolean {
-  return !emailConfigured() && process.env.NODE_ENV !== 'production'
+  return signupDemoMode()
 }
 
 /**
@@ -207,7 +219,7 @@ async function start(ctx: PublicContext): Promise<Reply> {
   const p = parsed.data
   await ctx.rateLimit({ key: `signup:email:${p.email}`, windowSeconds: 3600, max: 5, failClosed: true })
 
-  if (!emailConfigured() && process.env.NODE_ENV === 'production') {
+  if (!emailConfigured() && isDeployed()) {
     log.error('signup closed: no email provider configured (SMTP_HOST / RESEND_API_KEY)')
     throw fail(503, p.locale, 'email_not_configured')
   }

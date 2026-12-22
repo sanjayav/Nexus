@@ -10,9 +10,10 @@ import { OTP_RULES } from '../../shared/phone.js'
  *
  *   SMS_PROVIDER set + adapter exists   → real delivery.
  *   SMS_PROVIDER set, no adapter        → refused (misconfiguration).
- *   unset, NODE_ENV !== 'production'    → demo sender: the code is always
+ *   unset, local dev / CI               → demo sender: the code is always
  *                                         000000 and nothing is sent.
- *   unset, production                   → refused: phone sign-in is off.
+ *   unset, any deployment               → refused: phone sign-in is off
+ *     (NODE_ENV=production or any Vercel environment, previews included).
  *
  * There is no adapter in this release, so production refuses phone sign-in
  * until one is added; the UI says so instead of pretending to send.
@@ -41,7 +42,7 @@ const DEMO_SENDER: SmsSender = {
 export function smsSender(env: Env = process.env): SmsSender | null {
   const provider = env.SMS_PROVIDER?.trim()
   if (provider) return ADAPTERS[provider]?.(env) ?? null
-  if (env.NODE_ENV === 'production') return null
+  if (env.NODE_ENV === 'production' || env.VERCEL) return null
   return DEMO_SENDER
 }
 
