@@ -1,8 +1,4 @@
 {
-  "breadcrumb": {
-    "reports": "Reports",
-    "here": "AI drafting"
-  },
   "title": "AI narrative drafting",
   "subtitle": "Draft framework-aligned narrative from your approved disclosure data. Figures come from approved values only; missing inputs are flagged, never invented.",
   "provider": {
@@ -104,8 +100,6 @@
   "toast": {
     "copied": "Draft copied with its AI-generated label",
     "copyFailed": "Couldn’t copy to the clipboard. Select the text and copy it manually.",
-    "insertTitle": "Draft copied for the report",
-    "insertBody": "Paste it into the section in the disclosure editor. The AI-generated label is included.",
     "cleared": "Draft cleared"
   },
   "usage": {
@@ -143,5 +137,44 @@
     "title": "Ready to draft",
     "body": "Choose a framework and section, then select Draft with AI. The draft appears here, labelled as AI-generated, for you to review."
   },
-  "emptyDraft": "The model returned an empty draft. Try again or choose another section."
+  "emptyDraft": "The model returned an empty draft. Try again or choose another section.",
+  "section": {
+    "tab": "AI",
+    "title": "Draft this section with AI",
+    "body": "The draft uses approved values of {{year}} and cites each one. You decide whether it goes into the section.",
+    "none": "Open a section to draft it with AI.",
+    "readOnly": "This section cannot be edited in its current state, so nothing can be inserted.",
+    "instruction": "Instruction (optional)",
+    "instructionPlaceholder": "For example: focus on the Scope 2 reduction",
+    "cancel": "Cancel",
+    "provenance_one": "{{count}} paragraph in this section came from an AI draft ({{label}}).",
+    "provenance_other": "{{count}} paragraphs in this section came from AI drafts ({{label}})."
+  },
+  "insert": {
+    "title": "Insert into a report",
+    "body": "The draft is added to the end of the section as AI-labelled text. Cited values become report citations.",
+    "report": "Report",
+    "section": "Section",
+    "sectionHint": "Only sections you can edit are listed.",
+    "noReports": "There is no report in progress to insert into.",
+    "openReports": "Open reports",
+    "noSections": "You cannot edit any section of this report.",
+    "cancel": "Cancel",
+    "confirm": "Insert",
+    "intoSection": "Insert into section",
+    "discard": "Discard",
+    "done": "Draft inserted",
+    "doneBody": "Added to {{section}} with its AI-generated label.",
+    "confirmFlagged_one": "I have checked the {{count}} figure that matches no approved value.",
+    "confirmFlagged_other": "I have checked the {{count}} figures that match no approved value.",
+    "finishEditing": "Finish editing the section to insert the draft.",
+    "notStored": "This draft could not be stored, so it cannot be inserted. Draft again.",
+    "errors": {
+      "conflict": "The section changed while you were reading. Reload it and insert again.",
+      "locked": "Someone else is editing this section.",
+      "notEditable": "This section cannot be edited in its current state.",
+      "draftGone": "This draft is no longer available. Draft again.",
+      "generic": "The draft could not be inserted. Try again."
+    }
+  }
 }

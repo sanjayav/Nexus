@@ -1,36 +1,36 @@
 {
-  "title": "连接器",
-  "subtitle": "连接源系统定期同步数据，或使用映射模板导入 CSV 导出文件。导入的数据作为草稿活动数据，经审核后方可使用。",
+  "title": "数据接入",
+  "subtitle": "接入业务系统定期同步数据，或按映射模板导入 CSV 文件。导入的数据先存为活动数据草稿，审核后生效。",
   "errors": {
-    "loadTemplates": "加载模板失败",
-    "startOAuth": "无法启动 OAuth 授权",
+    "loadTemplates": "模板加载失败",
+    "startOAuth": "OAuth 授权启动失败，请重试",
     "importFailed": "导入失败"
   },
   "toast": {
-    "importSlow": "大文件可能需要几分钟。您可以关闭此面板，导入会继续进行，结果将显示在“导入 CSV”中。"
+    "importSlow": "大文件可能需要几分钟。可先关闭此面板，导入会继续，结果显示在“导入 CSV”中。"
   },
   "live": {
-    "heading": "实时集成",
-    "connected": "已连接",
-    "error": "错误",
+    "heading": "系统对接",
+    "connected": "已接入",
+    "error": "异常",
     "disconnected": "已断开",
     "manage": "管理",
-    "connect": "连接",
-    "intro": "一次授权后，Nexus 可按需拉取活动数据并保留同步历史。",
-    "errorTitle": "集成列表加载失败",
-    "errorBody": "无法连接连接器注册表，加载完成前无法确认连接状态。",
-    "emptyTitle": "暂无可用集成",
-    "emptyBody": "本组织未启用任何连接器。仍可使用下方的 CSV 导入。",
-    "filterAria": "按类别筛选集成",
+    "connect": "接入",
+    "intro": "一次授权，Nexus 即可按需拉取活动数据并保留同步记录。",
+    "errorTitle": "系统对接列表加载失败",
+    "errorBody": "暂时无法获取可接入的系统，加载完成前接入状态未知。",
+    "emptyTitle": "暂无可接入的系统",
+    "emptyBody": "本组织尚未启用任何数据接入。仍可使用下方的 CSV 导入。",
+    "filterAria": "按类别筛选系统",
     "all": "全部"
   },
   "categories": {
     "ERP": "ERP",
     "CRM": "CRM",
-    "HCM": "人力资本管理",
+    "HCM": "人力资源",
     "Data Warehouse": "数据仓库",
     "Cloud": "云服务",
-    "Utilities": "公用事业",
+    "Utilities": "水电气",
     "IoT": "物联网",
     "Collaboration": "协同办公",
     "Metering": "计量",
@@ -44,10 +44,10 @@
       "subtitle": "成本中心能耗 + MM 燃料采购订单"
     },
     "netsuite": {
-      "subtitle": "公用事业账单 + 差旅与费用"
+      "subtitle": "水电气账单 + 差旅与费用"
     },
     "snowflake": {
-      "subtitle": "通用活动数据直通"
+      "subtitle": "通用活动数据直接导入"
     },
     "generic_csv": {
       "name": "通用 CSV",
@@ -59,7 +59,7 @@
   "noTemplates": "该数据源暂无可用模板。",
   "scope": "范围{{scope}}",
   "requiredColumns": "必填列",
-  "userDefined": "用户自定义",
+  "userDefined": "自定义",
   "rowsParsed_one": "已解析 {{count}} 行（预览前 10 行）",
   "rowsParsed_other": "已解析 {{count}} 行（预览前 10 行）",
   "importRows_one": "导入 {{count}} 行",
@@ -73,7 +73,7 @@
   },
   "recent": {
     "emptyTitle": "暂无导入记录",
-    "emptyBody": "可导入 SAP、NetSuite、Snowflake 或任何系统的 CSV 导出文件。",
+    "emptyBody": "可导入 SAP、NetSuite、Snowflake 等任何系统导出的 CSV 文件。",
     "file": "文件",
     "template": "模板",
     "imported": "已导入",
@@ -82,8 +82,8 @@
     "when": "时间",
     "count_one": "{{count}} 次导入",
     "count_other": "{{count}} 次导入",
-    "errorTitle": "最近导入加载失败",
-    "errorBody": "无法加载导入记录，已导入的数据不受影响。",
+    "errorTitle": "导入记录加载失败",
+    "errorBody": "导入记录加载失败，已导入的数据不受影响。",
     "by": "导入人",
     "totalRows_one": "已导入 {{value}} 行",
     "totalRows_other": "已导入 {{value}} 行"
@@ -98,24 +98,24 @@
   "templatesLoading": "正在加载模板…",
   "csv": {
     "heading": "导入 CSV",
-    "intro": "使用映射模板导入导出文件。写入前可预览映射，导入的数据作为草稿活动数据等待审核。",
+    "intro": "按映射模板导入系统导出的文件。写入前可预览映射，导入的数据先存为活动数据草稿，等待审核。",
     "start": "导入 CSV",
     "sheetTitle": "导入 CSV",
-    "stepOf": "第 {{step}} 步，共 {{total}} 步",
+    "stepOf": "第 {{step}} / {{total}} 步",
     "pickSource": "导出文件来自哪个系统？",
-    "pickTemplate": "请选择与导出文件匹配的映射模板。",
+    "pickTemplate": "选择与导出文件匹配的映射模板。",
     "noTemplatesBody": "可使用通用 CSV 自行映射各列。",
-    "dropHint": "将 {{template}} 导出文件拖放到此处，或选择文件。",
+    "dropHint": "将 {{template}} 导出文件拖到这里，或选择文件。",
     "replaceFile": "选择其他文件",
-    "parseFailed": "无法将此文件读取为 CSV",
-    "missingColumns": "未找到必需列：{{columns}}。缺少这些列的行将被拒绝。",
+    "parseFailed": "文件读取失败，不是有效的 CSV",
+    "missingColumns": "未找到必填列：{{columns}}。缺少这些列的行不予导入。",
     "previewCaption_other": "文件前 {{count}} 行及各列对应的 Nexus 字段",
     "mapsTo": "映射到",
-    "importDisabled": "请选择要导入的文件",
-    "importPartial": "导入完成，但存在错误",
-    "draftNote": "导入的数据在审核批准前均为草稿。",
+    "importDisabled": "请先选择文件",
+    "importPartial": "导入完成，部分行有错误",
+    "draftNote": "导入的数据在审核、审批通过前均为草稿。",
     "back": "上一步",
-    "another": "导入其他文件",
+    "another": "继续导入",
     "done": "完成",
     "stopWaiting": "停止等待",
     "stoppedWaiting": "导入仍在进行，结果将显示在“导入 CSV”中。"
@@ -123,10 +123,10 @@
   "retry": "重试",
   "summary": {
     "aria": "数据接入概览",
-    "connected": "已连接系统",
-    "attention": "需要处理",
+    "connected": "已接入系统",
+    "attention": "需处理",
     "attentionHint": "上次同步失败",
-    "allHealthy": "同步均正常",
+    "allHealthy": "同步正常",
     "lastSync": "最近同步",
     "never": "尚未同步",
     "csvRows": "CSV 导入行数",
@@ -134,8 +134,8 @@
     "csvHint_other": "来自 {{count}} 个文件"
   },
   "connections": {
-    "heading": "已建立的连接",
-    "intro": "本组织已授权的系统。打开连接可同步数据、查看历史或断开连接。",
+    "heading": "已接入的系统",
+    "intro": "本组织已授权的系统。打开后可同步数据、查看同步记录或断开。",
     "lastSync": "{{when}}同步",
     "neverSynced": "尚未同步"
   },

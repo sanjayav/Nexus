@@ -1,25 +1,21 @@
 {
-  "breadcrumb": {
-    "reports": "报告",
-    "here": "人工智能起草"
-  },
-  "title": "人工智能叙述起草",
-  "subtitle": "基于已批准的披露数据起草符合框架要求的叙述内容。所有数字仅取自已批准数值；缺失的输入会被标出，绝不凭空生成。",
+  "title": "AI 撰写",
+  "subtitle": "基于已通过的披露数据，按披露框架要求撰写定性披露。数字只取自已通过的数值；缺失的数据会标出，不会编造。",
   "provider": {
-    "default": "人工智能服务",
-    "checking": "正在检查人工智能可用性…",
+    "default": "AI 服务",
+    "checking": "正在检查 AI 服务…",
     "on": "{{provider}} 可用",
-    "off": "人工智能起草已关闭",
-    "tooltip": "人工智能服务商按组织在“设置 → 市场与合规”中配置。"
+    "off": "AI 撰写已关闭",
+    "tooltip": "AI 服务商按组织在“设置 → 市场与合规”中配置。"
   },
   "brief": {
-    "title": "起草要求",
-    "body": "选择要起草的内容。模型只读取本报告年度的已批准数值。"
+    "title": "撰写要求",
+    "body": "选择要撰写的内容。模型只读取本报告年度已通过的数值。"
   },
   "fields": {
-    "framework": "框架",
+    "framework": "披露框架",
     "section": "章节",
-    "tone": "语气"
+    "tone": "文风"
   },
   "frameworks": {
     "gri": "GRI 标准",
@@ -32,66 +28,66 @@
   },
   "tones": {
     "formal": "正式",
-    "narrative": "叙述",
+    "narrative": "叙事",
     "concise": "简洁"
   },
   "sections": {
-    "gri302": "GRI 302 — 能源",
-    "gri303": "GRI 303 — 水资源与污水",
-    "gri305": "GRI 305 — 排放",
-    "gri306": "GRI 306 — 废弃物",
-    "gri401": "GRI 401 — 雇佣",
-    "gri403": "GRI 403 — 职业健康与安全",
-    "esrsE1": "ESRS E1 — 气候变化",
-    "esrsE2": "ESRS E2 — 污染",
-    "esrsE3": "ESRS E3 — 水与海洋资源",
-    "esrsE5": "ESRS E5 — 资源利用与循环经济",
-    "esrsS1": "ESRS S1 — 自有员工",
-    "esrsG1": "ESRS G1 — 商业行为",
-    "tcfdGovernance": "TCFD — 治理",
-    "tcfdStrategy": "TCFD — 战略",
-    "tcfdRisk": "TCFD — 风险管理",
-    "tcfdMetrics": "TCFD — 指标与目标",
-    "cdpC1": "CDP C1 — 治理",
-    "cdpC2": "CDP C2 — 风险与机遇",
-    "cdpC6": "CDP C6 — 排放数据",
-    "cdpC11": "CDP C11 — 碳定价",
-    "issbGovernance": "IFRS S2 — 治理",
-    "issbStrategy": "IFRS S2 — 战略",
-    "issbRisk": "IFRS S2 — 风险管理",
-    "issbMetrics": "IFRS S2 — 指标与目标",
-    "sseClimateGov": "应对气候变化 — 治理",
-    "sseClimateStrategy": "应对气候变化 — 战略",
-    "sseClimateMetrics": "应对气候变化 — 指标与目标",
+    "gri302": "GRI 302：能源",
+    "gri303": "GRI 303：水资源与污水",
+    "gri305": "GRI 305：排放",
+    "gri306": "GRI 306：废弃物",
+    "gri401": "GRI 401：雇佣",
+    "gri403": "GRI 403：职业健康与安全",
+    "esrsE1": "ESRS E1：气候变化",
+    "esrsE2": "ESRS E2：污染",
+    "esrsE3": "ESRS E3：水与海洋资源",
+    "esrsE5": "ESRS E5：资源利用与循环经济",
+    "esrsS1": "ESRS S1：自有员工",
+    "esrsG1": "ESRS G1：商业行为",
+    "tcfdGovernance": "TCFD：治理",
+    "tcfdStrategy": "TCFD：战略",
+    "tcfdRisk": "TCFD：风险管理",
+    "tcfdMetrics": "TCFD：指标与目标",
+    "cdpC1": "CDP C1：治理",
+    "cdpC2": "CDP C2：风险与机遇",
+    "cdpC6": "CDP C6：排放数据",
+    "cdpC11": "CDP C11：碳定价",
+    "issbGovernance": "IFRS S2：治理",
+    "issbStrategy": "IFRS S2：战略",
+    "issbRisk": "IFRS S2：风险管理",
+    "issbMetrics": "IFRS S2：指标与目标",
+    "sseClimateGov": "应对气候变化：治理",
+    "sseClimateStrategy": "应对气候变化：战略",
+    "sseClimateMetrics": "应对气候变化：指标与目标",
     "sseEnergy": "能源利用",
     "ssePollutants": "污染物排放",
     "sseEmployees": "员工",
     "sseAntiBribery": "反商业贿赂及反贪污",
-    "hkexA1": "A1 — 排放物",
-    "hkexA2": "A2 — 资源使用",
-    "hkexB1": "B1 — 雇佣",
-    "hkexB2": "B2 — 健康与安全",
-    "hkexB5": "B5 — 供应链管理",
-    "hkexB7": "B7 — 反贪污"
+    "hkexA1": "A1：排放物",
+    "hkexA2": "A2：资源使用",
+    "hkexB1": "B1：雇佣",
+    "hkexB2": "B2：健康与安全",
+    "hkexB5": "B5：供应链管理",
+    "hkexB7": "B7：反贪污"
   },
   "assurances": {
-    "anchored": "所有数字均取自已批准数值",
-    "gaps": "缺失的输入列为数据缺口，不作估算",
+    "anchored": "所有数字均取自已通过的数值",
+    "gaps": "缺失的数据列为数据缺口，不作估算",
     "labelled": "输出内容标注“人工智能生成”，复制时同样保留"
   },
   "buttons": {
-    "unavailable": "人工智能起草不可用",
-    "drafting": "正在起草…",
-    "draft": "使用人工智能起草",
-    "regenerate": "重新起草",
+    "unavailable": "AI 撰写不可用",
+    "drafting": "正在撰写…",
+    "draft": "AI 撰写",
+    "regenerate": "重新生成",
     "copied": "已复制",
     "copy": "复制",
     "clear": "清除",
     "insert": "插入报告"
   },
   "progress": {
-    "gather": "正在汇总“{{section}}”的已批准数值",
-    "draft": "正在由 {{provider}} 起草叙述",
+    "gather": "正在汇总“{{section}}”已通过的数值",
+    "draft": "正在由 {{provider}} 撰写",
     "check": "正在逐项核对数字与来源数值",
     "elapsed": "已用时 {{s}} 秒"
   },
@@ -103,9 +99,7 @@
   },
   "toast": {
     "copied": "已复制草稿，并保留“人工智能生成”标识",
-    "copyFailed": "无法复制到剪贴板，请手动选中文本复制。",
-    "insertTitle": "草稿已复制，可插入报告",
-    "insertBody": "请粘贴到披露编辑器的相应章节，已附带“人工智能生成”标识。",
+    "copyFailed": "复制失败，请手动选中文本复制。",
     "cleared": "草稿已清除"
   },
   "usage": {
@@ -116,32 +110,69 @@
   },
   "errors": {
     "generateFailed": "草稿生成失败。",
-    "draftFailed": "未能取回草稿",
-    "draftFailedBody": "未保存任何内容。请重试；如持续失败，可能是人工智能服务暂不可用。"
+    "draftFailed": "草稿生成失败",
+    "draftFailedBody": "未保存任何内容，请重试。如持续失败，可能是 AI 服务暂不可用。"
   },
   "disabled": {
     "whoLabel": "谁可以开启",
     "whereLabel": "开启位置",
     "meanwhileLabel": "目前可以",
-    "meanwhile": "在披露编辑器中撰写叙述，已批准数值仍可在该处引用。",
+    "meanwhile": "可在披露编辑器中撰写定性披露，已通过的数值仍可在那里引用。",
     "openSettings": "前往设置",
     "writeManually": "在披露编辑器中撰写",
     "organisation": {
-      "title": "贵组织已关闭人工智能起草",
-      "body": "管理员已为本组织停用人工智能功能，因此无法生成草稿，也不会向任何人工智能服务商发送数据。",
+      "title": "本组织已关闭 AI 撰写",
+      "body": "管理员已为本组织关闭 AI 功能，因此不会生成草稿，也不会向任何 AI 服务商发送数据。",
       "who": "组织管理员",
-      "where": "设置 → 市场与合规 → 人工智能功能"
+      "where": "设置 → 市场与合规 → AI 功能"
     },
     "deployment": {
-      "title": "当前部署未配置人工智能服务",
-      "body": "本 Nexus 环境未配置人工智能服务凭据，因此所有组织均无法使用起草功能。",
+      "title": "当前部署未配置 AI 服务",
+      "body": "本 Nexus 环境未配置 AI 服务凭据，所有组织均暂时无法使用 AI 撰写。",
       "who": "平台管理员（负责运维本 Nexus 部署的团队）",
-      "where": "部署环境：人工智能服务 API 密钥"
+      "where": "部署环境：AI 服务 API 密钥"
     }
   },
   "empty": {
-    "title": "可以开始起草",
-    "body": "选择框架和章节，然后点击“使用人工智能起草”。草稿将显示在此处，并标注“人工智能生成”，供您审核。"
+    "title": "可以开始撰写",
+    "body": "选择披露框架和章节，然后点击“AI 撰写”。草稿将显示在这里，并标注“人工智能生成”，供您审核。"
   },
-  "emptyDraft": "模型返回了空白草稿。请重试或选择其他章节。"
+  "emptyDraft": "模型未返回内容，请重试或选择其他章节。",
+  "section": {
+    "tab": "AI 撰写",
+    "title": "AI 撰写本章节",
+    "body": "草稿仅引用 {{year}} 年度已通过的数值并逐一标注来源，是否插入由您决定。",
+    "none": "打开章节后可使用 AI 撰写。",
+    "readOnly": "当前状态下该章节不可编辑，暂时无法插入内容。",
+    "instruction": "撰写要求（选填）",
+    "instructionPlaceholder": "例如：重点说明范围2 排放下降的原因",
+    "cancel": "取消",
+    "provenance_other": "本章节有 {{count}} 段内容来自 AI 撰写（{{label}}）。"
+  },
+  "insert": {
+    "title": "插入报告",
+    "body": "草稿将追加到章节末尾并保留 AI 生成标识，引用的数值同步生成报告引用。",
+    "report": "报告",
+    "section": "章节",
+    "sectionHint": "仅列出您可编辑的章节。",
+    "noReports": "暂无编制中的报告。",
+    "openReports": "前往报告",
+    "noSections": "该报告暂无您可编辑的章节。",
+    "cancel": "取消",
+    "confirm": "插入",
+    "intoSection": "插入章节",
+    "discard": "放弃",
+    "done": "已插入",
+    "doneBody": "已追加到“{{section}}”，并保留 AI 生成标识。",
+    "confirmFlagged_other": "已核对 {{count}} 处未匹配来源的数值。",
+    "finishEditing": "完成当前编辑后即可插入。",
+    "notStored": "草稿未能保存，暂时无法插入，请重新生成。",
+    "errors": {
+      "conflict": "章节内容已更新，请刷新后重新插入。",
+      "locked": "其他成员正在编辑该章节。",
+      "notEditable": "当前状态下该章节不可编辑。",
+      "draftGone": "草稿已失效，请重新生成。",
+      "generic": "插入失败，请重试。"
+    }
+  }
 }

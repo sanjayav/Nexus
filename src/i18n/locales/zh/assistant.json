@@ -1,0 +1,205 @@
+{
+  "title": "AI 助手",
+  "new": "新对话",
+  "close": "关闭 AI 助手",
+  "log": "对话记录",
+  "followUps": "继续提问",
+  "retry": "重试",
+  "listSep": "、",
+  "welcome": {
+    "title": "就报告数据提问",
+    "body": "回答仅依据本组织已存数据，每个数值均可追溯来源。",
+    "demo": "公开演示：回答基于演示数据，每日次数有限。"
+  },
+  "suggest": {
+    "general": {
+      "0": "接下来该处理什么？",
+      "1": "哪些披露项已逾期？",
+      "2": "汇总本报告期的填报进度"
+    },
+    "collect": {
+      "0": "本周有哪些待办到期？",
+      "1": "哪些指标缺少佐证材料？",
+      "2": "与上年相比变动最大的指标有哪些？"
+    },
+    "review": {
+      "0": "有哪些待我审核？",
+      "1": "哪些提交触发了异常预警？",
+      "2": "哪些提交没有佐证材料？"
+    },
+    "report": {
+      "0": "哪些章节尚未完成？",
+      "1": "哪些已通过的数值尚未引用？",
+      "2": "签批前还有哪些未完成事项？"
+    }
+  },
+  "status": {
+    "thinking": "正在处理…",
+    "ready": "回答已生成",
+    "stopped": "已停止",
+    "failed": "回答失败"
+  },
+  "note": {
+    "stopped": "已停止，回答不完整。",
+    "max_steps": "回答不完整：已达到单次查询步数上限。",
+    "truncated": "回答已达长度上限，内容被截断。",
+    "refused": "AI 助手未回答该问题。"
+  },
+  "insufficient": {
+    "title": "数据不足，暂时无法回答"
+  },
+  "flagged": {
+    "one": "未匹配到来源",
+    "answer_other": "有 {{count}} 处数值未匹配到来源，使用前请核对。",
+    "hunk_other": "{{list}} 未匹配到已通过的数值，采纳前请核对。",
+    "summary_other": "有 {{count}} 处数值未匹配到已通过的数值：{{list}}。使用前请核对。"
+  },
+  "sources": {
+    "title": "来源",
+    "count_other": "{{count}} 个来源",
+    "chip": "来源 {{n}}：{{label}}",
+    "kind": {
+      "value": "已通过数值",
+      "assignment": "填报任务",
+      "disclosure": "披露项",
+      "evidence": "佐证材料",
+      "anomaly": "异常预警",
+      "emission_factor": "排放因子",
+      "audit": "操作日志",
+      "report": "报告",
+      "metric": "汇总数值",
+      "history": "上年数值"
+    }
+  },
+  "steps": {
+    "count_other": "{{count}} 个步骤",
+    "done": "已完成",
+    "running": "进行中",
+    "error": "失败",
+    "denied": "无权限"
+  },
+  "actions": {
+    "title": "建议操作",
+    "kind": {
+      "open": "打开",
+      "review": "去审核",
+      "enter_data": "去填报",
+      "write": "去撰写",
+      "fix": "去处理"
+    }
+  },
+  "context": {
+    "title": "随问题发送的上下文",
+    "page": "当前页面：{{title}}",
+    "pageUntitled": "当前页面",
+    "period": "{{year}} 年度",
+    "remove": "移除“{{label}}”",
+    "kind": {
+      "assignment": "所选填报任务",
+      "disclosure": "所选披露项",
+      "report": "当前报告",
+      "report_section": "当前章节",
+      "anomaly": "所选异常预警",
+      "evidence": "所选佐证材料"
+    }
+  },
+  "scope": {
+    "label": "提问范围",
+    "page": "当前页面",
+    "report": "当前报告",
+    "all": "全部数据"
+  },
+  "composer": {
+    "placeholder": "就数据提问",
+    "label": "问题",
+    "send": "发送",
+    "stop": "停止",
+    "hint": "按 Enter 发送，Shift+Enter 换行，Esc 停止回答或关闭 AI 助手。"
+  },
+  "error": {
+    "generic": "AI 助手回答失败，请重试。",
+    "interrupted": "连接中断，回答未完成，请重试。",
+    "rate_limited": "提问过于频繁，请稍后重试。",
+    "rate_limited_in_other": "提问过于频繁，请在 {{count}} 秒后重试。",
+    "ai_budget_exceeded": "本组织今日 AI 用量已用完，将于 UTC 00:00 重置。"
+  },
+  "gate": {
+    "unaffected": "数据及其他功能不受影响。",
+    "ai_disabled": {
+      "title": "本组织已关闭 AI 功能",
+      "body": "AI 功能已关闭，不会向模型发送任何数据。可在“设置”中开启。",
+      "bodyMember": "AI 功能已关闭，不会向模型发送任何数据。管理员可在“设置”中开启。",
+      "action": "前往设置"
+    },
+    "ai_not_configured": {
+      "title": "当前部署未配置 AI 服务",
+      "body": "尚未配置模型服务，所有组织暂时无法使用 AI 功能。请联系负责运维本部署的团队。"
+    },
+    "demo_read_only": {
+      "title": "公开演示暂不提供 AI 功能",
+      "body": "公开演示为只读环境，不调用 AI 模型。开通免费试用后，可在自有数据上使用 AI 功能。",
+      "action": "免费试用"
+    },
+    "trial_expired": {
+      "title": "免费试用已结束",
+      "body": "当前为只读状态，AI 功能已暂停，数据均已保留。",
+      "action": "开通正式版"
+    }
+  },
+  "compose": {
+    "title": "AI 改写",
+    "prompt": "改写要求",
+    "placeholder": "输入改写要求",
+    "submit": "按要求改写",
+    "action": {
+      "rewrite": "改写",
+      "shorten": "精简",
+      "expand": "扩写",
+      "formal": "更正式",
+      "translate": "翻译"
+    }
+  },
+  "proposal": {
+    "title": "AI 修改建议",
+    "bar": "处理修改建议",
+    "position": "{{n}} / {{total}}",
+    "needsCheck_other": "{{count}} 处待核对",
+    "rejectAll": "全部拒绝",
+    "acceptAll": "全部采纳",
+    "accept": "采纳",
+    "reject": "拒绝",
+    "acceptChecked": "已核对，采纳",
+    "acceptHunk": "采纳第 {{n}} 处修改",
+    "rejectHunk": "拒绝第 {{n}} 处修改",
+    "acceptCheckedHunk": "已核对数值，采纳第 {{n}} 处修改",
+    "removed": "删除：",
+    "added": "新增："
+  },
+  "draft": {
+    "empty": "草稿为空。",
+    "grounded_other": "依据 {{year}} 年度 {{count}} 个已通过数值生成。",
+    "ungrounded": "未匹配到已通过数值，本文不含来自本组织数据的数值。"
+  },
+  "review": {
+    "title": "AI 摘要",
+    "loading": "正在生成摘要…",
+    "failed": "AI 摘要暂时无法生成。",
+    "limited": "AI 请求过于频繁，请稍后重试。",
+    "retry": "重试",
+    "regenerate": "重新生成",
+    "prior": "上年（{{year}} 年）",
+    "change": "同比变动",
+    "evidence": "佐证材料",
+    "files_other": "{{count}} 份",
+    "checks": "智能校验",
+    "flags_other": "{{count}} 项预警",
+    "noFlags": "无预警",
+    "facts": "系统数据",
+    "kind": {
+      "change": "变动",
+      "anomaly": "预警",
+      "evidence": "佐证",
+      "note": "备注"
+    }
+  }
+}

@@ -64,7 +64,6 @@
     "kigaliTitle": "Kigali Amendment",
     "kigaliDesc": "HFCs are being phased down under the Kigali Amendment to the Montreal Protocol. Report HFC usage for compliance tracking and transition planning."
   },
-  "breadcrumbAdmin": "Admin",
   "tableLabel": "GWP reference table",
   "showing": "Showing {{shown}} of {{total}} gases · {{horizon}}",
   "copied": "Copied {{name}} {{horizon}}: {{value}}",

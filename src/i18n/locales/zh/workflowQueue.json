@@ -1,125 +1,125 @@
 {
   "review": {
-    "title": "审核队列",
-    "subtitle": "子公司负责人在数据提交至集团负责人之前，逐项审核各工厂提交的数据。",
+    "title": "待审核",
+    "subtitle": "基地提交的每项指标，先由二级单位负责人审核，再报集团审批。",
     "reject": "退回修改",
-    "pass": "提交批准"
+    "pass": "通过"
   },
   "approval": {
-    "title": "批准队列",
-    "subtitle": "可持续发展官批准已审核的数据。已批准的指标项将纳入集团汇总和发布的报告。",
-    "return": "退回审核人",
+    "title": "待审批",
+    "subtitle": "集团可持续发展负责人审批已通过审核的指标。审批通过后，数据纳入集团汇总和发布的报告。",
+    "return": "退回审核",
     "reject": "驳回",
-    "pass": "批准"
+    "pass": "通过"
   },
   "errors": {
-    "updateTitle": "该决定未能保存",
-    "loadTitle": "队列未能加载",
-    "loadBody": "无法连接服务器，因此暂时无法确认待处理事项。未做任何更改。",
-    "needComment_review": "请填写备注，告知填报人需要修改的内容。",
-    "needComment_approval": "请填写备注，告知审核人需要复核的内容。",
-    "needCommentReject": "请填写备注，说明驳回原因。"
+    "updateTitle": "操作未保存",
+    "loadTitle": "待办加载失败",
+    "loadBody": "服务器连接失败，暂时无法确认待办事项。数据未作任何更改。",
+    "needComment_review": "请填写意见，告知填报人需修改的内容。",
+    "needComment_approval": "请填写意见，告知审核人需复核的内容。",
+    "needCommentReject": "请填写驳回原因。"
   },
-  "switchToApproval": "批准队列",
-  "switchToReview": "审核队列",
-  "listAria": "队列中的事项",
-  "queueHeading": "待您处理",
+  "switchToApproval": "待审批",
+  "switchToReview": "待审核",
+  "listAria": "待办列表",
+  "queueHeading": "待我处理",
   "queueCount_other": "{{count}} 项",
-  "narrativeShort": "叙述性披露",
+  "narrativeShort": "定性披露",
   "flagged_other": "{{count}} 项预警",
   "stats": {
-    "aria": "队列概览",
+    "aria": "待办概览",
     "waitingReview": "待审核",
-    "waitingApproval": "待批准",
-    "alreadyReviewed": "已提交批准",
-    "stillInReview": "仍在审核中",
+    "waitingApproval": "待审批",
+    "alreadyReviewed": "已审核通过",
+    "stillInReview": "仍待审核",
     "flagged": "有预警",
-    "flaggedHint": "异常扫描结果",
-    "oldest": "最早一项已等待 {{age}}",
+    "flaggedHint": "异常预警扫描结果",
+    "oldest": "最长已等待 {{age}}",
     "stale": "等待超过 2 天"
   },
   "mode": {
-    "Manual": "手动",
+    "Manual": "手动填报",
     "Calculator": "计算器",
-    "Connector": "连接器"
+    "Connector": "数据接入"
   },
   "empty": {
-    "title_review": "暂无待审核事项",
-    "title_approval": "暂无待批准事项",
-    "review": "没有等待负责人审核的工厂提交。填报人提交后会显示在这里。",
-    "approval": "没有等待可持续发展官批准的事项。审核人提交批准后会显示在这里。",
+    "title_review": "暂无待审核",
+    "title_approval": "暂无待审批",
+    "review": "暂无待二级单位负责人审核的基地数据。填报人提交后会显示在这里。",
+    "approval": "暂无待集团可持续发展负责人审批的事项。审核通过后会显示在这里。",
     "viewRollup": "查看集团汇总"
   },
   "cleared": {
-    "title": "队列已清空",
-    "body_review_other": "您已将 {{count}} 项数据提交批准。新的提交会显示在这里。",
-    "body_approval_other": "您已批准 {{count}} 项数据，现已纳入集团汇总和报告。"
+    "title": "已全部处理",
+    "body_review_other": "已审核通过 {{count}} 项指标，现待审批。新提交的会显示在这里。",
+    "body_approval_other": "已审批通过 {{count}} 项指标，现已纳入集团汇总和报告。"
   },
   "toast": {
-    "pass_review": "已提交批准 · {{item}}",
-    "pass_approval": "已批准 · {{item}}",
+    "pass_review": "审核通过 · {{item}}",
+    "pass_approval": "审批通过 · {{item}}",
     "return_review": "已退回{{name}}修改 · {{item}}",
     "return_approval": "已退回审核 · {{item}}",
-    "reject": "已驳回并退回{{name}} · {{item}}",
-    "undone": "已撤销决定 · {{item}}"
+    "reject": "已驳回，退回{{name}} · {{item}}",
+    "undone": "已撤销 · {{item}}"
   },
   "detail": {
-    "entity": "报告实体",
+    "entity": "填报单位",
     "submittedBy": "提交人",
     "due": "截止日期",
-    "narrative_other": "已提交的叙述性披露（{{count}} 个字符）",
-    "noNarrative": "未提交叙述性内容。",
+    "narrative_other": "已提交的定性披露（{{count}} 字）",
+    "noNarrative": "未提交定性披露内容。",
     "value": "已提交数值",
-    "vsPrior": "对比 {{year}} 年度 · {{value}}",
+    "vsPrior": "较 {{year}} 年度 · {{value}}",
     "evidence_other": "佐证材料（{{count}}）",
-    "noEvidence": "未附佐证材料。批准前请索取来源文件。",
-    "connector": "连接器",
+    "noEvidence": "未附佐证材料，建议索取来源文件后再通过。",
+    "connector": "数据接入",
     "file": "文件",
     "note": "填报人备注",
-    "showTrend": "显示四年趋势",
-    "hideTrend": "收起四年趋势",
-    "commentPlaceholder_review": "备注：提交批准时可选，退回修改时必填",
-    "commentPlaceholder_approval": "备注：批准时可选，退回或驳回时必填",
+    "showTrend": "查看近 4 年趋势",
+    "hideTrend": "收起近 4 年趋势",
+    "commentPlaceholder_review": "审核意见：通过时选填，退回时必填",
+    "commentPlaceholder_approval": "审批意见：通过时选填，退回或驳回时必填",
     "department": "归口部门",
-    "anyoneInScope": "范围内任一人员",
-    "figureAria": "已提交数值及检查结果",
+    "anyoneInScope": "权限范围内任一成员",
+    "figureAria": "已提交数值及校验结果",
     "dueOverdue": "{{date}} · 已逾期",
     "noDue": "未设截止日期"
   },
   "lineage": {
-    "assigned": "由 {{by}} 指派",
+    "assigned": "由{{by}}分配",
     "unknownMode": "未记录填报方式",
     "enteredVia": "填报方式：{{mode}}"
   },
   "variance": {
-    "large": "较 {{year}} 年度（{{prior}}）变动 {{delta}}，请在批准前核实。",
+    "large": "较 {{year}} 年度（{{prior}}）变动 {{delta}}，通过前请核实。",
     "normal": "较 {{year}} 年度变动 {{delta}}，处于预期范围内。",
-    "noPrior": "无上一年度数值记录，无法进行同比检查。",
-    "noUnit": "该数值未标注单位，请在批准前与提交人确认。",
-    "title": "检查"
+    "noPrior": "无上年度数值，未作同比校验。",
+    "noUnit": "数值未标注单位，通过前请与提交人确认。",
+    "title": "校验"
   },
   "fourEyes": {
-    "title": "四眼原则复核",
-    "you": "您",
-    "position_review": "您是第二位复核人",
-    "position_approval": "您是第三位复核人",
+    "title": "交叉复核",
+    "you": "我",
+    "position_review": "您负责第二道复核",
+    "position_approval": "您负责第三道复核",
     "step": {
       "prepared": "填报人",
       "reviewed": "审核人",
-      "approved": "批准人"
+      "approved": "审批人"
     },
-    "heldBack_review_other": "另有 {{count}} 项提交由他人处理：由您本人填报，或已指定其他审核人。",
-    "heldBack_approval_other": "另有 {{count}} 项已审核数据由他人处理：由您本人填报或审核，或已指定其他批准人。"
+    "heldBack_review_other": "另有 {{count}} 项待审核不在此列：由您本人填报，或已指定其他审核人。",
+    "heldBack_approval_other": "另有 {{count}} 项待审批不在此列：由您本人填报或审核，或已指定其他审批人。"
   },
   "keys": {
-    "comment": "填写备注"
+    "comment": "填写意见"
   },
   "elsewhere": {
-    "title_other": "{{framework}} 以外还有 {{count}} 项待您处理",
+    "title_other": "{{framework}} 之外还有 {{count}} 项待处理",
     "showAll": "显示全部披露框架"
   },
   "scope": {
     "all": "全部披露框架",
-    "aria": "显示哪些披露框架"
+    "aria": "选择显示的披露框架"
   }
 }

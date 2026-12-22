@@ -1,19 +1,19 @@
 {
   "title": "日历",
-  "openMyTasks": "打开我的任务",
-  "description": "所在市场的报送截止日期与您的任务截止日期一览。",
+  "openMyTasks": "去我的待办",
+  "description": "所在市场的报送截止日期与本人待办的截止日期，一处查看。",
   "tasksTitle": "按日查看截止日期",
-  "tasksBody": "显示您的任务截止日期及适用于您的报送截止日期。选择日期即可查看当天的任务。",
-  "noTasksTitle": "暂无设有截止日期的任务",
-  "noTasksBody": "指派给您的披露项将按截止日期显示在此日历中。",
+  "tasksBody": "显示本人待办的截止日期和适用的报送截止日期。选择日期查看当天待办。",
+  "noTasksTitle": "暂无设有截止日期的待办",
+  "noTasksBody": "分配给您的披露项按截止日期显示在日历上。",
   "lead": {
     "aria": "近期截止日期",
-    "filing": "下一个报送截止日",
-    "task": "您的下一项任务",
-    "today": "今天截止",
+    "filing": "下一个报送截止日期",
+    "task": "下一项待办",
+    "today": "今日截止",
     "overdue_other": "已逾期 {{count}} 天",
     "daysLeft_other": "还剩 {{count}} 天",
-    "noFiling": "所在市场近期没有明确日期的报送截止日。",
-    "noTask": "您的待处理任务均未设截止日期。"
+    "noFiling": "所在市场近期暂无日期明确的报送截止日期。",
+    "noTask": "您的待办均未设截止日期。"
   }
 }

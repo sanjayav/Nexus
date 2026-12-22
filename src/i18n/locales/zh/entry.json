@@ -1,5 +1,5 @@
 {
-  "openFullPage": "在完整页面中打开",
+  "openFullPage": "在新页面打开",
   "listSep": "；",
   "rel": {
     "justNow": "刚刚",
@@ -10,24 +10,21 @@
   },
   "save": {
     "failed": "保存失败",
-    "conflict": "您打开后，其他人已保存了此项。已显示其最新数值；如需覆盖，请再次保存。",
-    "conflictValue": "您打开后，其他人已将数值保存为 {{value}}。请核对后再次保存以覆盖。"
+    "conflict": "您打开后已有他人保存此项，现显示其最新数值。如需覆盖，请再次保存。",
+    "conflictValue": "您打开后已有他人将数值保存为 {{value}}。请核对，如需覆盖请再次保存。"
   },
   "ai": {
-    "disabledTitle": "本组织已关闭人工智能功能",
-    "disabledBody": "管理员可在“设置”中开启人工智能功能。您仍可手动填报数值。",
-    "extractedNote": "数值由人工智能从 {{file}} 中读取",
+    "disabledTitle": "本组织已关闭 AI 功能",
+    "disabledBody": "管理员可在“设置”中开启 AI 功能。您仍可手动填报。",
+    "extractedNote": "数值由 AI 从 {{file}} 中提取",
     "extractedPeriod": "（{{period}}）"
   },
   "aiExtract": {
-    "title": "从该文件读取数值",
+    "title": "从文件提取数值",
     "extract": "提取数值",
     "extractFrom": "从 {{file}} 中提取数值",
-    "unavailable": "人工智能不可用",
-    "notConfigured": "本组织尚未配置人工智能提取。",
-    "notConfiguredHint": "请联系管理员接入人工智能服务。您仍可手动输入数值。",
     "reading": "正在读取文件…",
-    "failed": "未能从该文件中读取数值",
+    "failed": "未能从该文件提取数值",
     "tryAgain": "重试",
     "high": "高",
     "medium": "中",
@@ -36,34 +33,36 @@
     "period": "期间",
     "supplier": "供应商",
     "reasoning": "依据：",
-    "useValue": "使用该数值",
-    "reExtract": "重新提取"
+    "suggested": "建议数值",
+    "accept": "采纳",
+    "dismiss": "忽略",
+    "accepted": "已填入数值，提交前请核对。"
   },
   "mode": {
-    "aria": "数值填报方式",
+    "aria": "填报方式",
     "Manual": "手动",
     "Calculator": "计算器",
-    "Connector": "连接器"
+    "Connector": "数据接入"
   },
   "value": {
     "label": "数值",
     "labelYear": "{{year}} 年度数值",
     "placeholder": "输入数字",
     "required": "提交前请填写数值。",
-    "invalid": "这不是有效的数字。请输入数字，可带小数点。",
+    "invalid": "数字格式有误，请输入数字，可带小数点。",
     "reads": "识别为 {{value}}",
     "hint": "可使用千位分隔符和全角数字。"
   },
   "calc": {
     "select": "请选择…",
     "result": "计算结果",
-    "incomplete": "请填写所有输入项，计算器才能得出数值。",
+    "incomplete": "填写全部输入项后，计算器才能得出数值。",
     "methodology": "方法：{{notes}}"
   },
   "narrative": {
-    "label": "您的回答",
+    "label": "披露内容",
     "count": "{{count}} / {{min}} 字",
-    "intro": "请用平实的语言描述政策、流程或成果。审核人将按报告中的呈现方式阅读此内容。",
+    "intro": "用平实的语言说明政策、流程或成效。审核人看到的即报告中呈现的内容。",
     "placeholder": "撰写披露内容…",
     "moreNeeded_other": "还需 {{count}} 字才能提交。",
     "ready": "字数已满足提交要求。"
@@ -71,61 +70,61 @@
   "comment": {
     "label": "给审核人的备注",
     "optional": "（选填）",
-    "placeholder": "数据来源、假设或审核人需要了解的信息"
+    "placeholder": "数据来源、假设或需要审核人了解的情况"
   },
   "evidence": {
     "title": "佐证材料",
-    "requiredTag": "提交前必须上传",
-    "drop": "将文件拖到此处，或选择文件",
-    "addAnother": "再添加一个文件",
+    "requiredTag": "提交前必传",
+    "drop": "将文件拖到这里，或选择文件",
+    "addAnother": "继续添加",
     "uploading": "正在上传…",
     "formats": "PDF、Excel、CSV、PNG 或 JPG · 每个不超过 5 MB",
-    "hint": "请附上该数值所依据的发票、仪表读数或报告。",
+    "hint": "请上传数值所依据的发票、抄表记录或报告。",
     "required": "提交前请至少上传一份佐证材料。",
-    "badType": "不支持 {{type}} 文件。请使用 PDF、Excel、CSV、PNG 或 JPG。",
+    "badType": "不支持 {{type}} 文件，请使用 PDF、Excel、CSV、PNG 或 JPG。",
     "tooLarge": "该文件为 {{size}} MB，上限为 5 MB。",
     "uploadFailed": "上传失败",
-    "removeFailed": "无法移除该文件",
+    "removeFailed": "文件移除失败，请重试",
     "open": "打开",
-    "openFailed": "无法打开该文件",
+    "openFailed": "文件打开失败，请重试",
     "remove": "移除 {{file}}",
-    "receipt": "连接器回执",
+    "receipt": "数据接入回执",
     "onRecord": "已存档",
     "none": "未附佐证材料。"
   },
   "reference": {
-    "unavailable": "该指标项暂无历史数据。",
-    "none": "该指标项尚无往年填报记录。",
+    "unavailable": "该指标暂无历史数据。",
+    "none": "该指标暂无往年填报记录。",
     "lastFiled": "{{year}} 年度填报值",
     "lastFiledNone": "上次填报",
-    "use": "使用该数值",
+    "use": "采用该数值",
     "avg_other": "近 {{count}} 年平均",
     "change": "较上年变化",
     "unusual": "提交前请核实",
-    "peers": "同类站点",
-    "peerCount_other": "{{count}} 个站点",
-    "noPeers": "暂无同类站点数据",
+    "peers": "同类基地",
+    "peerCount_other": "{{count}} 个基地",
+    "noPeers": "暂无同类基地数据",
     "unitNote": "单位：{{unit}}"
   },
   "banner": {
     "sentBack": "已退回修改",
     "sentBackBody": "审核人未留备注。请查看下方评论，更新数值或佐证材料后重新提交。",
-    "withReviewer": "{{name}}正在审核",
-    "withReviewerGeneric": "子公司负责人正在审核",
-    "withApprover": "{{name}}正在审批",
-    "withApproverGeneric": "集团可持续发展负责人正在审批",
-    "approved": "已批准",
-    "locked": "审核期间已锁定。如被退回修改，可再次编辑。",
-    "lockedApproved": "该数值已作为本报告年度的最终值。",
+    "withReviewer": "待{{name}}审核",
+    "withReviewerGeneric": "待二级单位负责人审核",
+    "withApprover": "待{{name}}审批",
+    "withApproverGeneric": "待集团可持续发展负责人审批",
+    "approved": "已通过",
+    "locked": "审核期间不可编辑，退回修改后可再次编辑。",
+    "lockedApproved": "该数值已确定为本报告年度的最终值。",
     "unassigned": "此项未分配给您",
-    "unassignedBody": "数据须通过填报任务录入。请联系管理员将此披露项分配给您。",
+    "unassignedBody": "数据须通过填报任务填报。请联系管理员将此披露项分配给您。",
     "sentBackNote": "审核意见：{{note}}"
   },
   "actions": {
     "saveDraft": "保存草稿",
     "submit": "提交审核",
     "submitting": "正在提交…",
-    "viewQueue": "在审核队列中查看"
+    "viewQueue": "在待审核中查看"
   },
   "submit": {
     "failed": "提交失败",
@@ -137,6 +136,26 @@
     "evidenceAdded_other": "已上传 {{count}} 个文件",
     "submitted": "已提交审核",
     "submittedTo": "已提交给{{name}}审核",
-    "submittedBody": "审核完成前，该数值将保持锁定。"
+    "submittedBody": "审核完成前，该数值不可编辑。"
+  },
+  "explain": {
+    "action": "解读数值",
+    "title": "数值解读",
+    "loading": "正在读取已存数据…",
+    "failed": "解读生成失败",
+    "retry": "重试",
+    "hide": "收起"
+  },
+  "narrativeAi": {
+    "draft": "AI 撰写",
+    "edit": "AI 改写",
+    "drafting": "正在撰写…",
+    "cancel": "取消",
+    "reviewing": "逐处采纳或拒绝后，可继续编辑。",
+    "scopeSelection_other": "所选文字 · {{count}} 字",
+    "scopeAll": "全文",
+    "tooLong": "所选文字过长，请缩短至 12,000 字以内。",
+    "retry": "重试",
+    "note": "含 AI 生成内容（{{label}}）。"
   }
 }

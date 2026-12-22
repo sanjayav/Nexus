@@ -2,7 +2,7 @@
   "title": "组织开通",
   "description": "从空白组织到启动填报共七步。每一步都依据实际数据判断是否完成，可随时返回修改。",
   "progress": "已完成 {{completed}} / {{total}}",
-  "stepOf": "第 {{current}} 步，共 {{total}} 步",
+  "stepOf": "第 {{current}} / {{total}} 步",
   "stepsNav": "开通步骤",
   "state": {
     "done": "已完成",
@@ -15,14 +15,14 @@
     "saved": "已保存"
   },
   "errors": {
-    "load": "无法加载开通进度。",
+    "load": "开通进度加载失败。",
     "save": "保存失败，请检查网络后重试。"
   },
   "steps": {
     "profile": {
       "title": "组织信息",
       "description": "企业全称及证照信息须与营业执照一致，并确定合并方法。这些信息将用于报告封面和对外披露。",
-      "descriptionGlobal": "组织的法定名称及合并方式，将显示在报告封面上。"
+      "descriptionGlobal": "组织的法定名称与合并方法，将显示在报告封面。"
     },
     "entities": {
       "title": "组织架构",
@@ -34,7 +34,7 @@
     },
     "roles": {
       "title": "角色与权限",
-      "description": "确认各角色的职责与权限。请在邀请成员前完成，确保每份邀请对应正确的角色。"
+      "description": "确认各角色的权限。请在邀请成员前完成，确保每份邀请对应正确的角色。"
     },
     "invite": {
       "title": "邀请成员",
@@ -42,11 +42,11 @@
     },
     "assign": {
       "title": "分配职责",
-      "description": "为每项指标指定填报单位、填报人和截止日期，任务将据此进入成员的待办事项。"
+      "description": "为每项指标指定填报单位、填报人和截止日期，任务随即进入成员的待办。"
     },
     "kickoff": {
       "title": "启动填报",
-      "description": "确认各项准备就绪后开启报告期，填报人将收到待办事项和截止时间。"
+      "description": "确认准备就绪后开启报告期，填报人将收到待办和截止日期。"
     }
   },
   "missing": {
@@ -127,7 +127,7 @@
       }
     },
     "required": "请填写{{field}}。",
-    "fixErrors": "请修正标出的字段后继续。",
+    "fixErrors": "请修正标出的内容后继续。",
     "addChinaDetails": "添加中文名称及识别码",
     "addChinaDetailsHint": "适用于在中国内地或香港上市、注册的集团：中文名称、统一社会信用代码及 A 股、H 股代码。",
     "chinaDetails": "中文名称及识别码",
@@ -139,7 +139,7 @@
       "subsidiary": "二级单位",
       "business_unit": "事业部",
       "plant": "基地",
-      "office": "办公地点"
+      "office": "办公场所"
     },
     "addUnit": "新增二级单位",
     "addSite": "新增基地",
@@ -159,8 +159,8 @@
     "remove": "删除",
     "removeLabel": "删除{{name}}",
     "removeConfirm": "确定删除“{{name}}”？",
-    "removeBody": "其下属基地将一并删除。已有分配任务的单位无法删除。",
-    "inUse": "该单位已有分配任务，请先调整分配。",
+    "removeBody": "下属基地将一并删除。已有填报任务的单位不可删除。",
+    "inUse": "该单位已有填报任务，请先重新分配。",
     "emptyTitle": "尚未配置组织架构",
     "emptyBody": "请在集团下新增二级单位，再在各二级单位下新增基地。",
     "needUnit": "请在集团下至少新增 1 个二级单位后继续。",
@@ -182,7 +182,7 @@
     "yearInvalid": "请输入 4 位年份。",
     "orderError": "报告期结束日期须晚于开始日期。",
     "deadlineInvalid": "报送截止日期须晚于报告期开始日期。",
-    "started": "填报已启动，请在“报告周期”中调整报告期。"
+    "started": "填报已启动，请在“报告期”中调整。"
   },
   "roles": {
     "scopeOrg": "全组织",
@@ -191,17 +191,17 @@
       "platform_admin": "负责组织开通：成员、角色、组织架构、报告期与任务分配。",
       "report_owner": "统筹报告编制：分配任务、审核并发布报告，不审批数据。",
       "group_sustainability_officer": "审批集团汇总数据并发布集团报告。",
-      "board_signatory": "签署定稿报告，其余为只读。",
+      "board_signatory": "签批已冻结的报告，其余只读。",
       "subsidiary_lead": "审核所属二级单位及下属基地提交的数据。",
-      "plant_manager": "负责基地数据并为填报人分配任务。",
+      "plant_manager": "负责基地数据，并为填报人分配任务。",
       "data_contributor": "填报分配的指标并上传佐证材料。",
       "section_author": "撰写分配的报告章节。",
-      "narrative_owner": "撰写治理、战略及管理方针类披露。",
-      "auditor": "只读查看数据、报告和审计记录。",
-      "viewer": "只读查看工作台、数据和报告。"
+      "narrative_owner": "撰写治理、战略及管理方法等定性披露。",
+      "auditor": "只读查看数据、报告和操作日志。",
+      "viewer": "只读查看看板、数据和报告。"
     },
-    "fourEyesTitle": "四眼原则",
-    "fourEyesBody": "提交人不得审核本人提交的内容。此规则始终生效。",
+    "fourEyesTitle": "交叉复核",
+    "fourEyesBody": "填报或提交数据的人不得审核、审批该数据。此规则始终生效。",
     "custom": "如需自定义角色，",
     "customLink": "请前往“用户与角色”创建。",
     "confirm": "确认角色设置",
@@ -238,7 +238,7 @@
     "fix": "前往该步",
     "confirm": "启动填报",
     "confirmTitle": "确定启动 {{year}} 年度填报？",
-    "confirmBody": "填报人将收到待办事项和截止时间。启动后仍可调整分配。",
+    "confirmBody": "填报人将收到待办和截止日期。启动后仍可调整分配。",
     "blocked": "请先完成标记为待完成的步骤。",
     "done": "{{year}} 年度填报已启动。",
     "doneBody_other": "已通知 {{count}} 名填报人。",
@@ -253,15 +253,15 @@
   "hero": {
     "continue": "继续",
     "readyTitle": "准备就绪",
-    "readyBody": "前六步均已完成。启动填报后，填报人将收到待办事项和截止时间。",
+    "readyBody": "前六步均已完成。启动填报后，填报人将收到待办和截止日期。",
     "review": "检查并启动",
     "tour": "查看产品导览",
     "doneKicker": "组织开通已完成",
-    "startedKicker": "数据收集已启动",
+    "startedKicker": "填报已启动",
     "openAssignments": "查看任务分配",
     "progressAria": "开通进度：已完成 {{completed}} / {{total}} 步",
     "title_other": "还差 {{count}} 步即可启动填报",
-    "body": "可按顺序逐步完成，也可随时跳转到任一步骤，进度会自动保存。",
+    "body": "可按顺序完成，也可跳转到任一步骤，进度自动保存。",
     "nextStep": "下一步：{{step}}"
   },
   "stepper": {

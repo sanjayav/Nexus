@@ -1,29 +1,29 @@
 {
-  "title": "审计日志",
-  "description": "不可篡改地记录登录、角色、指派及配置变更事件。可筛选缩小范围，并将结果导出为 CSV，用于鉴证证据包。",
+  "title": "操作日志",
+  "description": "登录、角色、任务分配及配置变更的不可篡改记录。可筛选后导出为 CSV，用于鉴证资料包。",
   "exportCsv": "导出 CSV",
   "exporting": "正在导出…",
   "errors": {
-    "load": "审计日志加载失败",
+    "load": "操作日志加载失败",
     "export": "导出失败",
-    "loadTitle": "审计日志未能加载",
-    "loadBody": "暂时无法连接服务器，以下事件尚未确认。所有数据均未更改。"
+    "loadTitle": "操作日志加载失败",
+    "loadBody": "暂时无法连接服务器，以下记录尚未确认。未做任何更改。"
   },
   "filters": {
     "from": "开始时间",
     "to": "结束时间",
     "actor": "操作人",
-    "anyone": "任何人",
+    "anyone": "不限",
     "loading": "加载中…",
-    "events_one": "{{formattedCount}} 条事件",
-    "events_other": "{{formattedCount}} 条事件",
+    "events_one": "{{formattedCount}} 条记录",
+    "events_other": "{{formattedCount}} 条记录",
     "actionType": "操作类型",
     "resourceType": "资源类型",
-    "clearAll": "清除所有筛选条件",
+    "clearAll": "清除全部筛选",
     "clear": "清除"
   },
   "table": {
-    "timestamp": "时间戳",
+    "timestamp": "时间",
     "actor": "操作人",
     "action": "操作",
     "resource": "资源",
@@ -35,10 +35,10 @@
     "show": "展开"
   },
   "empty": {
-    "title": "没有匹配的审计事件",
-    "body": "请尝试扩大日期范围或清除筛选条件。本组织内的每一项变更都会记录于此，以供鉴证使用。",
-    "noneTitle": "暂无审计事件",
-    "noneBody": "本组织内的每一次登录、角色变更和编辑都会记录于此，以供鉴证使用。"
+    "title": "暂无匹配的操作记录",
+    "body": "请扩大日期范围或清除筛选。本组织的每项变更都记录在这里，供鉴证使用。",
+    "noneTitle": "暂无操作记录",
+    "noneBody": "本组织的每次登录、角色变更和编辑都将记录在这里，供鉴证使用。"
   },
   "pagination": {
     "pageOf": "第 {{page}} 页，共 {{total}} 页",
@@ -46,17 +46,17 @@
     "next": "下一页",
     "range": "第 {{start}}–{{end}} 条，共 {{total}} 条"
   },
-  "events": "事件",
-  "exportNothing": "没有可导出的事件",
-  "exported_one": "已导出 {{formattedCount}} 条事件",
-  "exported_other": "已导出 {{formattedCount}} 条事件",
+  "events": "记录",
+  "exportNothing": "暂无可导出的记录",
+  "exported_one": "已导出 {{formattedCount}} 条记录",
+  "exported_other": "已导出 {{formattedCount}} 条记录",
   "actions": {
     "auth": {
       "login": "登录",
       "logout": "退出登录",
       "mfa_disabled": "关闭两步验证",
       "password_reset": "重置密码",
-      "sessions_revoked": "所有设备退出登录"
+      "sessions_revoked": "全部设备退出登录"
     },
     "user": {
       "create": "新增用户",
@@ -68,32 +68,32 @@
       "update": "更新角色权限"
     },
     "assignment": {
-      "create": "创建指派",
-      "created": "创建指派",
+      "create": "新建填报任务",
+      "created": "新建填报任务",
       "submitted": "提交审核",
-      "reviewed": "已审核",
-      "approved": "已批准",
+      "reviewed": "审核通过",
+      "approved": "审批通过",
       "rejected": "退回修改",
       "transition": "变更状态",
       "evidence_add": "附加佐证材料"
     },
     "period": {
-      "activated": "开启报告周期"
+      "activated": "开启报告期"
     },
     "evidence": {
       "uploaded": "上传佐证材料"
     },
     "report": {
       "share_link_created": "创建报告分享链接",
-      "created": "创建报告",
+      "created": "新建报告",
       "section_saved": "保存报告章节",
       "section_assigned": "分配报告章节"
     },
     "materiality": {
-      "finalized": "确定重要性评估"
+      "finalized": "重要性评估定稿"
     },
     "anomaly": {
-      "status_change": "变更异常状态"
+      "status_change": "变更异常预警状态"
     },
     "org_settings": {
       "update": "更新组织设置"
@@ -130,35 +130,35 @@
       "profile": "设置组织信息",
       "period": "设置首个报告期",
       "roles_confirmed": "确认角色",
-      "kickoff": "启动数据收集"
+      "kickoff": "启动数据填报"
     },
     "support": {
-      "request": "申请技术支持访问",
-      "read": "技术支持访问"
+      "request": "申请支持访问",
+      "read": "使用支持访问"
     },
     "full_platform": {
-      "requested": "申请完整平台"
+      "requested": "申请正式版"
     }
   },
   "resources": {
     "user": "用户",
     "role": "角色",
-    "assignment": "指派",
+    "assignment": "填报任务",
     "organisation": "组织",
     "report": "报告",
-    "reporting_period": "报告周期",
+    "reporting_period": "报告期",
     "evidence": "佐证材料",
-    "period": "报告周期",
+    "period": "报告期",
     "energy_attribute_certificate": "绿证",
     "carbon_credit": "碳信用",
-    "anomaly": "异常",
+    "anomaly": "异常预警",
     "emission_factor": "排放因子",
     "invitation": "邀请",
     "materiality": "重要性评估",
     "org_entity": "单位",
-    "org_notify_channel": "通知渠道",
+    "org_notify_channel": "消息渠道",
     "org_settings": "组织设置",
-    "support_access": "技术支持访问",
-    "upgrade_request": "完整平台申请"
+    "support_access": "支持访问",
+    "upgrade_request": "正式版申请"
   }
 }

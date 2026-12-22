@@ -1,22 +1,17 @@
 {
-  "breadcrumbs": {
-    "data": "数据",
-    "anomalies": "异常"
-  },
   "header": {
-    "eyebrow": "质量",
-    "title": "异常",
-    "description": "九项统计与完整性规则对范围内所有披露实时运行。检测结果按严重程度排序，可追溯至具体披露，并可在记录审计原因后忽略。"
+    "title": "异常预警",
+    "description": "九项统计与完整性规则实时校验范围内的全部披露项。预警按严重程度排序，可追溯到具体披露项；忽略时须填写原因并记入操作日志。"
   },
   "scope": {
     "mine": "我的",
     "role": "我的范围",
     "all": "全组织",
-    "aria": "异常范围"
+    "aria": "预警范围"
   },
-  "scanNowTitle": "重新运行异常扫描",
+  "scanNowTitle": "重新扫描",
   "filters": {
-    "aria": "异常筛选",
+    "aria": "预警筛选",
     "severity": "严重程度",
     "status": "状态"
   },
@@ -27,75 +22,75 @@
   },
   "headline": {
     "critical": "严重",
-    "criticalHint": "几乎可以确定为错误",
+    "criticalHint": "基本可判定为错误",
     "warn": "警告",
     "warnHint": "建议审核人查看",
     "info": "提示",
-    "infoHint": "值得关注",
-    "suppressed": "已抑制",
-    "suppressedHint": "已附原因确认",
-    "aria": "异常概览"
+    "infoHint": "值得留意",
+    "suppressed": "已忽略",
+    "suppressedHint": "已填写原因",
+    "aria": "异常预警概览"
   },
   "distribution": {
-    "title": "异常分布",
+    "title": "预警分布",
     "byRuleType": "按规则类型",
-    "topEntities": "异常数量最多的实体",
-    "empty": "范围内无异常。",
+    "topEntities": "预警最多的单位",
+    "empty": "范围内暂无异常预警。",
     "crit": "{{count}} 项严重"
   },
   "method": {
     "title": "九项规则",
-    "short": "九项审计级检查规则，全程可追溯。"
+    "short": "九项鉴证级校验规则，逻辑公开可查。"
   },
   "triage": {
-    "title": "调查队列",
-    "subtitle": "逐项异常处理流程：调查、解决或忽略。状态变更将记录至审计轨迹。",
-    "empty": "没有符合筛选条件的异常。",
+    "title": "待处理预警",
+    "subtitle": "逐项处理：调查、解决或忽略。状态变更均记入操作日志。",
+    "empty": "没有符合筛选条件的预警。",
     "investigateTitle": "标记为调查中",
     "resolve": "解决",
     "resolveTitle": "标记为已解决",
     "dismissTitle": "填写原因后忽略",
-    "clearedTitle": "暂无待处理异常",
-    "clearedBody": "范围内所有数据均处于历史区间内，且佐证材料齐全。",
-    "showingFirst": "显示前 {{shown}} 项，共 {{total}} 项。请缩小筛选范围查看其余项。",
+    "clearedTitle": "暂无待处理预警",
+    "clearedBody": "范围内的数据均在历史区间内，佐证材料齐全。",
+    "showingFirst": "共 {{total}} 项，仅显示前 {{shown}} 项。可缩小筛选范围查看其余项。",
     "vsYear": "较 {{year}} 年度",
     "bulkAria": "批量操作",
     "selected_one": "已选 {{count}} 项",
     "selected_other": "已选 {{count}} 项",
     "clearSelection": "取消选择",
-    "selectAll": "全选当前显示项",
+    "selectAll": "全选当前页",
     "selectRow": "选择“{{title}}”",
-    "count_one": "共 {{count}} 项异常",
-    "count_other": "共 {{count}} 项异常",
+    "count_one": "共 {{count}} 项预警",
+    "count_other": "共 {{count}} 项预警",
     "keysMove": "移动",
     "keysSelect": "选择",
     "note": "备注：{{note}}"
   },
   "feed": {
-    "title": "实时异常动态",
-    "subtitle": "按严重程度排序。打开任一异常即可跳转至对应披露。填写原因后可抑制并标记为已确认。",
-    "feedTitle": "所有被标记的披露"
+    "title": "实时预警",
+    "subtitle": "按严重程度排序。点击任一预警可跳转到对应披露项；填写原因后可忽略。",
+    "feedTitle": "全部有预警的披露项"
   },
   "dismissModal": {
-    "title": "忽略异常",
-    "body": "审核人须记录可忽略此异常的原因。该原因将记录至审计轨迹，并附加到持久化的状态记录中。",
-    "reasonLabel": "原因（至少 10 个字符）",
-    "placeholder": "例如：第三季度收购新子公司导致数据激增，已确认属实",
+    "title": "忽略预警",
+    "body": "审核人须说明可忽略该预警的原因。原因将记入操作日志，并随处理状态一并保存。",
+    "reasonLabel": "原因（至少 10 个字）",
+    "placeholder": "例如：第三季度收购新的二级单位导致数据大幅上升，已确认属实",
     "confirm": "填写原因并忽略",
-    "bulkSubject_one": "已选 {{count}} 项异常",
-    "bulkSubject_other": "已选 {{count}} 项异常"
+    "bulkSubject_one": "已选 {{count}} 项预警",
+    "bulkSubject_other": "已选 {{count}} 项预警"
   },
   "errors": {
     "statusUpdateFailed": "状态更新失败",
-    "aiNotConfigured": "AI 尚未配置。请联系管理员设置 ANTHROPIC_API_KEY。",
-    "loadTitle": "异常扫描运行失败"
+    "aiNotConfigured": "AI 服务尚未配置，请联系管理员。",
+    "loadTitle": "异常扫描失败，请重试"
   },
   "ai": {
     "title": "AI 解读",
-    "subtitle": "已存档的异常可附带人工智能说明，基于底层活动数据给出通俗解释。",
+    "subtitle": "已保存的预警可生成 AI 解读：基于底层活动数据的通俗说明。",
     "disabledTitle": "AI 解读已停用。",
-    "empty": "本组织暂无已保存的异常记录。",
-    "noFacility": "无设施",
+    "empty": "本组织暂无已保存的预警。",
+    "noFacility": "未关联基地",
     "scope": "范围{{scope}}",
     "explainWithAi": "AI 解读",
     "aiOff": "AI 已关闭",
@@ -107,72 +102,72 @@
     "regenerateTitle": "重新生成解读",
     "regenerate": "重新生成",
     "generating": "正在生成解读…",
-    "lastUpdated": "最近更新于{{when}}",
+    "lastUpdated": "更新于{{when}}",
     "noNarrative": "暂无解读。",
-    "copyFailed": "复制到剪贴板失败",
-    "orgOffTitle": "贵组织已关闭人工智能功能",
-    "orgOffBody": "已生成的说明仍可查看。管理员可在“设置 → 市场与合规”中重新开启。",
-    "deploymentOffBody": "当前部署尚未配置人工智能服务。已生成的说明仍可查看，请联系管理员接入。",
+    "copyFailed": "复制失败，请重试",
+    "orgOffTitle": "本组织已关闭 AI 功能",
+    "orgOffBody": "已生成的解读仍可查看。管理员可在“设置 → 市场与合规”中重新开启。",
+    "deploymentOffBody": "当前部署尚未配置 AI 服务。已生成的解读仍可查看，请联系管理员接入。",
     "openSettings": "打开设置",
-    "emptyTitle": "暂无已存档的异常",
+    "emptyTitle": "暂无已保存的预警",
     "read": "查看",
     "generatedNote": "由人工智能基于底层活动数据生成，使用前请核实。"
   },
   "types": {
-    "yoy_spike": "同比差异激增",
-    "magnitude_jump": "数量级跳变",
+    "yoy_spike": "同比大幅波动",
+    "magnitude_jump": "数量级突变",
     "z_score_outlier": "统计离群值",
-    "trend_break": "趋势中断",
+    "trend_break": "趋势反转",
     "unit_change": "单位不一致",
     "missing_evidence": "缺少佐证材料",
     "late_submission": "逾期提交",
-    "narrative_gap": "叙述缺失",
-    "peer_deviation": "同级偏差"
+    "narrative_gap": "定性披露缺失",
+    "peer_deviation": "同类偏离"
   },
   "rules": {
     "yoy_spike": {
-      "title": "同比差异",
-      "desc": "当前值与最近一期历史申报值对比。超过 ±20% 发出警告，超过 ±50% 判定为严重。",
+      "title": "同比波动",
+      "desc": "当前值与最近一期历史填报值对比。超过 ±20% 为警告，超过 ±50% 为严重。",
       "severity": "严重 / 警告"
     },
     "magnitude_jump": {
-      "title": "数量级跳变",
-      "desc": "达到 4 年历史均值的 8 倍以上（或 ≤0.125 倍）——用于发现单位录入错误（吨与千克、立方米与升）。",
+      "title": "数量级突变",
+      "desc": "达到 4 年历史均值的 8 倍以上（或不足 0.125 倍），用于发现单位填错（吨与千克、立方米与升）。",
       "severity": "严重"
     },
     "z_score_outlier": {
       "title": "统计离群值",
-      "desc": "基于 4 年基准计算 Z 分数。|z|>2 发出警告，|z|>3 判定为严重。",
+      "desc": "以 4 年数据为基准计算 Z 分数。|z|>2 为警告，|z|>3 为严重。",
       "severity": "严重 / 警告"
     },
     "trend_break": {
-      "title": "趋势中断",
-      "desc": "逆转连续 3 年的单向趋势且幅度超过 10%，建议补充叙述说明。",
+      "title": "趋势反转",
+      "desc": "连续 3 年同向变化后反转，且幅度超过 10%，建议补充文字说明。",
       "severity": "提示 / 警告"
     },
     "unit_change": {
       "title": "单位不一致",
-      "desc": "当前单位与历史申报所用单位不同，请确认换算。",
+      "desc": "当前单位与历史填报所用单位不同，请确认换算。",
       "severity": "警告"
     },
     "missing_evidence": {
       "title": "缺少佐证材料",
-      "desc": "已提交、已审核或已批准的数值条目未附任何佐证材料。缺少佐证材料将无法通过审计。",
+      "desc": "待审核、待审批或已通过的数值未上传任何佐证材料。缺少佐证材料将无法通过鉴证。",
       "severity": "严重 / 警告"
     },
     "late_submission": {
       "title": "逾期提交",
-      "desc": "在记录的截止日期之后提交，用于流程改进跟踪。",
+      "desc": "晚于截止日期提交，记录在案以便改进流程。",
       "severity": "提示 / 警告"
     },
     "narrative_gap": {
-      "title": "叙述缺失",
-      "desc": "叙述性披露已批准但 narrative_body 为空，该披露将不会出现在已发布的报告中。",
+      "title": "定性披露缺失",
+      "desc": "定性披露已通过但正文为空，该披露项不会出现在已发布的报告中。",
       "severity": "严重"
     },
     "peer_deviation": {
-      "title": "同级工厂偏差",
-      "desc": "同一披露下，该工厂数值偏离同级工厂超过 2σ——可能存在边界或运营差异。",
+      "title": "同类基地偏离",
+      "desc": "同一披露项下，该基地数值偏离同类基地超过 2σ，可能是边界或运营情况不同。",
       "severity": "警告"
     }
   },
@@ -180,63 +175,63 @@
     "critical": "{{count}} 项严重",
     "warn": "{{count}} 项警告",
     "info": "{{count}} 项提示",
-    "noneDetected": "未检测到异常",
-    "noneDetectedTitle": "未检测到异常",
-    "noneAt": "“{{severity}}”级别下无异常",
+    "noneDetected": "未发现异常",
+    "noneDetectedTitle": "未发现异常",
+    "noneAt": "暂无“{{severity}}”级预警",
     "hideSuppressed": "隐藏 {{count}} 项已忽略",
     "showSuppressed": "显示 {{count}} 项已忽略",
     "tabCrit": "严重",
     "tabWarn": "警告",
     "tabInfo": "提示",
-    "refreshAria": "刷新异常",
+    "refreshAria": "刷新异常预警",
     "refresh": "刷新",
-    "allClear": "所有数值均处于历史范围内，佐证材料完整。",
-    "seeAll_other": "查看全部 {{count}} 项异常",
-    "suppressedBy": "由 {{by}} 忽略：“{{reason}}”",
+    "allClear": "所有数值均在历史区间内，佐证材料齐全。",
+    "seeAll_other": "查看全部 {{count}} 项预警",
+    "suppressedBy": "{{by}}已忽略：“{{reason}}”",
     "openDisclosure": "打开披露项",
-    "restoreTitle": "恢复——重新显示此异常",
+    "restoreTitle": "恢复：重新显示该预警",
     "restore": "恢复",
-    "suppressTitle": "忽略——注明原因并标记为已知悉",
+    "suppressTitle": "忽略：填写原因并标记为已知悉",
     "suppress": "忽略",
-    "suppressAnomaly": "忽略异常",
-    "suppressBody": "不会删除任何内容——异常仍会保留记录，可通过“显示已忽略”查看。您填写的原因将记入审计链。",
+    "suppressAnomaly": "忽略预警",
+    "suppressBody": "不会删除任何内容：预警仍保留记录，可通过“显示已忽略”查看。填写的原因将记入操作日志并存证。",
     "reason": "原因",
-    "reasonPlaceholder": "例如：“2026 年度边界扩大至包含 D 工厂，数值不可直接比较”",
+    "reasonPlaceholder": "例如：“2026 年度边界扩大，新纳入 D 基地，数值不可直接比较”",
     "types": {
-      "yoy_spike": "同比激增",
-      "magnitude_jump": "数量级跳变",
+      "yoy_spike": "同比波动",
+      "magnitude_jump": "数量级突变",
       "z_score_outlier": "离群值",
-      "trend_break": "趋势中断",
+      "trend_break": "趋势反转",
       "unit_change": "单位变更",
-      "missing_evidence": "缺少佐证材料",
+      "missing_evidence": "缺佐证",
       "late_submission": "逾期",
-      "narrative_gap": "叙述缺失",
-      "peer_deviation": "同级偏差"
+      "narrative_gap": "定性披露缺失",
+      "peer_deviation": "同类偏离"
     },
-    "suppressedToast": "已忽略该异常，原因已记录",
-    "restoredToast": "已恢复该异常",
+    "suppressedToast": "已忽略，原因已记录",
+    "restoredToast": "已恢复",
     "restoreFailed": "恢复失败"
   },
   "toast": {
     "open": "已重新打开“{{title}}”",
     "investigating": "已标记为调查中",
     "resolved": "已标记为已解决",
-    "dismissed": "已忽略，原因已记入审计追踪",
+    "dismissed": "已忽略，原因已记入操作日志",
     "partial": "已更新 {{ok}} / {{total}} 项，{{failed}} 项失败",
     "bulk": {
-      "open_one": "已重新打开 {{count}} 项异常",
-      "open_other": "已重新打开 {{count}} 项异常",
-      "investigating_one": "已将 {{count}} 项异常标记为调查中",
-      "investigating_other": "已将 {{count}} 项异常标记为调查中",
-      "resolved_one": "已将 {{count}} 项异常标记为已解决",
-      "resolved_other": "已将 {{count}} 项异常标记为已解决",
-      "dismissed_one": "已忽略 {{count}} 项异常，原因已记入审计追踪",
-      "dismissed_other": "已忽略 {{count}} 项异常，原因已记入审计追踪"
+      "open_one": "已重新打开 {{count}} 项预警",
+      "open_other": "已重新打开 {{count}} 项预警",
+      "investigating_one": "{{count}} 项预警已标记为调查中",
+      "investigating_other": "{{count}} 项预警已标记为调查中",
+      "resolved_one": "{{count}} 项预警已标记为已解决",
+      "resolved_other": "{{count}} 项预警已标记为已解决",
+      "dismissed_one": "已忽略 {{count}} 项预警，原因已记入操作日志",
+      "dismissed_other": "已忽略 {{count}} 项预警，原因已记入操作日志"
     }
   },
   "lead": {
-    "clear": "当前范围内没有异常标记。所有数据均处于历史区间内，且附有佐证材料。",
-    "summary_one": "{{entities}} 个主体共有 {{count}} 项异常标记；{{open}} 项尚未处理，其中 {{critical}} 项为严重。",
-    "summary_other": "{{entities}} 个主体共有 {{count}} 项异常标记；{{open}} 项尚未处理，其中 {{critical}} 项为严重。"
+    "clear": "当前范围内暂无异常预警。所有数据均在历史区间内，佐证材料齐全。",
+    "summary_one": "{{entities}} 个单位共 {{count}} 项预警；{{open}} 项待处理，其中 {{critical}} 项严重。",
+    "summary_other": "{{entities}} 个单位共 {{count}} 项预警；{{open}} 项待处理，其中 {{critical}} 项严重。"
   }
 }

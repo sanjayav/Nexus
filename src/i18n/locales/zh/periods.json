@@ -1,34 +1,34 @@
 {
   "header": {
-    "title": "报告周期",
-    "subtitle": "每个报告期依次经历设置、进行中、已锁定和已发布。锁定后冻结任务编辑；发布时生成哈希，报告期永久只读。"
+    "title": "报告期",
+    "subtitle": "报告期依次经历筹备、进行中、已锁定、已发布。锁定后任务不可再编辑；发布时生成内容指纹，报告期永久只读。"
   },
   "newPeriod": "新建报告期",
   "empty": {
     "title": "暂无报告期",
-    "body": "为当前框架创建报告期，以开放任务并开始收集数据。",
-    "cta": "创建报告期"
+    "body": "为当前披露框架新建报告期，即可分配任务、开始填报。",
+    "cta": "新建报告期"
   },
   "error": {
-    "title": "报告周期加载失败",
-    "body": "无法连接服务器，因此不显示空列表。请重试。"
+    "title": "报告期加载失败",
+    "body": "服务器连接失败，暂未显示任何内容，并非没有报告期。请重试。"
   },
   "card": {
     "start": "开始日期",
     "end": "结束日期",
     "lockedAt": "锁定于 {{date}}",
     "publishedAt": "发布于 {{date}}",
-    "hash": "发布哈希",
-    "archivedNote": "已归档。只读，保留用于重述和审计。",
+    "hash": "发布内容指纹",
+    "archivedNote": "已归档。只读，留作重述和鉴证之用。",
     "cutoff": "数据截止日"
   },
   "lifecycle": {
     "label": "生命周期"
   },
   "next": {
-    "setup": "启动报告期以开放任务。",
-    "active": "数据收集完成后锁定。",
-    "locked": "发布后将以哈希封存报告期。",
+    "setup": "启动报告期后即可分配任务。",
+    "active": "数据填报完成后锁定。",
+    "locked": "发布后以内容指纹封存报告期。",
     "published": "报告报送完成后归档。"
   },
   "actions": {
@@ -39,11 +39,11 @@
   },
   "confirm": {
     "lockTitle": "锁定“{{label}}”？",
-    "lockBody": "所有人将无法编辑任务。已提交的数值仍可继续审核和审批。",
+    "lockBody": "所有人将不能再编辑任务。已提交的数值继续审核、审批。",
     "publishTitle": "发布“{{label}}”？",
-    "publishBody": "发布将对所有已审批数值生成防篡改哈希，报告期将永久只读。此操作不可撤销，如需更正须进行重述。",
+    "publishBody": "发布将为全部已通过的数值生成防篡改的内容指纹，报告期永久只读。此操作不可撤销，更正须走重述。",
     "archiveTitle": "归档“{{label}}”？",
-    "archiveBody": "报告期将移出活动列表，已发布数据及哈希仍可供审计查阅。"
+    "archiveBody": "报告期将移出当前列表，已发布的数据和内容指纹仍可供鉴证查阅。"
   },
   "toast": {
     "active": "“{{label}}”已启动",
@@ -51,14 +51,14 @@
     "published": "“{{label}}”已发布",
     "archived": "“{{label}}”已归档",
     "setup": "“{{label}}”已更新",
-    "created": "“{{label}}”已创建"
+    "created": "“{{label}}”已新建"
   },
   "alerts": {
     "transitionFailed": "状态变更失败：{{message}}",
     "createFailed": "创建失败：{{message}}"
   },
   "status": {
-    "setup": "设置中",
+    "setup": "筹备中",
     "active": "进行中",
     "locked": "已锁定",
     "published": "已发布",
@@ -66,15 +66,15 @@
   },
   "drawer": {
     "title": "新建报告期",
-    "subtitle": "日期为选填项，报告期锁定前均可补充。",
+    "subtitle": "日期选填，报告期锁定前均可补充。",
     "year": "年度",
     "label": "名称",
     "deadline": "提交截止日期",
     "notes": "备注（选填）",
-    "create": "创建报告期",
+    "create": "新建",
     "creating": "正在创建…",
     "cutoff": "数据截止日",
-    "cutoffHint": "新分配的任务默认以此日期为截止日期，须不晚于报送截止日期。",
+    "cutoffHint": "新分配的任务默认以此为截止日期，须不晚于提交截止日期。",
     "defaultLabel": "{{year}} 年度",
     "errors": {
       "year": "请输入 1990 至 2100 之间的年份。",
@@ -85,21 +85,21 @@
   },
   "lead": {
     "eyebrow": "当前报告期",
-    "daysLeft": "距提交截止日",
-    "daysLate": "已超过提交截止日",
+    "daysLeft": "距提交截止日期",
+    "daysLate": "已超过提交截止日期",
     "daysUnit_other": "天",
     "deadlineOn": "截止日期：{{date}}",
-    "noDeadline": "未设置提交截止日期",
+    "noDeadline": "未设提交截止日期",
     "notSet": "未设置",
     "window": "报告区间",
     "range": "{{from}} 至 {{to}}",
-    "framework": "框架与年度",
+    "framework": "披露框架与年度",
     "frameworkValue": "{{framework}} · {{year}} 年度"
   },
   "list": {
     "title": "其他报告期",
     "archivedTitle": "已归档报告期",
-    "description_other": "本框架下另有 {{count}} 个报告期。",
+    "description_other": "该披露框架下另有 {{count}} 个报告期。",
     "readOnly": "只读"
   }
 }

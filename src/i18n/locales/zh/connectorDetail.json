@@ -1,20 +1,20 @@
 {
   "errors": {
     "sync": "同步失败",
-    "disconnect": "断开连接失败",
-    "notFound": "未找到该连接",
-    "loadTitle": "连接加载失败",
-    "loadBody": "无法连接服务器，该连接未发生任何变更。",
-    "notFoundBody": "该连接可能已被删除。请返回连接器页面重新配置。",
+    "disconnect": "断开失败",
+    "notFound": "未找到该数据接入",
+    "loadTitle": "数据接入加载失败",
+    "loadBody": "服务器连接失败，该数据接入未发生任何变更。",
+    "notFoundBody": "可能已被删除。请返回数据接入页面重新配置。",
     "lastSyncFailed": "上次同步失败"
   },
   "toast": {
     "syncResult": "已导入 {{imported}} / {{fetched}} 行（{{failed}} 行失败）",
-    "disconnected": "已断开连接，令牌已从存储中清除。"
+    "disconnected": "已断开，令牌已清除。"
   },
-  "allConnectors": "全部连接器",
+  "allConnectors": "全部数据接入",
   "breadcrumbs": {
-    "connectors": "连接器"
+    "connectors": "数据接入"
   },
   "authTypes": {
     "oauth2": "OAuth 2.0",
@@ -25,40 +25,40 @@
   "fields": {
     "lastSync": "上次同步",
     "never": "从未同步",
-    "account": "账户 / 实例",
-    "summary": "连接概况",
-    "baseUrl": "API 基础地址",
+    "account": "账号 / 实例",
+    "summary": "接入概况",
+    "baseUrl": "API 地址",
     "auth": "认证方式",
     "scopes": "授权范围",
-    "connectedOn": "连接日期",
-    "lastTest": "上次连接测试",
+    "connectedOn": "接入日期",
+    "lastTest": "上次连通测试",
     "testOk": "通过",
     "testFailed": "失败"
   },
   "connectionStatus": {
     "pending": "待处理",
     "active": "已启用",
-    "error": "错误",
+    "error": "异常",
     "disabled": "已停用"
   },
   "sync": {
     "fromDate": "开始日期",
     "toDate": "结束日期",
     "syncNow": "立即同步",
-    "help": "立即同步将拉取最近 12 个月的数据。数据以草稿形式写入活动数据，经批准后才会汇总到报告中。",
+    "help": "立即同步将拉取最近 12 个月的数据。数据先存为活动数据草稿，审批通过后才汇总到报告。",
     "rangeTitle": "按日期范围同步",
-    "rangeBody": "仅从源系统拉取该时间段的数据。日期留空表示该端不设限。",
+    "rangeBody": "仅拉取该时间段的数据。日期留空表示该端不限。",
     "rangeInvalid": "结束日期不能早于开始日期。"
   },
   "history": {
-    "heading": "同步历史",
-    "empty": "尚未同步。点击“立即同步”获取第一批数据。",
+    "heading": "同步记录",
+    "empty": "尚未同步。点击“立即同步”拉取第一批数据。",
     "started": "开始时间",
     "status": "状态",
-    "fetched": "已获取",
+    "fetched": "已拉取",
     "imported": "已导入",
     "failed": "失败",
-    "error": "错误",
+    "error": "错误信息",
     "count_one": "{{count}} 次同步",
     "count_other": "{{count}} 次同步",
     "emptyTitle": "尚未同步",
@@ -69,21 +69,21 @@
     "minutes_other": "{{count}} 分钟"
   },
   "runStatus": {
-    "running": "运行中",
+    "running": "同步中",
     "complete": "已完成",
     "failed": "失败",
     "cancelled": "已取消"
   },
   "disconnect": {
-    "body": "清除已加密的访问令牌和刷新令牌。同步历史将被保留，您可随时重新连接。",
+    "body": "将清除已加密的访问令牌和刷新令牌，同步记录保留。可随时重新接入。",
     "cancel": "取消",
-    "button": "断开连接",
+    "button": "断开",
     "confirmTitle": "断开“{{name}}”？"
   },
-  "moreActions": "更多连接操作",
+  "moreActions": "更多操作",
   "disabled": {
     "title": "已断开",
-    "body": "令牌已清除，同步已停止，以下历史记录仍会保留。如需恢复，请在连接器页面重新连接该系统。"
+    "body": "令牌已清除，同步已停止，下方同步记录仍保留。如需恢复，请在数据接入页面重新接入该系统。"
   },
   "summary": {
     "lastRun": "上次导入行数",
@@ -94,9 +94,9 @@
   },
   "mapping": {
     "heading": "字段映射",
-    "intro": "该系统的字段如何写入 Nexus 活动数据。"
+    "intro": "该系统的字段与 Nexus 活动数据的对应关系。"
   },
   "facts": {
-    "heading": "连接详情"
+    "heading": "接入详情"
   }
 }

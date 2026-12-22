@@ -1,50 +1,74 @@
 {
   "nav": {
-    "groups": {
-      "work": "Work",
-      "reports": "Reports",
-      "data": "Data",
-      "analytics": "Analytics",
-      "admin": "Admin"
-    },
-    "items": {
+    "home": "Home",
+    "plan": "Plan",
+    "collect": "Collect",
+    "review": "Review",
+    "report": "Report",
+    "insights": "Insights",
+    "settings": "Settings",
+    "tabs": {
       "myDay": "My Day",
-      "tasks": "My tasks",
-      "inbox": "Inbox",
-      "activeReports": "Publish centre",
-      "disclosuresLibrary": "Disclosure library",
-      "values": "Data collection",
+      "myTasks": "My tasks",
+      "messages": "Messages",
+      "calendar": "Calendar",
+      "setup": "Setup",
+      "cycles": "Reporting cycles",
+      "materiality": "Materiality",
       "assignments": "Assignments",
-      "spreadsheet": "Spreadsheet",
-      "evidence": "Evidence",
-      "calculators": "Calculators",
-      "pcafPortfolio": "PCAF portfolio",
-      "greenLedger": "Green power & credits",
-      "connectors": "Connectors",
-      "emissionFactors": "Emission factors",
-      "anomalies": "Anomalies",
-      "analytics": "Analytics",
-      "aiReport": "AI report",
-      "usersRoles": "Users & roles",
-      "materiality": "Materiality assessment",
       "climateTargets": "Climate targets",
-      "dataStandard": "ESG data standard",
-      "reportingCycles": "Reporting cycles",
-      "activityHistory": "Audit log",
-      "apiKeys": "API keys",
+      "bulkEntry": "Bulk entry",
+      "evidence": "Evidence",
+      "dataSources": "Data sources",
+      "calculators": "Calculators",
+      "calcActivity": "Activity data",
+      "calcScope3": "Scope 3",
+      "calcPcaf": "PCAF portfolio",
+      "greenLedger": "Green ledger",
+      "checks": "Checks",
+      "queue": "To do",
+      "toReview": "To review",
+      "toApprove": "To approve",
+      "reportSections": "Report sections",
+      "signatures": "Signatures",
+      "progress": "Progress",
+      "groupRollup": "Group roll-up",
+      "reports": "Reports",
+      "disclosureIndex": "Disclosure index",
+      "aiDrafting": "AI drafting",
+      "outputs": "Outputs",
+      "assurance": "Assurance",
+      "analytics": "Analytics",
+      "anomalies": "Anomalies",
+      "rollup": "Roll-up",
+      "targets": "Targets",
+      "organisation": "Organisation",
+      "people": "People",
+      "users": "Users and roles",
       "scim": "SCIM provisioning",
-      "auditChain": "Audit chain",
+      "referenceData": "Reference data",
+      "emissionFactors": "Emission factors",
+      "gwp": "GWP values",
+      "dataStandard": "Data standard",
+      "developer": "Developer",
+      "apiKeys": "API keys",
       "systemStatus": "System status",
-      "settings": "Settings"
+      "trust": "Trust",
+      "activityHistory": "Activity history",
+      "auditChain": "Audit chain",
+      "workspaceAccess": "Trial and plan"
     }
   },
   "sidebar": {
     "expand": "Expand sidebar",
     "collapse": "Collapse sidebar",
-    "flagship": "Flagship feature",
     "accountMenu": "Account menu",
     "signedInAs": "Signed in as",
-    "organisation": "Organisation"
+    "cobrand": "Powered by Aeiforo · partnered with SmartESG",
+    "period": "Reporting period",
+    "framework": "Disclosure framework",
+    "periodSwitcher": "Reporting period and framework",
+    "noPeriod": "No open period"
   },
   "roles": {
     "platform_admin": {
@@ -76,30 +100,13 @@
       "description": "Read-only access to published data + blockchain trail."
     }
   },
-  "routes": {
-    "overview": "My Day",
-    "calendar": "Calendar",
-    "reviewQueue": "Review queue",
-    "approvalQueue": "Approval queue",
-    "workflow": "Workflow",
-    "groupRollup": "Group rollup",
-    "reportingCycles": "Reporting cycles",
-    "materialityAssessment": "Materiality assessment",
-    "gwpValues": "GWP values",
-    "organisationSetup": "Organisation setup",
-    "connectorDetail": "Connector",
-    "ixbrlPreview": "iXBRL preview",
-    "organisation": "Organisation",
-    "setup": "Organisation setup",
-    "assuranceReview": "Assurance review"
-  },
   "topbar": {
-    "there": "there",
     "greeting": "Hi, {{name}}",
     "closeNav": "Close navigation menu",
     "openNav": "Open navigation menu",
-    "openPalette": "Open command palette",
-    "greetingAnon": "Hi, there"
+    "greetingAnon": "Hi, there",
+    "search": "Search or ask",
+    "assistant": "AI assistant"
   },
   "newMenu": {
     "title": "Create something new (n)",
@@ -125,7 +132,8 @@
       "actions": "Actions",
       "frameworks": "Frameworks",
       "recent": "Recent",
-      "system": "System"
+      "system": "System",
+      "ask": "Ask"
     },
     "ariaLabel": "Command palette",
     "placeholder": "Search pages, frameworks, actions…",
@@ -136,33 +144,6 @@
       "sys-theme": "Light / dark"
     },
     "cmd": {
-      "nav-dash": "My Day",
-      "nav-tasks": "My tasks",
-      "nav-review": "Review queue",
-      "nav-approval": "Approval queue",
-      "nav-rollup": "Group rollup",
-      "nav-reports": "Publish centre",
-      "nav-gri": "Disclosure library",
-      "nav-analytics": "Analytics",
-      "nav-anomalies": "Anomalies",
-      "nav-standard": "ESG data standard",
-      "nav-calc": "Calculators",
-      "nav-scope3": "Scope 3 calculators",
-      "nav-ef": "Emission factors",
-      "nav-gwp": "GWP values",
-      "nav-setup": "Setup guide",
-      "nav-welcome": "Guided setup",
-      "nav-periods": "Reporting cycles",
-      "nav-mat": "Materiality assessment",
-      "nav-assign": "Assignments",
-      "nav-users": "Users & roles",
-      "nav-audit": "Audit log",
-      "nav-connectors": "Connectors",
-      "nav-inbox": "Inbox",
-      "nav-scim": "SCIM provisioning",
-      "nav-apikeys": "API keys",
-      "nav-system": "System status",
-      "nav-settings": "Settings",
       "act-new-assign": "New assignment",
       "act-bulk-assign": "Bulk assign",
       "act-run-setup": "Run setup",
@@ -171,8 +152,53 @@
       "act-export": "Download data export",
       "act-toggle-mfa": "Toggle MFA",
       "sys-theme": "Toggle theme",
-      "sys-logout": "Sign out",
-      "nav-green": "Green power & credits"
+      "sys-logout": "Sign out"
+    },
+    "placeholderAsk": "Search, or ask a question…",
+    "ask": "Ask the AI assistant: “{{query}}”",
+    "askOpen": "Open the AI assistant",
+    "scopeLabel": "Ask about",
+    "scope": {
+      "page": "This page",
+      "report": "This report",
+      "all": "All data"
     }
+  },
+  "hub": {
+    "tabs": "{{name}} pages",
+    "pages": "{{name}} views"
+  },
+  "spine": {
+    "label": "Reporting cycle",
+    "labelPeriod": "Reporting cycle, {{period}}",
+    "stages": {
+      "plan": "Plan",
+      "collect": "Collect",
+      "review": "Review",
+      "write": "Write",
+      "sign": "Sign",
+      "publish": "Publish"
+    },
+    "state": {
+      "done": "Done",
+      "current": "In progress",
+      "upcoming": "Not started"
+    },
+    "progress": "{{done}} of {{total}}",
+    "progressMine": "{{done}} of {{total}} of yours",
+    "yourTurn": "Your turn",
+    "published": "Published"
+  },
+  "reviewQueue": {
+    "sections": {
+      "title": "Report sections",
+      "subtitle": "Sections sent back to you or waiting for your review, then the rest of your sections."
+    },
+    "signatures": {
+      "title": "Signatures",
+      "subtitle": "Frozen report versions waiting for board sign-off."
+    },
+    "errorTitle": "This list did not load",
+    "errorBody": "Check your connection and try again."
   }
 }

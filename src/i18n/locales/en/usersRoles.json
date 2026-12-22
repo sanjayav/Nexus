@@ -8,16 +8,6 @@
     "roles": "Roles",
     "support": "Support access"
   },
-  "kpi": {
-    "label": "Team summary",
-    "members": "People",
-    "active": "Active",
-    "activeHint": "{{count}} inactive",
-    "pending": "Pending invitations",
-    "pendingHint": "Waiting to accept",
-    "roles": "Roles",
-    "rolesHint": "{{count}} custom"
-  },
   "people": {
     "searchLabel": "Search people",
     "searchPlaceholder": "Search name, email or role",

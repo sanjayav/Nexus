@@ -1,23 +1,22 @@
 {
   "header": {
-    "eyebrow": "数据治理",
     "title": "ESG 数据标准",
-    "subtitle": "每项披露采用统一的定义、计算方法、报送频率与责任链，确保各工厂数据可比。"
+    "subtitle": "每个披露项在全公司统一定义、计算方法、报送频率与责任链，确保各基地数据可比。"
   },
-  "framework": "框架",
+  "framework": "披露框架",
   "errorTitle": "数据标准加载失败",
   "emptyTitle": "{{code}} 暂无数据标准",
-  "emptyBody": "该框架的披露项完成指派后，定义、方法与责任人将显示在此处。",
+  "emptyBody": "该披露框架的披露项分配后，定义、方法与责任人将显示在这里。",
   "stats": {
     "disclosures": "披露项",
     "definitions": "已备定义",
     "calcMethods": "计算方法",
     "ownershipChains": "责任链",
-    "completeChains": "{{n}}／{{total}} 已完整指派",
+    "completeChains": "{{n}}／{{total}} 已分配齐全",
     "label": "标准覆盖情况",
     "missing_one": "缺少 {{count}} 项，点击查看",
     "missing_other": "缺少 {{count}} 项，点击查看",
-    "allSet": "全部披露均已覆盖"
+    "allSet": "全部披露项均已覆盖"
   },
   "searchPlaceholder": "按编号、披露项或定义搜索…",
   "cadenceAria": "按报送频率筛选",
@@ -29,18 +28,18 @@
     "annual": "每年"
   },
   "catalog": {
-    "subtitle": "选择一项披露，可查看其定义、计算方法和责任链。按 / 搜索。",
+    "subtitle": "选择一个披露项，查看其定义、计算方法和责任链。按 / 搜索。",
     "label": "披露标准"
   },
   "otherSection": "其他",
-  "sectionCount_one": "{{count}} 项披露",
-  "sectionCount_other": "{{count}} 项披露",
+  "sectionCount_one": "{{count}} 个披露项",
+  "sectionCount_other": "{{count}} 个披露项",
   "row": {
     "noDefinition": "缺少定义",
     "noMethod": "缺少方法",
     "canonicalDefinition": "统一定义",
     "calcMethod": "计算方法",
-    "noDefinitionBody": "尚无统一定义。在达成一致前，各工厂对该披露项的理解可能不同。",
+    "noDefinitionBody": "尚无统一定义。达成一致前，各基地对该披露项的理解可能不一致。",
     "noMethodBody": "尚未记录计算方法。",
     "complete": "完整"
   },
@@ -49,23 +48,23 @@
     "dataOwner": "填报人",
     "reviewer": "审核人",
     "approver": "审批人",
-    "unassigned": "未指派",
-    "note": "填报依次流经各角色，每次流转均记入哈希链以供审计。"
+    "unassigned": "未分配",
+    "note": "填报数据依次经各角色流转，每次流转均生成内容指纹并首尾相连，可供鉴证追溯。"
   },
   "roles": {
-    "plant_manager": "工厂经理",
-    "subsidiary_lead": "子公司负责人",
-    "group_sustainability_officer": "集团可持续发展官",
-    "data_contributor": "数据填报人",
-    "narrative_owner": "叙述负责人",
-    "platform_admin": "管理员"
+    "plant_manager": "基地负责人",
+    "subsidiary_lead": "二级单位负责人",
+    "group_sustainability_officer": "集团可持续发展负责人",
+    "data_contributor": "填报人",
+    "narrative_owner": "报告撰稿人",
+    "platform_admin": "组织管理员"
   },
   "clearSearch": "清除搜索",
-  "resultCount_one": "{{count}} 项披露",
-  "resultCount_other": "{{count}} 项披露",
+  "resultCount_one": "{{count}} 个披露项",
+  "resultCount_other": "{{count}} 个披露项",
   "gaps": {
     "label": "显示",
-    "all": "全部披露",
+    "all": "全部披露项",
     "definition": "缺少定义",
     "method": "缺少计算方法",
     "owner": "责任链不完整"
@@ -73,7 +72,7 @@
   "cols": {
     "code": "编号",
     "disclosure": "披露项",
-    "unit": "单位",
+    "unit": "计量单位",
     "cadence": "报送频率",
     "gaps": "缺口",
     "open": "打开"

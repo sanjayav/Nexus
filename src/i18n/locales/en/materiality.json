@@ -20,9 +20,6 @@
     "saveTitle": "Rating not saved"
   },
   "finalized": "Materiality verdict finalised",
-  "crumbStrategy": "Strategy",
-  "crumbSelf": "Materiality",
-  "eyebrow": "Double materiality assessment",
   "title": "Materiality assessment",
   "description": "Identify topics, capture stakeholder concern, score financial materiality (likelihood × severity) and finalise the matrix. Material topics flow into report scope.",
   "tabs": {

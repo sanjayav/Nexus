@@ -1,21 +1,13 @@
 {
-  "framework": {
-    "reportingFramework": "报告框架",
-    "phase1": "第一阶段 · 仅 GRI",
-    "on": "已启用",
-    "off": "未启用",
-    "items_one": "{{count}} 项",
-    "items_other": "{{count}} 项"
-  },
   "errorBoundary": {
-    "unexpected": "发生意外错误",
-    "body": "页面发生意外错误。您的数据是安全的——请重试操作、返回首页或刷新页面。",
+    "unexpected": "页面出错了",
+    "body": "页面遇到意外错误，数据不受影响。请重试、返回工作台或刷新页面。",
     "stack": "堆栈跟踪（仅开发环境）",
     "tryAgain": "重试",
-    "goHome": "返回首页"
+    "goHome": "返回工作台"
   },
   "theme": {
-    "label": "颜色主题",
+    "label": "主题",
     "light": "浅色",
     "auto": "自动",
     "dark": "深色",
@@ -27,90 +19,30 @@
     "whatIs": "什么是{{term}}？"
   },
   "integration": {
-    "ai": "当前环境未配置 AI。请联系管理员设置 ANTHROPIC_API_KEY。"
+    "ai": "当前环境未开通 AI 服务，请联系管理员。"
   },
   "live": {
-    "soloTitle": "未配置实时协作。在服务器上添加 LIVEBLOCKS_SECRET_KEY 即可启用多人编辑。",
+    "soloTitle": "未开通实时协作，暂不支持多人同时编辑，请联系管理员。",
     "solo": "单人模式",
     "reconnectingTitle": "正在重新连接实时服务器…",
     "connectingTitle": "正在连接实时服务器…",
     "reconnecting": "正在重新连接…",
     "connecting": "正在连接…",
-    "offlineTitle": "实时同步已离线。连接恢复前，您的编辑仅保存在本地。",
+    "offlineTitle": "实时同步已断开，恢复连接前编辑内容仅保存在本地。",
     "offline": "离线"
   },
-  "journey": {
-    "stages": {
-      "onboard": {
-        "label": "设置组织",
-        "description": "构建报告架构并添加成员",
-        "cta": "从集团开始"
-      },
-      "assign": {
-        "label": "指派",
-        "description": "选择 GRI 披露条目并指派给相关人员",
-        "cta": "创建首个指派"
-      },
-      "collect": {
-        "label": "收集",
-        "description": "工厂填写问题并附上佐证材料",
-        "cta": "打开我的任务"
-      },
-      "review": {
-        "label": "审核",
-        "description": "子公司负责人审核工厂提交的数据",
-        "cta": "审核提交内容"
-      },
-      "approve": {
-        "label": "审批",
-        "description": "可持续发展负责人签署汇总数据",
-        "cta": "审批汇总数据"
-      },
-      "publish": {
-        "label": "发布",
-        "description": "锁定年度数据并生成 GRI 报告",
-        "cta": "发布报告"
-      }
-    },
-    "headline": {
-      "startGroup": "首先添加您的母公司集团",
-      "entitiesMembers": "{{entities}} 个实体，{{members}} 名成员",
-      "addPlants": "{{entities}} 个实体——请在子公司下添加工厂",
-      "inviteMembers": "{{entities}} 个实体——邀请成员以开始",
-      "finishOrg": "请先完成组织设置",
-      "noneAssigned": "尚未指派任何问题",
-      "assignedAcross": "已向 {{plants}} 个工厂指派 {{assigned}} 个问题",
-      "nothingToCollect": "暂无待收集数据",
-      "allSubmitted": "所有工厂均已提交",
-      "outstanding": "{{outstanding}} 项未完成 · {{submitted}} 项已提交",
-      "allReviewed": "全部已审核",
-      "nothingToReview": "暂无待审核内容",
-      "waitingLead": "{{count}} 项待子公司负责人审核",
-      "approvedCount": "{{count}} 项已审批",
-      "nothingToApprove": "暂无待审批内容",
-      "awaitingOfficer": "{{count}} 项待可持续发展负责人审批",
-      "approvalsRequired": "发布前需完成审批",
-      "partialApproved": "已审批 {{approved}}/{{assigned}}——等待其余项",
-      "readyToPublish": "可以发布集团报告"
-    },
-    "pipeline": "报告流程",
-    "allComplete": "所有阶段已完成",
-    "publishGroup": "发布集团报告",
-    "yourTurn": "轮到您",
-    "stagesComplete": "个阶段已完成"
-  },
   "notifications": {
-    "ariaUnread": "通知，{{count}} 条未读",
-    "title": "通知",
+    "ariaUnread": "消息，{{count}} 条未读",
+    "title": "消息",
     "unread": "{{count}} 条未读",
     "markAllRead": "全部标为已读",
     "markRead": "标为已读",
-    "emptyTitle": "暂无通知",
-    "emptyBody": "任务指派、审核和审批通知将显示在此处。",
-    "viewAll": "查看全部通知",
+    "emptyTitle": "暂无消息",
+    "emptyBody": "任务分配、审核和审批消息将显示在这里。",
+    "viewAll": "查看全部消息",
     "kinds": {
-      "assignment_created": "任务指派",
-      "assignment_bulk_created": "批量指派",
+      "assignment_created": "任务分配",
+      "assignment_bulk_created": "批量分配",
       "comment": "评论",
       "mention": "提及",
       "review_request": "审核请求",
@@ -118,7 +50,7 @@
       "review_requested": "待审核",
       "approval_requested": "待审批",
       "approve": "审批",
-      "approved": "已审批",
+      "approved": "已通过",
       "rejected": "已退回",
       "setup_kickoff": "填报已启动",
       "support_request": "支持访问申请"
@@ -139,23 +71,23 @@
       "mine": "提及我的",
       "review": "审核请求"
     },
-    "noMatch": "没有符合筛选条件的评论。请在下方发起讨论。",
+    "noMatch": "没有符合条件的评论，可在下方发起讨论。",
     "hideResolved": "隐藏已解决",
     "showResolved": "显示已解决",
-    "couldNotUpdate": "无法更新：{{error}}",
-    "couldNotPost": "无法发布：{{error}}",
+    "couldNotUpdate": "更新失败：{{error}}",
+    "couldNotPost": "发送失败：{{error}}",
     "reopen": "重新打开",
-    "resolve": "解决",
+    "resolve": "标为已解决",
     "reviewRequested": "已请求审核",
     "requestReview": "请求审核",
     "cancelReply": "取消回复",
     "reply": "回复",
-    "submitHint": "⌘+Enter 提交",
+    "submitHint": "⌘+Enter 发送",
     "replyPlaceholder": "回复…",
-    "placeholder": "撰写评论——输入 @ 可提及他人",
-    "writeAria": "撰写评论",
-    "submitAria": "提交评论",
-    "mentionSuggestions": "提及建议",
+    "placeholder": "写评论，输入 @ 提及他人",
+    "writeAria": "写评论",
+    "submitAria": "发送评论",
+    "mentionSuggestions": "可提及的成员",
     "kinds": {
       "review_decision": "审核结果",
       "approval_decision": "审批结果",
@@ -164,54 +96,54 @@
     }
   },
   "savedViews": {
-    "loadFailed": "无法加载已保存的视图",
+    "loadFailed": "视图加载失败",
     "saveFailed": "保存失败",
-    "ownerOnly": "只有所有者可以删除此视图。",
+    "ownerOnly": "仅创建人可删除此视图。",
     "deleteFailed": "删除失败",
     "region": "已保存的视图",
     "shared": "已与组织共享",
-    "private": "私有视图",
+    "private": "个人视图",
     "more": "视图“{{name}}”的更多操作",
     "saveView": "保存视图",
     "namePlaceholder": "例如：“逾期的 E1 排放”"
   },
   "mfa": {
-    "loadFailed": "无法加载多因素认证状态。",
-    "enrollFailed": "无法开始注册。",
+    "loadFailed": "两步验证状态加载失败。",
+    "enrollFailed": "暂时无法开启，请重试。",
     "verifyFailed": "验证失败。",
-    "disableFailed": "无法停用多因素认证。",
-    "title": "账户安全",
-    "intro": "使用 TOTP 身份验证器应用（Google Authenticator、1Password、Authy、Apple 密码）添加第二重验证。启用后，每次登录都需要输入 6 位验证码。",
+    "disableFailed": "两步验证关闭失败，请重试。",
+    "title": "账号安全",
+    "intro": "使用 TOTP 身份验证器应用（Google Authenticator、1Password、Authy、Apple 密码）开启两步验证。开启后，每次登录需输入 6 位验证码。",
     "checking": "正在检查状态…",
-    "off": "双因素认证未开启",
-    "recommended": "强烈建议拥有发布或管理权限的账户开启。",
+    "off": "两步验证未开启",
+    "recommended": "强烈建议拥有发布或管理权限的账号开启。",
     "settingUp": "正在设置…",
-    "enable": "启用双因素认证",
+    "enable": "开启两步验证",
     "step1": "第 1 步 · 扫描二维码",
-    "step1Body": "打开身份验证器应用，扫描此二维码添加新账户。",
+    "step1Body": "打开身份验证器应用，扫描二维码添加账号。",
     "manualSecret": "或手动输入此密钥：",
     "step2": "第 2 步 · 保存恢复码",
-    "step2Body": "请妥善保存——设备丢失时每个恢复码可使用一次。恢复码将不会再次显示。",
-    "copied": "已复制！",
+    "step2Body": "请妥善保存。设备丢失时，每个恢复码可使用一次。恢复码不会再次显示。",
+    "copied": "已复制",
     "copyAll": "复制全部恢复码",
     "step3": "第 3 步 · 输入应用中的 6 位验证码",
     "verifying": "正在验证…",
-    "verifyEnable": "验证并启用",
-    "on": "双因素认证已开启",
+    "verifyEnable": "验证并开启",
+    "on": "两步验证已开启",
     "lastUsed": "上次使用：{{date}}",
-    "promptEverySignIn": "每次登录时都需要输入验证码。",
-    "disable": "停用",
-    "confirmDisable": "确认密码以停用双因素认证",
-    "confirmDisableBody": "停用后，登录时仅需密码。",
+    "promptEverySignIn": "每次登录需输入验证码。",
+    "disable": "关闭",
+    "confirmDisable": "输入密码以关闭两步验证",
+    "confirmDisableBody": "关闭后，登录仅需密码。",
     "currentPassword": "当前密码",
-    "disabling": "正在停用…",
-    "disable2fa": "停用双因素认证"
+    "disabling": "正在关闭…",
+    "disable2fa": "关闭两步验证"
   },
   "linked": {
     "title": "关联数据",
-    "autoFilled": "已从其他框架自动填充",
-    "overridden": "已本地覆盖",
-    "appearsIn_other": "该数值出现在 <b>{{count}}</b> 个披露框架中。每个关联披露项均通过各自的填报任务采集和审批，确保每个数值都经过独立的双人复核。"
+    "autoFilled": "已从其他披露框架自动带入",
+    "overridden": "已单独修改",
+    "appearsIn_other": "该数值用于 <b>{{count}}</b> 个披露框架。每个关联披露项通过各自的填报任务填报和审批，每个数值都经过独立的交叉复核。"
   },
   "history": {
     "loadFailed": "加载失败",
@@ -220,40 +152,37 @@
     "calcMethod": "计算方法",
     "entry": "{{year}} 年度填报值",
     "target": "目标",
-    "noValues": "暂无历史数值记录",
+    "noValues": "暂无历史数值",
     "nYearAvg": "{{n}} 年均值",
     "min": "最小值",
     "max": "最大值",
     "yearByYear": "逐年数据",
     "fyTarget": "{{year}} 年度目标",
-    "peers": "同类工厂 · 已审批",
+    "peers": "同类基地 · 已通过",
     "qualityCheck": "质量检查",
-    "sources": "已注明每年数据来源 · 置信度评分：{{level}}",
+    "sources": "各年度数据来源已注明 · 置信度：{{level}}",
     "high": "高",
-    "mixed": "参差",
+    "mixed": "不一",
     "flags": {
       "yoyTitle": "较 {{year}} 年度 {{pct}}",
-      "yoyCritical": "远超 50% 的审核阈值。请确认这反映了真实变化（重述、边界变更、重大项目），或更正数据。",
-      "yoyWarn": "超过 20% 的预警阈值——请在评论栏中补充说明理由。",
-      "zExtremeTitle": "|z 分数| = {{z}}——极端离群值",
-      "zExtremeBody": "该数值偏离四年均值 {{z}} 个标准差。若无结构性变化，出现的可能性极低。",
-      "zWarnBody": "超出四年历史数据的 2σ 范围——建议核查。",
+      "yoyCritical": "远超 50% 的审核阈值。请确认属真实变化（重述、边界调整、重大项目），否则请更正数据。",
+      "yoyWarn": "超过 20% 的预警阈值，请在评论中说明原因。",
+      "zExtremeTitle": "|z 分数| = {{z}}，极端离群值",
+      "zExtremeBody": "数值偏离近 4 年均值 {{z}} 个标准差。若无结构性变化，出现的可能性极低。",
+      "zWarnBody": "超出近 4 年数据的 2σ 范围，建议核对。",
       "ratioTitle": "为历史均值的 {{ratio}} 倍",
-      "ratioBody": "通常意味着单位错误（吨与千克、立方米与升）。请仔细核对单位和数量级。",
+      "ratioBody": "通常是单位填错（吨与千克、立方米与升），请核对单位和数量级。",
       "okTitle": "处于历史范围内",
       "okBody_other": "未发现统计异常，数值与过去 {{count}} 年的数据一致。",
-      "noHistoryTitle": "暂无历史数据可供比对",
-      "noHistoryBody": "该项目尚无以往年度的已报告数据，因此无法核对数值是否处于历史区间内。"
+      "noHistoryTitle": "暂无历史数据可比对",
+      "noHistoryBody": "该指标暂无以往年度数据，未作历史区间校验。"
     }
   },
   "notFound": {
-    "title": "页面未找到",
-    "body": "您访问的页面不存在或已被移动。请使用下方链接返回。",
+    "title": "页面不存在",
+    "body": "您访问的页面不存在或已移走，请通过下方链接返回。",
     "goBack": "返回上一页",
-    "backToDashboard": "返回仪表盘"
-  },
-  "inbox": {
-    "loadMore": "加载更多（剩余 {{count}} 条）"
+    "backToDashboard": "返回工作台"
   },
   "cnFiling": {
     "aria": "网站备案信息"
@@ -266,7 +195,7 @@
     "retry": "重试"
   },
   "reason": {
-    "counter": "{{count}} / 至少 {{min}} 个字符"
+    "counter": "{{count}} / 至少 {{min}} 字"
   },
   "returned": {
     "note": "审核意见",

@@ -1,94 +1,94 @@
 {
   "errors": {
-    "createTitle": "无法创建指派",
-    "loadTitle": "无法加载指派"
+    "createTitle": "填报任务创建失败",
+    "loadTitle": "填报任务加载失败"
   },
-  "title": "指派管理",
-  "description": "每项 {{framework}} 披露项都指派给最了解数据的人员，并由 <rbac></rbac> 控制。填报人下次登录时即可在<b>我的任务</b>中看到。",
-  "bulkAssign": "批量指派",
-  "newAssignment": "新建指派",
+  "title": "任务分配",
+  "description": "每项 {{framework}} 披露项分配给最了解数据的人，权限由 <rbac></rbac> 控制。填报人下次登录即可在<b>我的待办</b>中看到。",
+  "bulkAssign": "批量分配",
+  "newAssignment": "新建任务",
   "stats": {
-    "aria": "指派概览",
-    "total": "指派总数",
+    "aria": "任务分配概览",
+    "total": "填报任务",
     "totalHint_other": "共 {{count}} 名填报人",
-    "totalNone": "尚未指派任何人",
-    "unassigned": "未指派披露项",
+    "totalNone": "尚未分配",
+    "unassigned": "未分配披露项",
     "unassignedHint_other": "{{framework}} 共 {{count}} 项披露项",
     "unassignedUnknown": "暂时无法获取披露项清单",
     "overdue": "已逾期",
     "overdueHint_other": "最长逾期 {{count}} 天",
-    "overdueNone": "暂无逾期事项",
-    "approvedShare": "已批准占比",
-    "approvedHint": "已批准 {{approved}} / {{total}} 项",
-    "approvedNone": "暂无可批准的事项"
+    "overdueNone": "暂无逾期",
+    "approvedShare": "通过率",
+    "approvedHint": "已通过 {{approved}} / {{total}} 项",
+    "approvedNone": "暂无待审批事项"
   },
   "searchPlaceholder": "搜索编号、披露项或填报人",
   "filterStatus": "按状态筛选",
-  "filterEntity": "按实体筛选",
+  "filterEntity": "按单位筛选",
   "allStatuses": "全部状态",
-  "allEntities": "全部实体",
+  "allEntities": "全部单位",
   "view": {
     "list": "列表",
     "kanban": "看板",
-    "tree": "树状",
-    "network": "网络",
+    "tree": "树状图",
+    "network": "关系图",
     "aria": "视图"
   },
   "empty": {
-    "noneTitle": "暂无指派",
-    "noneBody": "可一次将框架章节批量指派给团队，也可逐项创建指派。",
-    "noResults": "没有符合筛选条件的指派",
-    "noResultsBody": "请更换状态或实体，或清除筛选条件。",
-    "create": "创建指派"
+    "noneTitle": "暂无填报任务",
+    "noneBody": "可将披露框架的整个章节批量分配给团队，也可逐项新建。",
+    "noResults": "没有符合筛选条件的填报任务",
+    "noResultsBody": "换一个状态或单位，或清除筛选条件。",
+    "create": "新建任务"
   },
   "table": {
     "lineItem": "披露项",
-    "entity": "实体",
+    "entity": "单位",
     "assignee": "填报人",
     "mode": "填报方式",
     "due": "截止日期",
-    "noDue": "无截止日期",
+    "noDue": "未设截止日期",
     "status": "状态",
-    "selectAll": "选择全部可见指派",
-    "selectGroup": "选择{{name}}的全部指派",
+    "selectAll": "选择全部可见任务",
+    "selectGroup": "选择{{name}}的全部任务",
     "select": "选择 {{code}}",
     "actions": "{{code}} 的更多操作",
     "editRouting": "修改截止日期与审核人",
-    "groupCount_other": "{{count}} 项指派 · 已批准 {{approved}} 项",
-    "groupApproved": "{{name}}的批准占比",
+    "groupCount_other": "{{count}} 项任务 · 已通过 {{approved}} 项",
+    "groupApproved": "{{name}}的通过率",
     "daysLate_other": "逾期 {{count}} 天",
-    "count_other": "共 {{count}} 项指派"
+    "count_other": "共 {{count}} 项任务"
   },
   "mode": {
     "Manual": "手动",
     "Calculator": "计算器",
-    "Connector": "连接器",
-    "usedTitle": "用于记录此数值",
-    "allowedTitle": "允许使用"
+    "Connector": "数据接入",
+    "usedTitle": "本次填报所用方式",
+    "allowedTitle": "可用方式"
   },
   "remove": {
-    "oneTitle": "取消{{name}}的 {{code}} 指派？",
-    "manyTitle_other": "移除 {{count}} 项指派？",
-    "body_other": "填报人将不再看到这些任务。已填报的数值仍保留在审计日志中，但指派无法恢复。",
-    "confirm_other": "移除 {{count}} 项指派",
-    "done_other": "已移除 {{count}} 项指派",
-    "failed_other": "{{count}} 项指派未能移除"
+    "oneTitle": "移除{{name}}的 {{code}} 任务？",
+    "manyTitle_other": "移除 {{count}} 项任务？",
+    "body_other": "填报人将不再看到这些任务。已填报的数值仍保留在操作日志中，但任务移除后不可恢复。",
+    "confirm_other": "移除 {{count}} 项任务",
+    "done_other": "已移除 {{count}} 项任务",
+    "failed_other": "{{count}} 项任务移除失败"
   },
   "drawer": {
-    "subtitle": "将一项 {{framework}} 披露项指派给最了解数据的人员。",
+    "subtitle": "将一项 {{framework}} 披露项分配给最了解数据的人。",
     "step1": "选择披露项",
-    "step2": "此披露项需要哪种回答？",
-    "numeric": "数值型",
+    "step2": "需要哪种类型的填报内容？",
+    "numeric": "定量",
     "numericDesc": "带单位的数值，例如 tCO₂e 或 MWh",
-    "narrative": "叙述型",
-    "narrativeDesc": "文字说明，例如管理方针",
-    "step3": "数据来自哪个实体？",
-    "selectEntity": "选择实体",
+    "narrative": "定性",
+    "narrativeDesc": "文字说明，例如管理方法",
+    "step3": "数据来自哪个单位？",
+    "selectEntity": "选择单位",
     "step4": "由谁填报？",
-    "pickEntityFirst": "请先选择实体。",
-    "step5": "可以用哪些方式填报？",
-    "modesHint": "勾选填报人可使用的全部方式，填报时由其任选其一。",
-    "noCalculator": "此披露项无计算器",
+    "pickEntityFirst": "请先选择单位。",
+    "step5": "可用哪些方式填报？",
+    "modesHint": "勾选填报人可用的全部方式，填报时任选其一。",
+    "noCalculator": "该披露项暂无计算器",
     "tabSwitcher": "填报人可在 {{modes}} 之间切换。",
     "step6": "截止日期（可选）",
     "dueDefault": "留空则使用报告期的数据截止日。",
@@ -97,7 +97,7 @@
   "editor": {
     "routing": "截止日期与审核",
     "dueHint": "清空日期即取消截止日期。",
-    "assignedOn": "指派日期",
+    "assignedOn": "分配日期",
     "save": "保存修改",
     "saved": "已更新 {{code}}",
     "saveFailed": "保存失败"
@@ -106,58 +106,58 @@
     "change": "更换披露项",
     "search": "搜索编号或披露项",
     "noMatches": "没有匹配的披露项",
-    "refine_other": "仅显示前 50 项，共 {{count}} 项披露项。请搜索以缩小范围。",
-    "unavailable": "暂时无法加载该框架的披露项清单，请稍后重试。",
-    "noMembers": "该实体暂无人员，请先在<b>入驻设置</b>中添加。",
+    "refine_other": "共 {{count}} 项披露项，仅显示前 50 项。可搜索缩小范围。",
+    "unavailable": "披露项清单加载失败，请稍后重试。",
+    "noMembers": "该单位暂无人员，请先在<b>组织开通</b>中添加。",
     "selectAssignee": "选择填报人"
   },
   "kanban": {
-    "emptyLane": "暂无"
+    "emptyLane": "暂无任务"
   },
   "counts": {
-    "approved_other": "已批准 {{count}}",
+    "approved_other": "已通过 {{count}}",
     "inReview_other": "审核中 {{count}}",
     "open_other": "待填报 {{count}}",
-    "rejected_other": "已驳回 {{count}}"
+    "rejected_other": "已退回 {{count}}"
   },
   "entityType": {
     "group": "集团",
-    "business_unit": "二级单位",
-    "subsidiary": "子公司",
-    "plant": "工厂",
-    "office": "办公室"
+    "business_unit": "事业部",
+    "subsidiary": "二级单位",
+    "plant": "基地",
+    "office": "办公场所"
   },
   "network": {
-    "empty": "请先在入驻设置中添加实体，再查看组织关系图。",
-    "nodesLinks": "{{nodes}} 个实体 · {{links}} 条连线",
-    "ringLegend": "外环表示已批准占比",
+    "empty": "请先在组织开通中添加单位，再查看组织关系图。",
+    "nodesLinks": "{{nodes}} 个单位 · {{links}} 条连线",
+    "ringLegend": "外环表示通过率",
     "orgRoot": "组织",
-    "hoverHint": "将鼠标悬停在实体上即可查看进度。"
+    "hoverHint": "鼠标悬停在单位上可查看进度。"
   },
   "tree": {
-    "empty": "请先在入驻设置中添加实体，再查看层级结构。",
-    "approvedOf": "已批准 {{approved}} / {{total}}"
+    "empty": "请先在组织开通中添加单位，再查看层级结构。",
+    "approvedOf": "已通过 {{approved}} / {{total}}"
   },
   "bulk": {
-    "title": "批量指派披露项",
-    "intro": "将整个章节一次指派给一人。已有指派将被跳过，不会覆盖。每次最多 500 项。",
+    "title": "批量分配披露项",
+    "intro": "将整个章节一次分配给一人。已有任务自动跳过，不会覆盖。每次最多 500 项。",
     "done": "已完成",
-    "result_other": "已创建 <b>{{count}}</b> 项指派，跳过 {{skipped}} 项已有指派，并已向填报人发送汇总通知。",
-    "entity": "实体",
-    "entityHint": "保持“整个组织”即在集团层面指派。",
+    "result_other": "已新建 <b>{{count}}</b> 项任务，跳过 {{skipped}} 项已有任务，并已向填报人发送汇总消息。",
+    "entity": "单位",
+    "entityHint": "保持“整个组织”即在集团层面分配。",
     "orgRoot": "整个组织",
     "assignee": "填报人",
     "pickPerson": "选择人员",
     "dueDate": "截止日期",
     "sectionsLabel": "章节",
-    "sections_other": "不选择任何章节即指派整个框架（共 {{count}} 项）。",
-    "noSections": "该框架的问卷没有章节。",
+    "sections_other": "不选章节即分配整个披露框架（共 {{count}} 项）。",
+    "noSections": "该披露框架未划分章节。",
     "matched_other": "已匹配 <b>{{count}}</b> 项。",
     "capHint": "已超过 500 项上限，请减少所选章节。",
-    "assign": "指派"
+    "assign": "分配"
   },
   "toast": {
-    "created": "已将 {{code}} 指派给{{name}}"
+    "created": "已将 {{code}} 分配给{{name}}"
   },
   "removeLabel": "移除",
   "bulkBar": {
@@ -168,8 +168,8 @@
     "apply": "应用",
     "remove": "移除",
     "clear": "取消选择",
-    "dueDone_other": "已更新 {{count}} 项指派的截止日期",
-    "dueFailed_other": "{{count}} 项指派未能更新",
+    "dueDone_other": "已更新 {{count}} 项任务的截止日期",
+    "dueFailed_other": "{{count}} 项任务更新失败",
     "selected_one": "已选 {{count}} 项"
   },
   "showing": "显示 {{shown}} / {{total}} 项",
@@ -177,7 +177,7 @@
   "raci": {
     "reviewer": "审核人",
     "approver": "审批人",
-    "anyoneInScope": "负责该单位的任一人员",
+    "anyoneInScope": "管辖该单位的任一人员",
     "department": "归口部门",
     "departmentPlaceholder": "例如：安全环保部、人力资源部",
     "hint": "填报人不能审核或审批自己填报的数据；审核人与审批人须为不同人员。"
@@ -186,14 +186,14 @@
     "label": "催办",
     "aria": "催办 {{code}}（{{name}}）",
     "withNote": "附言催办",
-    "dialogTitle": "发送催办",
+    "dialogTitle": "催办",
     "dialogBody": "{{code}} {{item}} · 填报人：{{name}}。催办将发送给当前环节的办理人。",
     "note": "附言（可选）",
     "noteHint": "附言将随催办一并发送。每项每 24 小时最多催办一次。",
     "notePlaceholder": "例如：董事会材料周五截稿。",
     "send": "发送催办",
     "sent_other": "已就 {{code}} 向 {{count}} 人发送催办",
-    "tooSoon": "24 小时内已对此项催办过。",
+    "tooSoon": "24 小时内已催办过此项。",
     "failed": "催办发送失败"
   }
 }

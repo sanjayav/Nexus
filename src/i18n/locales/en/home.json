@@ -269,7 +269,6 @@
   "refresh": "Refresh",
   "updated": "Updated {{time}}",
   "next": {
-    "aria": "Next up",
     "eyebrow": {
       "next": "Next up",
       "returned": "Sent back to you",
@@ -303,15 +302,11 @@
     "chaseCta": "See who is late",
     "verifyTitle": "{{framework}} version {{version}} is published",
     "assuranceBody": "{{with}} of {{total}} approved figures have supporting documents.",
-    "alsoWaiting": "Also waiting"
+    "alsoWaiting": "Also waiting",
+    "heading": "Needs you"
   },
   "runway": {
     "title": "Reporting deadline",
-    "daysLeft_one": "day left",
-    "daysLeft_other": "days left",
-    "daysLate_one": "day overdue",
-    "daysLate_other": "days overdue",
-    "until": "{{title}} · {{date}}",
     "timeUsed": "Time used",
     "approved": "Figures approved",
     "mineApproved": "My figures approved",
@@ -322,8 +317,7 @@
     "inReview": "In review",
     "open": "Still open",
     "overdue_one": "1 item is overdue",
-    "overdue_other": "{{count}} items are overdue",
-    "splitAria": "{{approved}} approved, {{inReview}} in review, {{open}} still open"
+    "overdue_other": "{{count}} items are overdue"
   },
   "exec": {
     "approved": "Figures approved",
@@ -331,6 +325,33 @@
     "daysLeft": "Days to the deadline",
     "daysLate": "Days past the deadline",
     "signatures": "Signatures collected",
-    "chapters": "Chapters final"
+    "chapters": "Chapters final",
+    "aria": "Where the report stands"
+  },
+  "ask": {
+    "region": "Search or ask",
+    "aria": "Ask the AI assistant",
+    "placeholder": "Search or ask about your ESG data",
+    "context": "Answering for",
+    "enter": "Enter to ask",
+    "send": "Ask",
+    "suggested": "Suggested questions",
+    "prompts": {
+      "contributor": {
+        "1": "What is due from me this week?",
+        "2": "Which of my items were sent back, and why?",
+        "3": "Which of my items still need supporting documents?"
+      },
+      "review": {
+        "1": "What has waited longest for my decision?",
+        "2": "Which submissions changed most since last year?",
+        "3": "Which submissions have no supporting documents?"
+      },
+      "cycle": {
+        "1": "Where does this reporting cycle stand?",
+        "2": "Which units are behind on data entry?",
+        "3": "Summarise this year’s Scope 1 and Scope 2 emissions"
+      }
+    }
   }
 }

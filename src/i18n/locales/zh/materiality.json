@@ -20,11 +20,8 @@
     "saveTitle": "评分未保存"
   },
   "finalized": "重要性评估结论已定稿",
-  "crumbStrategy": "战略",
-  "crumbSelf": "重要性",
-  "eyebrow": "双重重要性评估",
   "title": "重要性评估",
-  "description": "识别议题、收集利益相关方关注度、对财务重要性评分（可能性 × 严重程度），并最终确定矩阵 — 实质性议题将纳入报告范围。",
+  "description": "识别议题、收集利益相关方关注度、为财务重要性评分（可能性 × 严重程度）并定稿矩阵。具有重要性的议题将纳入报告范围。",
   "tabs": {
     "topics": "议题",
     "iros": "影响、风险和机遇",
@@ -32,7 +29,7 @@
     "matrix": "矩阵",
     "cnsse": "交易所议题"
   },
-  "universe": "CSRD 议题库 — 添加到范围",
+  "universe": "CSRD 议题库：纳入评估范围",
   "topicsCount": "议题（{{count}}）",
   "customTopic": "自定义议题",
   "topicName": "议题名称",
@@ -68,12 +65,12 @@
     "long": "长期"
   },
   "empty": {
-    "title": "暂无实质性议题",
-    "body": "从上方 CSRD 议题库中选择，或添加自定义议题，以开始双重重要性评估。",
-    "bodyCn": "可从上方交易所指引的 21 个议题开始，或添加自定义议题，启动双重重要性评估。"
+    "title": "暂无重要性议题",
+    "body": "从上方 CSRD 议题库中选择，或添加自定义议题，开始双重重要性评估。",
+    "bodyCn": "从上方交易所指引的 21 个议题开始，或添加自定义议题，开始双重重要性评估。"
   },
   "iros": {
-    "addTopicsFirst": "请先在“议题”标签页中添加议题。",
+    "addTopicsFirst": "请先在“议题”页签中添加议题。",
     "count_other": "{{count}} 项 IRO",
     "meta": "严重程度 {{sev}} · 可能性 {{lik}} · {{horizon}}",
     "typeAria": "IRO 类型",
@@ -93,7 +90,7 @@
     "customers": "客户",
     "suppliers": "供应商",
     "regulators": "监管机构",
-    "civil_society": "公民社会"
+    "civil_society": "社会组织"
   },
   "noTopicsToRate": "暂无可评分的议题。",
   "matrix": {
@@ -112,7 +109,7 @@
     "quadImpact": "影响重要性",
     "quadFinancial": "财务重要性",
     "emptyTitle": "暂无可显示的议题",
-    "emptyBody": "请在“议题”分区为议题完成双维度评分，即可在矩阵中显示。",
+    "emptyBody": "在“议题”页签为议题完成双维度评分后，即可显示在矩阵中。",
     "viewAria": "矩阵视图",
     "view": {
       "cnsse": "交易所 21 个议题",
@@ -122,8 +119,8 @@
     "legendPending": "已评分，未定稿",
     "legendThreshold": "阈值",
     "threshold": "阈值 {{threshold}}：任一维度达到即具有重要性",
-    "verdictHint": "与矩阵相同的议题，以表格形式列示，便于阅读与读屏。",
-    "quadNot": "不具重要性"
+    "verdictHint": "与矩阵相同的议题，以表格列示，便于阅读和读屏。",
+    "quadNot": "不具有重要性"
   },
   "tabsAria": "重要性评估分区",
   "universeTitle": "将议题纳入评估范围",
@@ -146,7 +143,7 @@
   "finalizedCounts": "具有重要性 {{material}} 项 · 不具有重要性 {{not}} 项",
   "finalizeSheet": {
     "title": "确认定稿重要性评估结论？",
-    "body": "{{total}} 个议题中已评分 {{assessed}} 个。任一维度得分达到 {{threshold}} 的议题将被认定为具有重要性并纳入报告范围。之后可重新评分并再次定稿。"
+    "body": "{{total}} 个议题中已评分 {{assessed}} 个。任一维度得分达到 {{threshold}} 的议题将认定为具有重要性并纳入报告范围。之后可重新评分并再次定稿。"
   },
   "status": {
     "unscored": "未评分"
@@ -160,7 +157,7 @@
   },
   "cnsse": {
     "universe": "沪深北交易所《可持续发展报告指引》21 个可持续发展议题",
-    "intro": "交易所指引要求对 21 个议题逐一评估财务重要性（对企业价值的影响）与影响重要性（企业对经济、社会和环境的影响）。任一维度得分达到 {{threshold}} 即具有重要性；此处得分取所映射议题中的最高分。",
+    "intro": "交易所指引要求对 21 个议题逐一评估财务重要性（对企业价值的影响）与影响重要性（企业对经济、社会和环境的影响）。任一维度得分达到 {{threshold}} 即具有重要性；得分取所映射议题中的最高分。",
     "pillars": {
       "environment": "环境",
       "social": "社会",
@@ -202,7 +199,7 @@
   "addTopic": "添加议题",
   "stakeholderHint": "关注程度从 1（低）到 5（高），每个群体保留最新一次评分。",
   "lead": {
-    "empty": "尚未将议题纳入评估范围。请在下方添加议题以开始评估。",
+    "empty": "暂无纳入评估范围的议题，请在下方添加议题开始评估。",
     "summary": "{{total}} 个议题中已有 {{scored}} 个完成双维度评分；按最近一次定稿，{{material}} 个议题具有重要性。"
   }
 }

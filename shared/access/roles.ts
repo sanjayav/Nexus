@@ -131,7 +131,7 @@ export const SYSTEM_ROLES: Record<SystemRoleSlug, SystemRole> = {
   board_signatory: {
     slug: 'board_signatory',
     name: 'Board Signatory',
-    nameZh: '董事会签署人',
+    nameZh: '董事会签批人',
     description: 'Signs off the frozen report candidate. Read-only otherwise.',
     scope: 'tenant',
     tier: 'group',
@@ -208,7 +208,7 @@ export const SYSTEM_ROLES: Record<SystemRoleSlug, SystemRole> = {
   narrative_owner: {
     slug: 'narrative_owner',
     name: 'Narrative Owner',
-    nameZh: '叙述性披露负责人',
+    nameZh: '报告撰稿人',
     description: 'Writes governance, strategy and management-approach disclosures.',
     scope: 'tenant',
     tier: 'cross',
@@ -220,7 +220,7 @@ export const SYSTEM_ROLES: Record<SystemRoleSlug, SystemRole> = {
   data_contributor: {
     slug: 'data_contributor',
     name: 'Data Contributor',
-    nameZh: '数据填报人',
+    nameZh: '填报人',
     description: 'Answers assigned questionnaires and attaches evidence.',
     scope: 'tenant',
     tier: 'plant',
@@ -232,7 +232,7 @@ export const SYSTEM_ROLES: Record<SystemRoleSlug, SystemRole> = {
   auditor: {
     slug: 'auditor',
     name: 'Auditor',
-    nameZh: '审计师',
+    nameZh: '鉴证人员',
     description: 'Read-only access to data, reports and the audit trail.',
     scope: 'tenant',
     tier: 'cross',

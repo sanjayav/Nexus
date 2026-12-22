@@ -53,12 +53,12 @@ export const LIFECYCLE_EN = {
 export const LIFECYCLE_ZH: Record<keyof typeof LIFECYCLE_EN, string> = {
   'error.report_exists': '该报告期已有报告。',
   'error.period_not_found': '未找到该报告期。',
-  'error.owner_is_signatory': '报告负责人不能同时担任签署人。',
+  'error.owner_is_signatory': '报告负责人不能同时担任签批人。',
   'error.owner_not_eligible': '所选负责人没有撰写报告的权限。',
-  'error.signatory_not_eligible': '每位签署人都须具备报告签署权限。',
+  'error.signatory_not_eligible': '每位签批人都须具备报告签批权限。',
   'error.reviewer_not_eligible': '所选审核人没有审核报告章节的权限。',
   'error.unknown_section': '所选章节中有不属于报告大纲的章节。',
-  'error.report_frozen': '报告已冻结待签署。如需修改，请先撤回候选版本。',
+  'error.report_frozen': '报告已冻结待签批。如需修改，请先撤回签批稿。',
   'error.report_state': '报告已不在撰写阶段，请刷新后重试。',
   'error.reviewer_is_owner': '审核人不能是章节负责人本人。',
   'error.not_editable': '该章节在当前状态下不可编辑。',
@@ -66,7 +66,7 @@ export const LIFECYCLE_ZH: Record<keyof typeof LIFECYCLE_EN, string> = {
   'error.citation_in_other_section': '该数据已在其他章节中引用。',
   'error.unknown_citation': '该章节引用了不属于本报告的数据。',
   'error.source_not_found': '该数据不属于本报告的报告年度。',
-  'error.source_not_approved': '来源数据尚未审核通过。',
+  'error.source_not_approved': '来源数据尚未通过审批。',
   'error.gate_failed': '尚有检查项未满足，请查看待处理事项。',
   'error.content_changed': '您打开后报告已有改动，请阅读最新版本。',
   'error.resolution_required': '请填写董事会决议编号。',
@@ -75,7 +75,7 @@ export const LIFECYCLE_ZH: Record<keyof typeof LIFECYCLE_EN, string> = {
 
   'error.password_required': '该报告受密码保护，请输入密码。',
   'error.password_invalid': '密码不正确。',
-  'error.revoked': '该链接已被撤销。',
+  'error.revoked': '该链接已撤销。',
   'error.expired': '该链接已过期。',
 
   'error.upload_missing': '未找到已上传的文件，请重新上传。',
@@ -84,12 +84,12 @@ export const LIFECYCLE_ZH: Record<keyof typeof LIFECYCLE_EN, string> = {
   'error.link_expired': '下载链接已过期，请在 Nexus 中重新打开文件。',
   'error.workflow_retired': '该流程已停用。数据现通过填报任务提交、审核和审批。',
 
-  'error.chain_empty': '存证链尚无记录，无需锚定。',
-  'error.anchor_failed': '时间戳服务未能完成存证锚定，请稍后重试。',
+  'error.chain_empty': '存证链尚无记录，无需存证。',
+  'error.anchor_failed': '时间戳服务未能完成存证，请稍后重试。',
 
   'error.not_on_trial': '该组织未处于试用期。',
   'error.no_change': '该组织已处于所选状态，无需变更。',
-  'error.support_access_required': '您需要获得该组织批准且仍在有效期内的支持访问授权。',
+  'error.support_access_required': '您需要获得该组织同意且仍在有效期内的支持访问授权。',
   'error.already_requested': '已有一项支持访问申请在等待该组织处理。',
   'error.unknown_framework': '部分披露框架不在框架目录中。',
 }

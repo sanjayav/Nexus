@@ -127,6 +127,9 @@ export const ROUTE_PERMISSIONS: Record<string, Permission> = {
   '/workflow': 'workflow.view',
   '/workflow/review': 'workflow.review',
   '/workflow/approval': 'workflow.approve',
+  // Segments of the one review queue that are not assignment decisions.
+  '/workflow/sections': 'reports.author',
+  '/workflow/signatures': 'reports.signoff',
   '/work/review': 'workflow.review',
   '/work/approval': 'workflow.approve',
   '/reports': 'reports.view',
@@ -139,8 +142,17 @@ export const ROUTE_PERMISSIONS: Record<string, Permission> = {
   '/admin/materiality': 'admin.assignments',
   '/admin/periods': 'admin.assignments',
   '/admin/audit': 'audit.view',
+  // Hash chain of approvals: read by the same people who read the audit log.
+  '/admin/audit-chain': 'audit.view',
   '/admin/ef-library': 'admin.settings',
   '/admin/gwp': 'admin.settings',
+  // The APIs behind these two (api/admin/scim-tokens.ts, api/admin/api-keys.ts) require admin.users.
+  '/admin/scim': 'admin.users',
+  '/admin/api-keys': 'admin.users',
+  '/admin/system-status': 'admin.settings',
+  // Read views any analyst or data holder may open; edits are gated by the API (admin.org).
+  '/admin/targets': 'analytics.view',
+  '/admin/data-standard': 'data.view',
   '/settings': 'admin.settings',
   '/setup': 'admin.org',
   '/console': 'platform.tenants',
