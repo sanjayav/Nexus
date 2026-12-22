@@ -1,16 +1,17 @@
 import { test, expect, type Page } from '@playwright/test'
 import { submitPasswordSignIn } from './support/signIn'
-import { ADMIN_TRAY, NAV } from '../src/app/shell/navigation'
+import { NAV_PATHS } from '../src/app/shell/navigation'
 import { REDIRECTS } from '../src/app/routes'
 
 /**
- * Every sidebar and admin-tray route renders for a platform admin in English
- * and Chinese with no console errors, no failed API calls and no 404 page;
- * every legacy URL lands on its canonical route. Needs a seeded local stack:
+ * Every page the navigation links to (six destinations, their tabs, and
+ * Settings) renders for a platform admin in English and Chinese with no
+ * console errors, no failed API calls and no 404 page; every legacy URL lands
+ * on its canonical route with its query string. Needs a seeded local stack:
  *   npm run db:reset:local && npm run dev:all
  *   E2E_DEMO_PASSWORD=demo2026 npx playwright test navigation
  */
-const PATHS = [...NAV.flatMap((g) => g.items.map((i) => i.path)), ...ADMIN_TRAY.map((i) => i.path)]
+const PATHS = [...NAV_PATHS]
 
 // Benign browser noise that is not an app error.
 const IGNORED = [/Download the React DevTools/, /\[vite\]/]
@@ -33,7 +34,7 @@ for (const lang of ['en', 'zh'] as const) {
     test.skip(!process.env.E2E_DEMO_PASSWORD, 'No demo password — needs the seeded local stack')
     test.describe.configure({ mode: 'serial' })
 
-    test(`every sidebar route renders cleanly as admin (${lang})`, async ({ page }) => {
+    test(`every navigation route renders cleanly as admin (${lang})`, async ({ page }) => {
       test.setTimeout(240_000)
       const problems: string[] = []
       let current = ''
@@ -56,9 +57,27 @@ for (const lang of ['en', 'zh'] as const) {
         await page.waitForLoadState('networkidle')
         await expect(page.locator('main')).toBeVisible()
         expect(new URL(page.url()).pathname, `${path} redirected`).toBe(path)
-        await expect(page.getByText(/page not found|页面未找到/i), `${path} is a 404`).toHaveCount(0)
+        await expect(page.getByText(/page not found|页面不存在/i), `${path} is a 404`).toHaveCount(0)
       }
       expect(problems, problems.join('\n')).toEqual([])
+    })
+
+    test(`the sidebar holds the six destinations and the gear (${lang})`, async ({ page }) => {
+      await signIn(page, lang)
+      const nav = page.locator('aside nav')
+      await expect(nav.locator('a[data-nav]')).toHaveText(
+        lang === 'zh'
+          ? [/工作台/, /规划/, /数据填报/, /审核审批/, /报告编制/, /数据洞察/]
+          : [/Home/, /Plan/, /Collect/, /Review/, /Report/, /Insights/],
+      )
+      await expect(page.locator('aside a[data-nav="settings"]')).toBeVisible()
+      // A destination opens its hub: the tab bar sits above the page and the URL is the first tab's.
+      await nav.locator('a[data-nav="review"]').click()
+      await expect(page).toHaveURL(/\/workflow\/review$/)
+      await expect(page.locator('[data-hub="review"]')).toBeVisible()
+      await page.locator('[data-hub="review"] [data-hub-tab="progress"]').click()
+      await expect(page).toHaveURL(/\/workflow$/)
+      await expect(nav.locator('a[data-nav="review"]')).toHaveAttribute('aria-current', 'page')
     })
   })
 }
@@ -72,5 +91,13 @@ test.describe('legacy URLs', () => {
       await page.goto(from)
       await expect.poll(() => new URL(page.url()).pathname, { message: from }).toBe(to)
     }
+  })
+
+  test('keep their query string', async ({ page }) => {
+    await signIn(page, 'en')
+    await page.goto('/work/review?scope=all')
+    await expect
+      .poll(() => new URL(page.url()).pathname + new URL(page.url()).search)
+      .toBe('/workflow/review?scope=all')
   })
 })

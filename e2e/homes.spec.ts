@@ -62,7 +62,7 @@ const PERSONAS: Persona[] = [
     login: { email: 'board@aeiforo.com' },
     persona: 'board',
     en: 'Awaiting my signature',
-    zh: '待我签署',
+    zh: '待我签批',
   },
   {
     who: 'external auditor',
@@ -118,7 +118,7 @@ const PERSONAS: Persona[] = [
     login: { cc: '+852', phone: '51230202' },
     persona: 'board',
     en: 'Awaiting my signature',
-    zh: '待我签署',
+    zh: '待我签批',
   },
   {
     who: '绿源 auditor',
@@ -176,7 +176,7 @@ async function checkHomeLinks(page: Page) {
     await page.goto(href)
     await page.waitForLoadState('networkidle')
     page.off('response', onResponse)
-    await expect(page.getByText(/page not found|页面未找到/i), `${href} is a 404`).toHaveCount(0)
+    await expect(page.getByText(/page not found|页面不存在/i), `${href} is a 404`).toHaveCount(0)
     for (const s of seen) denied.push(`${href} → ${s}`)
   }
   expect(denied, denied.join('\n')).toEqual([])
@@ -201,7 +201,7 @@ test.describe('persona homes', () => {
         await setLang(page, lang)
         await page.goto('/')
         await expect(page.locator('[data-persona]')).toHaveAttribute('data-persona', p.persona)
-        await expect(page.locator('[data-persona]').getByRole('heading', { level: 1 })).toHaveText(
+        await expect(page.getByTestId('home-persona-title')).toHaveText(
           lang === 'en' ? p.en : p.zh,
           { timeout: 15_000 },
         )
@@ -216,7 +216,7 @@ test.describe('persona homes', () => {
       }
       await page.evaluate(() => localStorage.setItem('aeiforo_lng', 'en'))
       await page.goto('/')
-      await expect(page.locator('[data-persona]').getByRole('heading', { level: 1 })).toHaveText(p.en)
+      await expect(page.getByTestId('home-persona-title')).toHaveText(p.en)
       await checkHomeLinks(page)
       expect(errors, errors.join('\n')).toEqual([])
     })

@@ -110,10 +110,10 @@ function renderHome(body: HomeResponse) {
   )
 }
 
-/** Waits for the home payload to render, then returns the persona title (the page H1). */
+/** Waits for the home payload to render, then returns the persona title (the line under the greeting). */
 async function loaded() {
   await waitFor(() => expect(document.querySelector('[aria-busy="true"]')).toBeNull())
-  return screen.getByRole('heading', { level: 1 })
+  return screen.getByTestId('home-persona-title')
 }
 
 const block = (id: string) => document.querySelector<HTMLElement>(`[data-home-block="${id}"]`)!
@@ -121,7 +121,7 @@ const block = (id: string) => document.querySelector<HTMLElement>(`[data-home-bl
 const bodyBlocks = () =>
   [...document.querySelectorAll('[data-home-block]')]
     .map((b) => b.getAttribute('data-home-block'))
-    .filter((k) => !['next', 'deadlines', 'executive'].includes(k ?? ''))
+    .filter((k) => !['ask', 'next', 'deadlines', 'executive'].includes(k ?? ''))
 
 /** Every <a href> on the page is a served route that these permissions open. */
 function expectNoDeadLinks(perms: string[]) {

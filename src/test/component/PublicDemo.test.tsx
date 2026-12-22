@@ -164,7 +164,7 @@ describe('sign-in page: explore the demo workspace', () => {
       http.get('/api/auth/demo', () =>
         HttpResponse.json({
           enabled: true,
-          personas: [{ ...PERSONAS[1], roleLabel: '数据填报人' }],
+          personas: [{ ...PERSONAS[1], roleLabel: '填报人' }],
         }),
       ),
     )
@@ -173,7 +173,7 @@ describe('sign-in page: explore the demo workspace', () => {
     const toggle = await screen.findByTestId('demo-explore-toggle')
     expect(toggle).toHaveTextContent('体验演示环境')
     await user.click(toggle)
-    expect(await screen.findByRole('button', { name: '以Maya Prasert（数据填报人）的身份体验' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: '以Maya Prasert（填报人）身份体验' })).toBeInTheDocument()
   })
 })
 
@@ -241,7 +241,7 @@ describe('<DemoNotices />', () => {
   it('is in Chinese for a Chinese session', async () => {
     await i18n.changeLanguage('zh')
     wrap(<DemoNotices slot={slot} />)
-    expect(screen.getByTestId('demo-banner')).toHaveTextContent('演示环境——只读。')
+    expect(screen.getByTestId('demo-banner')).toHaveTextContent('演示环境，只读。')
     expect(screen.getByTestId('demo-banner-cta')).toHaveTextContent('开始 90 天免费试用')
   })
 })

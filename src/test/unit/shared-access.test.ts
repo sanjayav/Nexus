@@ -193,6 +193,43 @@ describe('member and public routes', () => {
     expect(isTenantMember(operator)).toBe(false)
   })
 
+  it('admin pages are guarded by the permission their API requires', () => {
+    const can = (slug: keyof typeof SYSTEM_ROLES, route: string) =>
+      canAccessRoute(SYSTEM_ROLES[slug].permissions, route)
+    // api/admin/scim-tokens.ts and api/admin/api-keys.ts: admin.users.
+    for (const r of ['/admin/scim', '/admin/api-keys']) {
+      expect(ROUTE_PERMISSIONS[r]).toBe('admin.users')
+      expect(can('platform_admin', r)).toBe(true)
+      expect(can('group_sustainability_officer', r)).toBe(false)
+      expect(can('auditor', r)).toBe(false)
+    }
+    expect(ROUTE_PERMISSIONS['/admin/system-status']).toBe('admin.settings')
+    expect(can('data_contributor', '/admin/system-status')).toBe(false)
+    // The audit chain is read by the people who read the audit log; a viewer is not one of them.
+    expect(ROUTE_PERMISSIONS['/admin/audit-chain']).toBe(ROUTE_PERMISSIONS['/admin/audit'])
+    expect(can('auditor', '/admin/audit-chain')).toBe(true)
+    expect(can('viewer', '/admin/audit-chain')).toBe(false)
+    expect(can('viewer', '/admin/audit')).toBe(false)
+    // Read views: targets for analysts, the data standard for data holders.
+    expect(can('auditor', '/admin/targets')).toBe(true)
+    expect(can('data_contributor', '/admin/targets')).toBe(false)
+    expect(can('data_contributor', '/admin/data-standard')).toBe(true)
+    expect(can('board_signatory', '/admin/data-standard')).toBe(false)
+  })
+
+  it('the review queue segments open for those who decide in them', () => {
+    const can = (slug: keyof typeof SYSTEM_ROLES, route: string) =>
+      canAccessRoute(SYSTEM_ROLES[slug].permissions, route)
+    expect(can('subsidiary_lead', '/workflow/review')).toBe(true)
+    expect(can('subsidiary_lead', '/workflow/approval')).toBe(false)
+    expect(can('section_author', '/workflow/sections')).toBe(true)
+    expect(can('data_contributor', '/workflow/sections')).toBe(false)
+    expect(can('board_signatory', '/workflow/signatures')).toBe(true)
+    expect(can('auditor', '/workflow/signatures')).toBe(false)
+    // The progress page keeps its own, wider rule.
+    expect(can('data_contributor', '/workflow')).toBe(true)
+  })
+
   it('the longer member rule does not loosen the rest of /settings', () => {
     expect(canAccessRoute(SYSTEM_ROLES.data_contributor.permissions, '/settings')).toBe(false)
     expect(canAccessRoute(SYSTEM_ROLES.data_contributor.permissions, '/settings/integrations')).toBe(false)

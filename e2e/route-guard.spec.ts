@@ -37,8 +37,8 @@ test('a data contributor opening /admin/users sees the 403 page and can go home'
 test('the 403 page is in Chinese for a Chinese session', async ({ page }) => {
   await signIn(page, 'maya@aeiforo.com', 'zh')
   await page.goto('/admin/users')
-  await expect(page.getByRole('heading', { name: '您无权访问此页面' })).toBeVisible()
-  await expect(page.getByRole('link', { name: '返回我的首页' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '暂无权限访问此页面' })).toBeVisible()
+  await expect(page.getByRole('link', { name: '返回工作台' })).toBeVisible()
 })
 
 test('the tenant admin opens /admin/users', async ({ page }) => {

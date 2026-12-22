@@ -3,12 +3,14 @@
  * redirect chains, and every page module evaluates cleanly.
  */
 import { render, screen } from '@testing-library/react'
-import { MemoryRouter, Route, Routes, matchPath } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, matchPath, useLocation } from 'react-router-dom'
 import { canAccessRoute } from '../../../shared/access'
 import RouteGuard from '../../app/RouteGuard'
+import RedirectTo from '../../app/RedirectTo'
 import { APP_ROUTES, PAGES, PUBLIC_ROUTES, REDIRECTS } from '../../app/routes'
-import { ADMIN_TRAY, NAV, ROUTE_TITLES, canSee } from '../../app/shell/navigation'
-import { ROLE_CATALOG, type PlatformRole } from '../../lib/rbac'
+import { NAV_PATHS } from '../../app/shell/navigation'
+import { SPINE_ROUTES } from '../../lib/journey'
+import { ROLE_CATALOG } from '../../lib/rbac'
 import { endSession, setToken } from '../../lib/session'
 import { TestProviders } from '../providers'
 
@@ -36,13 +38,16 @@ describe('route table', () => {
     }
   })
 
-  it('links every sidebar, admin-tray and title entry to a real route', () => {
-    const navPaths = [
-      ...NAV.flatMap((g) => g.items.map((i) => i.path)),
-      ...ADMIN_TRAY.map((i) => i.path),
-      ...Object.keys(ROUTE_TITLES),
-    ]
-    for (const p of navPaths) expect({ path: p, routed: isRoute(p) }).toEqual({ path: p, routed: true })
+  it('links every navigation entry and every cycle-spine stage to a real route', () => {
+    expect(NAV_PATHS.length).toBeGreaterThan(30)
+    for (const p of [...NAV_PATHS, ...Object.values(SPINE_ROUTES).flat()])
+      expect({ path: p, routed: isRoute(p) }).toEqual({ path: p, routed: true })
+  })
+
+  it('reaches every authenticated page from the navigation (detail pages through their parent)', () => {
+    const DETAIL = /:/ // parameterised pages open from a list
+    const orphans = APP_ROUTES.map((r) => r.path).filter((p) => !DETAIL.test(p) && !NAV_PATHS.includes(p))
+    expect(orphans).toEqual([])
   })
 
   it.each(Object.keys(PAGES))('page module %s imports cleanly', async (key) => {
@@ -52,18 +57,6 @@ describe('route table', () => {
 })
 
 describe('route guard (shared/access ROUTE_PERMISSIONS)', () => {
-  const personas = Object.keys(ROLE_CATALOG) as PlatformRole[]
-
-  it.each(personas)('every sidebar and admin-tray link shown to %s opens for its catalogue permissions', (persona) => {
-    const perms = ROLE_CATALOG[persona].permissions
-    const visible = [
-      ...NAV.filter((g) => canSee(persona, g.roles)).flatMap((g) => g.items.filter((i) => canSee(persona, i.roles))),
-      ...ADMIN_TRAY.filter((i) => canSee(persona, i.roles)),
-    ].map((i) => i.path)
-    const blocked = visible.filter((p) => !canAccessRoute(perms, p))
-    expect({ persona, blocked }).toEqual({ persona, blocked: [] })
-  })
-
   it('refuses /admin/users to a data contributor and opens it to an organisation admin', () => {
     expect(canAccessRoute(ROLE_CATALOG.data_contributor.permissions, '/admin/users')).toBe(false)
     expect(canAccessRoute(ROLE_CATALOG.platform_admin.permissions, '/admin/users')).toBe(true)
@@ -111,5 +104,31 @@ describe('<RouteGuard>', () => {
   it('renders the page when the role holds the permission', () => {
     renderAt('/admin/users', ROLE_CATALOG.platform_admin.permissions)
     expect(screen.getByText('users page')).toBeInTheDocument()
+  })
+})
+
+describe('<RedirectTo>', () => {
+  function Where() {
+    const { pathname, search, hash } = useLocation()
+    return <p>{`${pathname}${search}${hash}`}</p>
+  }
+
+  it.each([
+    ['/work/review?scope=all', '/workflow/review?scope=all'],
+    ['/admin/settings?tab=security#mfa', '/settings?tab=security#mfa'],
+    ['/data/entry?open=a1', '/my-tasks?open=a1'],
+    ['/my-day', '/'],
+  ])('%s lands on %s with its query string and hash', (from, to) => {
+    render(
+      <MemoryRouter initialEntries={[from]}>
+        <Routes>
+          {Object.entries(REDIRECTS).map(([path, target]) => (
+            <Route key={path} path={path} element={<RedirectTo to={target} />} />
+          ))}
+          <Route path="*" element={<Where />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+    expect(screen.getByText(to)).toBeInTheDocument()
   })
 })

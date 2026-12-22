@@ -55,8 +55,8 @@ describe('renderNotification', () => {
       messageKey: 'notify.assignment_created',
     })
     expect(renderNotification({ subject: 'x', message: msg }, 'zh')).toEqual({
-      subject: '新任务 · GRI 305-1',
-      body: '直接排放 — 截止日期 待定',
+      subject: '新填报任务 · GRI 305-1',
+      body: '直接排放 · 截止日期 待定',
       messageKey: 'notify.assignment_created',
     })
   })
@@ -91,7 +91,7 @@ describe('renderNotification', () => {
   it('translates legacy fixed phrases and passes custom text through', () => {
     expect(
       renderNotification({ subject: 'Approval needed', body: 'A reviewed submission is ready for approval.' }, 'zh'),
-    ).toEqual({ subject: '待审批', body: '一项已审核的提交正在等待审批。', messageKey: null })
+    ).toEqual({ subject: '待审批', body: '有一项已审核通过的提交待审批。', messageKey: null })
     expect(renderNotification({ subject: 'Custom', body: 'free text' }, 'zh')).toEqual({
       subject: 'Custom',
       body: 'free text',
@@ -126,10 +126,10 @@ describe('notify()', () => {
       { sql: s as never },
     )
     expect(sendEmail).toHaveBeenCalledTimes(1)
-    expect(sendEmail.mock.calls[0][0].subject).toBe('已批准 · GRI 302-1')
+    expect(sendEmail.mock.calls[0][0].subject).toBe('已通过 · GRI 302-1')
     expect(sendEmail.mock.calls[0][0].html).toContain('打开 Nexus')
     const ins = s.calls.find((c) => c.q.startsWith('INSERT INTO notifications'))!
-    expect(ins.values).toContain('已批准 · GRI 302-1')
+    expect(ins.values).toContain('已通过 · GRI 302-1')
     expect(ins.values).toContain('notify.status.approved')
     expect(ins.values).toContain('zh')
     expect(ins.values).toContain('li@example.cn')

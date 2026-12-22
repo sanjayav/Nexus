@@ -124,14 +124,14 @@ test.describe('tenant onboarding flow', () => {
 
     // Step 4 — 角色与权限
     await expect(admin).toHaveURL(/step=roles/, { timeout: 15_000 })
-    await expect(admin.getByText('四眼原则')).toBeVisible()
+    await expect(admin.getByText('交叉复核')).toBeVisible()
     await admin.getByTestId('setup-confirm-roles').click()
 
     // Step 5 — 邀请成员: a data contributor scoped to 盐城基地
     await expect(admin).toHaveURL(/step=invite/, { timeout: 15_000 })
     await admin.getByLabel('第 1 行姓名').fill(CONTRIB.name)
     await admin.getByLabel('第 1 行邮箱').fill(CONTRIB.email)
-    await admin.getByLabel('第 1 行角色').selectOption({ label: '数据填报人' })
+    await admin.getByLabel('第 1 行角色').selectOption({ label: '填报人' })
     const scope = admin.getByLabel('第 1 行负责范围')
     const site = await scope.locator('option', { hasText: '盐城基地' }).getAttribute('value')
     await scope.selectOption(site!)

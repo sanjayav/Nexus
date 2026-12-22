@@ -208,3 +208,26 @@ describe('home model', () => {
     expect(nextAction(base({ persona: 'board', signatures: [{ ...sig, signedByMe: true }] }), all, t, fmt)).toBeNull()
   })
 })
+
+describe('next action stage (shared with the shell’s cycle spine)', () => {
+  it('names the spine stage of every kind of step', () => {
+    const mine = {
+      counts: { open: 1, returned: 0, overdue: 0, dueThisWeek: 1, awaitingReview: 0, approved: 0, total: 1 },
+      items: [item()],
+    }
+    expect(nextAction(base({ mine }), all, t, fmt)?.stage).toBe('collect')
+    expect(nextAction(base({ persona: 'reviewer', review: queue('review', 2) }), all, t, fmt)?.stage).toBe('review')
+    expect(nextAction(base({ persona: 'approver', approval: queue('approval', 1) }), all, t, fmt)?.stage).toBe('review')
+    expect(
+      nextAction(
+        base({
+          persona: 'admin',
+          setup: { completed: 1, total: 7, readyForKickoff: false, kickoffAt: null, steps: [] },
+        }),
+        all,
+        t,
+        fmt,
+      )?.stage,
+    ).toBe('plan')
+  })
+})

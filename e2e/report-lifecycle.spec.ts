@@ -5,7 +5,7 @@ import { submitPasswordSignIn } from './support/signIn'
  * The report lifecycle in the 绿源 demo org, in Chinese:
  *   report owner 张磊 creates 《2026 年度可持续发展报告》 and assigns chapters →
  *   section author 何芸 writes with data citations; an unapproved citation
- *   blocks 提交审阅 until removed → 张磊 finalises (another person) →
+ *   blocks 提交审核 until removed → 张磊 finalises (another person) →
  *   read-through → freeze into a hashed candidate → board signatory 钱慧 signs
  *   the hash and records the board resolution → 张磊 locks v1.0 and publishes →
  *   the public verify page reports 核验通过 (recomputed in the browser too) →
@@ -114,20 +114,20 @@ test('author writes with citations; an unapproved citation blocks submit', async
   const approved = page
     .getByTestId('source-row')
     .filter({ hasText: '305-2' })
-    .filter({ hasText: '已审定' })
+    .filter({ hasText: '已通过' })
     .filter({ hasText: '宜宾' })
     .first()
   await approved.getByRole('button', { name: /插入/ }).click()
   await page.keyboard.type('，全年用电量为 ')
-  const pending = page.getByTestId('source-row').filter({ hasText: '302-1' }).filter({ hasText: '已提交' }).first()
+  const pending = page.getByTestId('source-row').filter({ hasText: '302-1' }).filter({ hasText: '待审核' }).first()
   await pending.getByRole('button', { name: /插入/ }).click()
   const box = page.getByRole('textbox', { name: /章节/ })
   await expect(box).toContainText('273,744 吨二氧化碳当量')
-  await expect(box).toContainText('【待审定数据：')
+  await expect(box).toContainText('【待审批数据：')
   await finishEditing(page)
 
-  await expect(page.getByTestId('submit-blockers')).toContainText('只能引用已审定数据')
-  await expect(page.getByRole('button', { name: '提交审阅' })).toBeDisabled()
+  await expect(page.getByTestId('submit-blockers')).toContainText('只能引用已通过的数据')
+  await expect(page.getByRole('button', { name: '提交审核' })).toBeDisabled()
 
   // Remove the unapproved figure, then submission is allowed.
   await page.getByRole('button', { name: '编辑', exact: true }).click()
@@ -138,8 +138,8 @@ test('author writes with citations; an unapproved citation blocks submit', async
   })
   await finishEditing(page)
   await expect(page.getByTestId('submit-blockers')).toHaveCount(0)
-  await page.getByRole('button', { name: '提交审阅' }).click()
-  await expect(page.getByText('已提交审阅').first()).toBeVisible()
+  await page.getByRole('button', { name: '提交审核' }).click()
+  await expect(page.getByText('已提交审核').first()).toBeVisible()
 
   for (const [number, text] of [
     ['4.2', '公司按照双重重要性原则识别并评估可持续发展议题。'],
@@ -148,8 +148,8 @@ test('author writes with citations; an unapproved citation blocks submit', async
     await openSection(page, number)
     await write(page, text)
     await finishEditing(page)
-    await page.getByRole('button', { name: '提交审阅' }).click()
-    await expect(page.getByText('已提交审阅').first()).toBeVisible()
+    await page.getByRole('button', { name: '提交审核' }).click()
+    await expect(page.getByText('已提交审核').first()).toBeVisible()
   }
 
   await page.goto(`${reportUrl}/read`)
@@ -169,7 +169,7 @@ test('another person finalises, reads through and freezes the candidate', async 
   await page.getByRole('tab', { name: '签批' }).click()
   await page.getByRole('button', { name: '发起通读' }).click()
   await confirmIn(page, '发起通读')
-  await expect(page.getByTestId('report-state')).toHaveText('审阅中')
+  await expect(page.getByTestId('report-state')).toHaveText('通读中')
 
   await page.getByRole('link', { name: '通读全文' }).click()
   await page.getByRole('button', { name: '我已通读全文' }).click()
@@ -223,5 +223,5 @@ test('owner locks v1.0, publishes, verifies and downloads the PDF', async ({ bro
   await page.goto(href!)
   await expect(page.getByTestId('verify-verdict')).toHaveText('核验通过：与发布版本一致', { timeout: 20_000 })
   await expect(page.getByTestId('check-content')).toContainText('一致')
-  await expect(page.getByTestId('check-browser')).toContainText('您的浏览器已独立重新计算内容哈希：一致')
+  await expect(page.getByTestId('check-browser')).toContainText('浏览器已独立重新计算内容指纹：一致')
 })

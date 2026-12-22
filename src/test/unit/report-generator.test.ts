@@ -116,7 +116,7 @@ describe('frozen version → renderer input', () => {
     const c = content('zh')
     c.citations[0].value = null
     const paras = paragraphsOf(c.sections[0].body, new Map(c.citations.map((x) => [x.id, x])), 'zh')
-    expect(paras[0].text).toContain('【待审定数据：范围二排放】')
+    expect(paras[0].text).toContain('【待审批数据：范围二排放】')
     expect(paras[0].text).not.toMatch(/\d{3},\d{3}/)
   })
 
