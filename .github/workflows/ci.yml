@@ -1,10 +1,25 @@
 name: CI
 
-# check      every PR and push: typecheck (web + api), vitest (incl. the
-#            Postgres-backed API security suite), migrations from scratch twice
-#            (idempotency), reference seed, production build.
-# migrate    push to main only, after `check`: applies db/migrations and the
-#            reference seed to production BEFORE the new code is promoted.
+# Every PR and push runs these gates in parallel (npm and Playwright browsers cached):
+#   typecheck    web (tsconfig.json) + api/server/scripts/db/shared (tsconfig.api.json)
+#   lint         ESLint ratchet (eslint-baseline.json: no rule may exceed its recorded count), knip
+#                dependency gate (unlisted/unresolved deps and binaries), Prettier check (gate), full knip
+#                report (informational until the dead-code removal lands)
+#   unit         vitest web + node projects, without the Postgres suites
+#   integration  Postgres 15 service (mirrors Supabase): every *.integration.test.ts must RUN — a skipped
+#                suite fails the job — then migrations from an empty database twice (idempotency) and
+#                the reference seed
+#   build        production build + initial-JS budget (scripts/bundle-budget.ts); uploads dist/
+#   e2e          Playwright against that dist/: Postgres 15, migrations + reference + demo seed, the local
+#                API and `vite preview`, one worker (sign-in is rate-limited per IP); traces on failure
+#   audit        npm audit --audit-level=high
+#
+# migrate    push to main only, after every gate: applies db/migrations and the
+#            reference seed to production (Supabase) BEFORE the new code is
+#            promoted. MIGRATE_DATABASE_URL must be a SESSION connection (the
+#            Supavisor session pooler or the direct host, port 5432): the
+#            runner holds an advisory lock and one transaction per file, which
+#            the transaction pooler (6543) cannot.
 #            Replaces the old post-deploy workflow that POSTed /api/setup after
 #            Vercel had already shipped code expecting the new schema.
 
@@ -22,12 +37,70 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Typecheck (web + api/server/scripts/db/shared)
+        run: npm run typecheck
+
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # lets the ratchet point new violations at the files this PR changed
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: ESLint ratchet (fails on any rule above eslint-baseline.json)
+        run: npm run lint
+      - name: Dependency gate (knip — unlisted, unresolved, binaries)
+        run: npx knip --include unlisted,unresolved,binaries
+      - name: Prettier
+        run: npm run format:check
+      # Informational until the dead-code removal lands; then drop continue-on-error.
+      - name: knip report (informational)
+        continue-on-error: true
+        run: npx knip --production
+
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      JWT_SECRET: ci-only-jwt-secret-0123456789abcdef0123456789abcdef
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Unit + component tests (no Postgres)
+        run: npm run test:unit -- --reporter=default --reporter=junit --outputFile.junit=test-results/unit-junit.xml
+      - name: Upload test report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-junit
+          path: test-results/unit-junit.xml
+          retention-days: 7
+
+  integration:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     services:
       postgres:
-        image: postgres:16
+        image: postgres:15 # Supabase runs Postgres 15
         env:
           POSTGRES_USER: nexus
           POSTGRES_PASSWORD: nexus
@@ -37,7 +110,7 @@ jobs:
           --health-cmd "pg_isready -U nexus"
           --health-interval 5s --health-timeout 5s --health-retries 20
     env:
-      # Enables src/test/node/api-security.integration.test.ts (creates and drops its own DB).
+      # Each Postgres suite creates and drops its own database next to this URL.
       NEXUS_TEST_PG_URL: postgresql://nexus:nexus@localhost:5432/postgres
       JWT_SECRET: ci-only-jwt-secret-0123456789abcdef0123456789abcdef
     steps:
@@ -48,11 +121,19 @@ jobs:
           cache: npm
       - run: npm ci
 
-      - name: Typecheck (web + api/scripts/db/shared)
-        run: npm run typecheck
+      - name: Postgres integration suites
+        run: npm run test:pg -- --reporter=default --reporter=json --outputFile.json=test-results/pg.json
 
-      - name: Unit + integration tests
-        run: npm test
+      - name: Every Postgres suite ran (none skipped)
+        run: |
+          node -e '
+            const r = require("./test-results/pg.json")
+            const skipped = r.numPendingTests + r.numTodoTests
+            console.log(`suites ${r.numTotalTestSuites}, tests ${r.numTotalTests}, passed ${r.numPassedTests}, skipped ${skipped}`)
+            if (r.numTotalTests === 0 || skipped > 0) {
+              console.log("::error::Postgres integration tests were skipped. They must run in CI (is NEXUS_TEST_PG_URL reaching them?).")
+              process.exit(1)
+            }'
 
       - name: Migrations from an empty database (twice — must be a no-op the second time)
         env:
@@ -65,11 +146,104 @@ jobs:
           npm run db:seed:reference
           npm run db:migrate:status
 
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - name: Build
         run: npm run build
+      - name: Bundle budget (initial JS)
+        run: npm run bundle:budget
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          retention-days: 1
+
+  e2e:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: nexus
+          POSTGRES_PASSWORD: nexus
+          POSTGRES_DB: nexus_e2e
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U nexus"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://nexus:nexus@localhost:5432/nexus_e2e
+      JWT_SECRET: ci-only-jwt-secret-0123456789abcdef0123456789abcdef
+      API_PORT: '3000'
+      E2E_STACK: '1' # playwright.config.ts starts the API and `vite preview`
+      E2E_DEMO_PASSWORD: demo2026 # the public demo-seed password (README §1)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Playwright version
+        id: pw
+        run: echo "version=$(node -p 'require("@playwright/test/package.json").version')" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - name: Install Chromium
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Install Chromium system dependencies
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      - name: Migrate and seed (reference + demo)
+        run: npm run db:reset:local
+
+      - name: Playwright
+        run: npx playwright test --workers=1
+
+      - name: Upload Playwright report and traces
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: npm audit (high and critical)
+        run: npm audit --audit-level=high
 
   migrate:
-    needs: check
+    needs: [typecheck, lint, unit, integration, build, e2e, audit]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -78,9 +252,10 @@ jobs:
       group: migrate-production
       cancel-in-progress: false
     env:
-      NODE_ENV: production          # db/migrate.ts + db/seed.ts accept a remote DB only in production (or with NEXUS_ALLOW_REMOTE_DB=1)
-      NEXUS_DB_DRIVER: pg           # TCP for seeds too (faster than Neon HTTP for hundreds of upserts)
+      NODE_ENV: production # db/migrate.ts + db/seed.ts accept a remote DB only in production (or with NEXUS_ALLOW_REMOTE_DB=1)
       MIGRATE_DATABASE_URL: ${{ secrets.MIGRATE_DATABASE_URL }}
+      # Optional: Supabase's CA (PEM). With it, TLS verifies the server; without it, TLS is encrypted but unverified.
+      DATABASE_CA_CERT: ${{ secrets.DATABASE_CA_CERT }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -91,9 +266,12 @@ jobs:
       - name: Require the migration secret
         run: |
           if [ -z "$MIGRATE_DATABASE_URL" ]; then
-            echo "::error::Set the MIGRATE_DATABASE_URL secret (production environment) to the Neon *direct* (non-pooled) connection string."
+            echo "::error::Set the MIGRATE_DATABASE_URL secret (production environment) to the Supabase SESSION connection string (session pooler or direct host, port 5432, sslmode=require)."
             exit 1
           fi
+          case "$MIGRATE_DATABASE_URL" in
+            *:6543/*) echo "::error::MIGRATE_DATABASE_URL points at the transaction pooler (port 6543). Migrations need a session connection (port 5432)."; exit 1 ;;
+          esac
       - name: Pending migrations
         run: npm run db:migrate:status
       - name: Apply migrations

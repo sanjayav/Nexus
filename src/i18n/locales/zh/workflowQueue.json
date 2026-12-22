@@ -1,5 +1,4 @@
 {
-  "eyebrow": "工作",
   "review": {
     "title": "审核队列",
     "subtitle": "子公司负责人在数据提交至集团负责人之前，逐项审核各工厂提交的数据。",
@@ -14,9 +13,7 @@
     "pass": "批准"
   },
   "errors": {
-    "update": "无法更新：{{message}}",
     "updateTitle": "该决定未能保存",
-    "refresh": "队列刷新失败",
     "loadTitle": "队列未能加载",
     "loadBody": "无法连接服务器，因此暂时无法确认待处理事项。未做任何更改。",
     "needComment_review": "请填写备注，告知填报人需要修改的内容。",
@@ -37,7 +34,9 @@
     "alreadyReviewed": "已提交批准",
     "stillInReview": "仍在审核中",
     "flagged": "有预警",
-    "flaggedHint": "异常扫描结果"
+    "flaggedHint": "异常扫描结果",
+    "oldest": "最早一项已等待 {{age}}",
+    "stale": "等待超过 2 天"
   },
   "mode": {
     "Manual": "手动",
@@ -68,7 +67,6 @@
     "entity": "报告实体",
     "submittedBy": "提交人",
     "due": "截止日期",
-    "modeUsed": "填报方式",
     "narrative_other": "已提交的叙述性披露（{{count}} 个字符）",
     "noNarrative": "未提交叙述性内容。",
     "value": "已提交数值",
@@ -83,19 +81,15 @@
     "commentPlaceholder_review": "备注：提交批准时可选，退回修改时必填",
     "commentPlaceholder_approval": "备注：批准时可选，退回或驳回时必填",
     "department": "归口部门",
-    "approver": "审批人",
-    "reviewer": "审核人",
-    "anyoneInScope": "范围内任一人员"
+    "anyoneInScope": "范围内任一人员",
+    "figureAria": "已提交数值及检查结果",
+    "dueOverdue": "{{date}} · 已逾期",
+    "noDue": "未设截止日期"
   },
   "lineage": {
-    "title": "数据溯源",
     "assigned": "由 {{by}} 指派",
-    "entered": "由{{name}}填报 · {{mode}}",
     "unknownMode": "未记录填报方式",
-    "submitted": "已提交审核",
-    "reviewed": "已审核并提交批准",
-    "you_review": "您的审核",
-    "you_approval": "您的批准"
+    "enteredVia": "填报方式：{{mode}}"
   },
   "variance": {
     "large": "较 {{year}} 年度（{{prior}}）变动 {{delta}}，请在批准前核实。",
@@ -103,5 +97,29 @@
     "noPrior": "无上一年度数值记录，无法进行同比检查。",
     "noUnit": "该数值未标注单位，请在批准前与提交人确认。",
     "title": "检查"
+  },
+  "fourEyes": {
+    "title": "四眼原则复核",
+    "you": "您",
+    "position_review": "您是第二位复核人",
+    "position_approval": "您是第三位复核人",
+    "step": {
+      "prepared": "填报人",
+      "reviewed": "审核人",
+      "approved": "批准人"
+    },
+    "heldBack_review_other": "另有 {{count}} 项提交由他人处理：由您本人填报，或已指定其他审核人。",
+    "heldBack_approval_other": "另有 {{count}} 项已审核数据由他人处理：由您本人填报或审核，或已指定其他批准人。"
+  },
+  "keys": {
+    "comment": "填写备注"
+  },
+  "elsewhere": {
+    "title_other": "{{framework}} 以外还有 {{count}} 项待您处理",
+    "showAll": "显示全部披露框架"
+  },
+  "scope": {
+    "all": "全部披露框架",
+    "aria": "显示哪些披露框架"
   }
 }

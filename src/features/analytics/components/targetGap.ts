@@ -1,4 +1,4 @@
-import type { OrgTarget } from '../../../lib/orgStore'
+import type { OrgTarget } from '../api'
 
 /**
  * Target-gap maths shared by Analytics and Climate Targets (pure, tested).
@@ -7,7 +7,10 @@ import type { OrgTarget } from '../../../lib/orgStore'
  * target value in the target year. Actuals: real yearly totals (only the
  * scopes the target covers). The gap is measured at the latest actual year.
  */
-export interface YearValue { year: number; value: number }
+export interface YearValue {
+  year: number
+  value: number
+}
 
 export interface GapRow {
   year: number
@@ -38,18 +41,22 @@ export interface TargetGap {
 
 /** Which scopes a stored `scope_coverage` label covers ("Scope 1+2", "Scope 3 only", …). */
 export function scopesCovered(coverage: string | null | undefined): Array<1 | 2 | 3> {
-  const s = (coverage ?? '').toLowerCase()
-  const out = new Set<1 | 2 | 3>()
-  const m = s.match(/[123]/g)
-  if (m) for (const d of m) out.add(Number(d) as 1 | 2 | 3)
-  return out.size ? [...out].sort() as Array<1 | 2 | 3> : [1, 2, 3]
+  const digits = (coverage ?? '').match(/[123]/g) ?? []
+  const out = new Set(digits.map((d) => Number(d) as 1 | 2 | 3))
+  return out.size ? [...out].sort((a, b) => a - b) : [1, 2, 3]
+}
+
+/** Finite number or the fallback (stored NUMERIC columns can be strings or null). */
+const finite = (v: unknown, fallback: number): number => {
+  const n = Number(v)
+  return Number.isFinite(n) ? n : fallback
 }
 
 export function computeTargetGap(target: OrgTarget, actuals: YearValue[], now = new Date().getFullYear()): TargetGap {
-  const baseline = Number(target.baseline_value) || 0
-  const pct = Number(target.target_reduction_pct) || 0
-  const by = Number(target.baseline_year)
-  const ty = Math.max(Number(target.target_year), by + 1)
+  const baseline = finite(target.baseline_value, 0)
+  const pct = finite(target.target_reduction_pct, 0)
+  const by = finite(target.baseline_year, now)
+  const ty = Math.max(finite(target.target_year, by + 1), by + 1)
   const targetValue = baseline * (1 - pct / 100)
   const span = ty - by
   const pathwayAt = (y: number) => baseline - (baseline - targetValue) * ((y - by) / span)
@@ -64,34 +71,50 @@ export function computeTargetGap(target: OrgTarget, actuals: YearValue[], now = 
   // them (linear, as drawn) and is clamped to the pathway where actuals sit below.
   const known = [...byYear.keys()].sort((a, b) => a - b)
   const interp = (y: number): number | null => {
-    if (byYear.has(y)) return byYear.get(y)!
-    let lo: number | null = null, hi: number | null = null
-    for (const k of known) { if (k < y) lo = k; else if (k > y && hi == null) hi = k }
-    if (lo == null || hi == null) return null
-    const a = byYear.get(lo)!, b = byYear.get(hi)!
+    const exact = byYear.get(y)
+    if (exact !== undefined) return exact
+    const lo = known.filter((k) => k < y).at(-1)
+    const hi = known.find((k) => k > y)
+    if (lo === undefined || hi === undefined) return null
+    const a = byYear.get(lo) ?? 0
+    const b = byYear.get(hi) ?? 0
     return a + (b - a) * ((y - lo) / (hi - lo))
   }
   const rows: GapRow[] = []
   for (let y = by; y <= ty; y++) {
     const p = pathwayAt(y)
-    const a = byYear.has(y) ? byYear.get(y)! : null
     const ai = interp(y)
-    rows.push({ year: y, pathway: p, actual: a, band: ai != null && known.length > 1 ? [p, Math.max(p, ai)] : null })
+    rows.push({
+      year: y,
+      pathway: p,
+      actual: byYear.get(y) ?? null,
+      band: ai != null && known.length > 1 ? [p, Math.max(p, ai)] : null,
+    })
   }
 
-  const actualYears = [...byYear.keys()].filter(y => y > by).sort((a, b) => b - a)
-  const latestYear = actualYears[0] ?? null
-  const latest = latestYear != null ? byYear.get(latestYear)! : null
+  const latestYear = known.filter((y) => y > by).at(-1) ?? null
+  const latest = latestYear != null ? (byYear.get(latestYear) ?? null) : null
   const expected = latestYear != null ? pathwayAt(latestYear) : null
   const gap = latest != null && expected != null ? latest - expected : null
-  const from = latestYear ?? now
-  const yearsRemaining = Math.max(0, ty - Math.max(from, now))
-  const requiredAnnual = latest != null
-    ? (ty - latestYear! > 0 ? Math.max(0, (latest - targetValue) / (ty - latestYear!)) : 0)
-    : null
+  const yearsRemaining = Math.max(0, ty - Math.max(latestYear ?? now, now))
+  const requiredAnnual =
+    latest != null && latestYear != null
+      ? ty - latestYear > 0
+        ? Math.max(0, (latest - targetValue) / (ty - latestYear))
+        : 0
+      : null
 
   return {
-    target, baseline, targetValue, rows, latestYear, latest, expected, gap, requiredAnnual, yearsRemaining,
+    target,
+    baseline,
+    targetValue,
+    rows,
+    latestYear,
+    latest,
+    expected,
+    gap,
+    requiredAnnual,
+    yearsRemaining,
     onTrack: gap == null ? null : gap <= 0,
   }
 }

@@ -8,21 +8,51 @@
     "eveningAnon": "晚上好"
   },
   "persona": {
-    "operator": { "title": "平台概览", "sub": "本部署下的租户，按状态和数据存储地域统计。" },
-    "admin": { "title": "组织开通与成员权限", "sub": "完成开通配置，并保持成员与角色设置正确。" },
-    "report_owner": { "title": "报告编制进度", "sub": "截止日期、各披露框架与各单位进度，以及逾期责任人。" },
-    "approver": { "title": "待我审批", "sub": "已审核、等待您审批的数据。", "subCount": "共 {{count}} 项数据等待您审批。" },
-    "reviewer": { "title": "待我审核", "sub": "您负责单位提交的数据。", "subCount": "您负责的单位共有 {{count}} 项提交等待审核。" },
+    "operator": {
+      "title": "平台概览",
+      "sub": "本部署下的租户，按状态和数据存储地域统计。"
+    },
+    "admin": {
+      "title": "组织开通与成员权限",
+      "sub": "完成开通配置，并保持成员与角色设置正确。"
+    },
+    "report_owner": {
+      "title": "报告编制进度",
+      "sub": "截止日期、各披露框架与各单位进度，以及逾期责任人。"
+    },
+    "approver": {
+      "title": "待我审批",
+      "sub": "已审核、等待您审批的数据。",
+      "subCount_other": "共 {{count}} 项数据等待您审批。"
+    },
+    "reviewer": {
+      "title": "待我审核",
+      "sub": "您负责单位提交的数据。",
+      "subCount_other": "您负责的单位共有 {{count}} 项提交等待审核。"
+    },
     "contributor": {
       "title": "我的待办",
       "sub": "分配给您的全部填报任务。",
-      "subWeek": "本周有 {{count}} 项指标待填报。",
-      "subReturned": "有 {{count}} 项被退回给您，请优先处理。"
+      "subWeek_other": "本周有 {{count}} 项指标待填报。",
+      "subReturned_other": "有 {{count}} 项被退回给您，请优先处理。"
     },
-    "author": { "title": "我的章节", "sub": "由您撰写或审阅的报告章节。" },
-    "board": { "title": "待我签署", "sub": "报告及其进展的简明说明。", "subCount": "共 {{count}} 个报告版本等待您签署。" },
-    "auditor": { "title": "鉴证查阅", "sub": "只读查阅已审核数据与佐证材料。" },
-    "viewer": { "title": "管理层摘要", "sub": "本报告周期的进展情况。" }
+    "author": {
+      "title": "我的章节",
+      "sub": "由您撰写或审阅的报告章节。"
+    },
+    "board": {
+      "title": "待我签署",
+      "sub": "报告及其进展的简明说明。",
+      "subCount_other": "共 {{count}} 个报告版本等待您签署。"
+    },
+    "auditor": {
+      "title": "鉴证查阅",
+      "sub": "只读查阅已审核数据与佐证材料。"
+    },
+    "viewer": {
+      "title": "管理层摘要",
+      "sub": "本报告周期的进展情况。"
+    }
   },
   "deadline": {
     "aria": "截止日期",
@@ -44,23 +74,27 @@
     "noDue": "未设截止日期",
     "evidence_other": "{{count}} 份佐证材料",
     "noEvidence": "暂无佐证材料",
-    "noteBy": "{{name}}：{{note}}",
     "fill": "去填报",
     "fix": "去修改",
     "emptyTitle": "暂无待办事项",
     "emptyBody": "有新的填报或审核任务时将显示在这里。"
   },
   "queue": {
-    "review": { "title": "待我审核", "open": "进入审核队列", "empty": "暂无待审核内容" },
-    "approval": { "title": "待我审批", "open": "进入审批队列", "empty": "暂无待审批内容" },
+    "review": {
+      "title": "待我审核",
+      "open": "进入审核队列",
+      "empty": "暂无待审核内容"
+    },
+    "approval": {
+      "title": "待我审批",
+      "open": "进入审批队列",
+      "empty": "暂无待审批内容"
+    },
     "sub_other": "共 {{count}} 项，按等待时间排序",
     "ageingAria": "等待时长",
     "under2d": "2 天内",
     "d2to7": "2–7 天",
     "over7d": "超过 7 天",
-    "waiting": "已等待 {{age}}",
-    "hours_other": "{{count}} 小时",
-    "days_other": "{{count}} 天",
     "excludedOwn_other": "其中 {{count}} 项为您本人填报，按“四眼原则”已排除。"
   },
   "status": {
@@ -116,6 +150,7 @@
     "title": "开通配置清单",
     "progress": "已完成 {{done}}/{{total}} 步",
     "done": "开通配置已完成，报告周期已于 {{date}} 启动。",
+    "startedOpen": "报告周期已于 {{date}} 启动，开通配置已完成 {{done}}/{{total}} 步。",
     "continue": "继续配置",
     "kickoff": "启动报告周期",
     "stepDone": "已完成",
@@ -213,5 +248,61 @@
   },
   "loading": "正在加载首页",
   "refresh": "刷新",
-  "updated": "更新于 {{time}}"
+  "updated": "更新于 {{time}}",
+  "next": {
+    "aria": "下一步",
+    "eyebrow": {
+      "next": "下一步",
+      "returned": "退回给您",
+      "overdue": "已逾期",
+      "review": "待您审核",
+      "approval": "待您审批",
+      "sign": "待您签署",
+      "setup": "完成开通配置",
+      "chapter": "您的下一个章节",
+      "assurance": "鉴证",
+      "nothing": "暂无需要您处理的事项"
+    },
+    "clearTitle": "所有事项均已处理完毕",
+    "clearBody": "目前没有需要您处理的事项。一旦有新任务分配给您，将立即显示在这里。",
+    "reviewTitle_other": "有 {{count}} 项提交等待您审核",
+    "approvalTitle_other": "有 {{count}} 项数据等待您审批",
+    "oldest": "等待最久：{{entity}}的 {{item}}。",
+    "overWeek_other": "其中 {{count}} 项已等待超过一周",
+    "signBody": "已签署 {{signed}}/{{required}}。请先审阅冻结版本，再对其内容指纹签署。",
+    "setupTitle": "开通配置已完成 {{done}}/{{total}} 步",
+    "setupBody": "完成剩余步骤后，团队即可开始填报数据。",
+    "kickoffTitle": "已具备启动报告周期的条件",
+    "kickoffBody": "启动后，系统将通知所有已分配指标的成员。",
+    "chaseTitle_other": "有 {{count}} 位责任人存在逾期事项",
+    "chaseBody_other": "共 {{count}} 项已超过截止日期，可在下方列表中催办。",
+    "chaseCta": "查看逾期责任人",
+    "verifyTitle": "{{framework}} 第 {{version}} 版已发布",
+    "assuranceBody": "已审核数据 {{total}} 项中 {{with}} 项附有佐证材料。",
+    "alsoWaiting": "其他待处理事项"
+  },
+  "runway": {
+    "title": "报告截止日期",
+    "daysLeft_other": "天后截止",
+    "daysLate_other": "天已逾期",
+    "until": "{{title}} · {{date}}",
+    "timeUsed": "已用时间",
+    "approved": "数据审核通过",
+    "mineApproved": "我的数据审核通过",
+    "onPace": "进度正常",
+    "behind_other": "落后进度 {{count}} 个百分点",
+    "paceHint": "审核通过占比与自 1 月 1 日起已过时间的对比",
+    "inReview": "审核中",
+    "open": "填报中",
+    "overdue_other": "{{count}} 项已逾期",
+    "splitAria": "已通过 {{approved}} 项，审核中 {{inReview}} 项，填报中 {{open}} 项"
+  },
+  "exec": {
+    "approved": "数据审核通过率",
+    "approvedHint": "共 {{total}} 项，已通过 {{approved}} 项",
+    "daysLeft": "距截止日期天数",
+    "daysLate": "已超过截止日期天数",
+    "signatures": "已完成签署",
+    "chapters": "已定稿章节"
+  }
 }

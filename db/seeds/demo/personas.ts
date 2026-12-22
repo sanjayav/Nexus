@@ -13,21 +13,67 @@
  * refuses NODE_ENV=production (index.ts).
  */
 import * as bcrypt from 'bcryptjs'
-import type { Sql } from '../../../api/_db.js'
-import { setUserRole } from '../../../api/_roles.js'
+import type { Sql } from '../../../server/platform/db.js'
+import { setUserRole } from '../../../server/access/roles.js'
 
 const DEMO_ORG = '00000000-0000-0000-0000-000000000001'
 const CN_ORG = '00000000-0000-0000-0000-0000000c0001'
 
-interface Persona { id: string; org: string; email: string; name: string; role: string; phone?: string }
+interface Persona {
+  id: string
+  org: string
+  email: string
+  name: string
+  role: string
+  phone?: string
+}
 
 export const DEMO_PERSONAS: Persona[] = [
-  { id: '00000000-0000-0000-0000-000000000301', org: DEMO_ORG, email: 'ro@aeiforo.com', name: 'Oliver Grant', role: 'report_owner' },
-  { id: '00000000-0000-0000-0000-000000000302', org: DEMO_ORG, email: 'board@aeiforo.com', name: 'Helen Ward', role: 'board_signatory' },
-  { id: '00000000-0000-0000-0000-000000000303', org: DEMO_ORG, email: 'author@aeiforo.com', name: 'Sam Okafor', role: 'section_author' },
-  { id: '00000000-0000-0000-0000-0000000c0201', org: CN_ORG, email: 'zhang.lei@lvyuan.example', name: '张磊', role: 'report_owner', phone: '+8613800000120' },
-  { id: '00000000-0000-0000-0000-0000000c0202', org: CN_ORG, email: 'qian.hui@lvyuan.example', name: '钱慧', role: 'board_signatory', phone: '+85251230202' },
-  { id: '00000000-0000-0000-0000-0000000c0203', org: CN_ORG, email: 'he.yun@lvyuan.example', name: '何芸', role: 'section_author', phone: '+8613800000122' },
+  {
+    id: '00000000-0000-0000-0000-000000000301',
+    org: DEMO_ORG,
+    email: 'ro@aeiforo.com',
+    name: 'Oliver Grant',
+    role: 'report_owner',
+  },
+  {
+    id: '00000000-0000-0000-0000-000000000302',
+    org: DEMO_ORG,
+    email: 'board@aeiforo.com',
+    name: 'Helen Ward',
+    role: 'board_signatory',
+  },
+  {
+    id: '00000000-0000-0000-0000-000000000303',
+    org: DEMO_ORG,
+    email: 'author@aeiforo.com',
+    name: 'Sam Okafor',
+    role: 'section_author',
+  },
+  {
+    id: '00000000-0000-0000-0000-0000000c0201',
+    org: CN_ORG,
+    email: 'zhang.lei@lvyuan.example',
+    name: '张磊',
+    role: 'report_owner',
+    phone: '+8613800000120',
+  },
+  {
+    id: '00000000-0000-0000-0000-0000000c0202',
+    org: CN_ORG,
+    email: 'qian.hui@lvyuan.example',
+    name: '钱慧',
+    role: 'board_signatory',
+    phone: '+85251230202',
+  },
+  {
+    id: '00000000-0000-0000-0000-0000000c0203',
+    org: CN_ORG,
+    email: 'he.yun@lvyuan.example',
+    name: '何芸',
+    role: 'section_author',
+    phone: '+8613800000122',
+  },
 ]
 
 /** Existing 绿源 users (cn-lvyuan.ts) → fictional mainland mobiles. */
@@ -52,7 +98,7 @@ export async function seedDemoPersonas(sql: Sql, opts: { cn?: boolean } = {}): P
 
   for (const p of DEMO_PERSONAS) {
     if (p.org === CN_ORG && opts.cn === false) continue
-    const org = await sql`SELECT id FROM organisations WHERE id = ${p.org}` as Array<{ id: string }>
+    const org = (await sql`SELECT id FROM organisations WHERE id = ${p.org}`) as Array<{ id: string }>
     if (!org[0]) continue
     if (!hashes.has(p.org)) hashes.set(p.org, hashFor(p.org))
     await sql`
@@ -60,13 +106,16 @@ export async function seedDemoPersonas(sql: Sql, opts: { cn?: boolean } = {}): P
       VALUES (${p.id}, ${p.org}, ${p.email}, ${p.name}, ${hashes.get(p.org)!})
       ON CONFLICT DO NOTHING
     `
-    const row = await sql`SELECT id, org_id FROM users WHERE email = ${p.email}` as Array<{ id: string; org_id: string }>
+    const row = (await sql`SELECT id, org_id FROM users WHERE email = ${p.email}`) as Array<{
+      id: string
+      org_id: string
+    }>
     if (!row[0] || row[0].org_id !== p.org) continue
     await setUserRole(sql, row[0].id, p.org, p.role)
     // Group-level membership so org-wide queues and the persona home resolve the entity tree.
-    const group = await sql`
+    const group = (await sql`
       SELECT id FROM org_entities WHERE org_id = ${p.org} AND parent_id IS NULL ORDER BY created_at ASC LIMIT 1
-    ` as Array<{ id: string }>
+    `) as Array<{ id: string }>
     const entityId = group[0]?.id
     if (entityId) {
       await sql`
@@ -75,7 +124,8 @@ export async function seedDemoPersonas(sql: Sql, opts: { cn?: boolean } = {}): P
         ON CONFLICT (org_id, email, entity_id) DO UPDATE SET name = EXCLUDED.name, role = EXCLUDED.role, user_id = EXCLUDED.user_id
       `
     }
-    if (p.phone) await sql`UPDATE users SET phone = ${p.phone} WHERE id = ${row[0].id} AND (phone IS NULL OR phone = ${p.phone})`
+    if (p.phone)
+      await sql`UPDATE users SET phone = ${p.phone} WHERE id = ${row[0].id} AND (phone IS NULL OR phone = ${p.phone})`
   }
 
   if (opts.cn !== false) {

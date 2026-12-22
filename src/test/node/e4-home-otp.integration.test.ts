@@ -5,10 +5,11 @@
  *   NEXUS_TEST_PG_URL=postgresql://<you>@localhost:5432/postgres npm test
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
+import { pgDescribe } from './pgHarness'
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 
 const ADMIN_URL = process.env.NEXUS_TEST_PG_URL
-const run = ADMIN_URL ? describe : describe.skip
+const run = pgDescribe
 
 const DEMO_ORG = '00000000-0000-0000-0000-000000000001'
 const CN_ORG = '00000000-0000-0000-0000-0000000c0001'
@@ -29,33 +30,64 @@ let dbName = ''
 let closeAll: () => Promise<void> = async () => {}
 const tokens: Record<string, string> = {}
 
-interface Res { statusCode: number; body: Record<string, unknown>; headers: Record<string, string> }
+interface Res {
+  statusCode: number
+  body: Record<string, unknown>
+  headers: Record<string, string>
+}
 function mkRes(): Res & VercelResponse {
   const r = {
-    statusCode: 200, body: {} as Record<string, unknown>, headers: {} as Record<string, string>,
-    status(c: number) { r.statusCode = c; return r },
-    json(b: Record<string, unknown>) { r.body = b; return r },
-    send(b: Record<string, unknown>) { r.body = b; return r },
-    end() { return r },
-    setHeader(k: string, v: string) { r.headers[k.toLowerCase()] = v },
+    statusCode: 200,
+    body: {} as Record<string, unknown>,
+    headers: {} as Record<string, string>,
+    status(c: number) {
+      r.statusCode = c
+      return r
+    },
+    json(b: Record<string, unknown>) {
+      r.body = b
+      return r
+    },
+    send(b: Record<string, unknown>) {
+      r.body = b
+      return r
+    },
+    end() {
+      return r
+    },
+    setHeader(k: string, v: string) {
+      r.headers[k.toLowerCase()] = v
+    },
   }
   return r as unknown as Res & VercelResponse
 }
 
-async function call(path: 'home' | 'otp', init: { method?: string; bearer?: string; body?: unknown; ip?: string; lang?: string } = {}): Promise<Res> {
+async function call(
+  path: 'home' | 'otp',
+  init: { method?: string; bearer?: string; body?: unknown; ip?: string; lang?: string } = {},
+): Promise<Res> {
   const mod = path === 'home' ? await import('../../../api/dashboard/home') : await import('../../../api/auth/otp')
   const headers: Record<string, string> = {}
   if (init.bearer) headers.authorization = `Bearer ${init.bearer}`
   if (init.lang) headers['accept-language'] = init.lang
-  const req = { method: init.method ?? (path === 'home' ? 'GET' : 'POST'), query: {}, body: init.body, headers, socket: { remoteAddress: init.ip ?? '10.0.0.1' } }
+  const req = {
+    method: init.method ?? (path === 'home' ? 'GET' : 'POST'),
+    query: {},
+    body: init.body,
+    headers,
+    socket: { remoteAddress: init.ip ?? '10.0.0.1' },
+  }
   const res = mkRes()
   await mod.default(req as unknown as VercelRequest, res)
   return res
 }
-const send = (countryCode: string, phone: string, ip?: string) => call('otp', { body: { action: 'send', countryCode, phone }, ip })
-const verify = (countryCode: string, phone: string, code: string, ip?: string) => call('otp', { body: { action: 'verify', countryCode, phone, code }, ip })
+const send = (countryCode: string, phone: string, ip?: string) =>
+  call('otp', { body: { action: 'send', countryCode, phone }, ip })
+const verify = (countryCode: string, phone: string, code: string, ip?: string) =>
+  call('otp', { body: { action: 'verify', countryCode, phone, code }, ip })
 /** Let the next send for this number through the 60 s resend window. */
-const ageCodes = (phone: string) => q(`UPDATE auth_phone_codes SET created_at = created_at - interval '2 minutes' WHERE phone = $1`, [phone])
+const ageCodes = (phone: string) =>
+  q(`UPDATE auth_phone_codes SET created_at = created_at - interval '2 minutes' WHERE phone = $1`, [phone])
 
 run('E4 persona home + phone sign-in (real Postgres)', () => {
   beforeAll(async () => {
@@ -77,7 +109,7 @@ run('E4 persona home + phone sign-in (real Postgres)', () => {
 
     const { migrate } = await import('../../../db/migrate')
     await migrate(process.env.DATABASE_URL)
-    const { getDb } = await import('../../../api/_db')
+    const { getDb } = await import('../../../server/platform/db')
     const sql = getDb()
     const { seedReference } = await import('../../../db/seeds/reference/index')
     const { seedDemo } = await import('../../../db/seeds/demo/index')
@@ -86,12 +118,21 @@ run('E4 persona home + phone sign-in (real Postgres)', () => {
     try {
       await seedReference(sql)
       await seedDemo(sql, { cn: true })
-    } finally { console.log = quiet }
-    q = (text, params = []) => (sql as unknown as { query: (t: string, p: unknown[]) => Promise<Array<Record<string, unknown>>> }).query(text, params)
-    closeAll = async () => { await (sql as unknown as { end?: () => Promise<void> }).end?.() }
+    } finally {
+      console.log = quiet
+    }
+    q = (text, params = []) =>
+      (sql as unknown as { query: (t: string, p: unknown[]) => Promise<Array<Record<string, unknown>>> }).query(
+        text,
+        params,
+      )
+    closeAll = async () => {
+      await (sql as unknown as { end?: () => Promise<void> }).end?.()
+    }
 
-    const { signToken } = await import('../../../api/_auth')
-    for (const [k, v] of Object.entries(U)) tokens[k] = await signToken({ sub: v.sub, org: v.org, email: v.email, org_region: 'us' })
+    const { signToken } = await import('../../../server/auth/tokens')
+    for (const [k, v] of Object.entries(U))
+      tokens[k] = await signToken({ sub: v.sub, org: v.org, email: v.email, org_region: 'us' })
   }, 240_000)
 
   afterAll(async () => {
@@ -116,33 +157,61 @@ run('E4 persona home + phone sign-in (real Postgres)', () => {
       expect(r.body.persona).toBe('contributor')
       const mine = r.body.mine as { items: Array<{ id: string }>; counts: { total: number } }
       expect(mine.counts.total).toBeGreaterThan(0)
-      const ids = mine.items.map(i => i.id)
-      const owners = await q(`SELECT DISTINCT lower(assignee_email) AS e FROM question_assignments WHERE id = ANY($1::uuid[])`, [ids])
-      expect(owners.map(o => o.e)).toEqual(['maya@aeiforo.com'])
-      for (const k of ['access', 'setup', 'review', 'approval', 'progress', 'signatures', 'auditor', 'operator']) expect(r.body[k], k).toBeUndefined()
+      const ids = mine.items.map((i) => i.id)
+      const owners = await q(
+        `SELECT DISTINCT lower(assignee_email) AS e FROM question_assignments WHERE id = ANY($1::uuid[])`,
+        [ids],
+      )
+      expect(owners.map((o) => o.e)).toEqual(['maya@aeiforo.com'])
+      for (const k of ['access', 'setup', 'review', 'approval', 'progress', 'signatures', 'auditor', 'operator'])
+        expect(r.body[k], k).toBeUndefined()
     })
 
     it('contributor: returned items come first and carry the note', async () => {
-      const row = (await q(`SELECT id FROM question_assignments WHERE lower(assignee_email) = 'maya@aeiforo.com' AND status <> 'rejected' LIMIT 1`))[0]
-      await q(`UPDATE question_assignments SET status = 'rejected', comment = 'Missing March invoice' WHERE id = $1`, [row.id])
-      const r = await call('home', { bearer: tokens.maya })
-      const first = (r.body.mine as { items: Array<{ status: string; returnNote: string | null }> }).items[0]
-      expect(first.status).toBe('rejected')
-      expect(first.returnNote).toBeTruthy()
+      const row = (
+        await q(
+          `SELECT id, status, comment FROM question_assignments WHERE lower(assignee_email) = 'maya@aeiforo.com' AND status <> 'rejected' ORDER BY id LIMIT 1`,
+        )
+      )[0]
+      await q(`UPDATE question_assignments SET status = 'rejected', comment = 'Missing March invoice' WHERE id = $1`, [
+        row.id,
+      ])
+      try {
+        const r = await call('home', { bearer: tokens.maya })
+        const items = (r.body.mine as { items: Array<{ id: string; status: string; returnNote: string | null }> }).items
+        const idx = items.findIndex((i) => i.id === row.id)
+        expect(idx).toBeGreaterThanOrEqual(0)
+        // Returned items lead the list (the seed may already hold others), and carry their note.
+        expect(items.slice(0, idx + 1).every((i) => i.status === 'rejected')).toBe(true)
+        expect(items[idx].returnNote).toBe('Missing March invoice')
+      } finally {
+        // Leave the seed as found: later tests (and re-runs) read the same rows.
+        await q(`UPDATE question_assignments SET status = $2, comment = $3 WHERE id = $1`, [
+          row.id,
+          row.status,
+          row.comment,
+        ])
+      }
     })
 
     it('reviewer queue excludes what the reviewer prepared (four-eyes) and stays in scope', async () => {
-      const own = (await q(`SELECT id FROM question_assignments WHERE org_id = $1 AND status = 'submitted' LIMIT 1`, [DEMO_ORG]))[0]
-      if (own) await q(`UPDATE question_assignments SET prepared_by = $1 WHERE id = $2`, [U.tl.sub, own.id])
-      const r = await call('home', { bearer: tokens.tl })
-      expect(r.body.persona).toBe('reviewer')
-      const review = r.body.review as { items: Array<{ id: string }>; excludedOwn: number }
-      if (own) {
-        expect(review.items.map(i => i.id)).not.toContain(own.id)
+      // An item the reviewer would otherwise see (in their scope), now prepared by the reviewer.
+      const before = await call('home', { bearer: tokens.tl })
+      const queued = (before.body.review as { items: Array<{ id: string }> }).items
+      expect(queued.length).toBeGreaterThan(0)
+      const own = (await q(`SELECT id, prepared_by FROM question_assignments WHERE id = $1`, [queued[0].id]))[0]
+      await q(`UPDATE question_assignments SET prepared_by = $1 WHERE id = $2`, [U.tl.sub, own.id])
+      try {
+        const r = await call('home', { bearer: tokens.tl })
+        expect(r.body.persona).toBe('reviewer')
+        const review = r.body.review as { items: Array<{ id: string }>; excludedOwn: number }
+        expect(review.items.map((i) => i.id)).not.toContain(own.id)
         expect(review.excludedOwn).toBeGreaterThanOrEqual(1)
+        expect(r.body.access).toBeUndefined()
+        expect((r.body.progress as { orgWide: boolean }).orgWide).toBe(false)
+      } finally {
+        await q(`UPDATE question_assignments SET prepared_by = $2 WHERE id = $1`, [own.id, own.prepared_by])
       }
-      expect(r.body.access).toBeUndefined()
-      expect((r.body.progress as { orgWide: boolean }).orgWide).toBe(false)
     })
 
     it('admin gets access health and the setup checklist; deadlines include the internal one', async () => {
@@ -151,13 +220,15 @@ run('E4 persona home + phone sign-in (real Postgres)', () => {
       expect(r.body.access).toMatchObject({ users: expect.any(Object), admins: expect.any(Number) })
       expect(r.body.setup).toMatchObject({ total: expect.any(Number), steps: expect.any(Array) })
       const deadlines = r.body.deadlines as Array<{ kind: string; date: string }>
-      expect(deadlines.find(d => d.kind === 'internal')?.date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+      expect(deadlines.find((d) => d.kind === 'internal')?.date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
     })
 
     it('CN org in zh: exchange deadline from the regulatory calendar, zh labels', async () => {
       const r = await call('home', { bearer: tokens.liu, lang: 'zh-CN' })
       expect(r.body.locale).toBe('zh')
-      const ex = (r.body.deadlines as Array<{ kind: string; title: string | null; date: string }>).find(d => d.kind === 'exchange')
+      const ex = (r.body.deadlines as Array<{ kind: string; title: string | null; date: string }>).find(
+        (d) => d.kind === 'exchange',
+      )
       expect(ex?.date).toBe('2027-04-30')
       expect(ex?.title).toMatch(/交易所/)
     })
@@ -182,7 +253,7 @@ run('E4 persona home + phone sign-in (real Postgres)', () => {
     it('platform operator: tenant counts only, never tenant data', async () => {
       const op = (await q(`SELECT u.id, u.email FROM users u JOIN platform_operators p ON p.user_id = u.id LIMIT 1`))[0]
       if (!op) return
-      const { signToken } = await import('../../../api/_auth')
+      const { signToken } = await import('../../../server/auth/tokens')
       const tok = await signToken({ sub: String(op.id), org: PLATFORM_ORG, email: String(op.email), org_region: 'us' })
       const r = await call('home', { bearer: tok })
       expect(r.statusCode).toBe(200)
@@ -194,7 +265,7 @@ run('E4 persona home + phone sign-in (real Postgres)', () => {
     it('a cn-region org fails closed when DATABASE_URL_CN is unset', async () => {
       await q(`UPDATE organisations SET region = 'cn' WHERE id = $1`, [CN_ORG])
       try {
-        const { signToken } = await import('../../../api/_auth')
+        const { signToken } = await import('../../../server/auth/tokens')
         const tok = await signToken({ sub: U.zhao.sub, org: CN_ORG, email: U.zhao.email, org_region: 'cn' })
         const r = await call('home', { bearer: tok })
         expect(r.statusCode).toBe(503)
@@ -217,8 +288,18 @@ run('E4 persona home + phone sign-in (real Postgres)', () => {
     it('sends a demo code outside production, stores only an HMAC, enforces the 60 s resend window', async () => {
       const r = await send('+86', '138 0000 0105', '10.0.1.1')
       expect(r.statusCode).toBe(200)
-      expect(r.body).toMatchObject({ sent: true, resendIn: 60, expiresIn: 300, demo: true, maskedPhone: '+86 138 **** 0105' })
-      const row = (await q(`SELECT code_hash, user_id, provider FROM auth_phone_codes WHERE phone = '+8613800000105' ORDER BY created_at DESC LIMIT 1`))[0]
+      expect(r.body).toMatchObject({
+        sent: true,
+        resendIn: 60,
+        expiresIn: 300,
+        demo: true,
+        maskedPhone: '+86 138 **** 0105',
+      })
+      const row = (
+        await q(
+          `SELECT code_hash, user_id, provider FROM auth_phone_codes WHERE phone = '+8613800000105' ORDER BY created_at DESC LIMIT 1`,
+        )
+      )[0]
       expect(row.provider).toBe('demo')
       expect(row.user_id).toBe(U.liu.sub)
       expect(String(row.code_hash)).not.toContain('000000')
@@ -232,7 +313,7 @@ run('E4 persona home + phone sign-in (real Postgres)', () => {
       expect(ok.statusCode).toBe(200)
       expect(typeof ok.body.token).toBe('string')
       expect((ok.body.user as { email: string; orgId: string }).email).toBe(U.liu.email)
-      const { verifySessionJwt } = await import('../../../api/_auth')
+      const { verifySessionJwt } = await import('../../../server/auth/tokens')
       expect((await verifySessionJwt(String(ok.body.token)))?.org).toBe(CN_ORG)
       const reuse = await verify('+86', '13800000105', '000000', '10.0.1.1')
       expect(reuse.statusCode).toBe(401)
@@ -263,7 +344,10 @@ run('E4 persona home + phone sign-in (real Postgres)', () => {
       const phone = '13800000106'
       await ageCodes('+86' + phone)
       expect((await send('+86', phone, '10.0.4.1')).statusCode).toBe(200)
-      await q(`UPDATE auth_phone_codes SET expires_at = now() - interval '1 second' WHERE phone = $1 AND consumed_at IS NULL`, ['+86' + phone])
+      await q(
+        `UPDATE auth_phone_codes SET expires_at = now() - interval '1 second' WHERE phone = $1 AND consumed_at IS NULL`,
+        ['+86' + phone],
+      )
       expect((await verify('+86', phone, '000000', '10.0.4.1')).statusCode).toBe(401)
     })
 
@@ -288,8 +372,9 @@ run('E4 persona home + phone sign-in (real Postgres)', () => {
 
     it('rate-limits sends per IP', async () => {
       const statuses: number[] = []
-      for (let i = 0; i < 11; i++) statuses.push((await send('+86', `1370000${String(1000 + i)}`, '10.0.7.1')).statusCode)
-      expect(statuses.slice(0, 10).every(s => s === 200)).toBe(true)
+      for (let i = 0; i < 11; i++)
+        statuses.push((await send('+86', `1370000${String(1000 + i)}`, '10.0.7.1')).statusCode)
+      expect(statuses.slice(0, 10).every((s) => s === 200)).toBe(true)
       expect(statuses[10]).toBe(429)
     })
 

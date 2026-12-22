@@ -11,6 +11,7 @@ node_modules
 dist
 dist-ssr
 *.local
+.eslintcache
 
 # Editor directories and files
 .vscode/*
@@ -29,9 +30,12 @@ dist-ssr
 .env.development.local
 .env.test.local
 .env.production.local
+# The documented template holds no secrets and must stay tracked.
+!.env.local.example
 
 # Playwright
 playwright-report/
+blob-report/
 test-results/
 playwright/.cache/
 

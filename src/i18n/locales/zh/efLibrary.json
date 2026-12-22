@@ -11,9 +11,7 @@
   },
   "actions": {
     "export": "导出",
-    "import": "导入",
-    "addFactor": "添加排放因子",
-    "importSoon": "批量导入即将上线，目前请逐条添加。"
+    "addFactor": "添加排放因子"
   },
   "kpi": {
     "total": "因子总数",
@@ -24,7 +22,10 @@
     "preferredRegion": "所在区域首选",
     "preferredHint": "每项活动、每个地区各一条",
     "cnOfficial": "中国官方因子",
-    "cnOfficialHint": "生态环境部、国家统计局及 GB/T"
+    "cnOfficialHint": "生态环境部、国家统计局及 GB/T",
+    "totalHint": "全部版本，含现行与历史",
+    "sourcesHint": "发布机构与版次",
+    "deprecatedHint": "已过截止日期"
   },
   "tabs": {
     "all": "全部因子"
@@ -35,25 +36,27 @@
     "3": "范围3"
   },
   "status": {
-    "active": "有效",
-    "deprecated": "已弃用",
-    "preferred": "首选"
+    "deprecated": "已弃用"
   },
   "search": {
-    "placeholder": "搜索名称、类别、来源、地区或单位",
+    "placeholder": "搜索因子、来源、地区或单位",
     "clear": "清除搜索"
   },
   "filters": {
     "allSources": "全部来源",
     "allCategories": "全部类别",
     "allRegions": "全部地区",
-    "showDeprecated": "显示已弃用",
-    "preferredOnly": "仅看首选",
     "resultCount_one": "{{count}} 条因子",
-    "resultCount_other": "{{count}} 条因子"
+    "resultCount_other": "{{count}} 条因子",
+    "versionsLabel": "显示的版本",
+    "versions": {
+      "preferred": "仅看首选",
+      "current": "全部现行版本",
+      "all": "包含已弃用"
+    },
+    "allYears": "全部年份"
   },
   "loadError": {
-    "unknown": "未知错误",
     "title": "排放因子加载失败",
     "body": "为避免显示不完整的列表，此处暂不显示。请重试；如仍失败，请联系管理员运行初始化设置。"
   },
@@ -75,8 +78,8 @@
       "name": "IEA 2024",
       "desc": "国际能源署各国电力排放因子，在无官方国家来源时采用。"
     },
-    "title": "发布机构",
-    "subtitle": "因子库中排放因子的来源。",
+    "title": "首选因子的来源",
+    "subtitle": "各发布机构在首选因子中的占比，以及各机构的适用情形。",
     "subtitleCn": "境内场所优先采用中国官方来源，其次为 IEA。",
     "mee": {
       "name": "生态环境部、国家统计局",
@@ -85,6 +88,18 @@
     "gbt": {
       "name": "GB/T 32150-2015",
       "desc": "《工业企业温室气体排放核算和报告通则》燃料缺省参数（低位发热量 × 单位热值含碳量 × 碳氧化率）。"
+    },
+    "chartLabel": "按发布机构统计的首选因子",
+    "count_one": "{{count}} 条因子 · {{share}}",
+    "count_other": "{{count}} 条因子 · {{share}}",
+    "barAria_other": "{{name}}：首选因子 {{count}} 条",
+    "epa": {
+      "name": "美国 EPA",
+      "desc": "美国环境保护署温室气体排放因子库，适用于美国境内活动。"
+    },
+    "other": {
+      "name": "其他发布机构",
+      "desc": "贵组织自行添加的因子，或来自标准因子包以外发布机构的因子。"
     }
   },
   "confirmDelete": "引用该因子的历史活动数据将予以保留，但该因子将不再显示在因子库中。",
@@ -92,7 +107,6 @@
     "removed": "排放因子已移除",
     "added": "排放因子已添加",
     "deleteFailed": "排放因子删除失败",
-    "saveFailed": "排放因子保存失败",
     "copied": "已复制 {{value}}",
     "copyFailed": "无法复制到剪贴板",
     "exported_one": "已导出 {{count}} 条因子",
@@ -118,12 +132,8 @@
   },
   "row": {
     "copy": "复制数值",
-    "delete": "删除（软删除，保留历史数据）",
-    "value": "数值",
-    "source": "来源",
     "region": "地区",
     "validFrom": "有效期",
-    "status": "状态",
     "deleteShort": "删除",
     "gases": "分气体",
     "gasesNone": "仅 CO₂e",
@@ -141,7 +151,9 @@
     "regionLabel": "地区",
     "orgDisabled": "贵组织已关闭 AI 功能，管理员可在设置中开启。",
     "notConfigured": "本组织尚未接入 AI 排放因子匹配。管理员可在“设置 → 集成”中接入 AI 服务。",
-    "china": "中国"
+    "china": "中国",
+    "failed": "无法推荐排放因子",
+    "confidence": "匹配度 {{value}}"
   },
   "emptyLibrary": {
     "title": "因子库为空",
@@ -155,7 +167,8 @@
     "region": "地区",
     "value": "数值",
     "source": "来源",
-    "actions": "操作"
+    "actions": "操作",
+    "unit": "单位"
   },
   "deleteTitle": "删除“{{name}}”？",
   "categories": {
@@ -181,5 +194,26 @@
     "gasoline": "汽油",
     "fuel_oil": "燃料油",
     "lpg": "液化石油气"
+  },
+  "table": {
+    "footer": "选择一条因子可查看完整出处。按 / 搜索，按 ↑ ↓ 在行间移动。"
+  },
+  "detail": {
+    "publisher": "发布机构",
+    "version": "版次",
+    "dataYear": "数据年份",
+    "validOpen": "自 {{from}} 起，无截止日期",
+    "added": "加入因子库",
+    "factorValue": "排放因子",
+    "provenance": "出处",
+    "versions_one": "该因子共 {{count}} 个版本",
+    "versions_other": "该因子共 {{count}} 个版本",
+    "versionsHint": "活动与地区相同。计算采用首选版本。"
+  },
+  "form": {
+    "required": "请输入数值。",
+    "positive": "请输入大于 0 的数字。",
+    "fixFields": "请检查标出的字段。",
+    "valueHint": "每单位活动的 kg CO₂e"
   }
 }

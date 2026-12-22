@@ -4,7 +4,6 @@
     "phase1": "Phase 1 · GRI only",
     "on": "On",
     "off": "Off",
-    "soon": "Soon",
     "items_one": "{{count}} item",
     "items_other": "{{count}} items"
   },
@@ -28,10 +27,7 @@
     "whatIs": "What is {{term}}?"
   },
   "integration": {
-    "ai": "AI is not configured in this environment. Ask an admin to set ANTHROPIC_API_KEY.",
-    "email": "Email delivery is not configured. Ask an admin to set RESEND_API_KEY.",
-    "sso": "SSO is not configured. Ask an admin to set WORKOS_API_KEY.",
-    "realtime": "Realtime collaboration is not configured. Ask an admin to set LIVEBLOCKS_SECRET_KEY."
+    "ai": "AI is not configured in this environment. Ask an admin to set ANTHROPIC_API_KEY."
   },
   "live": {
     "soloTitle": "Realtime collaboration is not configured. Add LIVEBLOCKS_SECRET_KEY on the server to enable multi-user editing.",
@@ -41,40 +37,7 @@
     "reconnecting": "Reconnecting…",
     "connecting": "Connecting…",
     "offlineTitle": "Realtime sync is offline. Your edits are local-only until the connection returns.",
-    "offline": "Offline",
-    "liveTitle": "Realtime sync is active — edits propagate to other editors in this room.",
-    "live": "Live"
-  },
-  "demoSeed": {
-    "stages": {
-      "org": "Organisation tree (group + 3 subsidiaries + 3 plants)",
-      "targets": "Climate targets (SBTi + net-zero)",
-      "materiality": "Material topics (5 priority issues)",
-      "period": "FY2025 reporting cycle"
-    },
-    "seedFailed": "Seed failed",
-    "title": "Load demo sample",
-    "subtitle": "Pre-fills your workspace so you can demo every flow in seconds.",
-    "intro": "This will create the following in your workspace. Existing data isn't touched. You can keep, edit, or delete anything afterwards.",
-    "recommended": "Recommended for demos. Skip if you want to onboard manually — every step is also available in the Setup guide.",
-    "working": "Working…",
-    "done": "Done",
-    "allSet": "All set. Closing…",
-    "couldNotSeed": "Couldn't seed the workspace",
-    "load": "Load sample data"
-  },
-  "reset": {
-    "failed": "Reset failed",
-    "triggerTitle": "Wipe workspace data — keeps users + login",
-    "trigger": "Reset workspace",
-    "title": "Reset workspace?",
-    "closeAria": "Close reset workspace dialog",
-    "body": "This permanently removes <b>all entities, members, climate targets, material topics, reporting periods, assignments, assurance requests, and published reports</b> in this workspace.",
-    "preserved": "Preserved: your login, users + roles, the GRI questionnaire catalogue, and the audit trail.",
-    "typeToConfirm": "Type <b>RESET</b> below to confirm.",
-    "done": "Workspace reset. Reloading…",
-    "resetting": "Resetting…",
-    "everything": "Reset everything"
+    "offline": "Offline"
   },
   "journey": {
     "stages": {
@@ -134,25 +97,7 @@
     "allComplete": "All stages complete",
     "publishGroup": "Publish the group report",
     "yourTurn": "Your turn",
-    "stagesComplete": "stages complete",
-    "pipelineShort": "Pipeline",
-    "sixStages": "Plant → Report · six stages",
-    "youWorkAt": "You work at",
-    "legend": {
-      "complete": "Complete",
-      "active": "Active",
-      "upcoming": "Upcoming"
-    },
-    "doNext": "Do this next",
-    "owners": {
-      "platform_admin": "Admin",
-      "group_sustainability_officer": "Group SO",
-      "subsidiary_lead": "Subsidiary Lead",
-      "plant_manager": "Plant Manager",
-      "data_contributor": "Contributor",
-      "narrative_owner": "Narrative",
-      "auditor": "Auditor"
-    }
+    "stagesComplete": "stages complete"
   },
   "notifications": {
     "ariaUnread": "Notifications, {{count}} unread",
@@ -266,7 +211,8 @@
     "title": "Linked data",
     "autoFilled": "Auto-filled from another framework",
     "overridden": "Locally overridden",
-    "appearsIn": "This value appears in <b>{{count}}</b> frameworks. Each linked disclosure is collected and approved on its own assignment, so every figure keeps its own four-eyes approval."
+    "appearsIn_one": "This value appears in <b>{{count}}</b> framework. Each linked disclosure is collected and approved on its own assignment, so every figure keeps its own four-eyes approval.",
+    "appearsIn_other": "This value appears in <b>{{count}}</b> frameworks. Each linked disclosure is collected and approved on its own assignment, so every figure keeps its own four-eyes approval."
   },
   "history": {
     "loadFailed": "Load failed",
@@ -275,7 +221,6 @@
     "calcMethod": "Calculation method",
     "entry": "FY{{year}} entry",
     "target": "Target",
-    "avg": "avg",
     "noValues": "No historical values on file",
     "nYearAvg": "{{n}}yr avg",
     "min": "min",
@@ -297,52 +242,11 @@
       "ratioTitle": "{{ratio}}× vs historical average",
       "ratioBody": "Often indicates a unit typo (tonnes vs kg, m³ vs litres). Double-check the unit and the scale.",
       "okTitle": "Within historical range",
-      "okBody": "No statistical anomalies detected. Value tracks with 4-year history."
+      "okBody_one": "No statistical anomalies detected. The value is in line with last year's figure.",
+      "okBody_other": "No statistical anomalies detected. The value is in line with the last {{count}} years.",
+      "noHistoryTitle": "No history to compare yet",
+      "noHistoryBody": "There are no reported figures from earlier years for this item, so the value can't be checked against a range."
     }
-  },
-  "excel": {
-    "scope1": "Scope 1",
-    "scope2": "Scope 2",
-    "scope3": "Scope 3",
-    "unknown": "Unknown",
-    "empty": "The spreadsheet appears to be empty.",
-    "parseError": "Could not parse the file. Please ensure it is a valid .xlsx or .csv file.",
-    "title": "Import Emission Data",
-    "subtitle": "Upload an Excel or CSV GHG inventory",
-    "closeAria": "Close Excel import",
-    "parsing": "Parsing spreadsheet...",
-    "drop": "Drop your Excel or CSV file here",
-    "supports": "Supports .xlsx, .xls, .csv — columns are auto-detected",
-    "expectedColumns": "Expected columns",
-    "flexible": "Column names are flexibly matched — \"Fuel Type\", \"Energy Type\", \"Emission Factor\" all map correctly.",
-    "detected": "{{rows}} rows · {{cols}} columns detected",
-    "autoMapped": "Auto-mapped",
-    "fields": {
-      "scope": "Scope",
-      "category": "Category",
-      "source": "Source",
-      "fuelOrFactor": "Fuel / Factor",
-      "quantity": "Quantity",
-      "unit": "Unit"
-    },
-    "skip": "— skip —",
-    "rawPreview": "Raw data preview (first 3 rows)",
-    "totalRows": "Total Rows",
-    "sources": "sources",
-    "rows_one": "{{count}} row",
-    "rows_other": "{{count}} rows",
-    "successTitle": "Data Imported Successfully",
-    "successBody": "{{count}} emission sources loaded into calculators. Open any calculator to see the pre-populated data.",
-    "footerUpload": "Drag a file here to get started",
-    "footerMapping": "{{count}} rows from {{file}}",
-    "footerPreview": "{{count}} rows ready to import",
-    "previewData": "Preview Data",
-    "importRows": "Import {{count}} Rows"
-  },
-  "brand": {
-    "sustainability": "SUSTAINABILITY",
-    "esgReporting": "ESG REPORTING",
-    "tagline": "Sustainability Intelligence Platform"
   },
   "notFound": {
     "title": "Page not found",
@@ -351,12 +255,48 @@
     "backToDashboard": "Back to dashboard"
   },
   "inbox": {
-    "description": "{{total}} total · {{unread}} unread. Use arrow keys to navigate, Enter to open.",
-    "emptyTitle": "No notifications",
-    "emptyBody": "Assignments, reviews, and approvals will appear here as they happen.",
     "loadMore": "Load more ({{count}} remaining)"
   },
   "cnFiling": {
     "aria": "Website filing numbers"
+  },
+  "saveStatus": {
+    "saving": "Saving…",
+    "unsaved": "Unsaved changes",
+    "failed": "Couldn't save",
+    "savedAgo": "Saved · {{time}}",
+    "retry": "Retry"
+  },
+  "reason": {
+    "counter": "{{count}} / {{min}} characters minimum"
+  },
+  "returned": {
+    "note": "Reviewer’s note",
+    "noteFrom": "Note from {{name}}",
+    "noteBy": "{{name}}: {{note}}",
+    "quoted": "“{{note}}”",
+    "noNote": "Sent back without a note. Open the item to see its comments."
+  },
+  "age": {
+    "waiting": "Waiting {{age}}",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days"
+  },
+  "rolePicker": {
+    "orgWide": "Whole organisation",
+    "orgWideHint": "Sees and works on data across the organisation.",
+    "unitScoped": "Assigned units only",
+    "unitScopedHint": "Sees and works on data for one unit and the units below it."
+  },
+  "scopes": {
+    "s1": "Scope 1",
+    "s2": "Scope 2",
+    "s3": "Scope 3"
+  },
+  "aiLabel": {
+    "text": "AI-generated",
+    "title": "Produced by an AI model. Review it before use."
   }
 }

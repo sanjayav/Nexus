@@ -40,9 +40,7 @@
   "sbtiTooltip": "科学碳目标倡议——制定与最新气候科学（1.5°C／远低于 2°C）相一致的气候目标的全球标准。经验证的目标均由 SBTi 独立审核。",
   "addTarget": "添加目标",
   "loadError": {
-    "title": "无法加载目标",
-    "fallback": "目标加载失败",
-    "retry": "重试"
+    "title": "无法加载目标"
   },
   "toast": {
     "updated": "目标已更新",
@@ -63,7 +61,6 @@
     "progress": "已实现减排",
     "progressValue": "已完成承诺减排的 {{pct}}% · {{year}} 年度",
     "noActuals": "暂无实际数据",
-    "expected": "路径预期位置",
     "expectedHint": "标记：按路径此时应完成 {{pct}}%"
   },
   "empty": {
@@ -88,7 +85,6 @@
     "status": "状态",
     "notes": "备注（可选）",
     "notesPlaceholder": "填写 SBTi 案例编号、董事会批准日期或方法学脚注。",
-    "invalid": "请填写名称和正数基准值，并确保目标年份晚于基准年。",
     "saveChanges": "保存更改",
     "create": "创建目标",
     "errors": {
@@ -129,5 +125,10 @@
     "noActualsBody": "基准年之后尚无排放记录。批准范围1–3 数据后将在此显示。",
     "required": "所需年均减排量",
     "perYear": "，方可达成目标"
+  },
+  "lead": {
+    "onTrack": "“{{label}}”符合减排路径：{{year}} 年排放比线性路径预期低 {{value}}。",
+    "behind": "“{{label}}”在 {{year}} 年的排放高于路径 {{value}}。此后年均须减排 {{required}} 方可达成目标。",
+    "noActuals": "“{{label}}”在 {{year}} 年基准年之后尚无已批准的排放数据，暂无法衡量进展。"
   }
 }

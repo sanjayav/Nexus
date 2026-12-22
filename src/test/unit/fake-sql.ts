@@ -1,5 +1,5 @@
 /**
- * Minimal stand-in for the Neon tagged-template client used by api/**.
+ * Minimal stand-in for the sql tagged-template client (server/platform/pgSql.ts) used by api/**.
  * Records every statement (whitespace-normalised, `$?` for parameters) and
  * answers with whatever the handler returns. No database is ever contacted.
  */
@@ -39,10 +39,21 @@ export function mockRes(): MockRes & VercelResponse {
     statusCode: 200,
     body: undefined as unknown,
     headers: {} as Record<string, string>,
-    status(code: number) { r.statusCode = code; return r },
-    json(body: unknown) { r.body = body; return r },
-    end() { return r },
-    setHeader(k: string, v: string) { r.headers[k] = v },
+    status(code: number) {
+      r.statusCode = code
+      return r
+    },
+    json(body: unknown) {
+      r.body = body
+      return r
+    },
+    end(b?: unknown) {
+      if (b !== undefined) r.body = b
+      return r
+    },
+    setHeader(k: string, v: string) {
+      r.headers[k] = v
+    },
   }
   return r as unknown as MockRes & VercelResponse
 }

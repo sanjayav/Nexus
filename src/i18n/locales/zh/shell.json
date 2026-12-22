@@ -41,7 +41,10 @@
   "sidebar": {
     "expand": "展开侧边栏",
     "collapse": "收起侧边栏",
-    "flagship": "旗舰功能"
+    "flagship": "旗舰功能",
+    "accountMenu": "账户菜单",
+    "signedInAs": "当前登录账户",
+    "organisation": "组织"
   },
   "roles": {
     "platform_admin": {
@@ -87,7 +90,8 @@
     "connectorDetail": "连接器",
     "ixbrlPreview": "iXBRL 预览",
     "organisation": "组织",
-    "setup": "组织开通"
+    "setup": "组织开通",
+    "assuranceReview": "鉴证查阅"
   },
   "topbar": {
     "there": "您",

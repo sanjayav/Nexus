@@ -9,7 +9,7 @@
  *   2. HANT_HK_TERMS, longest phrase first (HKEX ESG Reporting Code wording);
  *   3. mainland quotes “”‘’ → 「」『』.
  *
- * Isomorphic and pure. Report exports (api/_reportPdf.tsx, _reportDocx.ts,
+ * Isomorphic and pure. Report exports (server/reports/pdf.tsx, _reportDocx.ts,
  * iXBRL labels) call `toHantHK` / `toHantHKDeep` on the frozen snapshot text.
  * The OpenCC dictionaries (~1 MB) load on first use, so importing this module
  * costs nothing until a 繁體 export is requested.
@@ -40,7 +40,10 @@ export const HANT_HK_TERMS: ReadonlyArray<readonly [from: string, to: string]> =
 ]
 
 const QUOTES: ReadonlyArray<readonly [string, string]> = [
-  ['“', '「'], ['”', '」'], ['‘', '『'], ['’', '』'],
+  ['“', '「'],
+  ['”', '」'],
+  ['‘', '『'],
+  ['’', '』'],
 ]
 
 let converter: ConverterFunction | null = null
@@ -49,7 +52,7 @@ let loading: Promise<ConverterFunction> | null = null
 async function load(): Promise<ConverterFunction> {
   if (converter) return converter
   if (!loading) {
-    loading = import('opencc-js/cn2t').then(m => {
+    loading = import('opencc-js/cn2t').then((m) => {
       converter = m.Converter({ from: 'cn', to: 'hk' })
       return converter
     })
@@ -66,9 +69,13 @@ function applyTerms(text: string): string {
   let i = 0
   outer: while (i < text.length) {
     for (const [from, to] of ORDERED_TERMS) {
-      if (text.startsWith(from, i)) { out += to; i += from.length; continue outer }
+      if (text.startsWith(from, i)) {
+        out += to
+        i += from.length
+        continue outer
+      }
     }
-    out += text[i]
+    out += text.charAt(i)
     i += 1
   }
   for (const [from, to] of QUOTES) out = out.split(from).join(to)

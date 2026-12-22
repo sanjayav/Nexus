@@ -5,9 +5,18 @@
     "target": "ES2022",
     "lib": ["ES2022", "DOM"],
     "jsx": "react-jsx",
-    "noUnusedLocals": false,
-    "noUnusedParameters": false,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noUncheckedIndexedAccess": true,
     "types": ["node"]
   },
-  "include": ["api/**/*.ts", "api/**/*.tsx", "scripts/**/*.ts", "db/**/*.ts", "shared/**/*.ts"]
+  "include": [
+    "api/**/*.ts",
+    "api/**/*.tsx",
+    "server/**/*.ts",
+    "server/**/*.tsx",
+    "scripts/**/*.ts",
+    "db/**/*.ts",
+    "shared/**/*.ts"
+  ]
 }

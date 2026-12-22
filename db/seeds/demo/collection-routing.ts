@@ -13,9 +13,9 @@
  *
  * Idempotent. Demo data — run by `npm run db:seed:demo` (never in production).
  */
-import type { Sql } from '../../../api/_db.js'
-import { backfillApprovals } from '../../../api/_approvedValues.js'
-import { syncPeriodReportingYear } from '../../../api/_periodYear.js'
+import type { Sql } from '../../../server/platform/db.js'
+import { backfillApprovals } from '../../../server/collection/approvedValues.js'
+import { syncPeriodReportingYear } from '../../../server/collection/periodYear.js'
 
 const ORG = '00000000-0000-0000-0000-000000000001'
 const SUB_CTH = '00000000-0000-0000-0000-00000000e020'
@@ -30,18 +30,21 @@ export async function seedCollectionRouting(sql: Sql): Promise<{ linked: number;
             'Data cut-off 31 Jan; report with the annual report by 30 Apr.')
     ON CONFLICT (org_id, framework_id, year) DO UPDATE SET data_cutoff = COALESCE(reporting_periods.data_cutoff, EXCLUDED.data_cutoff)
   `
-  const period = await sql`SELECT id FROM reporting_periods WHERE org_id = ${ORG} AND framework_id = 'gri' AND year = 2026` as Array<{ id: string }>
+  const period =
+    (await sql`SELECT id FROM reporting_periods WHERE org_id = ${ORG} AND framework_id = 'gri' AND year = 2026`) as Array<{
+      id: string
+    }>
   const periodId = period[0]?.id
   if (periodId) await syncPeriodReportingYear(sql, ORG, periodId, { create: true })
 
-  const linked = await sql`
+  const linked = (await sql`
     UPDATE question_assignments SET period_id = ${periodId ?? null}
      WHERE org_id = ${ORG} AND framework_id = 'gri' AND period_id IS NULL
     RETURNING id
-  ` as Array<{ id: string }>
+  `) as Array<{ id: string }>
 
   // Plants under Demo Chemicals Thailand → Tom (subsidiary lead) reviews; Priya (GSO) approves.
-  const routed = await sql`
+  const routed = (await sql`
     WITH RECURSIVE sub AS (
       SELECT id FROM org_entities WHERE id = ${SUB_CTH} AND org_id = ${ORG}
       UNION ALL SELECT e.id FROM org_entities e JOIN sub s ON e.parent_id = s.id
@@ -59,7 +62,7 @@ export async function seedCollectionRouting(sql: Sql): Promise<{ linked: number;
       approved_by = CASE WHEN qa.status = 'approved' THEN COALESCE(qa.approved_by, ${SO}::uuid) ELSE qa.approved_by END
      WHERE qa.org_id = ${ORG} AND qa.approver_user_id IS NULL
     RETURNING qa.id
-  ` as Array<{ id: string }>
+  `) as Array<{ id: string }>
 
   const approvals = await backfillApprovals(sql)
   return { linked: linked.length, routed: routed.length, approvals }

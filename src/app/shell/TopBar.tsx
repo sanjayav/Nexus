@@ -1,18 +1,44 @@
-import { useEffect, useRef, useState } from 'react'
-import { Search, LogOut, ChevronDown, Command, Globe, Plus, ClipboardList, Paperclip, UserCog, FileText, Sparkles, Menu } from 'lucide-react'
-import { useAuth } from '../../features/auth/AuthContext'
+import { useEffect, useRef } from 'react'
+import {
+  Search,
+  Check,
+  ChevronRight,
+  Globe,
+  Plus,
+  ClipboardList,
+  Paperclip,
+  UserCog,
+  FileText,
+  Sparkles,
+  Menu as MenuIcon,
+  X,
+} from 'lucide-react'
+import { useAuth } from '../../lib/session'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { FrameworkSelector } from '../../components/FrameworkBadge'
 import NotificationsBell from './NotificationsBell'
-import { useOpenPalette, useMobileNav } from './AppShell'
+import { useOpenPalette, useMobileNav } from './shellContext'
 import ThemeToggle from '../../ui/ThemeToggle'
+import Menu from '../../ui/Menu'
+import Kbd from '../../ui/Kbd'
+import Tooltip from '../../ui/Tooltip'
 import { setUiLanguage } from '../../features/admin/settings/languagePreference'
 import { routeTitleFor } from './navigation'
 
+/** Shared look for the bar's quiet icon/text buttons. */
+const BAR_BTN =
+  'pressable inline-flex h-10 items-center justify-center gap-1.5 rounded-[var(--radius-md)] text-[var(--text-secondary)] transition-colors duration-[120ms] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] aria-expanded:bg-[var(--bg-hover)] aria-expanded:text-[var(--text-primary)] sm:h-8'
+
+/**
+ * TopBar — sticky, translucent strip at the top of the panel.
+ * Left: (mobile) nav toggle · section / page breadcrumb.
+ * Right: framework · + New · search (⌘K) · language · theme · notifications.
+ * Account actions live in the sidebar's user menu.
+ */
 export default function TopBar() {
   const { t } = useTranslation()
-  const { user, logout } = useAuth()
+  const { user } = useAuth()
   const location = useLocation()
   const firstName = user?.name?.split(' ')[0] || t('shell.topbar.there')
   const route = routeTitleFor(location.pathname)
@@ -20,11 +46,9 @@ export default function TopBar() {
   const mobileNav = useMobileNav()
 
   return (
-    <header
-      className="topbar-surface h-[52px] flex items-center justify-between px-3 sm:px-4 lg:px-6 gap-2 sticky top-0 z-30 flex-shrink-0 relative"
-    >
-      {/* Left — hamburger (mobile only) + breadcrumb */}
-      <div className="flex items-center gap-2 min-w-0 flex-1">
+    <header className="topbar-surface sticky top-0 z-30 flex h-[var(--topbar-h)] flex-shrink-0 items-center justify-between gap-2 px-3 sm:px-4 lg:px-5">
+      {/* Left — nav toggle (mobile) + breadcrumb */}
+      <div className="flex min-w-0 flex-1 items-center gap-1.5">
         {mobileNav.isMobile && (
           <button
             type="button"
@@ -32,116 +56,78 @@ export default function TopBar() {
             aria-label={mobileNav.open ? t('shell.topbar.closeNav') : t('shell.topbar.openNav')}
             aria-expanded={mobileNav.open}
             aria-controls="mobile-nav-drawer"
-            className="w-10 h-10 -ml-1 flex items-center justify-center rounded-[8px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] transition-colors flex-shrink-0"
+            className={`${BAR_BTN} -ml-1 w-10 flex-shrink-0`}
           >
-            <Menu className="w-5 h-5" />
+            {mobileNav.open ? <X className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
           </button>
         )}
-        {route?.section && (
-          <>
-            <span className="hidden sm:inline text-[12.5px] text-[var(--text-tertiary)] font-medium">{t(route.section)}</span>
-            <span className="hidden sm:inline text-[var(--text-quaternary)] text-caption">/</span>
-          </>
-        )}
-        <span className="text-[14px] font-semibold text-[var(--text-primary)] tracking-[-0.01em] truncate">
-          {route?.title ? t(route.title) : user?.name ? t('shell.topbar.greeting', { name: firstName }) : t('shell.topbar.greetingAnon')}
-        </span>
+        <nav aria-label={t('components.breadcrumb')} className="flex min-w-0 items-center gap-1.5">
+          {route?.section && (
+            <>
+              <span className="hidden whitespace-nowrap text-small text-[var(--text-tertiary)] sm:inline">
+                {t(route.section)}
+              </span>
+              <ChevronRight
+                aria-hidden
+                className="hidden h-3.5 w-3.5 flex-shrink-0 text-[var(--text-quaternary)] sm:inline"
+              />
+            </>
+          )}
+          <span className="truncate text-small font-medium text-[var(--text-primary)]" aria-current="page">
+            {route?.title
+              ? t(route.title)
+              : user?.name
+                ? t('shell.topbar.greeting', { name: firstName })
+                : t('shell.topbar.greetingAnon')}
+          </span>
+        </nav>
       </div>
 
       {/* Right */}
-      <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
-        {/* Framework selector */}
+      <div className="flex flex-shrink-0 items-center gap-1 sm:gap-1.5">
         <div className="hidden md:block">
           <FrameworkSelector size="sm" />
         </div>
 
-        {/* Universal create */}
         <NewMenu />
 
-        <div className="hidden sm:block w-px h-5 bg-[var(--border-default)] mx-1" />
-
-        {/* Search (command palette style). On mobile collapses to icon-only,
-            preserving the 44×44 touch target. */}
+        {/* Search (command palette). Icon-only below md with a 40px target. */}
         <button
+          type="button"
           data-tour="topbar-search"
           onClick={openPalette}
-          className="flex items-center gap-2 h-10 sm:h-8 w-10 sm:w-auto justify-center sm:pl-3 sm:pr-1.5 rounded-[8px] sm:border sm:border-[var(--border-default)] sm:bg-[var(--bg-primary)] text-[var(--text-tertiary)] hover:bg-[var(--bg-hover)] sm:hover:border-[var(--border-strong)] hover:text-[var(--text-secondary)] transition-colors duration-[120ms] ease-[var(--ease-out-expo)] cursor-pointer"
           aria-label={t('shell.topbar.openPalette')}
+          className="pressable inline-flex h-10 w-10 items-center justify-center gap-2 rounded-[var(--radius-md)] text-[var(--text-tertiary)] transition-colors duration-[120ms] hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)]
+            sm:h-8 md:w-[200px] md:justify-start md:border md:border-[var(--border-default)] md:bg-[var(--bg-secondary)] md:pl-2.5 md:pr-1.5 md:hover:border-[var(--border-strong)] md:hover:bg-[var(--bg-primary)]"
         >
-          <Search className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
-          <span className="text-[12.5px] hidden md:inline font-medium">{t('nav.search')}</span>
-          <span className="hidden md:flex items-center gap-0.5 ml-3 kbd">
-            <Command className="w-2.5 h-2.5" />K
-          </span>
+          <Search className="h-4 w-4 flex-shrink-0 md:h-3.5 md:w-3.5" />
+          <span className="hidden flex-1 text-left text-small md:inline">{t('nav.search')}</span>
+          <Kbd mod className="hidden md:inline-flex">
+            K
+          </Kbd>
         </button>
 
-        {/* Language switcher */}
+        <span aria-hidden className="mx-1 hidden h-5 w-px bg-[var(--border-default)] sm:block" />
+
         <LanguageSwitcher />
 
-        {/* Color theme toggle — light / auto / dark. Hidden on the smallest
-            screens (it lives in Settings → Display) to keep the bar uncluttered. */}
+        {/* Theme: light / auto / dark. Below lg it lives in the account menu. */}
         <div className="hidden lg:block">
           <ThemeToggle size="compact" />
         </div>
 
-        {/* Live notifications */}
         <NotificationsBell />
-
-        {/* Divider */}
-        <div className="hidden sm:block w-px h-5 bg-[var(--border-default)] mx-1" />
-
-        {/* User menu */}
-        <button className="flex items-center gap-2 h-10 sm:h-8 pl-0.5 pr-2 rounded-[8px] hover:bg-[var(--bg-hover)] transition-all cursor-pointer">
-          <div
-            className="w-7 h-7 rounded-full flex items-center justify-center text-caption font-semibold text-white"
-            style={{
-              background: 'linear-gradient(135deg, var(--accent-600), var(--accent-800))',
-              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.18), 0 0 0 1px var(--status-success-line)',
-            }}
-          >
-            {firstName[0]}
-          </div>
-          <ChevronDown className="w-3 h-3 text-[var(--text-tertiary)]" />
-        </button>
-
-        {/* Logout — hidden on mobile (drawer already shows a sign-out affordance) */}
-        <button
-          onClick={logout}
-          className="hidden sm:flex w-8 h-8 items-center justify-center rounded-[8px] text-[var(--text-tertiary)] hover:text-[var(--accent-red)] hover:bg-[var(--accent-red-light)] transition-all cursor-pointer"
-          title={t('nav.logout')}
-        >
-          <LogOut className="w-4 h-4" />
-        </button>
       </div>
     </header>
   )
 }
 
-/** Universal "+ New" menu — appears in the TopBar between framework and search. */
+/** Universal "+ New" menu. `n` toggles it (ignored while typing). */
 function NewMenu() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement | null>(null)
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
 
-  // Close on outside click + ESC.
-  useEffect(() => {
-    const onDown = (e: MouseEvent) => {
-      if (!ref.current) return
-      if (!ref.current.contains(e.target as Node)) setOpen(false)
-    }
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
-    if (open) {
-      document.addEventListener('mousedown', onDown)
-      document.addEventListener('keydown', onKey)
-    }
-    return () => {
-      document.removeEventListener('mousedown', onDown)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [open])
-
-  // Keyboard shortcut: `n` to open (skipped when typing into a field).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'n' || e.metaKey || e.ctrlKey || e.altKey) return
@@ -149,133 +135,137 @@ function NewMenu() {
       if (!target) return
       const tag = target.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) return
+      if (target.closest('[role="dialog"]')) return
       e.preventDefault()
-      setOpen(o => !o)
+      triggerRef.current?.click()
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [])
 
-  const go = (to: string) => { setOpen(false); navigate(to) }
-
-  // Pick up the last visited framework so "New value" jumps straight back
-  // into the editor users were in. Falls back to the CSRD E1 starter.
+  // "New value" jumps back into the framework the user last edited.
   const lastFramework = (() => {
-    try { return localStorage.getItem('aeiforo_last_framework') || 'csrd-e1' }
-    catch { return 'csrd-e1' }
+    try {
+      return localStorage.getItem('aeiforo_last_framework') || 'csrd-e1'
+    } catch {
+      return 'csrd-e1'
+    }
   })()
 
+  const icon = (I: typeof Plus) => (
+    <span className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]">
+      <I className="h-3.5 w-3.5" />
+    </span>
+  )
+
   return (
-    <div className="relative" ref={ref}>
-      <button
-        type="button"
-        onClick={() => setOpen(o => !o)}
-        title={t('shell.newMenu.title')}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        className="flex items-center justify-center gap-1.5 h-10 sm:h-8 w-10 sm:w-auto sm:pl-2 sm:pr-2.5 rounded-[8px] sm:border sm:border-[var(--border-default)] sm:bg-[var(--bg-primary)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] sm:hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] transition-colors text-[12.5px] font-semibold cursor-pointer"
-      >
-        <Plus className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
-        <span className="hidden sm:inline">{t('shell.newMenu.new')}</span>
-      </button>
-      {open && (
-        <div
-          role="menu"
-          aria-label={t('shell.newMenu.ariaLabel')}
-          className="absolute right-0 top-full mt-1.5 min-w-[240px] surface-paper p-1.5 shadow-lg z-50 rounded-[10px]"
-        >
-          <NewMenuItem icon={ClipboardList} label={t('shell.newMenu.value')} hint={t('shell.newMenu.valueHint')} onClick={() => go(`/disclosure-editor/${lastFramework}?view=spreadsheet`)} />
-          <NewMenuItem icon={Paperclip} label={t('shell.newMenu.evidence')} hint={t('shell.newMenu.evidenceHint')} onClick={() => go('/data/evidence?upload=1')} />
-          <NewMenuItem icon={UserCog} label={t('shell.newMenu.assignment')} hint={t('shell.newMenu.assignmentHint')} onClick={() => go('/admin/assignments?action=bulk-assign')} />
-          <NewMenuItem icon={FileText} label={t('shell.newMenu.report')} hint={t('shell.newMenu.reportHint')} onClick={() => go('/reports?action=new-report')} />
-          <NewMenuItem icon={Sparkles} label={t('shell.newMenu.aiNarrative')} hint={t('shell.newMenu.aiNarrativeHint')} onClick={() => go('/reports/ai')} />
-          <div className="border-t border-[var(--border-subtle)] my-1" />
-          <div className="px-2 py-1.5 text-micro uppercase tracking-[0.06em] font-semibold text-[var(--text-tertiary)] flex items-center justify-between">
-            <span>{t('shell.newMenu.shortcut')}</span>
-            <span className="kbd">n</span>
-          </div>
-        </div>
+    <Menu
+      width={264}
+      aria-label={t('shell.newMenu.ariaLabel')}
+      items={[
+        {
+          id: 'value',
+          icon: icon(ClipboardList),
+          label: t('shell.newMenu.value'),
+          hint: t('shell.newMenu.valueHint'),
+          onSelect: () => navigate(`/disclosure-editor/${lastFramework}?view=spreadsheet`),
+        },
+        {
+          id: 'evidence',
+          icon: icon(Paperclip),
+          label: t('shell.newMenu.evidence'),
+          hint: t('shell.newMenu.evidenceHint'),
+          onSelect: () => navigate('/data/evidence?upload=1'),
+        },
+        {
+          id: 'assignment',
+          icon: icon(UserCog),
+          label: t('shell.newMenu.assignment'),
+          hint: t('shell.newMenu.assignmentHint'),
+          onSelect: () => navigate('/admin/assignments?action=bulk-assign'),
+        },
+        {
+          id: 'report',
+          icon: icon(FileText),
+          label: t('shell.newMenu.report'),
+          hint: t('shell.newMenu.reportHint'),
+          onSelect: () => navigate('/reports?action=new-report'),
+        },
+        {
+          id: 'ai',
+          icon: icon(Sparkles),
+          label: t('shell.newMenu.aiNarrative'),
+          hint: t('shell.newMenu.aiNarrativeHint'),
+          onSelect: () => navigate('/reports/ai'),
+        },
+        { id: 'sep', separator: true },
+        {
+          id: 'shortcut',
+          content: (
+            <div className="flex items-center justify-between text-caption text-[var(--text-tertiary)]">
+              <span>{t('shell.newMenu.shortcut')}</span>
+              <Kbd>N</Kbd>
+            </div>
+          ),
+        },
+      ]}
+      trigger={(props) => (
+        <Tooltip content={t('shell.newMenu.title')} side="bottom">
+          <button
+            type="button"
+            {...props}
+            ref={(el) => {
+              triggerRef.current = el
+              props.ref(el)
+            }}
+            aria-label={t('shell.newMenu.ariaLabel')}
+            className="pressable inline-flex h-10 w-10 items-center justify-center gap-1.5 rounded-[var(--radius-md)] bg-[var(--btn-primary-bg)] text-small font-medium text-[var(--btn-primary-fg)] shadow-[var(--btn-primary-shadow)] transition-colors duration-[120ms] hover:bg-[var(--btn-primary-bg-hover)] sm:h-8 sm:w-auto sm:pl-2 sm:pr-3"
+          >
+            <Plus className="h-4 w-4" strokeWidth={2} />
+            <span className="hidden sm:inline">{t('shell.newMenu.new')}</span>
+          </button>
+        </Tooltip>
       )}
-    </div>
+    />
   )
 }
 
-function NewMenuItem({
-  icon: Icon, label, hint, onClick,
-}: {
-  icon: typeof Plus
-  label: string
-  hint: string
-  onClick: () => void
-}) {
-  return (
-    <button
-      role="menuitem"
-      type="button"
-      onClick={onClick}
-      className="w-full text-left flex items-center gap-3 px-2 py-2 rounded-[8px] hover:bg-[var(--bg-tertiary)] transition-colors"
-    >
-      <span className="w-7 h-7 rounded-[7px] flex items-center justify-center flex-shrink-0 bg-[var(--accent-teal-subtle)] text-[var(--color-brand)]">
-        <Icon className="w-3.5 h-3.5" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <div className="text-[12.5px] font-semibold text-[var(--text-primary)] leading-tight">{label}</div>
-        <div className="text-caption text-[var(--text-tertiary)] truncate mt-0.5">{hint}</div>
-      </div>
-    </button>
-  )
-}
-
-const LOCALES: Array<{ code: string; label: string }> = [
-  { code: 'en', label: 'English' },
-  { code: 'zh', label: '简体中文' },
+const LOCALES: Array<{ code: string; label: string; short: string }> = [
+  { code: 'en', label: 'English', short: 'EN' },
+  { code: 'zh', label: '简体中文', short: '中文' },
 ]
 
 function LanguageSwitcher() {
   const { i18n, t } = useTranslation()
-  const [open, setOpen] = useState(false)
-
-  useEffect(() => {
-    const close = (e: MouseEvent) => {
-      const target = e.target as HTMLElement
-      if (!target.closest('[data-lang-switcher]')) setOpen(false)
-    }
-    if (open) document.addEventListener('mousedown', close)
-    return () => document.removeEventListener('mousedown', close)
-  }, [open])
-
-  const current = LOCALES.find(l => l.code === i18n.language)?.label
-    ?? LOCALES.find(l => i18n.language?.startsWith(l.code))?.label
-    ?? 'English'
+  const current =
+    LOCALES.find((l) => l.code === i18n.language) ??
+    LOCALES.find((l) => i18n.language?.startsWith(l.code)) ??
+    LOCALES[0]
 
   return (
-    <div className="relative" data-lang-switcher>
-      <button
-        type="button"
-        onClick={() => setOpen(o => !o)}
-        className="inline-flex items-center gap-1.5 h-8 px-2 rounded-[8px] text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer"
-        title={t('language.label')}
-        aria-haspopup="menu"
-        aria-expanded={open}
-      >
-        <Globe className="w-4 h-4" />
-        <span className="text-[12px] font-medium hidden md:inline">{current}</span>
-      </button>
-      {open && (
-        <div role="menu" className="absolute right-0 top-full mt-1 min-w-[140px] surface-paper p-1 shadow-lg z-50">
-          {LOCALES.map(l => (
-            <button
-              key={l.code}
-              role="menuitem"
-              type="button"
-              onClick={() => { void setUiLanguage(l.code); setOpen(false) }}
-              className={`block w-full text-left px-2 py-1.5 text-[12.5px] rounded hover:bg-[var(--bg-tertiary)] ${i18n.language === l.code ? 'font-semibold text-[var(--color-brand)]' : 'text-[var(--text-secondary)]'}`}
-            >
-              {l.label}
-            </button>
-          ))}
-        </div>
+    <Menu
+      width={168}
+      aria-label={t('language.label')}
+      items={LOCALES.map((l) => ({
+        id: l.code,
+        label: <span lang={l.code === 'zh' ? 'zh-CN' : 'en'}>{l.label}</span>,
+        trailing: l.code === current.code ? <Check className="h-3.5 w-3.5 text-[var(--color-brand)]" /> : undefined,
+        onSelect: () => {
+          void setUiLanguage(l.code)
+        },
+      }))}
+      trigger={(props) => (
+        <button
+          type="button"
+          {...props}
+          title={t('language.label')}
+          aria-label={`${t('language.label')}: ${current.label}`}
+          className={`${BAR_BTN} w-10 sm:w-auto sm:px-2`}
+        >
+          <Globe className="h-4 w-4" strokeWidth={1.75} />
+          <span className="hidden text-caption font-medium md:inline">{current.short}</span>
+        </button>
       )}
-    </div>
+    />
   )
 }

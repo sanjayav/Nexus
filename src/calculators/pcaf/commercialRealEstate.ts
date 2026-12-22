@@ -1,10 +1,9 @@
 import type { PcafAssetCalculator } from './index'
-import { safeAttribution, toBool, toNum, PCAF_METHODOLOGY_URL } from './index'
-import type { PcafDataQuality } from './index'
 import {
-  COMMERCIAL_BUILDING_INTENSITY,
+  computeCommercialRealEstate,
   COMMERCIAL_BUILDING_OPTIONS,
-} from '../../data/pcafEmissionFactors'
+  PCAF_METHODOLOGY_URL,
+} from '../../../shared/calc/pcaf'
 
 /**
  * PCAF Asset Class D — Commercial real estate.
@@ -52,53 +51,6 @@ export const commercialRealEstate: PcafAssetCalculator = {
       default: false,
     },
   ],
-  compute: (i) => {
-    const warnings: string[] = []
-    const outstanding = toNum(i.outstandingAmount)
-    const propertyValue = toNum(i.propertyValue)
-    const valueKnown = propertyValue > 0
-    const denom = valueKnown ? propertyValue : outstanding * 1.4
-    if (!valueKnown) warnings.push('Property value missing — using loan × 1.4 proxy (assumes ~70% LTV)')
-
-    const { attr, warning: attrWarn } = safeAttribution(outstanding, denom)
-    if (attrWarn) warnings.push(attrWarn)
-
-    const measured = toNum(i.measuredAnnualEmissions)
-    const verified = toBool(i.verifiedByThirdParty)
-    const floorArea = toNum(i.floorAreaM2)
-    const buildingType = String(i.buildingType ?? '')
-    const intensity = COMMERCIAL_BUILDING_INTENSITY[buildingType] ?? 100
-
-    let buildingEmissions = 0
-    let rationale: string
-    let dq: PcafDataQuality = 5
-
-    if (measured > 0) {
-      buildingEmissions = measured
-      rationale = `Measured annual emissions × attribution factor (${attr.toFixed(4)})`
-      dq = verified && valueKnown ? 1 : valueKnown || verified ? 2 : 3
-    } else if (floorArea > 0) {
-      buildingEmissions = (floorArea * intensity) / 1000 // kg → tonnes
-      rationale = `Floor area ${floorArea} m² × ${intensity} kgCO2e/m² (${buildingType}) × attribution`
-      dq = valueKnown ? 3 : 4
-      warnings.push('Floor-area intensity estimate — provide measured energy data for DQ ≤2')
-    } else {
-      rationale = 'No measured emissions, no floor area — cannot compute building emissions'
-      warnings.push('Provide measured emissions or floor area + building type')
-      dq = 5
-    }
-
-    const financedTotal = buildingEmissions * attr
-
-    return {
-      attributionFactor: attr,
-      financedScope1: financedTotal * 0.5,
-      financedScope2: financedTotal * 0.5,
-      financedTotal,
-      dataQualityScore: dq,
-      rationale,
-      warnings,
-    }
-  },
+  compute: computeCommercialRealEstate,
   methodologyUrl: PCAF_METHODOLOGY_URL,
 }

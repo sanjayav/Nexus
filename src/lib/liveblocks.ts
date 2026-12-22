@@ -1,5 +1,6 @@
 import { createClient } from '@liveblocks/client'
 import { createRoomContext } from '@liveblocks/react'
+import { request } from './http/client'
 
 /**
  * Liveblocks setup for the Nexus disclosure editor.
@@ -44,40 +45,14 @@ export type UserMeta = {
   }
 }
 
-/**
- * The token getter is read fresh on every auth call so a re-login picks up
- * the new bearer without re-creating the Liveblocks client.
- */
-function getAuthToken(): string | null {
-  try {
-    return localStorage.getItem('aeiforo_token')
-  } catch {
-    return null
-  }
-}
-
 const client = createClient({
   throttle: 100,
-  authEndpoint: async (room) => {
-    const token = getAuthToken()
-    if (!token) {
-      // No session — let Liveblocks raise so the RoomProvider's error path
-      // fires and the editor falls back to solo mode.
-      throw new Error('Not authenticated')
-    }
-    const res = await fetch('/api/liveblocks-auth', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ room }),
-    })
-    if (!res.ok) {
-      throw new Error(`Liveblocks auth failed (${res.status})`)
-    }
-    return await res.json()
-  },
+  // The session token is read on every auth call (src/lib/http), so a
+  // re-login is picked up without re-creating the client. Without a session
+  // (or with realtime unconfigured → 503) this throws and the editor falls
+  // back to solo mode.
+  authEndpoint: (room) =>
+    request<{ token: string }>('/liveblocks-auth', { method: 'POST', json: { room }, retries: 0 }),
 })
 
 export const {
@@ -94,12 +69,8 @@ export const {
 
 /**
  * Build the canonical room id for a framework editor. Mirrored server-side
- * by `orgRoomPattern()` in `api/_liveblocks.ts`; keep them in lockstep.
+ * by `orgRoomPattern()` in `server/collab/liveblocks.ts`; keep them in lockstep.
  */
 export function roomIdFor(frameworkId: string, orgId: string): string {
   return `nexus:${orgId}:framework:${frameworkId}`
 }
-
-// Re-export from the shared palette so callers can render avatars / cursor
-// tints without reaching into `api/_color.ts` (which is a server-shaped path).
-export { colorFor } from './presenceColor'

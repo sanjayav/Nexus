@@ -1,27 +1,35 @@
 import { InputHTMLAttributes, forwardRef, useId } from 'react'
+import { controlClass } from './Field'
 
-interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
   label?: string
   error?: string
   hint?: string
   icon?: React.ReactNode
+  /** sm 32 · md 36 (default) · lg 44 (auth and executive forms). */
+  size?: 'sm' | 'md' | 'lg'
 }
 
+/**
+ * Input — label, optional leading icon, hint or error (announced via
+ * aria-describedby). Styling comes from `controlClass` so Select, Textarea
+ * and raw controls in pages match exactly.
+ */
 const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ label, error, hint, icon, className = '', id, ...props }, ref) => {
+  ({ label, error, hint, icon, className = '', id, size = 'md', ...props }, ref) => {
     const auto = useId()
     const inputId = id ?? auto
     const msgId = `${inputId}-msg`
     return (
       <div className={className}>
         {label && (
-          <label htmlFor={inputId} className="block text-[length:var(--text-sm)] font-medium text-[var(--text-primary)] mb-1.5">
+          <label htmlFor={inputId} className="mb-1.5 block text-small font-medium text-[var(--text-primary)]">
             {label}
           </label>
         )}
         <div className="relative">
           {icon && (
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)]">
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] [&>svg]:h-4 [&>svg]:w-4">
               {icon}
             </span>
           )}
@@ -30,30 +38,23 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             id={inputId}
             aria-invalid={error ? true : props['aria-invalid']}
             aria-describedby={error || hint ? msgId : props['aria-describedby']}
-            className={`
-              w-full h-10 px-3 text-[length:var(--text-base)] text-[var(--text-primary)]
-              bg-[var(--bg-primary)] border rounded-[var(--radius-md)]
-              placeholder:text-[var(--text-tertiary)]
-              transition-colors duration-micro
-              focus:outline-none focus:ring-2 focus:ring-[var(--accent-teal)] focus:ring-offset-1
-              ${icon ? 'pl-10' : ''}
-              ${error
-                ? 'border-[var(--accent-red)] focus:ring-[var(--accent-red)]'
-                : 'border-[var(--border-default)] hover:border-[var(--border-strong)]'
-              }
-            `}
+            className={controlClass({ size, invalid: Boolean(error), withIcon: Boolean(icon) })}
             {...props}
           />
         </div>
         {error && (
-          <p id={msgId} className="mt-1 text-[length:var(--text-xs)] text-[var(--accent-red)]">{error}</p>
+          <p id={msgId} className="mt-1.5 text-caption text-[var(--status-danger)]">
+            {error}
+          </p>
         )}
         {hint && !error && (
-          <p id={msgId} className="mt-1 text-[length:var(--text-xs)] text-[var(--text-tertiary)]">{hint}</p>
+          <p id={msgId} className="mt-1.5 text-caption text-[var(--text-tertiary)]">
+            {hint}
+          </p>
         )}
       </div>
     )
-  }
+  },
 )
 
 Input.displayName = 'Input'

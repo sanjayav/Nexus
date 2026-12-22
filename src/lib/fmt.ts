@@ -87,11 +87,16 @@ function compact(n: Numeric, o: { maxFraction?: number; locale?: string } = {}):
   const locale = o.locale ?? localeFor()
   if (Math.abs(v) < 1000 && !locale.startsWith('zh')) return number(v, { maxFraction: o.maxFraction ?? 1, locale })
   if (locale.startsWith('zh') && Math.abs(v) < 10000) return number(v, { maxFraction: o.maxFraction ?? 1, locale })
-  return nf(locale, { notation: 'compact', maximumFractionDigits: o.maxFraction ?? 1 }).format(v).replace('-', '−')
+  return nf(locale, { notation: 'compact', maximumFractionDigits: o.maxFraction ?? 1 })
+    .format(v)
+    .replace('-', '−')
 }
 
 /** Percent. Pass `ratio: true` when the input is 0–1. */
-function percent(n: Numeric, o: { precision?: number; ratio?: boolean; signed?: boolean; locale?: string } = {}): string {
+function percent(
+  n: Numeric,
+  o: { precision?: number; ratio?: boolean; signed?: boolean; locale?: string } = {},
+): string {
   const v = toNumber(n)
   if (v == null) return EMPTY
   const locale = o.locale ?? localeFor()
@@ -101,7 +106,9 @@ function percent(n: Numeric, o: { precision?: number; ratio?: boolean; signed?: 
     maximumFractionDigits: o.precision ?? 0,
   }
   if (o.signed) opts.signDisplay = 'exceptZero'
-  return nf(locale, opts).format(o.ratio ? v : v / 100).replace('-', '−')
+  return nf(locale, opts)
+    .format(o.ratio ? v : v / 100)
+    .replace('-', '−')
 }
 
 /** Value with unit; `compact: true` for charts/KPIs, otherwise grouped with up to 2 decimals. */
@@ -153,13 +160,22 @@ function date(d: Date | string | number | null | undefined, o: DateOpts = {}): s
   return new Intl.DateTimeFormat(locale, { ...opts, timeZone }).format(v)
 }
 
-function dateTime(d: Date | string | number | null | undefined, o: Omit<DateOpts, 'style'> & { seconds?: boolean } = {}): string {
+function dateTime(
+  d: Date | string | number | null | undefined,
+  o: Omit<DateOpts, 'style'> & { seconds?: boolean } = {},
+): string {
   const v = toDate(d)
   if (!v) return EMPTY
   const locale = o.locale ?? localeFor()
   return new Intl.DateTimeFormat(locale, {
-    year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
-    second: o.seconds ? '2-digit' : undefined, timeZone: o.timeZone, timeZoneName: o.timeZone ? 'short' : undefined,
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: o.seconds ? '2-digit' : undefined,
+    timeZone: o.timeZone,
+    timeZoneName: o.timeZone ? 'short' : undefined,
   }).format(v)
 }
 
@@ -171,15 +187,39 @@ function relative(d: Date | string | number | null | undefined, o: { now?: numbe
   const diff = (v.getTime() - (o.now ?? Date.now())) / 1000
   const abs = Math.abs(diff)
   const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
-  if (abs < 45) return rtf.format(Math.round(diff), 'second')
-  if (abs < 2700) return rtf.format(Math.round(diff / 60), 'minute')
-  if (abs < 64800) return rtf.format(Math.round(diff / 3600), 'hour')
-  if (abs < 86400 * 26) return rtf.format(Math.round(diff / 86400), 'day')
-  if (abs < 86400 * 320) return rtf.format(Math.round(diff / (86400 * 30)), 'month')
-  return rtf.format(Math.round(diff / (86400 * 365)), 'year')
+  const out = (n: number, unit: Intl.RelativeTimeFormatUnit) => spaceCjkDigits(rtf.format(n, unit), locale)
+  if (abs < 45) return out(Math.round(diff), 'second')
+  if (abs < 2700) return out(Math.round(diff / 60), 'minute')
+  if (abs < 64800) return out(Math.round(diff / 3600), 'hour')
+  if (abs < 86400 * 26) return out(Math.round(diff / 86400), 'day')
+  if (abs < 86400 * 320) return out(Math.round(diff / (86400 * 30)), 'month')
+  return out(Math.round(diff / (86400 * 365)), 'year')
 }
 
-export const fmt = { number, exact, compact, percent, value, delta, unit, date, dateTime, relative, toNumber, localeFor }
+/**
+ * House style (src/i18n/zhTerminology.ts, cjk-latin-spacing): a half-width
+ * space between digits and Han characters — Intl writes "3小时前", the copy
+ * everywhere else reads "3 小时前".
+ */
+function spaceCjkDigits(text: string, locale: string): string {
+  if (!locale.startsWith('zh')) return text
+  return text.replace(/(\d)(?=[\u4e00-\u9fff])/g, '$1 ').replace(/([\u4e00-\u9fff])(?=\d)/g, '$1 ')
+}
+
+export const fmt = {
+  number,
+  exact,
+  compact,
+  percent,
+  value,
+  delta,
+  unit,
+  date,
+  dateTime,
+  relative,
+  toNumber,
+  localeFor,
+}
 export type Fmt = typeof fmt
 
 /** Hook form — re-binds to the active language so output updates on switch. */
@@ -193,15 +233,20 @@ export function useFmt(): Fmt {
       number: (n: Numeric, o: NumberOpts = {}) => number(n, { locale, ...o }),
       exact: (n: Numeric, u?: string | null, o: Omit<NumberOpts, 'maxFraction'> = {}) => exact(n, u, { locale, ...o }),
       compact: (n: Numeric, o: { maxFraction?: number; locale?: string } = {}) => compact(n, { locale, ...o }),
-      percent: (n: Numeric, o: { precision?: number; ratio?: boolean; signed?: boolean; locale?: string } = {}) => percent(n, { locale, ...o }),
-      value: (n: Numeric, u?: string | null, o: NumberOpts & { compact?: boolean } = {}) => value(n, u, { locale, ...o }),
-      delta: (n: Numeric, o: { percent?: boolean; precision?: number; locale?: string } = {}) => delta(n, { locale, ...o }),
+      percent: (n: Numeric, o: { precision?: number; ratio?: boolean; signed?: boolean; locale?: string } = {}) =>
+        percent(n, { locale, ...o }),
+      value: (n: Numeric, u?: string | null, o: NumberOpts & { compact?: boolean } = {}) =>
+        value(n, u, { locale, ...o }),
+      delta: (n: Numeric, o: { percent?: boolean; precision?: number; locale?: string } = {}) =>
+        delta(n, { locale, ...o }),
       date: (d: Date | string | number | null | undefined, o: DateOpts = {}) => date(d, { locale, ...o }),
-      dateTime: (d: Date | string | number | null | undefined, o: Omit<DateOpts, 'style'> & { seconds?: boolean } = {}) => dateTime(d, { locale, ...o }),
-      relative: (d: Date | string | number | null | undefined, o: { now?: number; locale?: string } = {}) => relative(d, { locale, ...o }),
+      dateTime: (
+        d: Date | string | number | null | undefined,
+        o: Omit<DateOpts, 'style'> & { seconds?: boolean } = {},
+      ) => dateTime(d, { locale, ...o }),
+      relative: (d: Date | string | number | null | undefined, o: { now?: number; locale?: string } = {}) =>
+        relative(d, { locale, ...o }),
       localeFor: () => locale,
     } as Fmt
   }, [lng])
 }
-
-export default fmt

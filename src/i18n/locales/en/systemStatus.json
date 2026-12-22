@@ -1,60 +1,90 @@
 {
   "title": "System status",
-  "subtitle": "Live health of this deployment and which integrations are connected. Checks every 30 seconds.",
+  "subtitle": "Whether this deployment is working, and which services are set up. Checks again every 30 seconds.",
   "errors": {
-    "unreachable": "Failed to reach /api/health",
     "title": "Couldn't reach the health check",
     "body": "The status service didn't respond, so the current state is unknown. This doesn't mean the platform is down.",
     "stale": "The last check failed. Showing results from {{time}}."
   },
+  "overall": {
+    "ok": {
+      "title": "Everything is working",
+      "body": "The database and API are responding normally. People can sign in, enter data and publish reports."
+    },
+    "slow": {
+      "title": "Working, but slower than usual",
+      "body": "The database is responding slowly. Pages may take longer to load until it recovers."
+    },
+    "down": {
+      "title": "The platform has a problem",
+      "body": "The database isn't responding. Data entry and publishing are affected until it recovers."
+    },
+    "servicesReady": "services set up"
+  },
   "banner": {
-    "allOk": "All systems operational",
-    "degraded": "Service degraded",
-    "lastChecked": "Last checked {{time}}",
-    "probing": "Probing…",
-    "allOkBody": "The database and API are responding normally.",
-    "degradedBody": "At least one core service is failing. Data entry may be affected until it recovers."
+    "lastChecked": "Last checked {{time}}"
   },
   "db": {
     "title": "Database",
-    "latency": "SELECT 1 returned in {{ms}}ms",
     "unavailable": "Unavailable",
     "healthy": "Healthy",
     "down": "Down",
-    "engine": "Neon Postgres",
-    "latencyLabel": "Database latency",
-    "latencyHint": "Round trip for SELECT 1",
+    "engine": "Postgres",
+    "latencyLabel": "Database response",
+    "latencyHint": "Round trip for a test query",
     "ms": "ms"
   },
-  "integration": {
-    "configured": "Configured",
-    "notConfigured": "Not configured",
-    "ready": "ready",
-    "missing": "missing",
-    "setupGuide": "Setup guide",
-    "count": "{{configured}} of {{total}} configured"
+  "storage": {
+    "hint": "Where evidence files and reports are kept",
+    "databaseHint": "Files are kept in the database"
   },
-  "integrations": {
-    "email": "Transactional email",
-    "sso": "Single sign-on (SAML)",
-    "ai": "AI drafting",
-    "sentry": "Error monitoring",
-    "euRegion": "EU data residency",
-    "apacRegion": "APAC data residency",
-    "cnRegion": "Mainland China data (Alibaba Cloud Shanghai)",
-    "sms": "SMS sign-in codes (mainland provider)"
+  "integration": {
+    "configured": "Set up",
+    "notConfigured": "Not set up",
+    "notSetUpHint": "{{purpose}} Not set up in this deployment.",
+    "count": "{{configured}} of {{total}} set up"
+  },
+  "sections": {
+    "services": "Services",
+    "servicesBody": "What each service does and which provider runs it. Your platform operator sets these up.",
+    "residency": "Data residency",
+    "residencyBody": "Data is stored in {{region}}. Organisations that must keep data in another region need that region set up here."
+  },
+  "services": {
+    "email": { "name": "Email", "purpose": "Sends invitations, reminders and approval requests." },
+    "storage": { "name": "File storage", "purpose": "Keeps evidence files and published reports." },
+    "sso": { "name": "Single sign-on", "purpose": "Lets people sign in with your identity provider." },
+    "ai": { "name": "AI drafting", "purpose": "Drafts narrative and reads uploaded documents." },
+    "realtime": { "name": "Live collaboration", "purpose": "Shows who else is editing a report." },
+    "sentry": { "name": "Error monitoring", "purpose": "Alerts the operations team to application errors." },
+    "sms": { "name": "SMS sign-in codes", "purpose": "Sends phone sign-in codes through a mainland provider." },
+    "eu": { "name": "EU region", "purpose": "Stores data for organisations that must stay in the EU." },
+    "apac": {
+      "name": "Asia-Pacific (Singapore)",
+      "purpose": "Stores data for organisations that must stay in Asia-Pacific."
+    },
+    "cn": { "name": "Mainland China region", "purpose": "Stores data in mainland China (Alibaba Cloud Shanghai)." }
+  },
+  "providers": {
+    "smtp": "SMTP",
+    "resend": "Resend",
+    "supabase": "Supabase Storage",
+    "database": "Database",
+    "workos": "WorkOS",
+    "claude": "Anthropic Claude",
+    "liveblocks": "Liveblocks",
+    "sentry": "Sentry"
   },
   "footer": {
     "version": "Version",
-    "region": "Region",
-    "probedAt": "Probed at"
+    "schema": "Database schema",
+    "probedAt": "Checked at"
   },
   "checkNow": "Check now",
   "checking": "Checking…",
   "ledger": {
     "label": "System health figures",
-    "integrations": "Integrations",
-    "integrationsHint": "Configured in this environment",
-    "version": "Version {{version}}"
+    "primaryRegion": "Data stored in",
+    "servedFrom": "Served from {{region}}"
   }
 }

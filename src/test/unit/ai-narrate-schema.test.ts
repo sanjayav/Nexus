@@ -8,7 +8,7 @@
  * Also exercises the GET list path that the AnomalyDetection page uses to
  * populate its "Explain with AI" table.
  */
-import { ai } from '../../lib/api'
+import { ai } from '../../lib/api/ai'
 
 describe('ai.narrateAnomaly response shape', () => {
   it('POST returns narrative + generatedAt + cached + usage', async () => {

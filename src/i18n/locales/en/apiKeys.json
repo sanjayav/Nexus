@@ -6,10 +6,8 @@
     "load": "Failed to load API keys",
     "loadTitle": "API keys didn't load",
     "loadBody": "We couldn't reach the server, so this list isn't confirmed. No keys were changed.",
-    "refresh": "Couldn't refresh the key list",
     "nameRequired": "Give the key a name so you can recognise it later.",
     "pickScope": "Pick at least one scope.",
-    "create": "Failed to create API key",
     "revoke": "Couldn't revoke the key. It is still active."
   },
   "confirmRevoke": "Any client using this key loses access immediately. This can't be undone.",
@@ -55,14 +53,26 @@
   "modal": {
     "title": "Generate API key",
     "intro": "The token is shown once, right after you generate it.",
-    "close": "Close",
     "name": "Name",
     "namePlaceholder": "e.g. CI pipeline push",
     "scopes": "Scopes",
     "scopesHint": "Grant only what this integration needs.",
-    "expiresIn": "Expires in (days)",
-    "expiresPlaceholder": "Blank means no expiry",
+    "expiresIn": "Expires",
     "cancel": "Cancel",
-    "generate": "Generate key"
+    "generate": "Generate key",
+    "nameHint": "Name it after the system that will use it, so you know what breaks if you revoke it.",
+    "expiresHint": "Shorter-lived keys limit the damage if one leaks.",
+    "expiryDays_one": "{{count}} day",
+    "expiryDays_other": "{{count}} days",
+    "noExpiry": "Never expires"
+  },
+  "scopes": {
+    "data_view": "Read collected values and evidence",
+    "data_upload": "Push values from another system",
+    "data_approve": "Approve submitted values",
+    "reports_view": "Read reports",
+    "reports_create": "Create and edit reports",
+    "analytics_view": "Read analytics",
+    "workflow_view": "Read assignments and their status"
   }
 }

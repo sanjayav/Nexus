@@ -1,4 +1,4 @@
-import type { Sql } from '../../../api/_db.js'
+import type { Sql } from '../../../server/platform/db.js'
 
 export interface ConnectorTemplateSeed {
   name: string
@@ -16,7 +16,8 @@ export const CONNECTOR_TEMPLATES: ConnectorTemplateSeed[] = [
   {
     name: 'SAP S/4HANA — Energy Consumption (CO088)',
     source: 'sap_s4hana',
-    description: 'Cost center actuals export (CO088). Maps GJAHR/MONAT/KOSTL/MENGE/MEINS to monthly electricity consumption per facility.',
+    description:
+      'Cost center actuals export (CO088). Maps GJAHR/MONAT/KOSTL/MENGE/MEINS to monthly electricity consumption per facility.',
     scope: 2,
     category: 'Purchased electricity',
     mapping: {
@@ -29,12 +30,18 @@ export const CONNECTOR_TEMPLATES: ConnectorTemplateSeed[] = [
     },
     required_columns: ['GJAHR', 'MONAT', 'KOSTL', 'MENGE', 'MEINS'],
     optional_columns: ['BLDAT'],
-    emission_factor_lookup: { region: 'auto', scope: 2, category: 'Purchased electricity', fuel_or_activity: 'grid_average' },
+    emission_factor_lookup: {
+      region: 'auto',
+      scope: 2,
+      category: 'Purchased electricity',
+      fuel_or_activity: 'grid_average',
+    },
   },
   {
     name: 'SAP S/4HANA — Fuel Procurement (MM Purchase Orders)',
     source: 'sap_s4hana',
-    description: 'Materials management purchase orders for stationary combustion fuels. WERKS = plant, MATNR = material code.',
+    description:
+      'Materials management purchase orders for stationary combustion fuels. WERKS = plant, MATNR = material code.',
     scope: 1,
     category: 'Stationary combustion',
     mapping: {
@@ -47,7 +54,12 @@ export const CONNECTOR_TEMPLATES: ConnectorTemplateSeed[] = [
     },
     required_columns: ['BUDAT_year', 'BUDAT_month', 'WERKS', 'MATNR_desc', 'MENGE', 'MEINS'],
     optional_columns: [],
-    emission_factor_lookup: { scope: 1, category: 'Stationary combustion', fuel_or_activity: 'fuel_type', region: 'GLOBAL' },
+    emission_factor_lookup: {
+      scope: 1,
+      category: 'Stationary combustion',
+      fuel_or_activity: 'fuel_type',
+      region: 'GLOBAL',
+    },
   },
   {
     name: 'NetSuite — Utility Bills',
@@ -65,7 +77,12 @@ export const CONNECTOR_TEMPLATES: ConnectorTemplateSeed[] = [
     },
     required_columns: ['trandate_year', 'trandate_month', 'location_id', 'quantity', 'units'],
     optional_columns: ['memo'],
-    emission_factor_lookup: { region: 'auto', scope: 2, category: 'Purchased electricity', fuel_or_activity: 'grid_average' },
+    emission_factor_lookup: {
+      region: 'auto',
+      scope: 2,
+      category: 'Purchased electricity',
+      fuel_or_activity: 'grid_average',
+    },
   },
   {
     name: 'NetSuite — Travel & Expense',
@@ -83,7 +100,12 @@ export const CONNECTOR_TEMPLATES: ConnectorTemplateSeed[] = [
     },
     required_columns: ['trandate_year', 'trandate_month', 'expense_category', 'amount'],
     optional_columns: ['memo'],
-    emission_factor_lookup: { scope: 3, category: 'Cat 6 - Business travel', fuel_or_activity: 'spend_based', region: 'GLOBAL' },
+    emission_factor_lookup: {
+      scope: 3,
+      category: 'Cat 6 - Business travel',
+      fuel_or_activity: 'spend_based',
+      region: 'GLOBAL',
+    },
   },
   {
     name: 'Snowflake — Generic Activity Data',

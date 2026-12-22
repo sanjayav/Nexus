@@ -30,9 +30,7 @@ function resolve(w: number): Breakpoint {
  * default and don't accidentally show the mobile drawer in a test snapshot.
  */
 export function useBreakpoint(): Breakpoint {
-  const [bp, setBp] = useState<Breakpoint>(() =>
-    resolve(typeof window !== 'undefined' ? window.innerWidth : BPS.xl),
-  )
+  const [bp, setBp] = useState<Breakpoint>(() => resolve(typeof window !== 'undefined' ? window.innerWidth : BPS.xl))
   useEffect(() => {
     if (typeof window === 'undefined') return
     const onResize = () => setBp(resolve(window.innerWidth))
@@ -40,12 +38,6 @@ export function useBreakpoint(): Breakpoint {
     return () => window.removeEventListener('resize', onResize)
   }, [])
   return bp
-}
-
-/** True at < 768px — the "phone" tier where stacked layouts win. */
-export function useIsMobile(): boolean {
-  const b = useBreakpoint()
-  return b === 'xs' || b === 'sm'
 }
 
 /** True at < 1024px — the tier where the desktop sidebar collapses to a drawer. */

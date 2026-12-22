@@ -1,167 +1,247 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CheckCircle2, CornerUpLeft, RotateCcw, Send } from 'lucide-react'
-import Button from '../../../ui/Button'
-import { ConfirmSheet, StatusPill, notify } from '../../../ui'
-import { reportsApi, type Person, type SectionDto } from '../api'
-import { SECTION_TONE, errorMessage, gateMessage } from '../present'
+import { AlertTriangle, CheckCircle2, CornerUpLeft, RotateCcw, Send } from 'lucide-react'
+import { Avatar, Button, ConfirmSheet, Input, Select, Textarea, notify } from '../../../ui'
+import { useFmt } from '../../../lib/fmt'
+import ReturnedNote from '../../../components/shared/ReturnedNote'
+import type { GateFailure } from '../../../../shared/reports/lifecycle'
+import type { Person, SectionDto } from '../api'
+import { useSectionMutations } from '../queries'
+import { errorMessage, readableError, gateMessage } from '../present'
+
+/** What still stands between this section and the next step, one sentence per rule. */
+function Blockers({ failures, testId }: { failures: GateFailure[]; testId?: string }) {
+  const { t } = useTranslation()
+  if (failures.length === 0) return null
+  return (
+    <div className="rounded-[var(--radius-lg)] border border-[var(--status-warning-line)] bg-[var(--status-warning-soft)] px-4 py-3">
+      <div className="mb-1.5 flex items-center gap-1.5 text-small font-medium text-[var(--text-primary)]">
+        <AlertTriangle className="h-4 w-4 text-[var(--status-warning)]" aria-hidden />
+        {t('reports.section.blockers')}
+      </div>
+      <ul
+        className="list-disc space-y-1 pl-6 text-small text-[var(--text-secondary)]"
+        aria-label={t('reports.section.blockers')}
+        data-testid={testId}
+      >
+        {failures.map((f, i) => (
+          <li key={i}>{gateMessage(f, t)}</li>
+        ))}
+      </ul>
+    </div>
+  )
+}
 
 /**
  * Section footer: 提交审阅 for the author, 退回修改 / 定稿 for the reviewer
  * (four-eyes: never someone who edited it), 重新打开 for a finalised section.
  * Each refusing gate is listed by name; the server re-checks all of them.
  */
-export function SectionActions({ section, beforeAction, onDone }: {
+export function SectionActions({
+  reportId,
+  section,
+  beforeAction,
+}: {
+  reportId: string
   section: SectionDto
   beforeAction: () => Promise<void>
-  onDone: () => void
 }) {
   const { t } = useTranslation()
-  const [busy, setBusy] = useState<string | null>(null)
+  const m = useSectionMutations(reportId)
   const [noteFor, setNoteFor] = useState<'return' | 'reopen' | null>(null)
   const [note, setNote] = useState('')
 
-  const run = async (key: string, fn: () => Promise<unknown>, done: string) => {
-    setBusy(key)
+  const run = async (fn: () => Promise<unknown>, done: string) => {
     try {
       await beforeAction()
       await fn()
       notify.success(done)
-      onDone()
     } catch (e) {
       notify.error(t('reports.section.actionFailed'), { description: errorMessage(e, t) })
-    } finally {
-      setBusy(null)
     }
   }
 
-  const submitBlocked = !section.gates.submit.ok ? section.gates.submit.failures : []
-  const finaliseBlocked = !section.gates.finalise.ok ? section.gates.finalise.failures : []
+  const submitBlocked = section.gates.submit.ok ? [] : section.gates.submit.failures
+  const finaliseBlocked = section.gates.finalise.ok ? [] : section.gates.finalise.failures
+  const showReopen = section.can.reopen && section.status === 'final'
+  if (!section.can.submit && !section.can.review && !showReopen && !section.returnNote) return null
 
   return (
-    <div className="mt-4 pt-4 border-t border-[var(--border-subtle)] space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <StatusPill tone={SECTION_TONE[section.status]}>{t(`reports.sectionStatus.${section.status}`)}</StatusPill>
-        {section.stale && <StatusPill tone="warning">{t('reports.section.staleFlag')}</StatusPill>}
-        <span className="text-caption text-[var(--text-tertiary)]">
-          {t('reports.section.people', { owner: section.ownerName ?? t('reports.section.unassigned'), reviewer: section.reviewerName ?? t('reports.section.unassigned') })}
-        </span>
-      </div>
+    <div className="mt-10 space-y-4 border-t border-[var(--border-subtle)] pt-6">
       {section.returnNote && (section.status === 'returned' || section.status === 'drafting') && (
-        <p className="text-small p-2.5 rounded-[var(--radius-md)] bg-[var(--status-danger-soft)] text-[var(--text-primary)]">{t('reports.section.returnNote', { note: section.returnNote })}</p>
+        <ReturnedNote note={section.returnNote} />
       )}
-      <div className="flex flex-wrap gap-2">
+      {section.can.submit && <Blockers failures={submitBlocked} testId="submit-blockers" />}
+      {section.can.review && <Blockers failures={finaliseBlocked} />}
+      <div className="flex flex-wrap items-center gap-2">
         {section.can.submit && (
-          <Button variant="primary" icon={<Send className="w-4 h-4" />} loading={busy === 'submit'} disabled={submitBlocked.length > 0}
-            onClick={() => void run('submit', () => reportsApi.submitSection(section.id), t('reports.section.submitted'))}>
+          <Button
+            icon={<Send className="h-4 w-4" />}
+            loading={m.submit.isPending}
+            disabled={submitBlocked.length > 0}
+            onClick={() => void run(() => m.submit.mutateAsync(section.id), t('reports.section.submitted'))}
+          >
             {t('reports.section.submit')}
           </Button>
         )}
         {section.can.review && (
           <>
-            <Button variant="secondary" icon={<CornerUpLeft className="w-4 h-4" />} onClick={() => { setNote(''); setNoteFor('return') }}>{t('reports.section.return')}</Button>
-            <Button variant="brand" icon={<CheckCircle2 className="w-4 h-4" />} loading={busy === 'finalise'} disabled={finaliseBlocked.length > 0}
-              onClick={() => void run('finalise', () => reportsApi.finaliseSection(section.id), t('reports.section.finalised'))}>
+            <Button
+              icon={<CheckCircle2 className="h-4 w-4" />}
+              loading={m.finalise.isPending}
+              disabled={finaliseBlocked.length > 0}
+              onClick={() => void run(() => m.finalise.mutateAsync(section.id), t('reports.section.finalised'))}
+            >
               {t('reports.section.finalise')}
+            </Button>
+            <Button
+              variant="secondary"
+              icon={<CornerUpLeft className="h-4 w-4" />}
+              onClick={() => {
+                setNote('')
+                setNoteFor('return')
+              }}
+            >
+              {t('reports.section.return')}
             </Button>
           </>
         )}
-        {section.can.reopen && section.status === 'final' && (
-          <Button variant="ghost" icon={<RotateCcw className="w-4 h-4" />} onClick={() => { setNote(''); setNoteFor('reopen') }}>{t('reports.section.reopen')}</Button>
+        {showReopen && (
+          <Button
+            variant="ghost"
+            icon={<RotateCcw className="h-4 w-4" />}
+            onClick={() => {
+              setNote('')
+              setNoteFor('reopen')
+            }}
+          >
+            {t('reports.section.reopen')}
+          </Button>
         )}
       </div>
-      {section.can.submit && submitBlocked.length > 0 && (
-        <ul className="text-small text-[var(--status-warning)] space-y-1" aria-label={t('reports.section.blockers')} data-testid="submit-blockers">
-          {submitBlocked.map((f, i) => <li key={i}>{gateMessage(f, t)}</li>)}
-        </ul>
-      )}
-      {section.can.review && finaliseBlocked.length > 0 && (
-        <ul className="text-small text-[var(--status-warning)] space-y-1" aria-label={t('reports.section.blockers')}>
-          {finaliseBlocked.map((f, i) => <li key={i}>{gateMessage(f, t)}</li>)}
-        </ul>
-      )}
       <ConfirmSheet
         open={noteFor !== null}
-        onOpenChange={o => { if (!o) setNoteFor(null) }}
-        title={noteFor === 'reopen' ? t('reports.section.reopenTitle', { number: section.number }) : t('reports.section.returnTitle', { number: section.number })}
+        onOpenChange={(o) => {
+          if (!o) setNoteFor(null)
+        }}
+        title={
+          noteFor === 'reopen'
+            ? t('reports.section.reopenTitle', { number: section.number })
+            : t('reports.section.returnTitle', { number: section.number })
+        }
         description={noteFor === 'reopen' ? t('reports.section.reopenBody') : t('reports.section.returnBody')}
         confirmLabel={noteFor === 'reopen' ? t('reports.section.reopen') : t('reports.section.return')}
         tone={noteFor === 'reopen' ? 'default' : 'destructive'}
         onConfirm={async () => {
           if (note.trim().length < 2) throw new Error(t('reports.section.noteRequired'))
-          const n = note
           try {
             await beforeAction()
-            if (noteFor === 'reopen') await reportsApi.reopenSection(section.id, n)
-            else await reportsApi.returnSection(section.id, n)
+            if (noteFor === 'reopen') await m.reopen.mutateAsync({ sectionId: section.id, reason: note })
+            else await m.returnTo.mutateAsync({ sectionId: section.id, note })
           } catch (e) {
-            throw new Error(errorMessage(e, t))
+            throw readableError(e, t)
           }
           notify.success(noteFor === 'reopen' ? t('reports.section.reopened') : t('reports.section.returned'))
-          onDone()
         }}
       >
-        <label className="block">
-          <span className="text-small font-semibold text-[var(--text-secondary)] mb-1.5 block">{t('reports.section.note')}</span>
-          <textarea value={note} onChange={e => setNote(e.target.value)} rows={3}
-            className="w-full px-3 py-2 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-primary)] type-small text-[var(--text-primary)] outline-none focus:border-[var(--border-focus)]" />
-        </label>
+        <Textarea
+          label={t('reports.section.note')}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          rows={3}
+          required
+        />
       </ConfirmSheet>
     </div>
   )
 }
 
-/** 负责人 / 审阅人 / 截止日期 of a section (report owner). */
-export function SectionAssign({ section, people, onDone }: { section: SectionDto; people: Person[]; onDone: () => void }) {
+/** 负责人 / 审阅人 / 截止日期 of a section (report owner); a read-only summary for everyone else. */
+export function SectionAssign({
+  reportId,
+  section,
+  people,
+}: {
+  reportId: string
+  section: SectionDto
+  people: Person[]
+}) {
   const { t } = useTranslation()
+  const f = useFmt()
+  const { assign } = useSectionMutations(reportId)
   const [owner, setOwner] = useState(section.ownerId ?? '')
   const [reviewer, setReviewer] = useState(section.reviewerId ?? '')
   const [due, setDue] = useState(section.dueDate ?? '')
-  const [busy, setBusy] = useState(false)
-  useEffect(() => { setOwner(section.ownerId ?? ''); setReviewer(section.reviewerId ?? ''); setDue(section.dueDate ?? '') }, [section.id, section.ownerId, section.reviewerId, section.dueDate])
-  const field = 'w-full h-9 px-2.5 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-primary)] type-small text-[var(--text-primary)]'
+  useEffect(() => {
+    setOwner(section.ownerId ?? '')
+    setReviewer(section.reviewerId ?? '')
+    setDue(section.dueDate ?? '')
+  }, [section.id, section.ownerId, section.reviewerId, section.dueDate])
+
   const save = async () => {
-    setBusy(true)
     try {
-      await reportsApi.assignSection({ section_id: section.id, owner_id: owner || null, reviewer_id: reviewer || null, due_date: due || null })
+      await assign.mutateAsync({
+        section_id: section.id,
+        owner_id: owner || null,
+        reviewer_id: reviewer || null,
+        due_date: due || null,
+      })
       notify.success(t('reports.assign.saved'))
-      onDone()
     } catch (e) {
       notify.error(t('reports.assign.failed'), { description: errorMessage(e, t) })
-    } finally {
-      setBusy(false)
     }
   }
+
   if (!section.can.assign) {
+    const row = (label: string, name: string | null) => (
+      <div className="flex items-center justify-between gap-3 py-2.5">
+        <dt className="text-small text-[var(--text-tertiary)]">{label}</dt>
+        <dd className="flex min-w-0 items-center gap-2 text-small text-[var(--text-primary)]">
+          {name && <Avatar name={name} size="xs" />}
+          <span className="truncate">{name ?? '—'}</span>
+        </dd>
+      </div>
+    )
     return (
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-small">
-        <dt className="text-[var(--text-tertiary)]">{t('reports.assign.owner')}</dt><dd>{section.ownerName ?? '—'}</dd>
-        <dt className="text-[var(--text-tertiary)]">{t('reports.assign.reviewer')}</dt><dd>{section.reviewerName ?? '—'}</dd>
-        <dt className="text-[var(--text-tertiary)]">{t('reports.assign.due')}</dt><dd>{section.dueDate ?? '—'}</dd>
+      <dl className="divide-y divide-[var(--border-subtle)]">
+        {row(t('reports.assign.owner'), section.ownerName)}
+        {row(t('reports.assign.reviewer'), section.reviewerName)}
+        <div className="flex items-center justify-between gap-3 py-2.5">
+          <dt className="text-small text-[var(--text-tertiary)]">{t('reports.assign.due')}</dt>
+          <dd className="text-small tabular-nums text-[var(--text-primary)]">
+            {section.dueDate ? f.date(section.dueDate) : '—'}
+          </dd>
+        </div>
       </dl>
     )
   }
+
+  const unassigned = { value: '', label: t('reports.section.unassigned') }
   return (
-    <div className="space-y-3">
-      <label className="block">
-        <span className="text-caption font-semibold text-[var(--text-secondary)] mb-1 block">{t('reports.assign.owner')}</span>
-        <select className={field} value={owner} onChange={e => setOwner(e.target.value)} name="section-owner">
-          <option value="">{t('reports.section.unassigned')}</option>
-          {people.filter(p => p.canAuthor).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-        </select>
-      </label>
-      <label className="block">
-        <span className="text-caption font-semibold text-[var(--text-secondary)] mb-1 block">{t('reports.assign.reviewer')}</span>
-        <select className={field} value={reviewer} onChange={e => setReviewer(e.target.value)} name="section-reviewer">
-          <option value="">{t('reports.section.unassigned')}</option>
-          {people.filter(p => p.canReview && p.id !== owner).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-        </select>
-      </label>
-      <label className="block">
-        <span className="text-caption font-semibold text-[var(--text-secondary)] mb-1 block">{t('reports.assign.due')}</span>
-        <input type="date" className={field} value={due} onChange={e => setDue(e.target.value)} />
-      </label>
-      <Button size="sm" variant="primary" loading={busy} onClick={() => void save()}>{t('reports.assign.save')}</Button>
+    <div className="space-y-4">
+      <p className="text-small text-[var(--text-secondary)]">{t('reports.assign.intro', { number: section.number })}</p>
+      <Select
+        label={t('reports.assign.owner')}
+        name="section-owner"
+        value={owner}
+        onChange={(e) => setOwner(e.target.value)}
+        options={[unassigned, ...people.filter((p) => p.canAuthor).map((p) => ({ value: p.id, label: p.name }))]}
+      />
+      <Select
+        label={t('reports.assign.reviewer')}
+        name="section-reviewer"
+        value={reviewer}
+        onChange={(e) => setReviewer(e.target.value)}
+        hint={t('reports.assign.reviewerHint')}
+        options={[
+          unassigned,
+          ...people.filter((p) => p.canReview && p.id !== owner).map((p) => ({ value: p.id, label: p.name })),
+        ]}
+      />
+      <Input label={t('reports.assign.due')} type="date" value={due} onChange={(e) => setDue(e.target.value)} />
+      <Button size="sm" variant="secondary" loading={assign.isPending} onClick={() => void save()}>
+        {t('reports.assign.save')}
+      </Button>
     </div>
   )
 }

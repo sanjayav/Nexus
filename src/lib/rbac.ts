@@ -9,15 +9,13 @@
  *   • Role metadata (name, tier, home route) is read from the shared catalogue;
  *     the server also sends `primaryRole` / `homeRoute` in the session payload.
  */
-import type { User } from '../features/auth/AuthContext'
+import type { User } from './session/AuthContext'
 import {
   SYSTEM_ROLES,
   canonicalRoleSlug,
   primaryRole,
   hasPermission as sharedHasPermission,
-  hasAnyPermission as sharedHasAnyPermission,
   canAccessRoute as sharedCanAccessRoute,
-  ROUTE_PERMISSIONS as SHARED_ROUTE_PERMISSIONS,
   type SystemRoleSlug,
 } from '../../shared/access'
 
@@ -49,23 +47,31 @@ export interface RoleDefinition {
 
 function def(slug: RoleSlug): RoleDefinition {
   const r = SYSTEM_ROLES[slug]
-  return { slug, name: r.name, nameZh: r.nameZh, description: r.description, tier: r.tier, homeRoute: r.homeRoute, permissions: [...r.permissions] }
+  return {
+    slug,
+    name: r.name,
+    nameZh: r.nameZh,
+    description: r.description,
+    tier: r.tier,
+    homeRoute: r.homeRoute,
+    permissions: [...r.permissions],
+  }
 }
 
 const UI_ROLES: PlatformRole[] = [
-  'platform_admin', 'group_sustainability_officer', 'subsidiary_lead', 'plant_manager',
-  'data_contributor', 'narrative_owner', 'auditor',
+  'platform_admin',
+  'group_sustainability_officer',
+  'subsidiary_lead',
+  'plant_manager',
+  'data_contributor',
+  'narrative_owner',
+  'auditor',
 ]
 
 /** Display metadata for the seven UI roles (from shared/access). */
 export const ROLE_CATALOG: Record<PlatformRole, RoleDefinition> = Object.fromEntries(
-  UI_ROLES.map(s => [s, def(s)]),
+  UI_ROLES.map((s) => [s, def(s)]),
 ) as Record<PlatformRole, RoleDefinition>
-
-/** Full tenant-assignable catalogue, for role pickers that should offer the new roles too. */
-export const ROLE_DEFINITIONS: RoleDefinition[] = (Object.keys(SYSTEM_ROLES) as RoleSlug[])
-  .filter(s => SYSTEM_ROLES[s].scope === 'tenant')
-  .map(def)
 
 /** Roles without dedicated UI yet are shown with the nearest existing persona. */
 const UI_PERSONA: Record<RoleSlug, PlatformRole> = {
@@ -106,12 +112,6 @@ export function resolvePermissions(user: User | null | undefined): Permission[] 
 export function hasPermission(perms: Permission[], key: string): boolean {
   return sharedHasPermission(perms, key)
 }
-
-export function hasAnyPermission(perms: Permission[], keys: string[]): boolean {
-  return sharedHasAnyPermission(perms, keys)
-}
-
-export const ROUTE_PERMISSIONS: Record<string, string> = SHARED_ROUTE_PERMISSIONS
 
 /** Deny-by-default route check (empty permissions → false). */
 export function canAccessRoute(perms: Permission[], route: string): boolean {

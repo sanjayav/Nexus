@@ -17,13 +17,19 @@ export const ZH_ALLOW: Record<string, ZhAllow[]> = {
     { path: 'zh/notifyChannels.json:envFallback.title', why: GROUP_WEBHOOK },
     { path: 'zh/notifyChannels.json:channels.wecom.body', why: GROUP_WEBHOOK },
     { path: 'zh/settings.json:channels.description', why: GROUP_WEBHOOK },
-    { path: 'api/_i18n.ts:notify.webhook_test.body', why: GROUP_WEBHOOK },
+    { path: 'server/i18n/messages.ts:notify.webhook_test.body', why: GROUP_WEBHOOK },
+    { path: 'server/i18n/messages.ts:error.wecom_secret_unsupported', why: GROUP_WEBHOOK },
   ],
   'cjk-name-placeholder-space': [
-    { path: 'zh/apiKeys.json:table.revokeNamed', why: '{{name}} is an API key label (a technical identifier), not a person.' },
-    { path: 'zh/connectorsPage.json:cn.mappingsCaption', why: '{{name}} is a connector product name (SAP, Kingdee …), a technical identifier.' },
+    {
+      path: 'zh/apiKeys.json:table.revokeNamed',
+      why: '{{name}} is an API key label (a technical identifier), not a person.',
+    },
   ],
   'cjk-halfwidth-punct': [
-    { path: 'api/_reportI18n.ts:doc.keywords', why: 'PDF/DOCX keyword metadata: readers split the list on the ASCII comma.' },
+    {
+      path: 'server/reports/i18n.ts:doc.keywords',
+      why: 'PDF/DOCX keyword metadata: readers split the list on the ASCII comma.',
+    },
   ],
 }

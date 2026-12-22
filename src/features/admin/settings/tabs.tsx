@@ -1,32 +1,17 @@
-import { useEffect, useRef } from 'react'
-import { motion } from 'framer-motion'
+import { useEffect, useRef, type KeyboardEvent } from 'react'
+import { LayoutGroup, motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
-import { Bell, BookMarked, Building2, Globe2, Languages, ShieldCheck, Sparkles, type LucideIcon } from 'lucide-react'
 import { spring } from '../../../ui/motion'
+import { GROUPS, SETTINGS_TABS, TAB_ICON, type SettingsTab } from './tabModel'
 
-export const SETTINGS_TABS = ['organisation', 'market', 'frameworks', 'notifications', 'ai', 'security', 'language'] as const
-export type SettingsTab = (typeof SETTINGS_TABS)[number]
-
-export const TAB_ICON: Record<SettingsTab, LucideIcon> = {
-  organisation: Building2,
-  market: Globe2,
-  frameworks: BookMarked,
-  notifications: Bell,
-  ai: Sparkles,
-  security: ShieldCheck,
-  language: Languages,
-}
-
-export function isSettingsTab(v: string | null): v is SettingsTab {
-  return !!v && (SETTINGS_TABS as readonly string[]).includes(v)
-}
+const NEXT_KEYS: Partial<Record<string, 1 | -1>> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }
 
 /**
- * Sticky tab bar with a sliding underline (shared layoutId, snappy spring).
- * Scrolls horizontally on narrow screens and keeps the active tab in view.
- * Arrow keys / Home / End move focus and selection (WAI-ARIA tabs pattern).
+ * Settings navigation: a grouped list on wide screens (Workspace · Personal),
+ * a scrolling row on narrow ones. One sliding active pill. Arrow keys / Home /
+ * End move focus and selection (WAI-ARIA tabs pattern).
  */
-export function SettingsTabBar({
+export function SettingsNav({
   value,
   onChange,
   badges = {},
@@ -40,17 +25,23 @@ export function SettingsTabBar({
   const listRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const el = listRef.current?.querySelector<HTMLElement>(`[data-tab="${value}"]`)
-    el?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    // Narrow screens: keep the active tab visible in the scrolling row (never scrolls the page).
+    const list = listRef.current
+    const el = list?.querySelector<HTMLElement>(`[data-tab="${value}"]`)
+    if (list && el && list.scrollWidth > list.clientWidth) list.scrollLeft = Math.max(0, el.offsetLeft - 16)
   }, [value])
 
-  const onKeyDown = (e: React.KeyboardEvent) => {
+  const onKeyDown = (e: KeyboardEvent) => {
     const i = SETTINGS_TABS.indexOf(value)
-    let next: SettingsTab | null = null
-    if (e.key === 'ArrowRight') next = SETTINGS_TABS[(i + 1) % SETTINGS_TABS.length]
-    else if (e.key === 'ArrowLeft') next = SETTINGS_TABS[(i - 1 + SETTINGS_TABS.length) % SETTINGS_TABS.length]
-    else if (e.key === 'Home') next = SETTINGS_TABS[0]
-    else if (e.key === 'End') next = SETTINGS_TABS[SETTINGS_TABS.length - 1]
+    const step = NEXT_KEYS[e.key]
+    const next: SettingsTab | undefined =
+      step !== undefined
+        ? SETTINGS_TABS[(i + step + SETTINGS_TABS.length) % SETTINGS_TABS.length]
+        : e.key === 'Home'
+          ? SETTINGS_TABS[0]
+          : e.key === 'End'
+            ? SETTINGS_TABS[SETTINGS_TABS.length - 1]
+            : undefined
     if (!next) return
     e.preventDefault()
     onChange(next)
@@ -58,54 +49,68 @@ export function SettingsTabBar({
   }
 
   return (
-    <div className="sticky top-0 z-20 bg-[var(--bg-app)]">
+    <LayoutGroup id="settings-nav">
       <div
         ref={listRef}
         role="tablist"
         aria-label={t('settings.tabs.aria')}
+        aria-orientation="vertical"
         onKeyDown={onKeyDown}
-        className="relative flex gap-1 overflow-x-auto border-b border-[var(--border-default)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none] lg:sticky lg:top-6 lg:mx-0 lg:flex-col lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden"
       >
-        {SETTINGS_TABS.map((tab) => {
-          const on = tab === value
-          const Icon = TAB_ICON[tab]
-          const badge = badges[tab]
-          return (
-            <button
-              key={tab}
-              id={`settings-tab-${tab}`}
-              data-tab={tab}
-              type="button"
-              role="tab"
-              aria-selected={on}
-              aria-controls={`settings-panel-${tab}`}
-              tabIndex={on ? 0 : -1}
-              onClick={() => onChange(tab)}
-              className={`relative flex h-12 flex-shrink-0 items-center gap-2 px-3 text-small font-medium whitespace-nowrap transition-colors duration-150
-                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-brand)] rounded-t-[var(--radius-sm)]
-                ${on ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'}`}
-            >
-              <Icon className={`h-4 w-4 ${on ? 'text-[var(--color-brand)]' : ''}`} aria-hidden />
-              {t(`settings.tabs.${tab}`)}
-              {badge && (
-                <span
-                  className="h-1.5 w-1.5 rounded-full"
-                  style={{ background: badge === 'danger' ? 'var(--status-danger)' : 'var(--status-warning)' }}
-                  aria-label={t('settings.tabs.attention')}
-                />
-              )}
-              {on && (
-                <motion.span
-                  layoutId="settings-tab-indicator"
-                  transition={spring.snappy}
-                  aria-hidden
-                  className="absolute inset-x-2 -bottom-px h-[2px] rounded-full bg-[var(--color-brand)]"
-                />
-              )}
-            </button>
-          )
-        })}
+        {GROUPS.map((group) => (
+          <div key={group.id} role="presentation" className="flex flex-shrink-0 gap-1 lg:flex-col lg:gap-0.5">
+            <div role="presentation" className="hidden px-2.5 pb-1.5 lg:block">
+              <div className="text-caption font-medium text-[var(--text-secondary)]">
+                {t(`settings.groups.${group.id}.label`)}
+              </div>
+              <div className="text-caption text-[var(--text-tertiary)]">{t(`settings.groups.${group.id}.hint`)}</div>
+            </div>
+            {group.tabs.map((tab) => {
+              const on = tab === value
+              const Icon = TAB_ICON[tab]
+              const badge = badges[tab]
+              return (
+                <button
+                  key={tab}
+                  id={`settings-tab-${tab}`}
+                  data-tab={tab}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  aria-controls={`settings-panel-${tab}`}
+                  tabIndex={on ? 0 : -1}
+                  onClick={() => onChange(tab)}
+                  className={`relative flex h-9 flex-shrink-0 items-center gap-2.5 whitespace-nowrap rounded-[var(--radius-md)] px-2.5 text-small font-medium transition-colors duration-micro ease-out
+                    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]
+                    ${on ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'}`}
+                >
+                  {on && (
+                    <motion.span
+                      layoutId="settings-nav-active"
+                      transition={spring.snappy}
+                      aria-hidden
+                      className="absolute inset-0 rounded-[var(--radius-md)] bg-[var(--bg-active)]"
+                    />
+                  )}
+                  <Icon
+                    className={`relative h-4 w-4 ${on ? 'text-[var(--color-brand)]' : 'text-[var(--text-tertiary)]'}`}
+                    aria-hidden
+                  />
+                  <span className="relative">{t(`settings.tabs.${tab}`)}</span>
+                  {badge && (
+                    <span
+                      role="img"
+                      className={`relative ml-auto h-1.5 w-1.5 rounded-full ${badge === 'danger' ? 'bg-[var(--status-danger)]' : 'bg-[var(--status-warning)]'}`}
+                      aria-label={t('settings.tabs.attention')}
+                    />
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        ))}
       </div>
-    </div>
+    </LayoutGroup>
   )
 }

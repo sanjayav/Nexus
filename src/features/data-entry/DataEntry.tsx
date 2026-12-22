@@ -1,191 +1,120 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useCallback, useEffect } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, CalendarClock, Factory, Target } from 'lucide-react'
+import { Table2 } from 'lucide-react'
 import { itemLabel } from '../../lib/itemLabel'
-import { localizeUnit } from '../../calculators/labels'
-import { nexus, type NexusQuestionnaireItem } from '../../lib/api'
-import { orgStore, type OrgEntity, type OrgMember, type QuestionAssignment } from '../../lib/orgStore'
-import { useFmt } from '../../lib/fmt'
 import SetupGuard from '../../components/SetupGuard'
-import { StateBoundary, StatusPill } from '../../ui'
-import { Skeleton, SkeletonCard } from '../../ui/Skeleton'
-import ValueEntry from './entry/ValueEntry'
-import { sectionLabel, subsectionLabel } from './entry/labels'
-import type { EntryMode } from './entry/persist'
+import ValueEntry from '../../components/value-entry/ValueEntry'
+import { itemSectionLabel, itemSubsectionLabel } from '../../components/value-entry/labels'
+import { Button, PageHeader, StateBoundary, StatusPill } from '../../ui'
+import type { QuestionAssignment } from './api'
+import { usePatchAssignmentCache } from '../../lib/queries'
+import { useEntryContext } from './queries'
+import { entryModeParam } from './entry/model'
+import EntryFacts from './entry/EntryFacts'
+import EntrySkeleton from './entry/EntrySkeleton'
 
-type Loaded = {
-  item: NexusQuestionnaireItem
-  assignment: QuestionAssignment | null
-  entities: OrgEntity[]
-  members: OrgMember[]
-}
-
-type LoadState =
-  | { kind: 'loading' }
-  | { kind: 'empty' }
-  | { kind: 'notfound' }
-  | { kind: 'error'; error: string }
-  | { kind: 'ready'; data: Loaded }
+/** The questionnaire's target column is the 2026 target (`target_fy2026`). */
+const TARGET_YEAR = 2026
 
 /**
- * /data/entry/:questionId — the full-page version of the shared entry
- * surface. Same <ValueEntry> as the My Tasks panel and the editor rail, with
- * room for the 4-year history, linked data and the discussion.
+ * /data/entry/:questionId — the contributor's screen for one figure: what is
+ * asked, for which entity and by when (header), then the shared <ValueEntry>
+ * (value, evidence, note, history, linked data, discussion, submit) — the
+ * same surface as the My Tasks panel and the disclosure-editor rail.
  *
  * `?assignment=<id>` picks the assignment (from My Tasks "Open full page");
  * otherwise the caller's open assignment for this question is used.
  * `?mode=Manual|Calculator` preselects the entry mode.
  */
 export default function DataEntry() {
-  const { questionId } = useParams<{ questionId: string }>()
-  const [searchParams] = useSearchParams()
+  const { questionId = '' } = useParams<{ questionId: string }>()
+  const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
   const { t, i18n } = useTranslation()
-  const f = useFmt()
-  const [state, setState] = useState<LoadState>({ kind: 'loading' })
+  const ctx = useEntryContext(questionId, searchParams.get('assignment'))
+  const patchCache = usePatchAssignmentCache()
+  const onAssignmentChange = useCallback((next: QuestionAssignment) => patchCache(next.id, next), [patchCache])
 
-  const assignmentParam = searchParams.get('assignment')
-  const modeParam = searchParams.get('mode')
-  const initialMode: EntryMode | null = modeParam === 'Manual' || modeParam === 'Calculator' ? modeParam : null
+  // Pin the assignment that was opened: once it is submitted it stops being
+  // "the open one", and the page must not jump to a sibling assignment.
+  const pinnedId = ctx.kind === 'ready' ? (ctx.assignment?.id ?? null) : null
+  useEffect(() => {
+    if (!pinnedId || searchParams.get('assignment')) return
+    const next = new URLSearchParams(searchParams)
+    next.set('assignment', pinnedId)
+    setSearchParams(next, { replace: true })
+  }, [pinnedId, searchParams, setSearchParams])
 
-  const load = useCallback(async () => {
-    setState({ kind: 'loading' })
-    try {
-      const mine = await orgStore.myAssignments().catch(() => [] as QuestionAssignment[])
-      const candidates = mine.filter(a => a.questionId === questionId)
-      const assignment =
-        candidates.find(a => a.id === assignmentParam) ??
-        candidates.find(a => a.status === 'in_progress' || a.status === 'not_started' || a.status === 'rejected') ??
-        candidates[0] ?? null
-      let tree = await nexus.tree(assignment?.framework_id ?? 'gri')
-      let item = tree.find(q => q.id === questionId)
-      if (!item && assignment && assignment.framework_id !== 'gri') {
-        tree = await nexus.tree('gri')
-        item = tree.find(q => q.id === questionId)
-      }
-      if (tree.length === 0) return setState({ kind: 'empty' })
-      if (!item) return setState({ kind: 'notfound' })
-      const [entities, members] = await Promise.all([
-        orgStore.listEntities().catch(() => [] as OrgEntity[]),
-        orgStore.listMembers().catch(() => [] as OrgMember[]),
-      ])
-      setState({ kind: 'ready', data: { item, assignment, entities, members } })
-    } catch (e) {
-      setState({ kind: 'error', error: e instanceof Error ? e.message : t('dataEntry.entry.failedToLoad') })
-    }
-  }, [questionId, assignmentParam, t])
-
-  useEffect(() => { void load() }, [load])
-
-  const onAssignmentChange = useCallback((next: QuestionAssignment) => {
-    setState(s => (s.kind === 'ready' ? { kind: 'ready', data: { ...s.data, assignment: next } } : s))
-  }, [])
-
-  if (state.kind === 'empty') return <SetupGuard onReady={() => void load()} />
-
-  const ready = state.kind === 'ready' ? state.data : null
+  if (ctx.kind === 'empty') return <SetupGuard onReady={ctx.retry} />
 
   return (
-    <div className="space-y-5">
-      <StateBoundary
-        loading={state.kind === 'loading'}
-        error={state.kind === 'error' ? state.error : null}
-        onRetry={() => void load()}
-        errorState={{ title: t('dataEntry.entry.unableToLoad') }}
-        empty={state.kind === 'notfound'}
-        emptyState={{
-          variant: 'empty',
-          art: 'noData',
-          title: t('dataEntry.entry.notFound'),
-          body: t('dataEntry.entry.notFoundBody'),
-          cta: { label: t('dataEntry.page.backToTasks'), onClick: () => navigate('/my-tasks') },
-        }}
-        skeleton={<EntrySkeleton />}
-      >
-        {() => {
-          if (!ready) return null
-          const { item, assignment, entities, members } = ready
-          const entity = assignment ? entities.find(e => e.id === assignment.entityId) : undefined
-          return (
-            <>
-              {/* Context bar — stays in view while the form scrolls. */}
-              <nav
-                aria-label={t('dataEntry.page.contextAria')}
-                className="topbar-surface sticky top-0 z-20 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 -mt-1 py-2.5 flex items-center justify-between gap-3"
-              >
-                <Link to="/my-tasks" className="inline-flex items-center gap-1.5 h-9 -ml-2 px-2 rounded-[var(--radius-sm)] text-small font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] group">
-                  <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" aria-hidden /> {t('dataEntry.page.backToTasks')}
-                </Link>
-                <div className="flex items-center gap-2 min-w-0 text-caption text-[var(--text-tertiary)]">
-                  <span className="hidden md:inline truncate">{sectionLabel(t, item.section)}</span>
-                  <span className="hidden md:inline text-[var(--text-quaternary)]" aria-hidden>/</span>
-                  <span className="hidden sm:inline truncate">{subsectionLabel(t, item.subsection)}</span>
-                  <span className="hidden sm:inline text-[var(--text-quaternary)]" aria-hidden>/</span>
-                  <span className="font-semibold text-[var(--text-primary)] tabular-nums whitespace-nowrap">{item.gri_code}</span>
-                  {assignment && <StatusPill status={assignment.status} size="sm" />}
-                </div>
-              </nav>
+    <StateBoundary
+      loading={ctx.kind === 'loading'}
+      error={ctx.kind === 'error' ? ctx.error : null}
+      onRetry={ctx.kind === 'error' ? ctx.retry : undefined}
+      errorState={{ title: t('dataEntry.entry.unableToLoad'), body: t('dataEntry.page.loadErrorBody') }}
+      empty={ctx.kind === 'notfound'}
+      emptyState={{
+        art: 'noData',
+        title: t('dataEntry.entry.notFound'),
+        body: t('dataEntry.entry.notFoundBody'),
+        cta: { label: t('dataEntry.page.backToTasks'), onClick: () => void navigate('/my-tasks') },
+      }}
+      skeleton={<EntrySkeleton />}
+    >
+      {() => {
+        if (ctx.kind !== 'ready') return null
+        const { item, assignment, entities, members } = ctx
+        const entity = assignment ? entities.find((e) => e.id === assignment.entityId) : undefined
+        const role = t(`workflowStatus.role.${item.default_workflow_role}`, {
+          defaultValue: item.default_workflow_role,
+        })
+        // Section names without a translation would leak English into a Chinese
+        // trail; there the item code stands in for them.
+        const zh = i18n.language.startsWith('zh')
+        const trail = [itemSectionLabel(t, item), itemSubsectionLabel(t, item)].filter(
+          (label) => label !== '' && !(zh && (label === item.section || label === item.subsection)),
+        )
+        const crumbs = trail.length > 0 ? trail : [item.gri_code]
+        return (
+          <>
+            <PageHeader
+              breadcrumbs={[
+                { label: t('dataEntry.page.backToTasks'), to: '/my-tasks' },
+                ...crumbs.map((label) => ({ label })),
+              ]}
+              eyebrow={`${item.gri_code} · ${role}`}
+              title={itemLabel(item, i18n.language)}
+              meta={assignment ? <StatusPill status={assignment.status} /> : undefined}
+              actions={
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={<Table2 className="h-3.5 w-3.5" aria-hidden />}
+                  onClick={() => void navigate('/data/spreadsheet')}
+                >
+                  {t('dataEntry.page.openSpreadsheet')}
+                </Button>
+              }
+            >
+              <EntryFacts item={item} assignment={assignment} entity={entity} targetYear={TARGET_YEAR} />
+            </PageHeader>
 
-              <header className="surface-hero p-5 sm:p-7">
-                <div className="flex items-center gap-2 flex-wrap text-caption text-[var(--text-secondary)]">
-                  <span className="font-semibold text-[var(--color-brand-strong)] tabular-nums">{item.gri_code}</span>
-                  <span aria-hidden>·</span>
-                  <span>{t(`workflowStatus.role.${item.default_workflow_role}`, { defaultValue: item.default_workflow_role })}</span>
-                </div>
-                <h1 className="type-h1 text-[var(--text-primary)] mt-2 max-w-3xl text-balance">{itemLabel(item, i18n.language)}</h1>
-                <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-small">
-                  {item.unit && <Meta label={t('dataEntry.entry.unit')} value={localizeUnit(t, item.unit)} />}
-                  {item.scope_split && <Meta label={t('dataEntry.entry.scope')} value={t(`dataEntry.scope.${item.scope_split}`, { defaultValue: item.scope_split })} />}
-                  <Meta label={t('dataEntry.entry.reporting')} value={item.reporting_scope === 'jv' ? t('dataEntry.entry.jvParallel') : t('dataEntry.entry.group')} />
-                  {entity && <Meta icon={<Factory className="w-3.5 h-3.5" aria-hidden />} label={t('dataEntry.page.entity')} value={entity.name} />}
-                  {assignment?.due_date && <Meta icon={<CalendarClock className="w-3.5 h-3.5" aria-hidden />} label={t('dataEntry.page.due')} value={f.date(assignment.due_date)} tone={assignment.is_overdue ? 'danger' : undefined} />}
-                  {item.target_fy2026 != null && <Meta icon={<Target className="w-3.5 h-3.5" aria-hidden />} label={t('dataEntry.entry.target', { year: 2026 })} value={f.exact(item.target_fy2026, item.unit)} />}
-                </dl>
-              </header>
-
-              <ValueEntry
-                  key={`${item.id}:${assignment?.id ?? 'none'}`}
-                  variant="page"
-                  question={item}
-                  assignment={assignment}
-                  onAssignmentChange={onAssignmentChange}
-                  entities={entities}
-                  members={members}
-                  initialMode={initialMode}
-                  onPeerClick={peer => navigate(`/data/entry/${peer.questionnaire_item_id}`)}
-                />
-            </>
-          )
-        }}
-      </StateBoundary>
-    </div>
-  )
-}
-
-function Meta({ label, value, icon, tone }: { label: string; value: string; icon?: React.ReactNode; tone?: 'danger' }) {
-  return (
-    <div className="flex items-center gap-1.5 min-w-0">
-      {icon && <span className="text-[var(--text-tertiary)]">{icon}</span>}
-      <dt className="text-[var(--text-tertiary)] whitespace-nowrap">{label}</dt>
-      <dd className={`font-semibold truncate ${tone === 'danger' ? 'text-[var(--status-danger)]' : 'text-[var(--text-primary)]'}`}>{value}</dd>
-    </div>
-  )
-}
-
-function EntrySkeleton() {
-  return (
-    <div className="space-y-5">
-      <Skeleton className="h-9 w-full" />
-      <div className="surface-paper p-7 space-y-3">
-        <Skeleton className="h-3 w-24" />
-        <Skeleton className="h-8 w-2/3" />
-        <Skeleton className="h-4 w-1/2" />
-      </div>
-      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_380px] gap-6">
-        <SkeletonCard className="h-[420px]" />
-        <SkeletonCard className="h-[420px]" />
-      </div>
-    </div>
+            <ValueEntry
+              key={`${item.id}:${assignment?.id ?? 'none'}`}
+              variant="page"
+              question={item}
+              assignment={assignment}
+              onAssignmentChange={onAssignmentChange}
+              entities={entities}
+              members={members}
+              initialMode={entryModeParam(searchParams.get('mode'))}
+              onPeerClick={(peer) => void navigate(`/data/entry/${peer.questionnaire_item_id}`)}
+            />
+          </>
+        )
+      }}
+    </StateBoundary>
   )
 }

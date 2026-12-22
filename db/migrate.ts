@@ -12,20 +12,43 @@
  *   for e.g. CREATE INDEX CONCURRENTLY).
  * - A session advisory lock serialises concurrent runners (two CI jobs).
  * - An applied file whose contents changed is an error: write a new migration.
+ * - Row-level security gate: from 0501_supabase_platform on, every table in
+ *   schema public must have RLS enabled when a migration finishes, or that
+ *   migration fails (and, when transactional, is rolled back). New tables must
+ *   say `ALTER TABLE … ENABLE ROW LEVEL SECURITY` in the same file.
  * - Target: MIGRATE_DATABASE_URL, else DATABASE_URL. A non-local database is
  *   refused unless NODE_ENV=production (CI deploy job) or NEXUS_ALLOW_REMOTE_DB=1.
+ *   On Supabase this must be a SESSION connection (direct db.<ref>.supabase.co:5432,
+ *   or the Supavisor session pooler on port 5432) — the advisory lock and the
+ *   per-file transactions need one server session; the transaction pooler (6543)
+ *   cannot hold them.
  *
- * Uses node-postgres directly (TCP; works for Neon with sslmode=require), never
- * the Neon HTTP driver, so multi-statement files and real transactions work.
+ * Uses one node-postgres Client; TLS follows `sslmode` / DATABASE_CA_CERT
+ * exactly like the app (server/platform/pgSql.ts resolveSsl).
  */
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { isLocalDbUrl } from '../api/_pgSql.js'
+import { isLocalDbUrl, resolveSsl, stripSslParams } from '../server/platform/pgSql.js'
 
 export const MIGRATIONS_DIR = join(resolve(dirname(fileURLToPath(import.meta.url))), 'migrations')
 const LOCK_KEY = 7_413_190_2026 // arbitrary, stable
+
+/** First migration after which every table in schema public must have row-level security. */
+export const RLS_REQUIRED_FROM = '0501_supabase_platform'
+
+/** Tables in schema public without row-level security (extension-owned tables excluded). */
+export const TABLES_WITHOUT_RLS_SQL = `
+  SELECT c.relname AS table_name
+    FROM pg_class c
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+   WHERE n.nspname = 'public'
+     AND c.relkind IN ('r', 'p')
+     AND NOT c.relrowsecurity
+     AND NOT EXISTS (SELECT 1 FROM pg_depend d
+                      WHERE d.classid = 'pg_class'::regclass AND d.objid = c.oid AND d.deptype = 'e')
+   ORDER BY 1`
 
 export interface MigrationFile {
   version: string
@@ -33,6 +56,14 @@ export interface MigrationFile {
   sql: string
   checksum: string
   transactional: boolean
+}
+
+/** A migration that failed and was rolled back; `cause` keeps the Postgres error (SQLSTATE, position). */
+export class MigrationError extends Error {
+  override readonly name = 'MigrationError'
+  constructor(message: string, cause: unknown) {
+    super(message, { cause })
+  }
 }
 
 export interface MigrateResult {
@@ -43,9 +74,9 @@ export interface MigrateResult {
 
 export function listMigrations(dir = MIGRATIONS_DIR): MigrationFile[] {
   return readdirSync(dir)
-    .filter(f => /^\d{4}_[a-z0-9_]+\.sql$/.test(f))
+    .filter((f) => /^\d{4}_[a-z0-9_]+\.sql$/.test(f))
     .sort()
-    .map(file => {
+    .map((file) => {
       const sql = readFileSync(join(dir, file), 'utf8')
       return {
         version: file.replace(/\.sql$/, ''),
@@ -62,10 +93,14 @@ export function assertMigrationTarget(url: string, env: Record<string, string | 
   if (isLocalDbUrl(url)) return
   if (env.NODE_ENV === 'production' || env.NEXUS_ALLOW_REMOTE_DB === '1') return
   let host = '(unparseable)'
-  try { host = new URL(url).hostname } catch { /* keep */ }
+  try {
+    host = new URL(url).hostname
+  } catch {
+    /* keep */
+  }
   throw new Error(
     `Refusing to migrate a non-local database (host=${host}). ` +
-    'Production migrations run in CI with NODE_ENV=production; set NEXUS_ALLOW_REMOTE_DB=1 only for a Neon dev branch.',
+      'Production migrations run in CI with NODE_ENV=production; set NEXUS_ALLOW_REMOTE_DB=1 only for a deliberate one-off (e.g. a Supabase branch).',
   )
 }
 
@@ -78,7 +113,11 @@ type PgClient = {
 async function connect(url: string): Promise<PgClient> {
   const pg = await import('pg')
   const Client = (pg.default ?? pg).Client
-  const client = new Client({ connectionString: url }) as unknown as PgClient
+  const client = new Client({
+    connectionString: stripSslParams(url),
+    ssl: resolveSsl(url),
+    connectionTimeoutMillis: 15_000,
+  }) as unknown as PgClient
   await client.connect()
   await client.query("SET client_min_messages = 'warning'")
   return client
@@ -101,13 +140,15 @@ export async function migrate(
       duration_ms INTEGER
     )`)
     const { rows } = await client.query('SELECT version, checksum FROM schema_migrations')
-    const done = new Map(rows.map(r => [String(r.version), String(r.checksum)]))
+    const done = new Map(rows.map((r) => [String(r.version), String(r.checksum)]))
 
     for (const m of files) {
       const prior = done.get(m.version)
       if (prior) {
         if (prior !== m.checksum) {
-          throw new Error(`Migration ${m.file} was already applied but its contents changed (checksum mismatch). Add a new migration instead of editing an applied one.`)
+          throw new Error(
+            `Migration ${m.file} was already applied but its contents changed (checksum mismatch). Add a new migration instead of editing an applied one.`,
+          )
         }
         result.skipped.push(m.version)
         continue
@@ -122,27 +163,34 @@ export async function migrate(
     }
 
     for (const version of result.pending) {
-      const m = files.find(f => f.version === version)!
+      const m = files.find((f) => f.version === version)!
       const t0 = Date.now()
       if (m.transactional) {
         await client.query('BEGIN')
         try {
           await client.query(m.sql)
-          await client.query(
-            'INSERT INTO schema_migrations (version, checksum, duration_ms) VALUES ($1, $2, $3)',
-            [m.version, m.checksum, Date.now() - t0],
-          )
+          await assertRowLevelSecurity(client, m)
+          await client.query('INSERT INTO schema_migrations (version, checksum, duration_ms) VALUES ($1, $2, $3)', [
+            m.version,
+            m.checksum,
+            Date.now() - t0,
+          ])
           await client.query('COMMIT')
         } catch (e) {
           await client.query('ROLLBACK').catch(() => {})
-          throw new Error(`Migration ${m.file} failed and was rolled back: ${e instanceof Error ? e.message : String(e)}`)
+          throw new MigrationError(
+            `Migration ${m.file} failed and was rolled back: ${e instanceof Error ? e.message : String(e)}`,
+            e,
+          )
         }
       } else {
         await client.query(m.sql)
-        await client.query(
-          'INSERT INTO schema_migrations (version, checksum, duration_ms) VALUES ($1, $2, $3)',
-          [m.version, m.checksum, Date.now() - t0],
-        )
+        await assertRowLevelSecurity(client, m)
+        await client.query('INSERT INTO schema_migrations (version, checksum, duration_ms) VALUES ($1, $2, $3)', [
+          m.version,
+          m.checksum,
+          Date.now() - t0,
+        ])
       }
       result.applied.push(m.version)
       log(`  ✓ applied   ${m.version} (${Date.now() - t0} ms)`)
@@ -154,8 +202,22 @@ export async function migrate(
   }
 }
 
+/** Fails a migration (≥ RLS_REQUIRED_FROM) that leaves a public table without row-level security. */
+async function assertRowLevelSecurity(client: PgClient, m: MigrationFile): Promise<void> {
+  if (m.version < RLS_REQUIRED_FROM) return
+  const { rows } = await client.query(TABLES_WITHOUT_RLS_SQL)
+  if (rows.length === 0) return
+  const names = rows.map((r) => String(r.table_name)).join(', ')
+  throw new Error(
+    `${m.file} leaves table(s) in schema public without row-level security: ${names}. ` +
+      'Add `ALTER TABLE <name> ENABLE ROW LEVEL SECURITY;` for each new table in the same migration.',
+  )
+}
+
 /** Latest applied version, or null — used by /api/health. */
-export async function schemaVersion(query: (q: string) => Promise<Array<Record<string, unknown>>>): Promise<string | null> {
+export async function schemaVersion(
+  query: (q: string) => Promise<Array<Record<string, unknown>>>,
+): Promise<string | null> {
   try {
     const rows = await query('SELECT max(version) AS v FROM schema_migrations')
     return (rows[0]?.v as string | null) ?? null
@@ -183,12 +245,14 @@ if (isMain) {
   const statusOnly = process.argv.includes('--status')
   const dryRun = process.argv.includes('--dry-run')
   console.log(`▶ db:migrate → ${dbHost(url)}${statusOnly ? ' (status)' : dryRun ? ' (dry run)' : ''}`)
-  migrate(url, { statusOnly, dryRun, log: m => console.log(m) })
-    .then(r => {
-      console.log(`✓ ${r.applied.length} applied, ${r.skipped.length} already applied, ${statusOnly || dryRun ? r.pending.length : 0} pending`)
+  migrate(url, { statusOnly, dryRun, log: (m) => console.log(m) })
+    .then((r) => {
+      console.log(
+        `✓ ${r.applied.length} applied, ${r.skipped.length} already applied, ${statusOnly || dryRun ? r.pending.length : 0} pending`,
+      )
       process.exit(0)
     })
-    .catch(e => {
+    .catch((e) => {
       console.error('✗ ' + (e instanceof Error ? e.message : String(e)))
       process.exit(1)
     })

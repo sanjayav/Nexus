@@ -11,8 +11,16 @@
 import { canonicalRoleSlug, hasPermission, type SystemRoleSlug } from './access/index.js'
 
 export type HomePersona =
-  | 'operator' | 'admin' | 'report_owner' | 'approver' | 'reviewer'
-  | 'contributor' | 'author' | 'board' | 'auditor' | 'viewer'
+  | 'operator'
+  | 'admin'
+  | 'report_owner'
+  | 'approver'
+  | 'reviewer'
+  | 'contributor'
+  | 'author'
+  | 'board'
+  | 'auditor'
+  | 'viewer'
 
 const BY_ROLE: Record<SystemRoleSlug, HomePersona> = {
   platform_operator: 'operator',
@@ -33,7 +41,11 @@ const BY_ROLE: Record<SystemRoleSlug, HomePersona> = {
  * Persona from the session: the server's primaryRole for system roles; for
  * custom roles, the strongest capability the permission list grants.
  */
-export function homePersona(input: { primaryRole?: string | null; permissions?: readonly string[] | null; isPlatformOperator?: boolean }): HomePersona {
+export function homePersona(input: {
+  primaryRole?: string | null
+  permissions?: readonly string[] | null
+  isPlatformOperator?: boolean
+}): HomePersona {
   const perms = input.permissions ?? []
   const role = canonicalRoleSlug(input.primaryRole ?? null)
   if (role) return BY_ROLE[role]
@@ -51,7 +63,14 @@ export function homePersona(input: { primaryRole?: string | null; permissions?: 
 }
 
 export type AssignmentStatus = 'not_started' | 'in_progress' | 'submitted' | 'reviewed' | 'approved' | 'rejected'
-export const ASSIGNMENT_STATUSES: readonly AssignmentStatus[] = ['not_started', 'in_progress', 'rejected', 'submitted', 'reviewed', 'approved']
+export const ASSIGNMENT_STATUSES: readonly AssignmentStatus[] = [
+  'not_started',
+  'in_progress',
+  'rejected',
+  'submitted',
+  'reviewed',
+  'approved',
+]
 
 export interface HomePeriod {
   id: string
@@ -91,7 +110,15 @@ export interface HomeItem {
 }
 
 export interface HomeMine {
-  counts: { open: number; returned: number; overdue: number; dueThisWeek: number; awaitingReview: number; approved: number; total: number }
+  counts: {
+    open: number
+    returned: number
+    overdue: number
+    dueThisWeek: number
+    awaitingReview: number
+    approved: number
+    total: number
+  }
   /** Returned first, then overdue, then by due date. */
   items: HomeItem[]
 }
@@ -106,7 +133,13 @@ export interface HomeQueue {
   items: HomeItem[]
 }
 
-export interface HeatRow { key: string; label: string; counts: Record<AssignmentStatus, number>; overdue: number; total: number }
+export interface HeatRow {
+  key: string
+  label: string
+  counts: Record<AssignmentStatus, number>
+  overdue: number
+  total: number
+}
 
 export interface OwnerOverdue {
   userId: string | null
@@ -135,7 +168,7 @@ export interface HomeAccess {
   enabledFrameworks: number
 }
 
-/** Tenant setup checklist (E1's api/_setup.ts), condensed for the admin home. */
+/** Tenant setup checklist (E1's server/setup/state.ts), condensed for the admin home. */
 export interface HomeSetup {
   completed: number
   total: number
@@ -188,7 +221,14 @@ export interface HomeSummary {
 export interface HomeAuditor {
   approved: number
   approvedWithEvidence: number
-  published: Array<{ id: string; version: number; frameworkId: string; publishedAt: string; verificationToken: string | null; assuranceStatus: string | null }>
+  published: Array<{
+    id: string
+    version: number
+    frameworkId: string
+    publishedAt: string
+    verificationToken: string | null
+    assuranceStatus: string | null
+  }>
   assuranceOpen: number
 }
 

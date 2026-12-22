@@ -40,9 +40,7 @@
   "sbtiTooltip": "Science Based Targets initiative — global standard for setting climate targets that align with the latest climate science (1.5°C / well-below 2°C). Validated targets are independently reviewed by SBTi.",
   "addTarget": "Add target",
   "loadError": {
-    "title": "Couldn't load targets",
-    "fallback": "Failed to load targets",
-    "retry": "Try again"
+    "title": "Couldn't load targets"
   },
   "toast": {
     "updated": "Target updated",
@@ -63,7 +61,6 @@
     "progress": "Reduction achieved",
     "progressValue": "{{pct}}% of committed cut · FY{{year}}",
     "noActuals": "No actuals yet",
-    "expected": "Where the pathway expects you",
     "expectedHint": "Marker: pathway expects {{pct}}% by now"
   },
   "empty": {
@@ -88,7 +85,6 @@
     "status": "Status",
     "notes": "Notes (optional)",
     "notesPlaceholder": "Reference SBTi case ID, board approval date, or methodology footnote.",
-    "invalid": "Fill in a label, positive baseline value, and ensure target year is after the baseline year.",
     "saveChanges": "Save changes",
     "create": "Create target",
     "errors": {
@@ -129,5 +125,10 @@
     "noActualsBody": "No recorded emissions after the baseline year yet. Approved Scope 1–3 figures will plot here.",
     "required": "Required average abatement",
     "perYear": " per year to reach the target"
+  },
+  "lead": {
+    "onTrack": "{{label}} is on its pathway: {{value}} below where the straight line to the target expects it in {{year}}.",
+    "behind": "{{label}} is {{value}} above its pathway in {{year}}. Cuts need to average {{required}} a year from here to reach the target.",
+    "noActuals": "{{label}} has no approved emissions after its {{year}} baseline yet, so progress cannot be measured."
   }
 }

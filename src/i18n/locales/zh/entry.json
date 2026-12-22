@@ -9,16 +9,11 @@
     "days_other": "{{count}} 天前"
   },
   "save": {
-    "saving": "正在保存…",
-    "unsaved": "有未保存的更改",
     "failed": "保存失败",
-    "savedAgo": "已保存 · {{time}}",
-    "retry": "重试",
     "conflict": "您打开后，其他人已保存了此项。已显示其最新数值；如需覆盖，请再次保存。",
     "conflictValue": "您打开后，其他人已将数值保存为 {{value}}。请核对后再次保存以覆盖。"
   },
   "ai": {
-    "label": "本内容由人工智能生成，使用前请审核",
     "disabledTitle": "本组织已关闭人工智能功能",
     "disabledBody": "管理员可在“设置”中开启人工智能功能。您仍可手动填报数值。",
     "extractedNote": "数值由人工智能从 {{file}} 中读取",
@@ -92,14 +87,11 @@
     "uploadFailed": "上传失败",
     "removeFailed": "无法移除该文件",
     "open": "打开",
+    "openFailed": "无法打开该文件",
     "remove": "移除 {{file}}",
     "receipt": "连接器回执",
     "onRecord": "已存档",
     "none": "未附佐证材料。"
-  },
-  "year": {
-    "noneShort": "尚无开放的报告年度，数值暂无法锚定。",
-    "cta": "前往报告周期"
   },
   "reference": {
     "unavailable": "该指标项暂无历史数据。",
@@ -117,7 +109,7 @@
   },
   "banner": {
     "sentBack": "已退回修改",
-    "sentBackBody": "请更新数值或佐证材料后重新提交。审核人的意见见讨论区。",
+    "sentBackBody": "审核人未留备注。请查看下方评论，更新数值或佐证材料后重新提交。",
     "withReviewer": "{{name}}正在审核",
     "withReviewerGeneric": "子公司负责人正在审核",
     "withApprover": "{{name}}正在审批",

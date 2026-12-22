@@ -61,5 +61,32 @@
   },
   "chart": {
     "noData": "本期暂无数据"
+  },
+  "brand": {
+    "product": "Nexus",
+    "poweredBy": "技术支持：",
+    "partnership": "合作伙伴：",
+    "aeiforoAlt": "Aeiforo",
+    "smartesgAlt": "SmartESG（司马致信息科技有限公司）",
+    "lockupLabel": "Nexus，由 Aeiforo 提供技术支持，合作伙伴：SmartESG（司马致信息科技有限公司）"
+  },
+  "search": {
+    "clear": "清除搜索"
+  },
+  "copy": {
+    "copy": "复制",
+    "copied": "已复制",
+    "failed": "无法复制到剪贴板"
+  },
+  "filter": {
+    "clear": "清除所选"
+  },
+  "stepper": {
+    "done": "已完成",
+    "current": "当前阶段",
+    "upcoming": "未开始"
+  },
+  "steps": {
+    "progress": "已完成 {{done}} / {{total}} 步"
   }
 }

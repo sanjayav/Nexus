@@ -14,7 +14,6 @@
     "outstanding": "待填报"
   },
   "approvedOf": "已批准 {{approved}}／{{assigned}}",
-  "readyForReport": "可纳入报告",
   "pickQuestion": "选择披露项以查看合并结果",
   "pickHint": "从列表中选择一个披露项，查看各实体如何并入集团合计。",
   "fullyApproved": {
@@ -40,9 +39,6 @@
     "noQuestionsBody": "启用该框架并指派披露项后，集团合计将显示在此处。"
   },
   "scope": {
-    "s1": "范围1",
-    "s2": "范围2",
-    "s3": "范围3",
     "title": "按范围划分的合并排放量",
     "subtitle": "集团合计 · {{unit}} · 按持股比例并表",
     "emptyTitle": "尚无已提交的范围数据",

@@ -3,6 +3,9 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.12.0 <23"
+  },
   "scripts": {
     "dev": "vite",
     "dev:api": "tsx scripts/dev-api.ts",
@@ -14,7 +17,18 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "check": "npm run test && npm run build && npm audit --audit-level=high",
+    "lint": "tsx scripts/lint-ratchet.ts",
+    "lint:baseline": "tsx scripts/lint-ratchet.ts --update",
+    "lint:fix": "eslint --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "knip": "knip",
+    "knip:production": "knip --production",
+    "test:unit": "vitest run --exclude '**/*.integration.test.ts'",
+    "test:pg": "node -e \"if(!process.env.NEXUS_TEST_PG_URL){console.error('Set NEXUS_TEST_PG_URL to a local Postgres (README §11).');process.exit(1)}\" && vitest run --project node integration",
+    "bundle:budget": "tsx scripts/bundle-budget.ts",
+    "check": "npm run typecheck && npm run lint && npm run test:unit && npm run build && npm run bundle:budget && npm audit --audit-level=high",
+    "check:full": "npm run check && npm run test:pg && npm run e2e:stack",
     "check:ci": "npm run test -- --reporter=junit --outputFile=test-results/junit.xml && npm run build && npm audit --audit-level=high",
     "db:migrate": "tsx db/migrate.ts",
     "db:migrate:status": "tsx db/migrate.ts --status",
@@ -22,10 +36,18 @@
     "db:seed:demo": "tsx db/seed.ts --demo",
     "db:reset:local": "tsx scripts/db-reset-local.ts",
     "db:seed:local": "tsx scripts/db-reset-local.ts --no-drop",
+    "db:verify-cutover": "tsx scripts/verify-cutover.ts",
+    "db:relabel-region": "tsx scripts/relabel-region.ts",
+    "db:backfill-public-tokens": "tsx scripts/backfill-public-tokens.ts",
+    "storage:setup": "tsx scripts/supabase-setup.ts",
+    "storage:backfill": "tsx scripts/backfill-storage.ts",
     "jobs:escalate": "tsx scripts/jobs-escalate.ts",
+    "jobs:trial": "tsx scripts/jobs-trial.ts",
     "e2e": "playwright test",
     "e2e:ui": "playwright test --ui",
-    "e2e:headed": "playwright test --headed"
+    "e2e:headed": "playwright test --headed",
+    "e2e:stack": "tsx scripts/db-reset-local.ts && E2E_STACK=1 E2E_DEMO_PASSWORD=${E2E_DEMO_PASSWORD:-demo2026} playwright test --workers=1",
+    "uat:stack": "tsx scripts/db-reset-local.ts && UAT=1 E2E_STACK=1 E2E_DEMO_PASSWORD=${E2E_DEMO_PASSWORD:-demo2026} playwright test --workers=1"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.100.0",
@@ -33,10 +55,9 @@
     "@liveblocks/client": "^3.19.4",
     "@liveblocks/node": "^3.19.4",
     "@liveblocks/react": "^3.19.4",
-    "@neondatabase/serverless": "^1.0.2",
     "@react-pdf/renderer": "^3.4.5",
     "@sentry/react": "^10.55.0",
-    "@tanstack/react-table": "^8.21.3",
+    "@tanstack/react-query": "^5.108.9",
     "@workos-inc/node": "^10.0.0",
     "archiver": "^8.0.0",
     "bcryptjs": "^3.0.3",
@@ -50,6 +71,7 @@
     "jose": "^6.2.2",
     "lucide-react": "^0.294.0",
     "marked": "^18.0.4",
+    "nodemailer": "^10.6.8",
     "opencc-js": "^1.4.2",
     "otpauth": "^9.5.1",
     "papaparse": "^5.5.3",
@@ -62,34 +84,64 @@
     "react-router-dom": "^7.16.0",
     "recharts": "^2.10.3",
     "sonner": "^2.0.7",
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.3",
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.60.0",
+    "@tanstack/react-query-devtools": "^5.108.9",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.6.1",
-    "@types/archiver": "^7.0.0",
-    "@types/bcryptjs": "^2.4.6",
+    "@types/archiver": "^8.0.0",
+    "@types/nodemailer": "^8.0.2",
     "@types/papaparse": "^5.5.2",
     "@types/pg": "^8.23.1",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^18.2.43",
     "@types/react-dom": "^18.2.17",
-    "@vercel/node": "^5.8.8",
-    "@vitejs/plugin-react": "^4.2.1",
-    "@vitest/coverage-v8": "^4.1.7",
+    "@vercel/node": "^43.0.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^4.1.12",
     "autoprefixer": "^10.4.16",
     "concurrently": "^9.2.1",
     "dotenv": "^17.4.2",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-boundaries": "^7.4.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
     "jsdom": "^29.1.1",
+    "knip": "^6.57.0",
     "msw": "^2.14.6",
     "postcss": "^8.4.32",
+    "prettier": "^3.10.3",
     "tailwindcss": "^3.3.6",
     "tsx": "^4.21.0",
     "typescript": "^5.2.2",
-    "vite": "^5.0.8",
-    "vitest": "^4.1.7"
+    "typescript-eslint": "^8.76.0",
+    "vite": "^8.4.5",
+    "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "@vercel/node": {
+      "undici": "^6.29.2",
+      "path-to-regexp": "^6.3.0",
+      "@vercel/static-config": {
+        "ajv": "^8.18.0"
+      }
+    },
+    "@mapbox/node-pre-gyp": {
+      "tar": "^8.1.12"
+    },
+    "archiver": {
+      "readdir-glob": "^4.0.0"
+    },
+    "exceljs": {
+      "unzipper": "^0.12.5",
+      "uuid": "^11.1.1"
+    }
   }
 }

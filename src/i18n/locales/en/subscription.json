@@ -1,0 +1,103 @@
+{
+  "nav": {
+    "label": "Trial and full platform"
+  },
+  "banner": {
+    "daysLeft_one": "Free trial — 1 day left",
+    "daysLeft_other": "Free trial — {{count}} days left",
+    "calmBody": "Request the full platform whenever you're ready.",
+    "urgentBody": "Your trial ends on {{date}}. Request the full platform to keep working without a break.",
+    "requested": "Your request for the full platform is with our team.",
+    "expiredTitle": "Your free trial has ended",
+    "expiredBody": "This organisation is read-only. Everything stays viewable and exportable.",
+    "expiredRequested": "This organisation is read-only. Your request for the full platform is with our team.",
+    "request": "Request full platform",
+    "viewRequest": "View request"
+  },
+  "readOnly": {
+    "title": "This organisation is read-only",
+    "body": "The free trial has ended, so changes can't be saved.",
+    "keep": "You can still open every page, read your data and export it. Request the full platform and our team will reopen editing for your organisation.",
+    "close": "Not now"
+  },
+  "page": {
+    "title": "Trial and full platform",
+    "description": "See how long your free trial has left and ask our team to set up the full platform for your organisation.",
+    "errorTitle": "We couldn't load your trial details."
+  },
+  "status": {
+    "trialLabel": "Free trial",
+    "daysLeftUnit_one": "day left",
+    "daysLeftUnit_other": "days left",
+    "daysLeftAria_one": "1 day left",
+    "daysLeftAria_other": "{{count}} days left",
+    "dayOf": "Day {{day}} of {{total}}",
+    "endsOn": "Ends {{date}}",
+    "meterLabel": "Trial time used",
+    "startedOn": "Started on {{date}}. Your data stays in your organisation when the trial ends.",
+    "trialNote": "Your data stays in your organisation when the trial ends.",
+    "expiredTitle": "Your free trial ended on {{date}}",
+    "expiredBody": "This organisation is read-only: you can view and export everything, but changes can't be saved until the full platform is set up.",
+    "openTrialTitle": "Your organisation is on a trial arranged with Aeiforo",
+    "openTrialBody": "This trial has no end date. When you're ready, request the full platform below.",
+    "fullTitle": "Your organisation has the full platform",
+    "fullBody": "There's no trial limit on your organisation. For changes to your set-up, contact your Aeiforo representative."
+  },
+  "capabilities": {
+    "title": "What the full platform gives you",
+    "description": "Everything you use in the trial, without the time limit.",
+    "noEnd": {
+      "title": "No end date",
+      "body": "Keep collecting, approving and publishing beyond the 90-day trial."
+    },
+    "team": {
+      "title": "Room for your whole team",
+      "body": "The trial holds 10 people. The full platform is sized for your organisation."
+    },
+    "carryOver": {
+      "title": "Everything carries over",
+      "body": "Your units, data, assignments and reports stay exactly where they are."
+    },
+    "setup": {
+      "title": "Set-up with our team",
+      "body": "Aeiforo helps you configure frameworks, reporting cycles and access."
+    }
+  },
+  "request": {
+    "title": "Request the full platform",
+    "description": "Tell us a little about your plans. Our team will contact you to set it up — nothing changes until then.",
+    "sentTitle": "Request sent",
+    "openTitle": "Your request is with our team",
+    "sentBy": "Sent by {{name}} on {{date}}.",
+    "sentOn": "Sent on {{date}}.",
+    "openBody": "We've emailed a confirmation. Our team will contact you to agree the set-up.",
+    "contactedBody": "Our team is in touch with your organisation about the set-up.",
+    "status": {
+      "open": "Received",
+      "contacted": "In discussion"
+    }
+  },
+  "form": {
+    "seats": "Expected number of users",
+    "seatsHint": "Optional. An estimate helps us prepare.",
+    "phone": "Contact phone",
+    "phoneHint": "Optional. For a quicker call back.",
+    "message": "Message",
+    "messageHint_one": "Optional. 1 character left.",
+    "messageHint_other": "Optional. {{count}} characters left.",
+    "footnote": "We'll email you a confirmation.",
+    "errors": {
+      "seats": "Enter a whole number between 1 and 100,000.",
+      "phone": "Use digits, spaces and + ( ) - only.",
+      "message": "Keep the message under 2,000 characters.",
+      "sessionRequired": "Sign in with your own account to send a request."
+    }
+  },
+  "notAllowed": {
+    "title": "Only organisation administrators can request the full platform",
+    "ask": "Ask an administrator of your organisation to send the request.",
+    "askNamed_one": "Ask {{names}}, your organisation administrator, to send the request.",
+    "askNamed_other": "Ask one of your organisation administrators — {{names}} — to send the request.",
+    "separator": ", "
+  }
+}

@@ -5,7 +5,6 @@
   },
   "public": {
     "languageLabel": "页面语言",
-    "poweredBy": "经 Aeiforo <brand>Nexus</brand> 验证",
     "tamperNote": "哈希已锚定。文件的任何改动都会改变其指纹。"
   },
   "decision": {
@@ -14,7 +13,6 @@
     "prev": "上一项",
     "next": "下一项",
     "position": "第 {{index}} 项，共 {{total}} 项",
-    "navHint": "切换",
     "done": "已完成"
   },
   "comments": {

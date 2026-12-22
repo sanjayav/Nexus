@@ -34,11 +34,11 @@ export function unitLabel(unit: string | null | undefined, language: ReportLangu
 
 /** Decimal string → grouped number in the report language, keeping the stored precision. */
 export function formatDecimal(value: string, language: ReportLanguage): string {
-  const m = /^(-?)(\d+)(?:\.(\d+))?$/.exec(value.trim())
-  if (!m) return value
-  const grouped = m[2].replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+  const [, sign = '', digits, frac] = /^(-?)(\d+)(?:\.(\d+))?$/.exec(value.trim()) ?? []
+  if (digits === undefined) return value
+  const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
   void language // both editions group with a comma (GB/T 15835 allows it in tables and reports)
-  return `${m[1]}${grouped}${m[3] ? `.${m[3]}` : ''}`
+  return `${sign}${grouped}${frac ? `.${frac}` : ''}`
 }
 
 /** `273,744 吨二氧化碳当量` / `273,744 tCO₂e` / `28%`. */

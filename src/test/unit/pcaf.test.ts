@@ -3,6 +3,7 @@
  * asset-class compute() function with realistic inputs and asserts both the
  * financed-emissions math AND the resulting PCAF data-quality score.
  */
+import { describe, it, expect, vi } from 'vitest'
 import { listedEquity } from '../../calculators/pcaf/listedEquity'
 import { corporateBond } from '../../calculators/pcaf/corporateBond'
 import { businessLoan } from '../../calculators/pcaf/businessLoan'
@@ -13,11 +14,21 @@ import { mortgage } from '../../calculators/pcaf/mortgage'
 import { motorVehicleLoan } from '../../calculators/pcaf/motorVehicleLoan'
 import { sovereignDebt } from '../../calculators/pcaf/sovereignDebt'
 import { PCAF_CALCULATORS } from '../../calculators/pcaf/registry'
+import { PCAF_ASSET_CLASSES, PCAF_COMPUTE, computePcaf, negativePcafInputs } from '../../../shared/calc/pcaf'
+import { makeFakeSql, mockReq, mockRes } from './fake-sql'
+
+// The kernel opens the primary database handle for every session route; no query is issued here.
+vi.mock('../../../server/platform/db', () => ({ getDb: () => makeFakeSql() }))
+
+vi.mock('../../../server/auth/principal', async (orig) => {
+  const { principalModule } = await import('./fake-principal')
+  return principalModule(await orig<object>(), { org: 'org-a', permissions: ['calculators.edit'] })
+})
 
 describe('PCAF · registry shape', () => {
   it('exposes 9 asset classes (the PCAF Global Standard table)', () => {
     expect(PCAF_CALCULATORS).toHaveLength(9)
-    const classes = PCAF_CALCULATORS.map(c => c.assetClass).sort()
+    const classes = PCAF_CALCULATORS.map((c) => c.assetClass).sort()
     expect(classes).toEqual([
       'business_loan',
       'commercial_real_estate',
@@ -84,7 +95,7 @@ describe('PCAF · listed equity', () => {
       outstandingAmount: 100,
     })
     expect(r.dataQualityScore).toBe(5)
-    expect(r.warnings.some(w => /EVIC estimated/i.test(w))).toBe(true)
+    expect(r.warnings.some((w) => /EVIC estimated/i.test(w))).toBe(true)
   })
 })
 
@@ -291,7 +302,7 @@ describe('PCAF · attribution safety', () => {
       verifiedByThirdParty: true,
     })
     expect(r.attributionFactor).toBe(1.5)
-    expect(r.warnings.some(w => /capped/i.test(w))).toBe(true)
+    expect(r.warnings.some((w) => /capped/i.test(w))).toBe(true)
   })
 
   it('zero total value → attribution 0 + warning, no NaN', () => {
@@ -303,5 +314,91 @@ describe('PCAF · attribution safety', () => {
     })
     expect(r.attributionFactor).toBeGreaterThanOrEqual(0)
     expect(Number.isFinite(r.financedTotal)).toBe(true)
+  })
+})
+
+describe('PCAF · one implementation for browser and server (shared/calc/pcaf.ts)', () => {
+  const sample: Record<string, Record<string, unknown>> = {
+    listed_equity: {
+      counterpartySector: 'Energy',
+      outstandingAmount: 1_000_000,
+      evic: 100_000_000,
+      reportedEmissions: 50_000,
+      verifiedByThirdParty: true,
+    },
+    corporate_bond: { counterpartySector: 'Utilities', outstandingAmount: 500_000 },
+    business_loan: {
+      counterpartySector: 'Materials',
+      outstandingAmount: 2_000_000,
+      borrowerEquity: 5_000_000,
+      borrowerDebt: 5_000_000,
+    },
+    unlisted_equity: { counterpartySector: 'IT', outstandingAmount: 1_000_000, investeeEquity: 10_000_000 },
+    project_finance: {
+      projectType: 'renewable_power',
+      outstandingAmount: 10_000_000,
+      projectEquity: 5_000_000,
+      projectDebt: 20_000_000,
+    },
+    commercial_real_estate: {
+      buildingType: 'Office',
+      outstandingAmount: 3_000_000,
+      propertyValue: 5_000_000,
+      floorAreaM2: 2_000,
+    },
+    mortgage: { counterpartyCountry: 'CN', outstandingAmount: 400_000, propertyValue: 800_000, floorAreaM2: 90 },
+    motor_vehicle_loan: {
+      vehicleType: 'car_ev',
+      outstandingAmount: 20_000,
+      vehicleValue: 30_000,
+      annualDistanceKm: 15_000,
+    },
+    sovereign_debt: { counterpartyCountry: 'CN', outstandingAmount: 1_000_000_000, gdpPppMillions: 30_000_000 },
+  }
+
+  it('every client calculator delegates to the shared compute for its asset class', () => {
+    expect(PCAF_CALCULATORS.map((c) => c.assetClass).sort()).toEqual([...PCAF_ASSET_CLASSES].sort())
+    for (const c of PCAF_CALCULATORS) {
+      expect(c.compute).toBe(PCAF_COMPUTE[c.assetClass])
+      expect(c.compute(sample[c.assetClass])).toEqual(computePcaf(c.assetClass, sample[c.assetClass]))
+    }
+  })
+
+  it('lists negative numeric inputs (money and emissions are never negative)', () => {
+    expect(negativePcafInputs({ outstandingAmount: -1, evic: 5, reportedEmissions: -2, name: '-3' })).toEqual([
+      'outstandingAmount',
+      'reportedEmissions',
+    ])
+    expect(negativePcafInputs(sample.listed_equity)).toEqual([])
+  })
+
+  it('POST /api/pcaf/calculate answers exactly what the browser previews', async () => {
+    const { default: handler } = await import('../../../api/pcaf/calculate')
+    for (const assetClass of PCAF_ASSET_CLASSES) {
+      const res = mockRes()
+      await handler(
+        mockReq({ method: 'POST', body: { assetClass, inputs: sample[assetClass], reportingYear: 2026 } }),
+        res,
+      )
+      expect(res.statusCode).toBe(200)
+      const { methodologyUrl, ...result } = res.body as Record<string, unknown>
+      expect(methodologyUrl).toMatch(/^https:\/\/carbonaccountingfinancials\.com\//)
+      expect(result).toEqual(computePcaf(assetClass, sample[assetClass]))
+    }
+  })
+
+  it('POST /api/pcaf/calculate refuses negative inputs with a code naming the field', async () => {
+    const { default: handler } = await import('../../../api/pcaf/calculate')
+    const res = mockRes()
+    await handler(
+      mockReq({
+        method: 'POST',
+        body: { assetClass: 'mortgage', inputs: { outstandingAmount: -5 }, reportingYear: 2026 },
+      }),
+      res,
+    )
+    expect(res.statusCode).toBe(400)
+    expect(res.body).toMatchObject({ code: 'pcaf_negative_input', fields: ['outstandingAmount'] })
+    expect(String((res.body as { error: string }).error)).toContain('outstandingAmount')
   })
 })

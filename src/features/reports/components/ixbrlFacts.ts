@@ -34,7 +34,7 @@ const local = (el: Element) => (el.localName || el.nodeName).toLowerCase().repla
 
 function childText(el: Element, name: string): string | undefined {
   for (const c of Array.from(el.getElementsByTagName('*'))) {
-    if (local(c) === name) return c.textContent?.trim() || undefined
+    if (local(c) === name) return c.textContent.trim() || undefined
   }
   return undefined
 }
@@ -63,7 +63,10 @@ export function readIxbrlFacts(xhtml: string): IxFact[] {
       const instant = childText(el, 'instant')
       const start = childText(el, 'startdate')
       const end = childText(el, 'enddate')
-      periods.set(id, instant ? { kind: 'instant', instant } : start || end ? { kind: 'duration', start, end } : { kind: 'unknown' })
+      periods.set(
+        id,
+        instant ? { kind: 'instant', instant } : start || end ? { kind: 'duration', start, end } : { kind: 'unknown' },
+      )
     } else if (n === 'unit') {
       const measure = childText(el, 'measure')
       if (measure) units.set(id, measure)
@@ -74,7 +77,7 @@ export function readIxbrlFacts(xhtml: string): IxFact[] {
   all.forEach((el, i) => {
     const n = local(el)
     if (n !== 'nonfraction' && n !== 'nonnumeric') return
-    const raw = (el.textContent ?? '').trim()
+    const raw = el.textContent.trim()
     const nil = raw === '' || raw === '—' || el.getAttribute('xsi:nil') === 'true'
     const numeric = n === 'nonfraction'
     const scale = Number(el.getAttribute('scale') ?? 0) || 0
@@ -94,7 +97,7 @@ export function readIxbrlFacts(xhtml: string): IxFact[] {
       scale,
       contextRef,
       unitRef,
-      measure: unitRef ? units.get(unitRef) ?? null : null,
+      measure: unitRef ? (units.get(unitRef) ?? null) : null,
       period: periods.get(contextRef) ?? { kind: 'unknown' },
     })
   })

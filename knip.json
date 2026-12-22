@@ -1,0 +1,28 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["src/main.tsx!", "api/**/*.{ts,tsx}!", "!api/**/_*.{ts,tsx}!", "!api/**/_*/**!", "scripts/*.ts"],
+  "project": [
+    "src/**/*.{ts,tsx,css}!",
+    "api/**/*.{ts,tsx}!",
+    "server/**/*.{ts,tsx}!",
+    "shared/**/*.ts!",
+    "db/**/*.ts",
+    "scripts/**/*.ts",
+    "e2e/**/*.ts",
+    "!src/test/**!",
+    "!src/**/*.test.{ts,tsx}!"
+  ],
+  "ignore": ["api/_fonts/**"],
+  "vite": {
+    "config": ["vite.config.ts"]
+  },
+  "vitest": {
+    "config": ["vitest.config.ts"],
+    "entry": ["src/test/setup.ts", "src/**/*.test.{ts,tsx}"]
+  },
+  "playwright": {
+    "config": ["playwright.config.ts"],
+    "entry": ["e2e/**/*.spec.ts"]
+  },
+  "ignoreExportsUsedInFile": true
+}

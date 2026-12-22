@@ -8,17 +8,15 @@ import react from '@vitejs/plugin-react'
 //           NEXUS_TEST_PG_URL points at a local Postgres (see README §Testing).
 export default defineConfig({
   plugins: [react()],
+  // Never read the repo `.env` (production credentials) into import.meta.env —
+  // same rule as vite.config.ts; this folder holds no env files.
+  envDir: 'node_modules/.vite-env-none',
   test: {
     globals: true,
     css: false,
     coverage: {
       reporter: ['text', 'html'],
-      exclude: [
-        'node_modules',
-        'dist',
-        'scripts/**',
-        'tests/**',
-      ],
+      exclude: ['node_modules', 'dist', 'scripts/**', 'tests/**'],
     },
     projects: [
       {

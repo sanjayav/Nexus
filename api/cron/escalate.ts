@@ -1,26 +1,25 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { timingSafeEqual } from 'node:crypto'
-import { getDb } from '../_db.js'
-import { runEscalation } from '../_escalation.js'
+import { route } from '../../server/http/route.js'
+import { runEscalation } from '../../server/collection/escalation.js'
+import { configuredRegions, getDb } from '../../server/platform/db.js'
+import { getStorage } from '../../server/platform/storage.js'
+import { sweepUploadIntents, type SweepStats } from '../../server/platform/uploadSweep.js'
 
 /**
- * Vercel cron (vercel.json "crons") — daily reminders and escalation.
- * Vercel sends `Authorization: Bearer $CRON_SECRET`; anything else is 401.
- * Without CRON_SECRET configured the endpoint refuses to run (fails closed).
- * Idempotent per day (api/_escalation.ts).
+ * Vercel cron (vercel.json "crons", 01:00 UTC) — daily housekeeping:
+ *   - reminders and escalation (server/collection/escalation.ts; idempotent per day);
+ *   - abandoned direct uploads older than 24 h are deleted from storage, in
+ *     every configured data region (server/platform/uploadSweep.ts).
+ * Vercel sends `Authorization: Bearer $CRON_SECRET` (auth 'cron': anything else
+ * is 401; without CRON_SECRET 503 cron_not_configured).
  */
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  if (req.method !== 'GET' && req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
-  const secret = process.env.CRON_SECRET
-  if (!secret) return res.status(503).json({ error: 'CRON_SECRET is not configured', code: 'cron_not_configured' })
-  const given = Buffer.from(String(req.headers.authorization || ''))
-  const want = Buffer.from(`Bearer ${secret}`)
-  if (given.length !== want.length || !timingSafeEqual(given, want)) return res.status(401).json({ error: 'Unauthorized' })
-  try {
-    const stats = await runEscalation(getDb())
-    return res.status(200).json({ ok: true, ...stats })
-  } catch (err) {
-    console.error('[cron escalate]', err)
-    return res.status(500).json({ error: 'Escalation run failed' })
-  }
-}
+export default route({ auth: 'cron' }).on(['GET', 'POST'], {
+  handler: async (ctx) => {
+    const escalation = await runEscalation(ctx.db)
+    const store = getStorage()
+    const uploads: Record<string, SweepStats> = {}
+    if (store) {
+      for (const region of configuredRegions()) uploads[region] = await sweepUploadIntents(getDb(region), store)
+    }
+    return { ok: true, ...escalation, uploads }
+  },
+})

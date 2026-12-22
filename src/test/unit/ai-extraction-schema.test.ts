@@ -10,7 +10,7 @@
  * MSW handler is configured in src/test/server.ts.
  */
 import { z } from 'zod'
-import { ai } from '../../lib/api'
+import { ai } from '../../lib/api/ai'
 
 // `id` is a UUID in production but we don't pin the format here — the panel
 // only uses it as an opaque correlation key for the accept-extraction call.

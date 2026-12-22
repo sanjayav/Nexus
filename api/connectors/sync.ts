@@ -13,184 +13,164 @@
  * via ON CONFLICT on (org_id, period_year, period_month, scope, category,
  * facility_id, source_external_id). Re-running sync over the same window
  * does not duplicate rows.
+ *
+ * Gated `data.upload`. A provider failure answers 502 `connector_sync_failed`
+ * (with the run id); the run and connection record a safe message only —
+ * provider bodies and exception text go to the log.
  */
-import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { z } from 'zod'
-import { cors, requirePermission } from '../_auth.js'
-import { getDb } from '../_db.js'
-import { decrypt } from '../_crypto.js'
-import { getConnector } from '../_connectors/registry.js'
-import type { ConnectorConnection, SyncOptions, SyncRow } from '../_connectors/index.js'
+import { defineRoute } from '../../server/http/route.js'
+import { AppError, httpError } from '../../server/http/errors.js'
+import { log, describeError } from '../../server/http/log.js'
+import { isoDate, uuid } from '../../server/http/validate.js'
+import { decrypt } from '../../server/platform/crypto.js'
+import { getConnector } from '../../server/connectors/registry.js'
+import {
+  completeSync,
+  failSync,
+  findConnectionWithSecrets,
+  insertSyncedActivity,
+  startSyncRun,
+  type ConnectionSecretsRow,
+} from '../../server/connectors/repo.js'
+import {
+  safeConnectorMessage,
+  type ConnectorConnection,
+  type DecryptedCredentials,
+  type SyncOptions,
+  type SyncRow,
+} from '../../server/connectors/index.js'
 
-const syncSchema = z.object({
-  connectionId: z.string().uuid(),
-  fromDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-  toDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+const body = z.object({
+  connectionId: uuid,
+  fromDate: isoDate.optional(),
+  toDate: isoDate.optional(),
   providerOptions: z.record(z.string(), z.unknown()).optional(),
 })
 
-interface ConnectionRow {
-  id: string
-  org_id: string
-  provider: string
-  display_name: string
-  auth_type: 'oauth2' | 'api_key' | 'basic' | 'jwt'
-  credentials_enc: string
-  oauth_access_token_enc: string | null
-  oauth_refresh_token_enc: string | null
-  oauth_expires_at: string | null
-  base_url: string | null
-  instance_url: string | null
-  scopes: unknown
-}
+const INSERT_FAILED = 'Row could not be saved.'
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  cors(res, req)
-  if (req.method === 'OPTIONS') return res.status(204).end()
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
-
-  const token = await requirePermission(req, res, 'data.upload')
-  if (!token) return
-
-  const parsed = syncSchema.safeParse(req.body)
-  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Invalid body' })
-
-  const sql = getDb()
-
-  const rows = (await sql`
-    SELECT id, org_id, provider, display_name, auth_type, credentials_enc,
-           oauth_access_token_enc, oauth_refresh_token_enc, oauth_expires_at,
-           base_url, instance_url, scopes
-    FROM connector_connections
-    WHERE id = ${parsed.data.connectionId} AND org_id = ${token.org}
-    LIMIT 1
-  `) as ConnectionRow[]
-
-  if (rows.length === 0) return res.status(404).json({ error: 'Connection not found' })
-  const conn = rows[0]
-
-  const adapter = getConnector(conn.provider)
-  if (!adapter) return res.status(404).json({ error: `Adapter ${conn.provider} not registered` })
-
-  // Decrypt creds. Order of precedence matches setup.ts column shape:
-  //  - oauth_access_token_enc → credentials.accessToken
-  //  - credentials_enc (JSON blob) → spread into credentials object
-  let credentials: Record<string, string | number | undefined> = {}
-  try {
-    if (conn.credentials_enc) {
-      const raw = decrypt(conn.credentials_enc)
-      try { credentials = { ...credentials, ...JSON.parse(raw) } } catch { /* not JSON, ignore */ }
-    }
-    if (conn.oauth_access_token_enc) {
-      credentials.accessToken = decrypt(conn.oauth_access_token_enc)
-    }
-    if (conn.oauth_refresh_token_enc) {
-      credentials.refreshToken = decrypt(conn.oauth_refresh_token_enc)
-    }
-  } catch (err) {
-    return res.status(500).json({ error: 'Failed to decrypt connection credentials — re-authorize' })
-  }
-
-  const connection: ConnectorConnection = {
-    id: conn.id,
-    orgId: conn.org_id,
-    provider: conn.provider,
-    displayName: conn.display_name,
-    authType: conn.auth_type,
-    baseUrl: conn.instance_url ?? conn.base_url,
-    scopes: Array.isArray(conn.scopes) ? conn.scopes as string[] : [],
-    credentials,
-  }
-
-  // Open a sync_run row so the UI can show "running" while we work.
-  const runRows = (await sql`
-    INSERT INTO connector_sync_runs (connection_id, org_id, status)
-    VALUES (${conn.id}, ${token.org}, 'running')
-    RETURNING id
-  `) as Array<{ id: string }>
-  const runId = runRows[0].id
-
-  const opts: SyncOptions = {
-    fromDate: parsed.data.fromDate,
-    toDate: parsed.data.toDate,
-    providerOptions: parsed.data.providerOptions ?? {},
-  }
-
-  let syncRows: SyncRow[] = []
-  let fetched = 0
-  let failed = 0
-  const errors: { row: number | string; error: string }[] = []
-
-  try {
-    const { rows: out, result } = await adapter.fetchData(sql, connection, opts)
-    syncRows = out
-    fetched = result.rowsFetched
-    failed = result.rowsFailed
-    errors.push(...result.errors)
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : 'Sync failed'
-    await sql`
-      UPDATE connector_sync_runs
-      SET status = 'failed', completed_at = now(), error = ${msg}, rows_fetched = 0, rows_imported = 0
-      WHERE id = ${runId}
-    `
-    await sql`
-      UPDATE connector_connections
-      SET last_sync_at = now(), last_sync_status = 'failed', last_sync_error = ${msg}, updated_at = now()
-      WHERE id = ${conn.id}
-    `
-    return res.status(502).json({ error: msg, runId })
-  }
-
-  // Persist into activity_data using upsert keyed on the provider's natural
-  // identifier. We synthesize a source_external_id of provider:rowId so two
-  // providers can co-exist without colliding.
-  let imported = 0
-  for (let i = 0; i < syncRows.length; i++) {
-    const r = syncRows[i]
-    const extId = `${conn.provider}:${r.rowId ?? i}`
+/** Stored credentials: the JSON blob, then OAuth tokens on their own columns. */
+function decryptCredentials(conn: ConnectionSecretsRow): DecryptedCredentials {
+  let credentials: DecryptedCredentials = {}
+  if (conn.credentials_enc) {
+    const raw = decrypt(conn.credentials_enc)
     try {
-      // Use source_external_id for idempotency — re-running sync over the same
-      // window replays the same extId per row, so the partial UNIQUE index on
-      // (org_id, source_external_id) WHERE source_external_id IS NOT NULL
-      // dedupes without producing duplicate activity_data rows.
-      await sql`
-        INSERT INTO activity_data (
-          org_id, period_year, period_month, scope, category, subcategory,
-          fuel_type, facility_id, activity_value, activity_unit, source,
-          source_external_id, notes, status
-        )
-        VALUES (
-          ${conn.org_id}, ${r.periodYear}, ${r.periodMonth}, ${r.scope},
-          ${r.category}, ${r.subcategory}, ${r.fuelType},
-          (SELECT id FROM facilities WHERE org_id = ${conn.org_id} AND code = ${r.facilityCode} LIMIT 1),
-          ${r.activityValue}, ${r.activityUnit}, 'connector',
-          ${extId}, ${(r.notes ?? '') + ` [src=${extId}]`}, 'draft'
-        )
-        ON CONFLICT DO NOTHING
-      `
-      imported++
-    } catch (err) {
-      failed++
-      errors.push({ row: r.rowId ?? i, error: err instanceof Error ? err.message : 'insert' })
+      const parsed: unknown = JSON.parse(raw)
+      if (parsed && typeof parsed === 'object') credentials = { ...(parsed as DecryptedCredentials) }
+    } catch {
+      // Not a JSON blob (OAuth connections store '{}' or nothing useful here).
     }
   }
-
-  await sql`
-    UPDATE connector_sync_runs
-    SET status = 'complete', completed_at = now(),
-        rows_fetched = ${fetched}, rows_imported = ${imported}, rows_failed = ${failed},
-        details = ${JSON.stringify({ errors: errors.slice(0, 50) })}::jsonb
-    WHERE id = ${runId}
-  `
-  await sql`
-    UPDATE connector_connections
-    SET last_sync_at = now(), last_sync_status = 'complete', last_sync_error = NULL, updated_at = now()
-    WHERE id = ${conn.id}
-  `
-
-  return res.status(200).json({
-    runId, rowsFetched: fetched, rowsImported: imported, rowsFailed: failed,
-    errors: errors.slice(0, 50),
-  })
+  if (conn.oauth_access_token_enc) credentials.accessToken = decrypt(conn.oauth_access_token_enc)
+  if (conn.oauth_refresh_token_enc) credentials.refreshToken = decrypt(conn.oauth_refresh_token_enc)
+  return credentials
 }
+
+export default defineRoute({
+  auth: 'session',
+  methods: ['POST'],
+  permission: 'data.upload',
+  body,
+  handler: async (ctx) => {
+    const sql = ctx.sql
+    const input = ctx.body
+
+    const conn = await findConnectionWithSecrets(sql, ctx.orgId, input.connectionId)
+    if (!conn) throw httpError.notFound('connection_not_found')
+
+    const adapter = getConnector(conn.provider)
+    if (!adapter) throw httpError.notFound('connector_not_available', { params: { provider: conn.provider } })
+
+    let credentials: DecryptedCredentials
+    try {
+      credentials = decryptCredentials(conn)
+    } catch (err) {
+      throw new AppError(409, 'connector_reauthorize', {
+        log: `credential decrypt failed: ${describeError(err).error}`,
+      })
+    }
+
+    const connection: ConnectorConnection = {
+      id: conn.id,
+      orgId: conn.org_id,
+      provider: conn.provider,
+      displayName: conn.display_name,
+      authType: conn.auth_type,
+      baseUrl: conn.instance_url ?? conn.base_url,
+      scopes: Array.isArray(conn.scopes) ? conn.scopes.map(String) : [],
+      credentials,
+    }
+
+    // Open a sync_run row so the UI can show "running" while we work.
+    const runId = await startSyncRun(sql, ctx.orgId, conn.id)
+    if (!runId) throw new AppError(500, 'server_error', { log: 'connector_sync_runs insert returned no id' })
+
+    const opts: SyncOptions = {
+      fromDate: input.fromDate,
+      toDate: input.toDate,
+      providerOptions: input.providerOptions ?? {},
+    }
+
+    let syncRows: SyncRow[] = []
+    let fetched = 0
+    let failed = 0
+    const errors: { row: number | string; error: string }[] = []
+
+    try {
+      const { rows: out, result } = await adapter.fetchData(sql, connection, opts)
+      syncRows = out
+      fetched = result.rowsFetched
+      failed = result.rowsFailed
+      errors.push(...result.errors)
+    } catch (err) {
+      const msg = safeConnectorMessage(err, { provider: conn.provider })
+      await failSync(sql, runId, conn.id, msg)
+      throw httpError.badGateway('connector_sync_failed', { details: { runId } })
+    }
+
+    // Persist into activity_data. source_external_id = provider:rowId so
+    // providers can co-exist; re-running a window replays the same ids and the
+    // partial UNIQUE index on (org_id, source_external_id) dedupes.
+    let imported = 0
+    for (const [i, r] of syncRows.entries()) {
+      const extId = `${conn.provider}:${r.rowId ?? i}`
+      try {
+        await insertSyncedActivity(sql, {
+          orgId: conn.org_id,
+          periodYear: r.periodYear,
+          periodMonth: r.periodMonth,
+          scope: r.scope,
+          category: r.category,
+          subcategory: r.subcategory,
+          fuelType: r.fuelType,
+          facilityCode: r.facilityCode,
+          activityValue: r.activityValue,
+          activityUnit: r.activityUnit,
+          externalId: extId,
+          notes: (r.notes ?? '') + ` [src=${extId}]`,
+        })
+        imported++
+      } catch (err) {
+        failed++
+        log.warn('connector_row_insert_failed', {
+          requestId: ctx.requestId,
+          provider: conn.provider,
+          row: r.rowId ?? i,
+          ...describeError(err),
+        })
+        errors.push({ row: r.rowId ?? i, error: INSERT_FAILED })
+      }
+    }
+
+    await completeSync(sql, { runId, connectionId: conn.id, fetched, imported, failed, errors: errors.slice(0, 50) })
+
+    return {
+      runId,
+      rowsFetched: fetched,
+      rowsImported: imported,
+      rowsFailed: failed,
+      errors: errors.slice(0, 50),
+    }
+  },
+})

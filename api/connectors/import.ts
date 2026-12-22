@@ -1,36 +1,39 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { z } from 'zod'
-import { cors, requirePermission } from '../_auth.js'
-import { checkRateLimit } from '../_rateLimit.js'
-import { getDb } from '../_db.js'
+import { defineRoute } from '../../server/http/route.js'
+import { AppError, httpError } from '../../server/http/errors.js'
+import { log, describeError } from '../../server/http/log.js'
+import { uuid } from '../../server/http/validate.js'
+import {
+  activeFacilityCodes,
+  findImportTemplate,
+  finishImport,
+  insertImportedActivity,
+  lookupImportFactor,
+  startImport,
+  type ImportFacilityRow,
+} from '../../server/connectors/repo.js'
 
-const importSchema = z.object({
-  templateId: z.string().uuid(),
+/**
+ * POST /api/connectors/import — imports parsed CSV rows through a connector
+ * template into activity_data (status 'draft'). Gated `data.upload`;
+ * 10 imports per 5 minutes per organisation, 5,000 rows each.
+ *
+ * Row failures are collected (first 200 returned and stored on the
+ * connector_imports row) with our own validation messages; database errors
+ * are logged and reported as a generic "could not be saved".
+ */
+const body = z.object({
+  templateId: uuid,
   fileName: z.string().min(1).max(500),
   rows: z.array(z.record(z.string(), z.union([z.string(), z.number(), z.null()]))).max(5000),
   // Optional override mapping for generic_csv templates (or to extend a system template).
   mappingOverride: z.record(z.string(), z.string()).optional(),
 })
 
-interface Template {
-  id: string
-  name: string
-  source: string
-  scope: number | null
-  category: string | null
-  mapping: Record<string, string>
-  required_columns: string[]
-  emission_factor_lookup: Record<string, unknown> | null
-}
+/** A row rejected by validation; its message is ours and safe to return. */
+class RowError extends Error {}
 
-interface Facility { id: string; code: string | null; country: string | null }
-
-interface EFRow {
-  id: string
-  co2e_per_unit: number
-  source: string
-  unit: string
-}
+const ROW_SAVE_FAILED = 'Row could not be saved.'
 
 function toNumber(v: unknown): number | null {
   if (v === null || v === undefined || v === '') return null
@@ -53,68 +56,49 @@ function compute_co2e_tonnes(activityValue: number, unit: string | null, ef: num
   return (activityValue * ef) / 1000
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  cors(res, req)
-  if (req.method === 'OPTIONS') return res.status(204).end()
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
+export default defineRoute({
+  auth: 'session',
+  methods: ['POST'],
+  permission: 'data.upload',
+  body,
+  handler: async (ctx) => {
+    // 10 imports / 5 min × 5K rows = 50K rows / 5 min ceiling per org.
+    await ctx.rateLimit({ key: `import:${ctx.orgId}`, windowSeconds: 300, max: 10 })
+    const parsed = ctx.body
+    const sql = ctx.sql
+    const orgId = ctx.orgId
 
-  const token = await requirePermission(req, res, 'data.upload')
-  if (!token) return
-
-  // 10 imports / 5 min × 5K rows = 50K rows / 5 min ceiling per org.
-  const allowedImport = await checkRateLimit(req, res, {
-    key: `import:${token.org}`,
-    windowSeconds: 300,
-    max: 10,
-  })
-  if (!allowedImport) return
-
-  let parsed: z.infer<typeof importSchema>
-  try { parsed = importSchema.parse(req.body ?? {}) }
-  catch (e) {
-    if (e instanceof z.ZodError) return res.status(400).json({ error: 'Invalid input', issues: e.issues })
-    throw e
-  }
-
-  const sql = getDb()
-
-  try {
-    const templateRows = await sql`
-      SELECT id, name, source, scope, category, mapping, required_columns, emission_factor_lookup
-      FROM connector_templates WHERE id = ${parsed.templateId} LIMIT 1
-    ` as Template[]
-    if (templateRows.length === 0) return res.status(404).json({ error: 'Template not found' })
-    const template = templateRows[0]
+    const template = await findImportTemplate(sql, parsed.templateId)
+    if (!template) throw httpError.notFound('template_not_found')
     const mapping: Record<string, string> = { ...(template.mapping ?? {}), ...(parsed.mappingOverride ?? {}) }
     const requiredCols = template.required_columns ?? []
 
-    const facilities = await sql`
-      SELECT id, code, country FROM facilities WHERE org_id = ${token.org} AND is_active = true
-    ` as Facility[]
-    const facByCode = new Map<string, Facility>()
+    const facilities = await activeFacilityCodes(sql, orgId)
+    const facByCode = new Map<string, ImportFacilityRow>()
     for (const f of facilities) if (f.code) facByCode.set(f.code, f)
 
     // Create import row up front so the client can track even on partial failure.
-    const importRows = await sql`
-      INSERT INTO connector_imports (org_id, template_id, file_name, rows_total, status, imported_by)
-      VALUES (${token.org}, ${template.id}, ${parsed.fileName}, ${parsed.rows.length}, 'processing', ${token.sub})
-      RETURNING id
-    ` as Array<{ id: string }>
-    const importId = importRows[0].id
+    const importId = await startImport(sql, {
+      orgId,
+      templateId: template.id,
+      fileName: parsed.fileName,
+      rowsTotal: parsed.rows.length,
+      importedBy: ctx.userId,
+    })
+    if (!importId) throw new AppError(500, 'server_error', { log: 'connector_imports insert returned no id' })
 
     const errors: Array<{ row: number; error: string }> = []
     let imported = 0
     let failed = 0
 
-    for (let i = 0; i < parsed.rows.length; i++) {
-      const csvRow = parsed.rows[i]
+    for (const [i, csvRow] of parsed.rows.entries()) {
       const rowNum = i + 2 // 1 = header, data starts at 2 (1-based for human display)
 
       try {
         // Required-column check (against the source CSV header, pre-mapping).
         for (const col of requiredCols) {
           if (csvRow[col] === undefined || csvRow[col] === null || csvRow[col] === '') {
-            throw new Error(`Missing required column "${col}"`)
+            throw new RowError(`Missing required column "${col}"`)
           }
         }
 
@@ -129,17 +113,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         const facilityCode = get('facility_code')
         const activityValue = toNumber(get('activity_value'))
 
-        if (periodYear === null) throw new Error('Invalid or missing period_year')
-        if (periodMonth === null || periodMonth < 1 || periodMonth > 12) throw new Error('Invalid period_month')
-        if (activityValue === null) throw new Error('Invalid or missing activity_value')
+        if (periodYear === null) throw new RowError('Invalid or missing period_year')
+        if (periodMonth === null || periodMonth < 1 || periodMonth > 12) throw new RowError('Invalid period_month')
+        if (activityValue === null) throw new RowError('Invalid or missing activity_value')
 
         const rowScope = template.scope ?? toInt(get('scope'))
-        if (rowScope === null || ![1, 2, 3].includes(rowScope)) throw new Error('Invalid or missing scope')
+        if (rowScope === null || ![1, 2, 3].includes(rowScope)) throw new RowError('Invalid or missing scope')
 
         let facilityId: string | null = null
         if (facilityCode) {
           const fac = facByCode.get(String(facilityCode))
-          if (!fac) throw new Error(`Unknown facility code: ${facilityCode}`)
+          if (!fac) throw new RowError(`Unknown facility code: ${facilityCode}`)
           facilityId = fac.id
         }
 
@@ -156,29 +140,27 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         // Resolve EF when not provided directly.
         if (emissionFactor === null && template.emission_factor_lookup) {
           const lookup = template.emission_factor_lookup
-          const region = (lookup.region === 'auto'
-            ? (facilityId && facByCode.get(String(facilityCode))?.country) || 'GLOBAL'
-            : (lookup.region as string | undefined) ?? 'GLOBAL')
+          const region =
+            lookup.region === 'auto'
+              ? (facilityId && facByCode.get(String(facilityCode))?.country) || 'GLOBAL'
+              : ((lookup.region as string | undefined) ?? 'GLOBAL')
           const lookupCategory = (lookup.category as string | undefined) ?? category
-          const lookupFA = lookup.fuel_or_activity === 'fuel_type'
-            ? (fuelType ?? '')
-            : (lookup.fuel_or_activity as string | undefined) ?? ''
+          const lookupFA =
+            lookup.fuel_or_activity === 'fuel_type'
+              ? (fuelType ?? '')
+              : ((lookup.fuel_or_activity as string | undefined) ?? '')
 
           if (lookupCategory && lookupFA) {
-            const efRows = await sql`
-              SELECT id, co2e_per_unit, source, unit FROM emission_factors
-              WHERE scope = ${rowScope}
-                AND (org_id IS NULL OR org_id = ${token.org})
-                AND COALESCE(is_active, true) = true
-                AND (region = ${region} OR region = 'GLOBAL')
-                AND (category = ${lookupCategory} OR category ILIKE ${'%' + lookupCategory + '%'})
-                AND (fuel_or_activity ILIKE ${'%' + lookupFA + '%'})
-              ORDER BY (region = ${region}) DESC, valid_from DESC
-              LIMIT 1
-            ` as EFRow[]
-            if (efRows.length > 0) {
-              emissionFactor = Number(efRows[0].co2e_per_unit)
-              efSource = efRows[0].source
+            const ef = await lookupImportFactor(sql, {
+              scope: rowScope,
+              orgId,
+              region,
+              category: lookupCategory,
+              fuelOrActivity: lookupFA,
+            })
+            if (ef) {
+              emissionFactor = Number(ef.co2e_per_unit)
+              efSource = ef.source
             }
           }
         }
@@ -188,39 +170,50 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         }
         if (co2eTonnes === null) co2eTonnes = 0
 
-        await sql`
-          INSERT INTO activity_data
-            (org_id, facility_id, period_year, period_month, scope, category, subcategory, fuel_type,
-             activity_value, activity_unit, emission_factor, ef_source, co2e_tonnes, status, submitted_by, notes)
-          VALUES
-            (${token.org}, ${facilityId}, ${periodYear}, ${periodMonth}, ${rowScope}, ${category}, ${subcategory}, ${fuelType},
-             ${activityValue}, ${activityUnit}, ${emissionFactor}, ${efSource}, ${co2eTonnes}, 'draft', ${token.sub}, ${notes})
-        `
+        await insertImportedActivity(sql, {
+          orgId,
+          facilityId,
+          periodYear,
+          periodMonth,
+          scope: rowScope,
+          category,
+          subcategory,
+          fuelType,
+          activityValue,
+          activityUnit,
+          emissionFactor,
+          efSource,
+          co2eTonnes,
+          submittedBy: ctx.userId,
+          notes,
+        })
         imported++
       } catch (rowErr) {
         failed++
-        errors.push({ row: rowNum, error: rowErr instanceof Error ? rowErr.message : 'Unknown error' })
+        if (rowErr instanceof RowError) {
+          errors.push({ row: rowNum, error: rowErr.message })
+        } else {
+          log.warn('connector_import_row_failed', {
+            requestId: ctx.requestId,
+            importId,
+            row: rowNum,
+            ...describeError(rowErr),
+          })
+          errors.push({ row: rowNum, error: ROW_SAVE_FAILED })
+        }
       }
     }
 
-    const finalStatus = failed === 0 ? 'complete' : (imported === 0 ? 'failed' : 'complete')
-    await sql`
-      UPDATE connector_imports
-      SET rows_imported = ${imported}, rows_failed = ${failed},
-          status = ${finalStatus}, errors = ${JSON.stringify(errors.slice(0, 200))}::jsonb
-      WHERE id = ${importId} AND org_id = ${token.org}
-    `
+    const finalStatus = failed === 0 ? 'complete' : imported === 0 ? 'failed' : 'complete'
+    await finishImport(sql, { importId, orgId, imported, failed, status: finalStatus, errors: errors.slice(0, 200) })
 
-    return res.status(200).json({
+    return {
       ok: imported > 0,
       importId,
       total: parsed.rows.length,
       imported,
       failed,
       errors: errors.slice(0, 200),
-    })
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Unknown error'
-    return res.status(500).json({ error: message })
-  }
-}
+    }
+  },
+})

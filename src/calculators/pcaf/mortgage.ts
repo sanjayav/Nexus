@@ -1,10 +1,5 @@
 import type { PcafAssetCalculator } from './index'
-import { safeAttribution, toBool, toNum, PCAF_METHODOLOGY_URL } from './index'
-import type { PcafDataQuality } from './index'
-import {
-  RESIDENTIAL_COUNTRY_OPTIONS,
-  RESIDENTIAL_INTENSITY,
-} from '../../data/pcafEmissionFactors'
+import { computeMortgage, RESIDENTIAL_COUNTRY_OPTIONS, PCAF_METHODOLOGY_URL } from '../../../shared/calc/pcaf'
 
 /**
  * PCAF Asset Class E — Residential mortgages.
@@ -45,56 +40,6 @@ export const mortgage: PcafAssetCalculator = {
       default: false,
     },
   ],
-  compute: (i) => {
-    const warnings: string[] = []
-    const outstanding = toNum(i.outstandingAmount)
-    const propertyValue = toNum(i.propertyValue)
-    const valueKnown = propertyValue > 0
-    const denom = valueKnown ? propertyValue : outstanding * 1.25 // ~80% LTV typical
-    if (!valueKnown) warnings.push('Property value missing — using loan × 1.25 proxy (~80% LTV)')
-
-    const { attr, warning: attrWarn } = safeAttribution(outstanding, denom)
-    if (attrWarn) warnings.push(attrWarn)
-
-    const measured = toNum(i.measuredAnnualEmissions)
-    const floorArea = toNum(i.floorAreaM2)
-    const country = String(i.counterpartyCountry ?? 'GLOBAL')
-    const intensity = RESIDENTIAL_INTENSITY[country] ?? RESIDENTIAL_INTENSITY.GLOBAL
-    const verified = toBool(i.verifiedByThirdParty)
-
-    let householdEmissions = 0
-    let rationale: string
-    let dq: PcafDataQuality = 5
-
-    if (measured > 0) {
-      householdEmissions = measured
-      rationale = `Measured household emissions × attribution factor (${attr.toFixed(4)})`
-      dq = verified && valueKnown ? 1 : valueKnown || verified ? 2 : 3
-    } else if (floorArea > 0) {
-      householdEmissions = (floorArea * intensity) / 1000 // kg → tonnes
-      rationale = `Floor area ${floorArea} m² × ${intensity} kgCO2e/m² (${country}) × attribution`
-      dq = valueKnown ? 4 : 5
-      warnings.push('Household emissions estimated from country residential intensity')
-    } else {
-      // No floor area — use typical household size (100 m²) × intensity.
-      const typicalFloorArea = 100
-      householdEmissions = (typicalFloorArea * intensity) / 1000
-      rationale = `Typical 100 m² × ${intensity} kgCO2e/m² (${country}) × attribution`
-      dq = 5
-      warnings.push('Floor area missing — using typical 100 m² household')
-    }
-
-    const financedTotal = householdEmissions * attr
-
-    return {
-      attributionFactor: attr,
-      financedScope1: financedTotal * 0.6,
-      financedScope2: financedTotal * 0.4,
-      financedTotal,
-      dataQualityScore: dq,
-      rationale,
-      warnings,
-    }
-  },
+  compute: computeMortgage,
   methodologyUrl: PCAF_METHODOLOGY_URL,
 }

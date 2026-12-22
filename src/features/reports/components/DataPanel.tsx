@@ -1,130 +1,234 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Plus, RefreshCw, Search } from 'lucide-react'
-import Button from '../../../ui/Button'
-import { EmptyState, Skeleton, StatusPill, notify } from '../../../ui'
+import { Plus, RefreshCw, Search, Sparkles } from 'lucide-react'
+import { Button, EmptyState, Input, SegmentedControl, Skeleton, StateBoundary, StatusPill, notify } from '../../../ui'
 import { formatCitedValue } from '../../../../shared/reports/format'
-import { reportsApi, type CitationDto, type SectionDto, type SourceDto } from '../api'
+import type { CitationStatus } from '../../../../shared/reports/lifecycle'
+import { compareCodes } from '../../../lib/itemOrder'
+import type { CitationDto, SectionDto, SourceDto } from '../api'
+import { useReportSources, useSectionMutations } from '../queries'
 import { chipView, errorMessage } from '../present'
+
+const CITATION_TONE: Record<CitationStatus, 'success' | 'warning' | 'danger'> = {
+  ok: 'success',
+  unapproved: 'warning',
+  available: 'warning',
+  reopened: 'danger',
+  changed: 'danger',
+  missing: 'danger',
+}
 
 /**
  * 数据: the values this report may cite (its reporting year, this
- * organisation), approved first, and the citations of the open section with
- * their live status — accept the re-approved value of a changed one here.
+ * organisation), suggested and approved first, and the citations of the open
+ * section with their live status — accept the re-approved value of a
+ * changed one here.
  */
-export default function DataPanel({ reportId, section, citations, language, canInsert, onInsert, onChanged }: {
+export default function DataPanel({
+  reportId,
+  section,
+  citations,
+  language,
+  canInsert,
+  onInsert,
+}: {
   reportId: string
   section: SectionDto | null
   citations: CitationDto[]
   language: 'zh' | 'en'
   canInsert: boolean
   onInsert: (s: SourceDto) => void
-  onChanged: () => void
 }) {
   const { t, i18n } = useTranslation()
   const zh = i18n.language.startsWith('zh')
-  const [sources, setSources] = useState<SourceDto[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const sources = useReportSources(reportId, section?.key ?? null)
+  const { accept } = useSectionMutations(reportId)
   const [q, setQ] = useState('')
-  const [approvedOnly, setApprovedOnly] = useState(false)
-  const [busy, setBusy] = useState<string | null>(null)
-
-  useEffect(() => {
-    let live = true
-    setSources(null)
-    reportsApi.sources(reportId, section?.key).then(s => { if (live) setSources(s) }).catch(e => { if (live) setError(errorMessage(e, t)) })
-    return () => { live = false }
-  }, [reportId, section?.key, t])
+  const [scope, setScope] = useState<'all' | 'approved'>('all')
 
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase()
-    return (sources ?? [])
-      .filter(s => !approvedOnly || s.approved)
-      .filter(s => !needle || [s.code, s.lineItem, s.lineItemZh ?? '', s.entityName ?? ''].some(x => x.toLowerCase().includes(needle)))
-      .sort((a, b) => Number(b.suggested) - Number(a.suggested) || Number(b.approved) - Number(a.approved) || a.code.localeCompare(b.code))
-  }, [sources, q, approvedOnly])
+    return (sources.data ?? [])
+      .filter((s) => scope === 'all' || s.approved)
+      .filter(
+        (s) =>
+          !needle ||
+          [s.code, s.lineItem, s.lineItemZh ?? '', s.entityName ?? ''].some((x) => x.toLowerCase().includes(needle)),
+      )
+      .sort(
+        (a, b) =>
+          Number(b.suggested) - Number(a.suggested) ||
+          Number(b.approved) - Number(a.approved) ||
+          compareCodes(a.code, b.code),
+      )
+  }, [sources.data, q, scope])
 
-  const mine = section ? citations.filter(c => c.sectionId === section.id) : []
+  const mine = section ? citations.filter((c) => c.sectionId === section.id) : []
+  const label = (s: SourceDto) => (zh ? s.lineItemZh || s.lineItem : s.lineItem)
 
-  const accept = async (c: CitationDto) => {
-    setBusy(c.id)
+  const acceptValue = async (c: CitationDto) => {
     try {
-      await reportsApi.acceptValue(c.id)
+      await accept.mutateAsync(c.id)
       notify.success(t('reports.data.accepted'))
-      onChanged()
     } catch (e) {
       notify.error(t('reports.data.acceptFailed'), { description: errorMessage(e, t) })
-    } finally {
-      setBusy(null)
     }
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {section && mine.length > 0 && (
         <section aria-labelledby="cited-h">
-          <h3 id="cited-h" className="text-small font-semibold text-[var(--text-primary)] mb-2">{t('reports.data.cited', { count: mine.length })}</h3>
-          <ul className="space-y-2">
-            {mine.map(c => {
-              const v = chipView(c, language, t)
-              return (
-                <li key={c.id} className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] p-2.5">
-                  <div className="text-caption text-[var(--text-secondary)]">{c.label}</div>
-                  <div className="flex items-center justify-between gap-2 mt-1">
-                    <span className="type-small font-semibold text-[var(--text-primary)]">{v.text}</span>
-                    <StatusPill size="sm" tone={c.status === 'ok' ? 'success' : c.status === 'unapproved' || c.status === 'available' ? 'warning' : 'danger'}>
-                      {t(`reports.citation.${c.status}`)}
-                    </StatusPill>
+          <h3 id="cited-h" className="mb-2 text-small font-medium text-[var(--text-primary)]">
+            {t('reports.data.cited', { count: mine.length })}
+          </h3>
+          <ul className="divide-y divide-[var(--border-subtle)] rounded-[var(--radius-lg)] border border-[var(--border-subtle)]">
+            {mine.map((c) => (
+              <li key={c.id} className="px-3 py-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="truncate text-caption text-[var(--text-tertiary)]">{c.label}</div>
+                    <div className="text-small font-medium tabular-nums text-[var(--text-primary)]">
+                      {chipView(c, language, t).text}
+                    </div>
                   </div>
-                  {(c.status === 'changed' || c.status === 'available') && section.can.accept && (
-                    <Button size="xs" variant="secondary" className="mt-2" icon={<RefreshCw className="w-3 h-3" />} loading={busy === c.id} onClick={() => void accept(c)}>
-                      {t('reports.data.accept', { value: c.current?.value != null ? formatCitedValue(c.current.value, c.current.unit, language) : '—' })}
-                    </Button>
-                  )}
-                </li>
-              )
-            })}
+                  <StatusPill size="sm" tone={CITATION_TONE[c.status]}>
+                    {t(`reports.citation.${c.status}`)}
+                  </StatusPill>
+                </div>
+                {(c.status === 'changed' || c.status === 'available') && section.can.accept && (
+                  <Button
+                    size="xs"
+                    variant="secondary"
+                    className="mt-2"
+                    icon={<RefreshCw className="h-3 w-3" />}
+                    loading={accept.isPending && accept.variables === c.id}
+                    onClick={() => void acceptValue(c)}
+                  >
+                    {t('reports.data.accept', {
+                      value:
+                        c.current?.value != null ? formatCitedValue(c.current.value, c.current.unit, language) : '—',
+                    })}
+                  </Button>
+                )}
+              </li>
+            ))}
           </ul>
         </section>
       )}
 
       <section aria-labelledby="sources-h">
-        <h3 id="sources-h" className="text-small font-semibold text-[var(--text-primary)]">{t('reports.data.sourcesTitle')}</h3>
-        <p className="text-caption text-[var(--text-tertiary)] mt-0.5 mb-2">{canInsert ? t('reports.data.hintInsert') : t('reports.data.hintEdit')}</p>
-        <div className="relative mb-2">
-          <Search className="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)]" aria-hidden />
-          <input value={q} onChange={e => setQ(e.target.value)} placeholder={t('reports.data.search')} aria-label={t('reports.data.search')}
-            className="w-full h-9 pl-8 pr-3 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-primary)] type-small text-[var(--text-primary)] outline-none focus:border-[var(--border-focus)]" />
+        <h3 id="sources-h" className="text-small font-medium text-[var(--text-primary)]">
+          {t('reports.data.sourcesTitle')}
+        </h3>
+        <p className="mb-3 mt-0.5 text-caption text-[var(--text-tertiary)]">
+          {canInsert ? t('reports.data.hintInsert') : t('reports.data.hintEdit')}
+        </p>
+        <div className="mb-3 space-y-2">
+          <Input
+            size="sm"
+            icon={<Search />}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t('reports.data.search')}
+            aria-label={t('reports.data.search')}
+          />
+          <SegmentedControl
+            size="sm"
+            fullWidth
+            aria-label={t('reports.data.filter')}
+            value={scope}
+            onChange={setScope}
+            options={[
+              { value: 'all', label: t('reports.data.all') },
+              { value: 'approved', label: t('reports.data.approvedOnly') },
+            ]}
+          />
         </div>
-        <label className="flex items-center gap-2 text-caption text-[var(--text-secondary)] mb-3">
-          <input type="checkbox" checked={approvedOnly} onChange={e => setApprovedOnly(e.target.checked)} />
-          {t('reports.data.approvedOnly')}
-        </label>
-        {error && <p role="alert" className="text-small text-[var(--status-danger)]">{error}</p>}
-        {!sources && !error && <div className="space-y-2"><Skeleton height={56} /><Skeleton height={56} /></div>}
-        {sources && shown.length === 0 && <EmptyState density="compact" art={false} title={t('reports.data.emptyTitle')} body={t('reports.data.emptyBody')} />}
-        <ul className="space-y-2">
-          {shown.map(s => (
-            <li key={s.assignmentId} className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] p-2.5" data-testid="source-row">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="text-caption text-[var(--text-tertiary)] font-mono">{s.code}{s.suggested && <span className="ml-1.5 font-sans text-[var(--color-brand-strong)]">{t('reports.data.suggested')}</span>}</div>
-                  <div className="type-small text-[var(--text-primary)] break-words">{zh ? (s.lineItemZh || s.lineItem) : s.lineItem}</div>
-                  {s.entityName && <div className="text-caption text-[var(--text-tertiary)]">{s.entityName}</div>}
+        <StateBoundary
+          loading={sources.isPending}
+          error={sources.error}
+          hasData={sources.data !== undefined}
+          onRetry={() => void sources.refetch()}
+          compact
+          errorState={{ title: t('reports.data.loadFailed'), body: errorMessage(sources.error, t) }}
+          skeleton={
+            <div className="space-y-2">
+              <Skeleton height={64} />
+              <Skeleton height={64} />
+              <Skeleton height={64} />
+            </div>
+          }
+          empty={shown.length === 0}
+          emptyState={
+            q || scope !== 'all' ? (
+              <EmptyState
+                variant="filtered"
+                density="compact"
+                art={false}
+                onClearFilters={() => {
+                  setQ('')
+                  setScope('all')
+                }}
+              />
+            ) : (
+              { density: 'compact', art: false, title: t('reports.data.emptyTitle'), body: t('reports.data.emptyBody') }
+            )
+          }
+        >
+          <ul className="divide-y divide-[var(--border-subtle)] rounded-[var(--radius-lg)] border border-[var(--border-subtle)]">
+            {shown.map((s) => (
+              <li
+                key={s.assignmentId}
+                className="group px-3 py-2.5 transition-colors duration-micro hover:bg-[var(--bg-hover)]"
+                data-testid="source-row"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 text-caption text-[var(--text-tertiary)]">
+                      <span className="font-mono">{s.code}</span>
+                      {s.suggested && (
+                        <span className="inline-flex items-center gap-0.5 text-[var(--color-brand)]">
+                          <Sparkles className="h-3 w-3" aria-hidden />
+                          {t('reports.data.suggested')}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-small leading-5 text-[var(--text-primary)]">{label(s)}</div>
+                    {s.entityName && (
+                      <div className="truncate text-caption text-[var(--text-tertiary)]">{s.entityName}</div>
+                    )}
+                  </div>
+                  <StatusPill size="sm" tone={s.approved ? 'success' : 'warning'}>
+                    {s.approved
+                      ? t('reports.data.approved')
+                      : t(`reports.data.status.${s.status}`, { defaultValue: s.status })}
+                  </StatusPill>
                 </div>
-                <StatusPill size="sm" tone={s.approved ? 'success' : 'warning'}>{s.approved ? t('reports.data.approved') : t(`reports.data.status.${s.status}`, { defaultValue: s.status })}</StatusPill>
-              </div>
-              <div className="flex items-center justify-between gap-2 mt-1.5">
-                <span className="type-small font-semibold tabular-nums text-[var(--text-primary)]">{s.value != null ? formatCitedValue(s.value, s.unit, language) : '—'}</span>
-                <Button size="xs" variant="secondary" icon={<Plus className="w-3 h-3" />} disabled={!canInsert} onClick={() => onInsert(s)}
-                  aria-label={t('reports.data.insertAria', { item: zh ? (s.lineItemZh || s.lineItem) : s.lineItem })}>
-                  {t('reports.data.insert')}
-                </Button>
-              </div>
-              {s.approved && s.approvedByName && <div className="text-caption text-[var(--text-tertiary)] mt-1">{t('reports.data.approvedBy', { name: s.approvedByName, date: (s.approvedAt ?? '').slice(0, 10) })}</div>}
-            </li>
-          ))}
-        </ul>
+                <div className="mt-1.5 flex items-center justify-between gap-2">
+                  <span className="text-small font-medium tabular-nums text-[var(--text-primary)]">
+                    {s.value != null ? formatCitedValue(s.value, s.unit, language) : '—'}
+                  </span>
+                  <Button
+                    size="xs"
+                    variant="secondary"
+                    icon={<Plus className="h-3 w-3" />}
+                    disabled={!canInsert}
+                    onClick={() => onInsert(s)}
+                    aria-label={t('reports.data.insertAria', { item: label(s) })}
+                  >
+                    {t('reports.data.insert')}
+                  </Button>
+                </div>
+                {s.approved && s.approvedByName && (
+                  <div className="mt-1 text-caption text-[var(--text-tertiary)]">
+                    {t('reports.data.approvedBy', { name: s.approvedByName, date: (s.approvedAt ?? '').slice(0, 10) })}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </StateBoundary>
       </section>
     </div>
   )

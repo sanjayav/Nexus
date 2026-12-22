@@ -1,12 +1,17 @@
 /**
- * CJK line breaking + font registration for the PDF report (api/_reportFonts.ts).
+ * CJK line breaking + font registration for the PDF report (server/reports/fonts.ts).
  */
 import { statSync } from 'node:fs'
 import { join } from 'node:path'
-import { cjkHyphenationCallback, needsUnicodeFont, pickReportFontFamily, resolveFontDir } from '../../../api/_reportFonts'
+import {
+  cjkHyphenationCallback,
+  needsUnicodeFont,
+  pickReportFontFamily,
+  resolveFontDir,
+} from '../../../server/reports/fonts'
 
 /** Break opportunities = the non-empty parts; '' markers are zero-width glue. */
-const pieces = (word: string) => cjkHyphenationCallback(word).filter(p => p !== '')
+const pieces = (word: string) => cjkHyphenationCallback(word).filter((p) => p !== '')
 
 describe('cjkHyphenationCallback', () => {
   it('splits a CJK run into single characters', () => {
@@ -18,7 +23,12 @@ describe('cjkHyphenationCallback', () => {
   })
 
   it('always joins back to the original word', () => {
-    for (const w of ['可持续发展报告', '范围1和范围2温室气体（tCO2e/万元）降低25%。', '“零容忍”原则，', 'ISO14001认证']) {
+    for (const w of [
+      '可持续发展报告',
+      '范围1和范围2温室气体（tCO2e/万元）降低25%。',
+      '“零容忍”原则，',
+      'ISO14001认证',
+    ]) {
       expect(cjkHyphenationCallback(w).join('')).toBe(w)
     }
   })
@@ -62,11 +72,16 @@ describe('report font selection', () => {
   it('switches to Noto Sans SC for zh or any CJK content', () => {
     expect(pickReportFontFamily({ locale: 'zh', text: 'Acme', fonts })).toBe('NotoSansSC')
     expect(pickReportFontFamily({ locale: 'en', text: '绿源控股集团', fonts })).toBe('NotoSansSC')
-    expect(pickReportFontFamily({ locale: 'th', text: 'x', fonts: { ...fonts, thai: true } })).toEqual(['NotoSansSC', 'NotoSansThai'])
+    expect(pickReportFontFamily({ locale: 'th', text: 'x', fonts: { ...fonts, thai: true } })).toEqual([
+      'NotoSansSC',
+      'NotoSansThai',
+    ])
   })
 
   it('falls back to Helvetica if the font files are missing', () => {
-    expect(pickReportFontFamily({ locale: 'zh', text: '绿源', fonts: { cjk: false, thai: false, dir: null } })).toBe('Helvetica')
+    expect(pickReportFontFamily({ locale: 'zh', text: '绿源', fonts: { cjk: false, thai: false, dir: null } })).toBe(
+      'Helvetica',
+    )
   })
 
   it('ships static Noto Sans SC TTFs with the function', () => {

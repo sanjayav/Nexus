@@ -8,25 +8,31 @@
 // Only display text is localised. Ids, option values, units stored on records
 // and compute()/matches() behaviour are passed through untouched.
 
-import i18next from 'i18next'
+import { footnotes as EN_FOOTNOTES, units as EN_UNITS } from '../i18n/locales/en/calculators.json'
+import { notes as EN_SCOPE3_NOTES } from '../i18n/locales/en/scope3.json'
 import type { CalcDescriptor } from './registry'
 import type { Scope3Calculator } from './scope3'
 
 /** Minimal translate signature — accepts the `t` from `useTranslation()`. */
 type TFn = (key: string, options?: Record<string, unknown>) => string
 
+/** English text → key, built once from the English dictionaries (always bundled
+ *  here: a zh session never loads the en chunk, but still needs the lookup). */
+const reverse = (dict: Record<string, string>) => new Map(Object.entries(dict).map(([k, v]) => [v, k]))
+const KEYS = {
+  'calculators.units': reverse(EN_UNITS),
+  'calculators.footnotes': reverse(EN_FOOTNOTES),
+  'scope3.notes': reverse(EN_SCOPE3_NOTES),
+} as const
+
 /**
  * Translate a free-text English string that has no stable id (footnotes,
  * result notes, unit words) by finding its key in the English dictionary at
  * `path`. Falls back to the original text when no entry matches.
  */
-function byEnglish(t: TFn, path: string, english: string): string {
-  const dict = i18next.getResource('en', 'translation', path) as Record<string, string> | undefined
-  if (!dict || typeof dict !== 'object') return english
-  for (const [k, v] of Object.entries(dict)) {
-    if (v === english) return t(`${path}.${k}`, { defaultValue: english })
-  }
-  return english
+function byEnglish(t: TFn, path: keyof typeof KEYS, english: string): string {
+  const key = KEYS[path].get(english)
+  return key ? t(`${path}.${key}`, { defaultValue: english }) : english
 }
 
 /** "e.g. 48200" → "例如 48200"; other placeholders pass through. */
@@ -37,10 +43,23 @@ function localizePlaceholder(t: TFn, placeholder: string | undefined): string | 
   return t('calculators.placeholderExample', { value: m[1], defaultValue: placeholder })
 }
 
-/** Localise a unit word ("Million tons", "hours", "years"). Codes like kWh / tCO2e pass through. */
+/**
+ * Localise a unit ("Million tons", "megalitres", "tCO2e/EUR million"). A known
+ * phrase is translated whole; otherwise each "/"-separated part is (so
+ * "kgCO2e/m²/yr" → "kgCO2e/m²/年"). Codes like kWh / tCO2e pass through.
+ */
 export function localizeUnit(t: TFn, unit: string | undefined | null): string {
   if (!unit) return unit ?? ''
-  return byEnglish(t, 'calculators.units', unit)
+  const whole = byEnglish(t, 'calculators.units', unit)
+  if (whole !== unit || !unit.includes('/')) return whole
+  return unit
+    .split('/')
+    .map((part) => {
+      const trimmed = part.trim()
+      const local = byEnglish(t, 'calculators.units', trimmed)
+      return local === trimmed ? part : part.replace(trimmed, local)
+    })
+    .join('/')
 }
 
 /** Localise a methodology footnote or a calculator result note. */
@@ -69,21 +88,21 @@ export function localizeCalc(t: TFn, d: CalcDescriptor | null): CalcDescriptor |
     ...d,
     title: t(`${base}.title`, { defaultValue: d.title }),
     description: t(`${base}.description`, { defaultValue: d.description }),
-    inputs: d.inputs.map(inp => {
+    inputs: d.inputs.map((inp) => {
       const ib = `${base}.inputs.${inp.key}`
       return {
         ...inp,
         label: t(`${ib}.label`, { defaultValue: inp.label }),
         hint: inp.hint ? t(`${ib}.hint`, { defaultValue: inp.hint }) : inp.hint,
         placeholder: localizePlaceholder(t, inp.placeholder),
-        options: inp.options?.map(o => ({
+        options: inp.options?.map((o) => ({
           ...o,
           label: t(`${ib}.options.${o.value}.label`, { defaultValue: o.label }),
           note: o.note ? t(`${ib}.options.${o.value}.note`, { defaultValue: o.note }) : o.note,
         })),
       }
     }),
-    footnotes: d.footnotes?.map(f => localizeCalcNote(t, f)),
+    footnotes: d.footnotes?.map((f) => localizeCalcNote(t, f)),
   }
 }
 
@@ -100,13 +119,13 @@ export function localizeScope3(t: TFn, c: Scope3Calculator): Scope3Calculator {
     name: t(`${base}.name`, { defaultValue: c.name }),
     shortName: t(`${base}.shortName`, { defaultValue: c.shortName }),
     description: t(`${base}.description`, { defaultValue: c.description }),
-    methods: c.methods.map(m => {
+    methods: c.methods.map((m) => {
       const mb = `${base}.methods.${m.id}`
       return {
         ...m,
         name: t(`${mb}.name`, { defaultValue: m.name }),
         notes: m.notes ? localizeCalcNote(t, m.notes) : m.notes,
-        inputs: m.inputs.map(inp => ({
+        inputs: m.inputs.map((inp) => ({
           ...inp,
           label: t(`${mb}.inputs.${inp.key}.label`, { defaultValue: inp.label }),
           hint: inp.hint ? t(`${mb}.inputs.${inp.key}.hint`, { defaultValue: inp.hint }) : inp.hint,

@@ -1,10 +1,5 @@
-/**
- * api/_notify.ts uses a private `escapeHtml`. Copied here for unit testing —
- * change both together.
- */
-function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
-}
+/** shared/escape.ts — the escapeHtml used by the server (e-mail / notifications / iXBRL). */
+import { escapeHtml } from '../../../shared/escape'
 
 describe('escapeHtml (email body)', () => {
   it('escapes the five HTML-significant chars', () => {
@@ -16,8 +11,7 @@ describe('escapeHtml (email body)', () => {
   })
 
   it('handles XSS-shaped input safely', () => {
-    expect(escapeHtml('<script>alert("x")</script>'))
-      .toBe('&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;')
+    expect(escapeHtml('<script>alert("x")</script>')).toBe('&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;')
   })
 
   it('is a no-op on plain text', () => {

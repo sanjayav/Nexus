@@ -1,7 +1,8 @@
-import type { QuestionAssignment, OrgEntity, OrgMember } from '../../../lib/orgStore'
-import type { NexusQuestionnaireItem } from '../../../lib/api'
-import ValueEntry from '../../data-entry/entry/ValueEntry'
-import { reviewerFor } from '../../data-entry/entry/handoff'
+import type { QuestionAssignment } from '../../../lib/api/assignments'
+import type { NexusQuestionnaireItem } from '../../../lib/api/collection'
+import type { OrgEntity, OrgMember } from '../../../lib/api/org'
+import ValueEntry from '../../../components/value-entry/ValueEntry'
+import { reviewerFor } from '../../../components/value-entry/handoff'
 
 /**
  * My Tasks inline answer panel — embeds the shared <ValueEntry> so entry,
@@ -14,7 +15,11 @@ import { reviewerFor } from '../../data-entry/entry/handoff'
  * and submit), so this wrapper adds none of its own.
  */
 export function AnswerPanel({
-  assignment, question, onUpdate, entities, members,
+  assignment,
+  question,
+  onUpdate,
+  entities,
+  members,
 }: {
   assignment: QuestionAssignment
   question: NexusQuestionnaireItem

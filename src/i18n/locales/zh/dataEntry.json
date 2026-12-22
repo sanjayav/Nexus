@@ -1,18 +1,6 @@
 {
   "picker": {
-    "failedToLoad": "加载失败",
-    "unableToLoad": "无法加载问题树",
-    "retry": "重试",
-    "title": "数据收集",
-    "subtitle": "选择任一 GRI 指标项，填报、计算或获取其 {{year}} 数值。",
-    "seeded_other": "已从 {{year}} 可持续发展绩效数据导入 {{count}} 项集团范围指标。",
-    "search": "按 GRI 代码或指标项搜索…",
-    "items_other": "{{count}} 项"
-  },
-  "mode": {
-    "Manual": "手动",
-    "Calculator": "计算器",
-    "Connector": "连接器"
+    "retry": "重试"
   },
   "scope": {
     "Scope 1": "范围1",
@@ -20,74 +8,14 @@
     "Scope 3": "范围3"
   },
   "entry": {
-    "failedToLoad": "加载失败",
-    "saveDraftFirst": "请先保存草稿 — 佐证材料将附加到已保存的数值上。",
-    "unsupportedType": "不支持的文件类型：{{type}}。请使用 PDF、XLSX、CSV、PNG 或 JPG。",
-    "tooLarge": "文件过大 — {{size}}MB 超过 5MB 的试点限制。",
-    "uploadFailed": "上传失败",
-    "removeFailed": "移除失败",
-    "saveFailed": "保存失败",
-    "pullFailed": "连接器获取数据失败",
-    "autoExtracted": "由 Claude 从 {{file}} 自动提取",
-    "autoExtractedPeriod": " · 期间 {{period}}",
-    "needEvidence": "提交前请至少附上一份佐证材料。",
-    "submitFailed": "提交失败",
     "notFound": "未找到问题",
     "notFoundBody": "当前报告年度中没有与此 ID 匹配的 GRI 指标项。",
-    "backToPicker": "返回问题列表",
-    "allQuestions": "全部问题",
     "unit": "单位",
     "scope": "范围",
-    "target": "{{year}} 年度目标",
     "reporting": "报告范围",
     "jvParallel": "合资企业平行",
     "group": "集团",
-    "yourSubmission": "您的填报",
-    "valueFor": "{{year}} 年度数值",
-    "valuePlaceholder": "输入数值，或使用上方的参考值",
-    "calcIntro": "{{description}}。调整输入后，上方“对比来源”面板中的结果将实时更新。点击“使用此数值”即可填入手动输入框。",
-    "connectorHint": "记录系统连接器 — 获取数据时生成回执哈希",
-    "pulling": "正在获取…",
-    "pull": "获取",
-    "pulled": "已获取：",
-    "receipt": "回执 {{hash}}",
-    "commentLabel": "备注（可选）",
-    "commentPlaceholder": "方法学说明、重述原因等。",
-    "saveDraft": "保存草稿",
-    "attachToSubmit": "附上佐证材料后提交",
-    "submitForReview": "提交审核",
-    "viewInQueue": "在审核队列中查看 →",
-    "select": "请选择…",
     "unableToLoad": "无法加载数据填报"
-  },
-  "evidence": {
-    "uploading": "正在上传…",
-    "required": "需要佐证材料 — 拖放原始文件或点击浏览",
-    "another": "附加其他文件",
-    "formats": "PDF、XLSX、CSV、PNG、JPG · 最大 5 MB",
-    "saveFirst": " · 请先保存草稿再附加",
-    "open": "打开",
-    "remove": "移除"
-  },
-  "status": {
-    "saving": "正在保存…",
-    "saved": "草稿已保存",
-    "submitting": "正在提交…",
-    "submitted": "已提交审核",
-    "error": "错误"
-  },
-  "compare": {
-    "lastFiled": "上次填报 · {{year}} 年度",
-    "priorYear": "来自上一年度经审计的报告",
-    "avg4": "4 年平均值",
-    "range": "范围 {{min}} – {{max}}",
-    "peerAvg": "同类工厂平均值",
-    "plants_other": "{{count}} 个工厂",
-    "noPeers": "无同类填报",
-    "title": "对比来源",
-    "intro": "提交前请交叉核对。点击任一卡片上的“使用此数值”即可预填手动输入框。",
-    "empty": "暂无可用参考。请在下方输入数值，或打开计算器标签进行计算。",
-    "useValue": "使用此数值"
   },
   "sheet": {
     "examples": {
@@ -98,27 +26,21 @@
       "percentage": "百分比",
       "if": "条件标签",
       "round": "单位换算并取整",
-      "crossRef": "跨框架引用（工作表标签）",
       "today": "今天的日期（保存时固定）"
     },
     "loadFailed": "无法加载指派",
-    "loadFailedToast": "无法加载指派 — 请尝试刷新页面",
     "selectAll": "选择所有可见行",
     "selectRow": "选择 {{code}}",
     "col": {
       "code": "代码",
       "disclosure": "披露项",
       "value": "数值",
-      "assignee": "填报人",
-      "updated": "更新时间"
+      "updated": "更新时间",
+      "open": "打开"
     },
-    "overdue": "已逾期",
-    "savingN_other": "正在保存 {{count}} 项…",
     "unsaved_other": "{{count}} 项未保存",
-    "allSaved": "所有更改已保存",
-    "loading": "正在加载指派…",
     "title": "数据填报电子表格",
-    "subtitle": "批量编辑所有已指派披露项的数值。按 Tab 前进，按 Enter 保存并下移，按 Esc 撤销。已批准的数值会自动同步到所有关联框架。",
+    "subtitle": "逐行填写指派给您的全部数值。输入即自动保存；已批准的数值会同步到所有关联框架。",
     "loadBanner": "无法加载最新指派 — 当前显示上次成功加载的数据。",
     "search": "搜索披露项…",
     "frameworkFilter": "框架筛选",
@@ -126,18 +48,13 @@
     "allEntities": "全部实体",
     "statusFilter": "状态筛选",
     "allStatuses": "全部状态",
-    "rowsSelected": "{{rows}} 行 · 已选 {{selected}} 行",
     "nSelected_other": "已选 {{count}} 项",
-    "submitSelected": "提交所选",
-    "approveSelected": "批准所选",
     "exportCsv": "导出 CSV",
     "clear": "清除",
     "formulaExamples": "公式示例",
-    "closeHelp": "关闭公式帮助",
     "poweredBy": "由 HyperFormula 提供支持。",
     "noRows": "没有符合当前筛选条件的行。",
     "crossFramework": "跨框架",
-    "footer_other": "{{framework}} · {{count}} 行。当前规模下未启用虚拟滚动 — 可见行超过约 500 行时请重新启用。",
     "notANumber": "“{{text}}”既不是数字也不是公式（公式需以 = 开头）",
     "bulkSkipped_other": "{{count}} 行已越过该步骤",
     "bulkNothing": "所选行均无法转到该状态",
@@ -146,14 +63,60 @@
     "bulkApproved_other": "已批准 {{count}} 个数值",
     "noAssignmentsTitle": "暂无指派给您的指标项",
     "noAssignmentsBody": "指派给您的数值会以行的形式显示在这里，可像电子表格一样填写。",
-    "openTasks": "打开我的任务"
+    "openTasks": "打开我的任务",
+    "allFrameworks": "全部框架",
+    "gridAria": "指派给您的数值",
+    "bulkToolbar": "所选行的操作",
+    "submitN_one": "提交 {{count}} 项供审核",
+    "submitN_other": "提交 {{count}} 项供审核",
+    "approveN_one": "批准 {{count}} 项",
+    "approveN_other": "批准 {{count}} 项",
+    "valueFor": "{{code}} 的数值",
+    "openEntry": "打开完整填报页（佐证材料、历史记录、讨论）",
+    "openEntryFor": "打开 {{code}} 的完整填报页",
+    "moveMenu": "更改 {{code}} 的状态",
+    "formulaIntro": "以 = 开头即可计算数值。数值位于 D 列，表格第一行为第 1 行，因此 =SUM(D1:D3) 即前三个数值之和。",
+    "footerCount_one": "{{framework}} · {{count}} 行",
+    "footerCount_other": "{{framework}} · {{count}} 行",
+    "move": {
+      "start": "开始填报",
+      "submit": "提交审核",
+      "withdraw": "撤回提交",
+      "review": "标记为已审核",
+      "approve": "批准"
+    },
+    "answerType": {
+      "numeric": "数值",
+      "narrative": "填写文字说明",
+      "table": "填写表格",
+      "file": "上传文件"
+    },
+    "keys": {
+      "edit": "编辑",
+      "move": "移动",
+      "revert": "撤销",
+      "formula": "公式"
+    },
+    "summary": {
+      "aria": "指派给您的数值",
+      "open": "待您处理",
+      "filled": "已填写 {{filled}} / {{total}} 项",
+      "inReview": "审核中",
+      "approved": "已批准",
+      "sentBack": "已退回",
+      "sentBackHint": "查看审核人备注后重新提交",
+      "inReviewHint": "正由审核人或批准人处理",
+      "approvedHint": "已锁定，可用于报告",
+      "sentBackNone": "无需返工"
+    }
   },
   "page": {
     "backToTasks": "我的任务",
-    "contextAria": "披露项上下文",
-    "entity": "主体",
+    "entity": "实体",
     "due": "截止",
-    "yearErrorTitle": "无法确认报告年度",
-    "yearNoneWithAssignment": "您仍可填写并保存数值。上传佐证材料和提交需要先开放报告年度。"
+    "dueOverdue": "{{date}}，已逾期",
+    "targetFor": "{{year}} 年目标",
+    "openSpreadsheet": "打开电子表格",
+    "loadErrorBody": "无法读取该指标或您的指派。请检查网络连接后重试。"
   }
 }

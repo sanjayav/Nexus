@@ -1,14 +1,14 @@
 /**
  * Formula-engine unit tests.
  *
- * Exercises the HyperFormula wrapper exposed by src/lib/formulas.ts — the
+ * Exercises the HyperFormula wrapper (src/lib/formulaEngine.ts + formulas.ts) — the
  * facade the data-entry spreadsheet uses to evaluate Excel-style formulas
  * client-side. These tests guard the integration boundary (sheet routing,
  * value coercion, error mapping) rather than HF's internal evaluator.
  */
 import { describe, it, expect, afterEach } from 'vitest'
+import { createEngine } from '../../lib/formulaEngine'
 import {
-  createEngine,
   loadAssignmentsToEngine,
   isFormula,
   asNumber,
@@ -158,8 +158,16 @@ describe('formulas: engine basics', () => {
 describe('formulas: assignment seeding', () => {
   const seed: AssignmentRow[] = [
     { id: 'a', code: 'E1-1', lineItem: 'Scope 1 diesel', unit: 'tCO2e', value: 10, status: 'in_progress' },
-    { id: 'b', code: 'E1-2', lineItem: 'Scope 1 gas',    unit: 'tCO2e', value: 20, status: 'in_progress' },
-    { id: 'c', code: 'E1-T', lineItem: 'Total Scope 1',  unit: 'tCO2e', value: null, status: 'not_started', formula: '=SUM(D1:D2)' },
+    { id: 'b', code: 'E1-2', lineItem: 'Scope 1 gas', unit: 'tCO2e', value: 20, status: 'in_progress' },
+    {
+      id: 'c',
+      code: 'E1-T',
+      lineItem: 'Total Scope 1',
+      unit: 'tCO2e',
+      value: null,
+      status: 'not_started',
+      formula: '=SUM(D1:D2)',
+    },
   ]
 
   it('loads rows and computes the trailing formula', () => {

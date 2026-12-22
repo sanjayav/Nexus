@@ -1,12 +1,10 @@
 {
   "page": {
-    "failedToLoad": "加载框架失败",
     "saveFailed": "保存失败",
     "notFound": "未找到框架",
     "noMatch": "没有与“{{id}}”匹配的框架。",
     "backToLibrary": "返回披露项库",
     "unableToLoad": "无法加载披露项",
-    "retry": "重试",
     "emptyTitle": "暂无披露项",
     "emptyBody": "{{code}} 的问卷为空，请运行种子数据脚本进行填充。",
     "unknownUser": "未知",
@@ -23,7 +21,6 @@
       "inReview": "审核中",
       "complete": "已全部提交"
     },
-    "of": "/",
     "cellsComplete": "个单元格已完成",
     "toEdit": "切换到编辑模式",
     "toReading": "切换到阅读模式",
@@ -38,7 +35,9 @@
     "legendDraft": "已起草 {{count}}",
     "toReports": "基于已审批数据的报告",
     "toReportsShort": "报告",
-    "toReportsHint": "报告仅引用已审批的数据。请在“报告”中编制和发布。"
+    "toReportsHint": "报告仅引用已审批的数据。请在“报告”中编制和发布。",
+    "year": "{{year}} 年度",
+    "pct": "{{pct}}%"
   },
   "tree": {
     "search": "搜索披露项…",
@@ -62,12 +61,6 @@
     "kbCancel": "取消",
     "invalid": "请输入数字，例如 1234.5"
   },
-  "rel": {
-    "seconds_other": "{{count}} 秒前",
-    "minutes_other": "{{count}} 分钟前",
-    "hours_other": "{{count}} 小时前",
-    "days_other": "{{count}} 天前"
-  },
   "scope": {
     "Scope 1": "范围1",
     "Scope 2": "范围2",
@@ -75,34 +68,15 @@
   },
   "rail": {
     "aria": "单元格详情",
-    "emptyGap": "切换到文档或选择一项披露，以使用差距分析上下文。",
     "empty": "选择一个单元格以填报数值、上传佐证材料并查看历史。",
     "commentsEmpty": "填写数值后即可发起讨论。",
-    "tabCell": "单元格",
     "tabComments": "评论",
     "tabGap": "AI 分析",
-    "uploadFailed": "上传失败",
-    "submitForReview": "提交审核",
     "approve": "批准",
-    "reject": "驳回",
-    "metadata": "元数据",
-    "assignedTo": "指派给",
-    "lastUpdated": "最近更新",
-    "due": "截止日期",
-    "noAssignment": "此单元格尚未指派。",
-    "evidence": "佐证材料",
-    "evidenceEmpty": "填写数值后即可附加佐证材料。",
-    "noFiles": "未附加文件。",
-    "attachEvidence": "附加佐证材料",
-    "aiPipeline": "AI 提取流程",
-    "extract": "从佐证材料中提取",
+    "reject": "退回",
     "audit": "审计记录",
     "noAudit": "暂无审计事件。",
     "system": "系统",
-    "dragDrop": "将文件拖放到此处，或",
-    "uploading": "正在上传…",
-    "chooseFile": "选择文件",
-    "recentFiles": "最近文件",
     "tabEntry": "填报",
     "assignedToName": "填报人：{{name}}",
     "factDetails": "事实详情",
@@ -119,7 +93,8 @@
       "comment": "评论",
       "evidence": "佐证材料已变更",
       "reminder": "已向 {{to}} 发送催办"
-    }
+    },
+    "tabsAria": "单元格面板"
   },
   "fact": {
     "addFailed": "添加脚注失败",
@@ -127,9 +102,9 @@
     "overrideFailed": "覆盖失败",
     "periodFy": "期间 {{year}} 年度",
     "scope": {
-      "scope_1": "范围1",
-      "scope_2": "范围2",
-      "scope_3": "范围3"
+      "scope_1": "范围 1",
+      "scope_2": "范围 2",
+      "scope_3": "范围 3"
     },
     "jv": "合资企业",
     "group": "集团",
@@ -141,13 +116,12 @@
     "footnotesEmpty": "填写数值后即可附加 XBRL 脚注。",
     "noFootnotes": "暂无脚注。",
     "deleteFootnote": "删除脚注",
-    "footnotePlaceholder": "添加新脚注…",
-    "adding": "正在添加…",
-    "applyFootnote": "添加新脚注",
+    "footnotePlaceholder": "撰写脚注…",
+    "applyFootnote": "添加脚注",
     "otherLocations": "其他数据事实位置",
     "notLinked": "未关联任何其他框架。",
     "overridden": "已本地覆盖",
-    "overrideTitle": "将此数值标记为本地覆盖 — 后续传播将跳过该值。",
+    "overrideTitle": "将此数值标记为本地覆盖，后续传播将跳过该值。",
     "overrideLocally": "本地覆盖"
   },
   "gap": {
@@ -157,7 +131,6 @@
       "prioritise": "我应该优先处理哪些披露项？",
       "quality": "我有哪些数据质量问题？"
     },
-    "failed": "差距分析失败",
     "copyMissing": "缺失（{{count}}）：",
     "copyNextSteps": "后续步骤：",
     "intro": "可就框架完整性提出任何问题。回答基于您的问卷和当前数据。",

@@ -75,7 +75,6 @@
     "email": "Email",
     "name": "Your name",
     "password": "Create a password",
-    "passwordHint": "At least 8 characters.",
     "confirm": "Confirm password",
     "nameRequired": "Enter your name.",
     "passwordShort": "Use at least 8 characters.",

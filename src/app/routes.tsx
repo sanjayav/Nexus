@@ -10,7 +10,7 @@ import { lazy, type ComponentType } from 'react'
  * - `REDIRECTS`: old or alias URLs → their canonical replacement, so
  *   bookmarks and external links keep working.
  *
- * `src/test/unit/routes.test.ts` checks that every sidebar link is a route,
+ * `src/test/unit/routes.test.tsx` checks that every sidebar link is a route,
  * that redirects never chain, and that every page module imports cleanly.
  */
 export const PAGES = {
@@ -53,13 +53,13 @@ export const PAGES = {
   AuditLog: () => import('../features/assurance/AuditLog'),
   AuditChain: () => import('../features/assurance/AuditChain'),
   // analytics
-  Analytics: () => import('../features/analytics/Analytics'),
-  AnomalyDetection: () => import('../features/analytics/AnomalyDetection'),
-  GroupRollup: () => import('../features/analytics/GroupRollup'),
-  ClimateTargets: () => import('../features/analytics/ClimateTargets'),
-  Materiality: () => import('../features/analytics/Materiality'),
+  Analytics: () => import('../features/analytics/overview/AnalyticsPage'),
+  AnomalyDetection: () => import('../features/analytics/anomalies/AnomaliesPage'),
+  GroupRollup: () => import('../features/analytics/rollup/RollupPage'),
+  ClimateTargets: () => import('../features/analytics/targets/TargetsPage'),
+  Materiality: () => import('../features/analytics/materiality/MaterialityPage'),
   // admin
-  UsersRoles: () => import('../features/admin/UsersRoles'),
+  UsersRoles: () => import('../features/admin/users/UsersRolesPage'),
   ScimTokens: () => import('../features/admin/ScimTokens'),
   ApiKeys: () => import('../features/admin/ApiKeys'),
   SystemStatus: () => import('../features/admin/SystemStatus'),
@@ -67,6 +67,10 @@ export const PAGES = {
   // onboarding: the one setup checklist, the invitation accept page, the platform console
   SetupPage: () => import('../features/onboarding/SetupPage'),
   AcceptInvite: () => import('../features/auth/AcceptInvite'),
+  // self-serve trial: sign-up, e-mail verification, the trial and full-platform page
+  Signup: () => import('../features/auth/Signup'),
+  SignupVerify: () => import('../features/auth/SignupVerify'),
+  WorkspaceAccess: () => import('../features/subscription/WorkspaceAccessPage'),
   PlatformConsole: () => import('../features/platform/PlatformConsole'),
   NotFound: () => import('./NotFound'),
 } satisfies Record<string, () => Promise<{ default: ComponentType<never> }>>
@@ -128,22 +132,28 @@ export const APP_ROUTES: RouteDef[] = [
   { path: '/admin/audit', page: 'AuditLog' },
   { path: '/admin/audit-chain', page: 'AuditChain' },
   { path: '/settings', page: 'Settings' },
+  { path: '/settings/workspace-access', page: 'WorkspaceAccess' },
 ]
 
 /**
  * The platform console (Nexus staff). Rendered without the tenant shell; an
  * operator session sees only these routes (App.tsx).
  */
-export const CONSOLE_ROUTES: RouteDef[] = [
-  { path: '/console', page: 'PlatformConsole' },
-]
+export const CONSOLE_ROUTES: RouteDef[] = [{ path: '/console', page: 'PlatformConsole' }]
 
-/** Token-gated public pages (no login, no shell). `/register?token=` (accept an invitation) is handled in App.tsx like /login. */
+/**
+ * Token-gated public pages (no login, no shell). `/register?token=` (accept an
+ * invitation) and the self-serve sign-up (`/signup`, `/signup/verify`) are
+ * handled in App.tsx like /login.
+ */
 export const PUBLIC_ROUTES: RouteDef[] = [
   { path: '/verify/:token', page: 'VerifyReport' },
   { path: '/assure/:token', page: 'AuditorUpload' },
   { path: '/public/report/:token', page: 'PublicReport' },
 ]
+
+/** Every URL the SPA serves (injected into features via <RouteTableProvider>, src/lib/routeAccess). */
+export const SERVED_PATHS: readonly string[] = [...APP_ROUTES, ...PUBLIC_ROUTES].map((r) => r.path)
 
 /** Old and alias URLs → canonical URL. Targets are always canonical (no chains). */
 export const REDIRECTS: Record<string, string> = {

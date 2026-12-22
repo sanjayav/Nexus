@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Bookmark, Plus, Star, Trash2, Users, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { orgStore, type SavedView } from '../lib/orgStore'
+import { type SavedView, savedViewsApi } from '../lib/api/savedViews'
 
 /**
  * Saved-views chip bar. Sits above the filter row on supported pages and lets
@@ -28,7 +28,13 @@ export interface SavedViewsBarProps<F> {
   className?: string
 }
 
-export default function SavedViewsBar<F>({ page, filters, onApply, onDefaultApplied, className }: SavedViewsBarProps<F>) {
+export default function SavedViewsBar<F>({
+  page,
+  filters,
+  onApply,
+  onDefaultApplied,
+  className,
+}: SavedViewsBarProps<F>) {
   const { t } = useTranslation()
   const [views, setViews] = useState<SavedView[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
@@ -40,15 +46,15 @@ export default function SavedViewsBar<F>({ page, filters, onApply, onDefaultAppl
 
   const refresh = async () => {
     try {
-      const rows = await orgStore.listSavedViews(page)
+      const rows = await savedViewsApi.listSavedViews(page)
       setViews(rows)
       if (!appliedDefault.current) {
         // URL deep-link wins over default: if `?view=<id>` is in the URL we
         // apply that view first so a shared link lands on the same slice
         // the sender saw, regardless of the recipient's preferred default.
         const urlViewId = searchParams.get('view')
-        const fromUrl = urlViewId ? rows.find(v => v.id === urlViewId) : undefined
-        const def = fromUrl ?? rows.find(v => v.is_default && v.owned_by_me) ?? rows.find(v => v.is_default)
+        const fromUrl = urlViewId ? rows.find((v) => v.id === urlViewId) : undefined
+        const def = fromUrl ?? rows.find((v) => v.is_default && v.owned_by_me) ?? rows.find((v) => v.is_default)
         if (def) {
           onApply(def.filters as F)
           setActiveId(def.id)
@@ -85,10 +91,10 @@ export default function SavedViewsBar<F>({ page, filters, onApply, onDefaultAppl
 
   const handleSave = async (input: { name: string; is_shared: boolean; is_default: boolean }) => {
     try {
-      const created = await orgStore.saveView({ page, filters, ...input })
-      setViews(vs => {
+      const created = await savedViewsApi.saveView({ page, filters, ...input })
+      setViews((vs) => {
         // If is_default, server already cleared other defaults — mirror locally.
-        const next = input.is_default ? vs.map(v => ({ ...v, is_default: false })) : vs.slice()
+        const next = input.is_default ? vs.map((v) => ({ ...v, is_default: false })) : vs.slice()
         return [...next, created]
       })
       setActiveId(created.id)
@@ -102,10 +108,13 @@ export default function SavedViewsBar<F>({ page, filters, onApply, onDefaultAppl
   }
 
   const handleDelete = async (v: SavedView) => {
-    if (!v.owned_by_me) { setError(t('components.savedViews.ownerOnly')); return }
+    if (!v.owned_by_me) {
+      setError(t('components.savedViews.ownerOnly'))
+      return
+    }
     try {
-      await orgStore.deleteSavedView(v.id)
-      setViews(vs => vs.filter(x => x.id !== v.id))
+      await savedViewsApi.deleteSavedView(v.id)
+      setViews((vs) => vs.filter((x) => x.id !== v.id))
       if (activeId === v.id) {
         setActiveId(null)
         const next = new URLSearchParams(searchParams)
@@ -119,23 +128,26 @@ export default function SavedViewsBar<F>({ page, filters, onApply, onDefaultAppl
   }
 
   return (
-    <div className={`flex items-center flex-wrap gap-2 ${className ?? ''}`} role="region" aria-label={t('components.savedViews.region')}>
-      <span className="inline-flex items-center gap-1.5 text-micro uppercase tracking-[0.06em] font-bold text-[var(--text-tertiary)]">
+    <div
+      className={`flex items-center flex-wrap gap-2 ${className ?? ''}`}
+      role="region"
+      aria-label={t('components.savedViews.region')}
+    >
+      <span className="inline-flex items-center gap-1.5 text-caption font-medium text-[var(--text-tertiary)]">
         <Bookmark className="w-3.5 h-3.5" /> {t('savedViews.label')}
       </span>
-      <button
-        type="button"
-        onClick={clearView}
-        className={`chip ${activeId === null ? 'chip-active' : ''}`}
-      >
+      <button type="button" onClick={clearView} className={`chip ${activeId === null ? 'chip-active' : ''}`}>
         {t('savedViews.default')}
       </button>
-      {views.map(v => (
+      {views.map((v) => (
         <div key={v.id} className="relative">
           <button
             type="button"
             onClick={() => applyView(v)}
-            onContextMenu={(e) => { e.preventDefault(); setMenuOpenId(menuOpenId === v.id ? null : v.id) }}
+            onContextMenu={(e) => {
+              e.preventDefault()
+              setMenuOpenId(menuOpenId === v.id ? null : v.id)
+            }}
             className={`chip ${activeId === v.id ? 'chip-active' : ''} inline-flex items-center gap-1.5`}
             title={v.is_shared ? t('components.savedViews.shared') : t('components.savedViews.private')}
           >
@@ -148,18 +160,24 @@ export default function SavedViewsBar<F>({ page, filters, onApply, onDefaultAppl
                 tabIndex={0}
                 aria-label={t('components.savedViews.more', { name: v.name })}
                 className="ml-1 -mr-1 p-0.5 rounded hover:bg-[var(--bg-tertiary)] cursor-pointer"
-                onClick={(e) => { e.stopPropagation(); setMenuOpenId(menuOpenId === v.id ? null : v.id) }}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); setMenuOpenId(menuOpenId === v.id ? null : v.id) } }}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setMenuOpenId(menuOpenId === v.id ? null : v.id)
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    setMenuOpenId(menuOpenId === v.id ? null : v.id)
+                  }
+                }}
               >
                 <X className="w-3 h-3 opacity-70" />
               </span>
             )}
           </button>
           {menuOpenId === v.id && v.owned_by_me && (
-            <div
-              role="menu"
-              className="absolute z-30 top-full mt-1 left-0 min-w-[160px] surface-paper p-1 shadow-lg"
-            >
+            <div role="menu" className="absolute z-30 top-full mt-1 left-0 min-w-[160px] surface-paper p-1 shadow-lg">
               <button
                 type="button"
                 role="menuitem"
@@ -172,22 +190,19 @@ export default function SavedViewsBar<F>({ page, filters, onApply, onDefaultAppl
           )}
         </div>
       ))}
-      <button
-        type="button"
-        onClick={() => setDialogOpen(true)}
-        className="chip inline-flex items-center gap-1.5"
-      >
+      <button type="button" onClick={() => setDialogOpen(true)} className="chip inline-flex items-center gap-1.5">
         <Plus className="w-3 h-3" /> {t('savedViews.saveAs')}
       </button>
-      {error && (
-        <span className="text-caption text-[var(--accent-red)]">{error}</span>
-      )}
+      {error && <span className="text-caption text-[var(--accent-red)]">{error}</span>}
       {dialogOpen && <SaveDialog onCancel={() => setDialogOpen(false)} onSave={handleSave} />}
     </div>
   )
 }
 
-function SaveDialog({ onCancel, onSave }: {
+function SaveDialog({
+  onCancel,
+  onSave,
+}: {
   onCancel: () => void
   onSave: (input: { name: string; is_shared: boolean; is_default: boolean }) => void | Promise<void>
 }) {
@@ -210,11 +225,21 @@ function SaveDialog({ onCancel, onSave }: {
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-[var(--bg-overlay)] flex items-center justify-center px-4" role="dialog" aria-modal="true" aria-label={t('components.savedViews.saveView')}>
+    <div
+      className="fixed inset-0 z-50 bg-[var(--bg-overlay)] flex items-center justify-center px-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('components.savedViews.saveView')}
+    >
       <form onSubmit={submit} className="surface-paper p-5 w-full max-w-md space-y-4">
         <header className="flex items-center justify-between">
           <h3 className="font-display text-[16px] font-semibold text-[var(--text-primary)]">{t('savedViews.title')}</h3>
-          <button type="button" onClick={onCancel} className="p-1 rounded hover:bg-[var(--bg-tertiary)]" aria-label={t('common.close')}>
+          <button
+            type="button"
+            onClick={onCancel}
+            className="p-1 rounded hover:bg-[var(--bg-tertiary)]"
+            aria-label={t('common.close')}
+          >
             <X className="w-4 h-4" />
           </button>
         </header>
@@ -237,7 +262,9 @@ function SaveDialog({ onCancel, onSave }: {
           {t('savedViews.defaultLabel')}
         </label>
         <footer className="flex items-center justify-end gap-2 pt-2">
-          <button type="button" onClick={onCancel} className="chip">{t('common.cancel')}</button>
+          <button type="button" onClick={onCancel} className="chip">
+            {t('common.cancel')}
+          </button>
           <button type="submit" disabled={busy || !name.trim()} className="chip chip-active">
             {busy ? t('savedViews.saving') : t('components.savedViews.saveView')}
           </button>

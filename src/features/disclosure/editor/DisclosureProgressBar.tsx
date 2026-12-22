@@ -1,24 +1,17 @@
 import { motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
-import { BookOpen, PencilLine, FileText } from 'lucide-react'
-import { useAuth } from '../../auth/AuthContext'
+import { useNavigate } from 'react-router-dom'
+import { BookOpen, FileText, PencilLine } from 'lucide-react'
+import { useAuth } from '../../../lib/session'
 import { hasPermission } from '../../../lib/rbac'
+import { useFmt } from '../../../lib/fmt'
 import { spring } from '../../../ui/motion'
-import { useIsInsideRoom, useOthers } from '../../../lib/liveblocks'
+import { Button, Kbd, StatusPill, Tooltip } from '../../../ui'
+import SaveStatus, { type SaveState } from '../../../components/shared/SaveStatus'
 import { LiveblocksStatus } from './LiveblocksStatus'
-import { StatusPill } from '../../../ui'
-import SaveStatus, { type SaveState } from '../../data-entry/entry/SaveStatus'
+import { PresenceAvatars } from './Presence'
+import type { Breakdown, DisclosureWorkflowStatus } from './model'
 
-export type DisclosureWorkflowStatus = 'draft' | 'in_review' | 'published'
-
-/**
- * Sticky top bar of the disclosure editor: framework, reporting year and
- * status; the autosave state; reading mode; a link to the report (which is
- * built from approved values only — there is no publish here); and the
- * progress rail — approved, in review and drafted segments that grow on a
- * spring as cells move forward.
- */
 export interface DisclosureProgressBarProps {
   frameworkName: string
   frameworkCode: string
@@ -26,8 +19,7 @@ export interface DisclosureProgressBarProps {
   workflowStatus: DisclosureWorkflowStatus
   completedCells: number
   totalCells: number
-  /** Optional breakdown for the segmented rail. Falls back to completed/total. */
-  breakdown?: { approved: number; inReview: number; drafted: number }
+  breakdown: Breakdown
   readingMode: boolean
   onToggleReadingMode: () => void
   /** Editor-wide autosave state. */
@@ -41,149 +33,152 @@ const STATUS_PILL: Record<DisclosureWorkflowStatus, { status: string; label: str
   published: { status: 'approved', label: 'disclosureEditor.progress.status.complete' },
 }
 
+/** The three workflow stages on one leaf ramp: approved (dark) → in review → drafted (lime). */
+const SEGMENTS = [
+  { key: 'approved', color: 'var(--chart-s1)', legend: 'disclosureEditor.progress.legendApproved' },
+  { key: 'inReview', color: 'var(--chart-s2)', legend: 'disclosureEditor.progress.legendReview' },
+  { key: 'drafted', color: 'var(--chart-s3)', legend: 'disclosureEditor.progress.legendDraft' },
+] as const
+
+/**
+ * Top bar of the disclosure editor: framework, year and status; autosave;
+ * presence; reading mode; the way to reports (built from approved values
+ * only); and the progress rail — approved, in review and drafted segments
+ * that grow on a spring as cells move forward.
+ */
 export default function DisclosureProgressBar({
-  frameworkName, frameworkCode, reportingYear, workflowStatus, completedCells, totalCells, breakdown,
-  readingMode, onToggleReadingMode, saveState = 'idle', savedAt = null,
+  frameworkName,
+  frameworkCode,
+  reportingYear,
+  workflowStatus,
+  completedCells,
+  totalCells,
+  breakdown,
+  readingMode,
+  onToggleReadingMode,
+  saveState = 'idle',
+  savedAt = null,
 }: DisclosureProgressBarProps) {
   const { permissions } = useAuth()
   const { t } = useTranslation()
-  const canSeeReports = hasPermission(permissions, 'reports.view')
+  const f = useFmt()
+  const navigate = useNavigate()
   const pct = totalCells > 0 ? Math.round((completedCells / totalCells) * 100) : 0
-  const seg = breakdown ?? { approved: completedCells, inReview: 0, drafted: 0 }
-  const w = (n: number) => (totalCells > 0 ? `${(n / totalCells) * 100}%` : '0%')
   const pill = STATUS_PILL[workflowStatus]
+  const width = (n: number) => (totalCells > 0 ? `${(n / totalCells) * 100}%` : '0%')
 
   return (
-    <div className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)]/95 backdrop-blur supports-[backdrop-filter]:bg-[var(--bg-primary)]/85">
-      <div className="px-4 sm:px-6 pt-3 pb-2.5 flex items-center gap-x-4 gap-y-2 flex-wrap">
-        <div className="min-w-0 flex-1 basis-[260px]">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="inline-flex items-center px-2 h-6 rounded-[var(--radius-xs)] bg-[var(--color-brand-soft)] text-caption font-semibold text-[var(--color-brand-strong)] whitespace-nowrap flex-shrink-0">
-              {frameworkCode}
-            </span>
-            <h1 className="type-h3 text-[var(--text-primary)] truncate min-w-0" title={frameworkName}>{frameworkName}</h1>
-            <span className="text-caption text-[var(--text-tertiary)] tabular-nums whitespace-nowrap flex-shrink-0">FY{reportingYear}</span>
-            <StatusPill status={pill.status} size="sm" className="flex-shrink-0">{t(pill.label)}</StatusPill>
-          </div>
+    <div className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)]">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 pb-2 pt-3 sm:px-6">
+        <div className="flex min-w-0 flex-1 basis-[260px] items-center gap-2">
+          <span className="inline-flex h-6 flex-shrink-0 items-center whitespace-nowrap rounded-[var(--radius-xs)] bg-[var(--color-brand-soft)] px-2 text-caption font-semibold text-[var(--color-brand)]">
+            {frameworkCode}
+          </span>
+          <h1 className="type-h3 min-w-0 truncate text-[var(--text-primary)]" title={frameworkName}>
+            {frameworkName}
+          </h1>
+          <span className="flex-shrink-0 whitespace-nowrap text-caption tabular-nums text-[var(--text-tertiary)]">
+            {t('disclosureEditor.progress.year', { year: reportingYear })}
+          </span>
+          <StatusPill status={pill.status} size="sm" className="flex-shrink-0">
+            {t(pill.label)}
+          </StatusPill>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap justify-end">
-          <SaveStatus state={saveState} savedAt={savedAt} className="hidden sm:inline-flex mr-1" />
-          <button
-            type="button"
-            onClick={onToggleReadingMode}
-            className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-[var(--radius-md)] border text-small font-semibold transition-colors whitespace-nowrap ${
-              readingMode
-                ? 'border-[var(--color-brand)] bg-[var(--color-brand-soft)] text-[var(--color-brand-strong)]'
-                : 'border-[var(--border-default)] bg-[var(--bg-primary)] text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]'
-            }`}
-            aria-pressed={readingMode}
-            title={readingMode ? t('disclosureEditor.progress.toEdit') : t('disclosureEditor.progress.toReading')}
-          >
-            {readingMode ? <PencilLine className="w-3.5 h-3.5" aria-hidden /> : <BookOpen className="w-3.5 h-3.5" aria-hidden />}
-            {readingMode ? t('disclosureEditor.progress.edit') : t('disclosureEditor.progress.reading')}
-          </button>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <SaveStatus state={saveState} savedAt={savedAt} className="mr-1 hidden sm:inline-flex" />
           <LiveblocksStatus />
           <PresenceAvatars />
-          {canSeeReports && (
-            <Link
-              to="/reports"
-              title={t('disclosureEditor.progress.toReportsHint')}
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-primary)] text-small font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)] transition-colors whitespace-nowrap"
+          <Tooltip
+            content={readingMode ? t('disclosureEditor.progress.toEdit') : t('disclosureEditor.progress.toReading')}
+          >
+            <Button
+              size="sm"
+              variant={readingMode ? 'outline' : 'ghost'}
+              aria-pressed={readingMode}
+              onClick={onToggleReadingMode}
+              icon={
+                readingMode ? (
+                  <PencilLine className="h-3.5 w-3.5" aria-hidden />
+                ) : (
+                  <BookOpen className="h-3.5 w-3.5" aria-hidden />
+                )
+              }
+              className="whitespace-nowrap"
             >
-              <FileText className="w-3.5 h-3.5" aria-hidden />
-              <span className="hidden sm:inline">{t('disclosureEditor.progress.toReports')}</span>
-              <span className="sm:hidden">{t('disclosureEditor.progress.toReportsShort')}</span>
-            </Link>
+              {readingMode ? t('disclosureEditor.progress.edit') : t('disclosureEditor.progress.reading')}
+            </Button>
+          </Tooltip>
+          {hasPermission(permissions, 'reports.view') && (
+            <Tooltip content={t('disclosureEditor.progress.toReportsHint')}>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => navigate('/reports')}
+                icon={<FileText className="h-3.5 w-3.5" aria-hidden />}
+                className="whitespace-nowrap"
+              >
+                <span className="hidden sm:inline">{t('disclosureEditor.progress.toReports')}</span>
+                <span className="sm:hidden">{t('disclosureEditor.progress.toReportsShort')}</span>
+              </Button>
+            </Tooltip>
           )}
         </div>
       </div>
 
-      {/* Progress rail */}
-      <div className="px-4 sm:px-6 pb-2.5 flex items-center gap-3">
+      <div className="flex items-center gap-3 px-4 pb-2.5 sm:px-6">
         <div
-          className="relative h-1.5 flex-1 rounded-full bg-[var(--bg-tertiary)] overflow-hidden flex"
+          className="flex h-1.5 flex-1 gap-[2px] overflow-hidden rounded-full bg-[var(--bg-tertiary)]"
           role="progressbar"
           aria-valuemin={0}
           aria-valuemax={totalCells}
           aria-valuenow={completedCells}
           aria-label={t('disclosureEditor.progress.railAria', { done: completedCells, total: totalCells })}
         >
-          <motion.span className="h-full bg-[var(--color-brand)]" initial={{ width: 0 }} animate={{ width: w(seg.approved) }} transition={spring.gentle} />
-          <motion.span className="h-full bg-[var(--chart-s2)] opacity-70" initial={{ width: 0 }} animate={{ width: w(seg.inReview) }} transition={{ ...spring.gentle, delay: 0.06 }} />
-          <motion.span className="h-full bg-[var(--chart-s3)] opacity-60" initial={{ width: 0 }} animate={{ width: w(seg.drafted) }} transition={{ ...spring.gentle, delay: 0.12 }} />
+          {SEGMENTS.map((s, i) => (
+            <motion.span
+              key={s.key}
+              className="h-full rounded-full"
+              style={{ background: s.color }}
+              initial={{ width: 0 }}
+              animate={{ width: width(breakdown[s.key]) }}
+              transition={{ ...spring.gentle, delay: i * 0.06 }}
+            />
+          ))}
         </div>
-        <div className="flex items-center gap-3 text-caption text-[var(--text-secondary)] tabular-nums whitespace-nowrap">
-          <span><strong className="font-semibold text-[var(--text-primary)]">{completedCells}</strong> / {totalCells} <span className="hidden sm:inline">{t('disclosureEditor.progress.cellsComplete')}</span></span>
-          <span className="font-semibold text-[var(--color-brand-strong)]">{pct}%</span>
-        </div>
+        <span className="whitespace-nowrap text-caption tabular-nums text-[var(--text-secondary)]">
+          <span className="font-semibold text-[var(--text-primary)]">{f.number(completedCells)}</span>
+          {' / '}
+          {f.number(totalCells)}
+          <span className="hidden sm:inline"> {t('disclosureEditor.progress.cellsComplete')}</span>
+          <span className="ml-2 font-semibold text-[var(--text-primary)]">
+            {t('disclosureEditor.progress.pct', { pct })}
+          </span>
+        </span>
       </div>
-      {breakdown && (
-        <div className="hidden md:flex px-4 sm:px-6 pb-2 -mt-1 items-center gap-4 text-caption text-[var(--text-tertiary)]">
-          <Legend swatch="bg-[var(--color-brand)]" label={t('disclosureEditor.progress.legendApproved', { count: breakdown.approved })} />
-          <Legend swatch="bg-[var(--chart-s2)] opacity-70" label={t('disclosureEditor.progress.legendReview', { count: breakdown.inReview })} />
-          <Legend swatch="bg-[var(--chart-s3)] opacity-60" label={t('disclosureEditor.progress.legendDraft', { count: breakdown.drafted })} />
-          {!readingMode && (
-            <span className="ml-auto hidden lg:inline-flex items-center gap-3" aria-hidden>
-              <span><kbd className="kbd">↑</kbd> <kbd className="kbd">↓</kbd> {t('disclosureEditor.document.kbMove')}</span>
-              <span><kbd className="kbd">Enter</kbd> {t('disclosureEditor.document.kbEdit')}</span>
-              <span><kbd className="kbd">Esc</kbd> {t('disclosureEditor.document.kbCancel')}</span>
+
+      <div className="-mt-1 hidden items-center gap-4 px-4 pb-2 text-caption text-[var(--text-tertiary)] sm:px-6 md:flex">
+        {SEGMENTS.map((s) => (
+          <span key={s.key} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span className="h-2 w-2 rounded-full" style={{ background: s.color }} aria-hidden />
+            {t(s.legend, { count: breakdown[s.key] })}
+          </span>
+        ))}
+        {!readingMode && (
+          <span className="ml-auto hidden items-center gap-3 lg:inline-flex" aria-hidden>
+            <span className="inline-flex items-center gap-1">
+              <Kbd>↑</Kbd>
+              <Kbd>↓</Kbd> {t('disclosureEditor.document.kbMove')}
             </span>
-          )}
-        </div>
-      )}
-    </div>
-  )
-}
-
-function Legend({ swatch, label }: { swatch: string; label: string }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-      <span className={`w-2 h-2 rounded-full ${swatch}`} aria-hidden />
-      {label}
-    </span>
-  )
-}
-
-/**
- * Stacked-avatar row for everyone else currently in the room. Renders nothing
- * outside a `<RoomProvider>` or when nobody else is connected.
- */
-function PresenceAvatars() {
-  const inside = useIsInsideRoom()
-  if (!inside) return null
-  return <PresenceAvatarsInner />
-}
-
-function PresenceAvatarsInner() {
-  const others = useOthers()
-  const { t } = useTranslation()
-  if (others.length === 0) return null
-  const visible = others.slice(0, 5)
-  const overflow = others.length - visible.length
-  return (
-    <div className="flex -space-x-2 items-center" aria-label={t('disclosureEditor.progress.othersAria', { count: others.length })}>
-      {visible.map(({ connectionId, info }) => {
-        const name = info?.name ?? t('disclosureEditor.progress.user')
-        return (
-          <div
-            key={connectionId}
-            className="w-7 h-7 rounded-full flex items-center justify-center text-caption font-semibold text-white border-2 border-[var(--bg-primary)]"
-            style={{ background: info?.color ?? 'var(--color-brand)' }}
-            title={info?.email ? `${name} (${info.email})` : name}
-          >
-            {name.slice(0, 1).toUpperCase()}
-          </div>
-        )
-      })}
-      {overflow > 0 && (
-        <div
-          className="w-7 h-7 rounded-full bg-[var(--bg-tertiary)] text-caption font-semibold text-[var(--text-secondary)] flex items-center justify-center border-2 border-[var(--bg-primary)] tabular-nums"
-          title={t('disclosureEditor.progress.moreInRoom', { count: overflow })}
-        >
-          +{overflow}
-        </div>
-      )}
+            <span className="inline-flex items-center gap-1">
+              <Kbd>Enter</Kbd> {t('disclosureEditor.document.kbEdit')}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Kbd>Esc</Kbd> {t('disclosureEditor.document.kbCancel')}
+            </span>
+          </span>
+        )}
+      </div>
     </div>
   )
 }

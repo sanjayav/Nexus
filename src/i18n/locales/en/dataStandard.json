@@ -5,17 +5,19 @@
     "subtitle": "One company-wide definition, calculation method, cadence and ownership chain per disclosure — how comparability is enforced across every plant."
   },
   "framework": "Framework",
-  "loadFailed": "Load failed",
   "errorTitle": "The data standard didn't load",
   "emptyTitle": "No data standard for {{code}} yet",
   "emptyBody": "Definitions, methods and owners appear here once the framework's disclosures are assigned.",
   "stats": {
     "disclosures": "Disclosures",
     "definitions": "Definitions on file",
-    "ofTotal": "{{n}} of {{total}}",
     "calcMethods": "Calculation methods",
     "ownershipChains": "Ownership chains",
-    "completeChains": "{{n}} of {{total}} fully assigned"
+    "completeChains": "{{n}} of {{total}} fully assigned",
+    "label": "Standard coverage",
+    "missing_one": "{{count}} missing — show it",
+    "missing_other": "{{count}} missing — show them",
+    "allSet": "Every disclosure covered"
   },
   "searchPlaceholder": "Search code, disclosure or definition…",
   "cadenceAria": "Filter by cadence",
@@ -27,23 +29,20 @@
     "annual": "Annual"
   },
   "catalog": {
-    "kicker": "Catalogue",
-    "title_one": "{{count}} disclosure · {{code}}",
-    "title_other": "{{count}} disclosures · {{code}}",
-    "subtitle": "Open a row for its definition, calculation method and ownership chain."
+    "subtitle": "Select a disclosure for its definition, calculation method and ownership chain. Press / to search.",
+    "label": "Disclosure standard"
   },
   "otherSection": "Other",
   "sectionCount_one": "{{count}} disclosure",
   "sectionCount_other": "{{count}} disclosures",
   "row": {
-    "definition": "Definition",
-    "method": "Method",
     "noDefinition": "No definition",
     "noMethod": "No method",
     "canonicalDefinition": "Canonical definition",
     "calcMethod": "Calculation method",
     "noDefinitionBody": "No canonical definition yet. Plants may interpret this disclosure differently until one is agreed.",
-    "noMethodBody": "No calculation method recorded yet."
+    "noMethodBody": "No calculation method recorded yet.",
+    "complete": "Complete"
   },
   "chain": {
     "title": "Ownership chain",
@@ -60,5 +59,23 @@
     "data_contributor": "Data contributor",
     "narrative_owner": "Narrative owner",
     "platform_admin": "Administrator"
+  },
+  "clearSearch": "Clear search",
+  "resultCount_one": "{{count}} disclosure",
+  "resultCount_other": "{{count}} disclosures",
+  "gaps": {
+    "label": "Show",
+    "all": "All disclosures",
+    "definition": "Missing a definition",
+    "method": "Missing a method",
+    "owner": "Incomplete ownership chain"
+  },
+  "cols": {
+    "code": "Code",
+    "disclosure": "Disclosure",
+    "unit": "Unit",
+    "cadence": "Cadence",
+    "gaps": "Gaps",
+    "open": "Open"
   }
 }

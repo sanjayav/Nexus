@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
 import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts'
-import ChartFrame, { chartColors, useChartTheme } from '../../../ui/ChartFrame'
+import ChartFrame, { useChartTheme } from '../../../ui/ChartFrame'
+import { useScopeStack } from '../../../components/shared/scopeStack'
 import { Skeleton } from '../../../ui/Skeleton'
 import useFirstView from './useFirstView'
 
@@ -33,15 +33,31 @@ export interface ScopeBarsProps {
   className?: string
 }
 
-export default function ScopeBars({ rows, title, subtitle, actions, footnote, height = 240, unit = 'tCO2e', loading, error, onRetry, emptyTitle, emptyBody, className = '' }: ScopeBarsProps) {
-  const { t } = useTranslation()
+export default function ScopeBars({
+  rows,
+  title,
+  subtitle,
+  actions,
+  footnote,
+  height = 240,
+  unit = 'tCO2e',
+  loading,
+  error,
+  onRetry,
+  emptyTitle,
+  emptyBody,
+  className = '',
+}: ScopeBarsProps) {
   const ct = useChartTheme()
-  const [ref, seen] = useFirstView<HTMLDivElement>()
+  const stack = useScopeStack()
+  const [ref, seen] = useFirstView()
   const many = rows.length > 4
   return (
     <div ref={ref} className={className}>
       {!seen ? (
-        <div className="surface-paper p-5"><Skeleton className="w-full" height={height + 44} rounded="lg" /></div>
+        <div className="surface-paper p-5">
+          <Skeleton className="w-full" height={height + 44} rounded="lg" />
+        </div>
       ) : (
         <ChartFrame
           title={title}
@@ -55,11 +71,7 @@ export default function ScopeBars({ rows, title, subtitle, actions, footnote, he
           empty={!loading && !error && rows.length === 0}
           emptyTitle={emptyTitle}
           emptyBody={emptyBody}
-          legend={[
-            { label: t('analytics.scopes.s1'), color: chartColors.s1 },
-            { label: t('analytics.scopes.s2'), color: chartColors.s2 },
-            { label: t('analytics.scopes.s3'), color: chartColors.s3 },
-          ]}
+          legend={stack.legend}
         >
           <BarChart data={rows} margin={{ ...ct.margin, bottom: many ? 8 : 0 }} barCategoryGap="28%">
             <CartesianGrid {...ct.grid} />
@@ -71,9 +83,19 @@ export default function ScopeBars({ rows, title, subtitle, actions, footnote, he
             />
             <YAxis {...ct.yAxis} />
             <Tooltip {...ct.tooltip({ unit })} />
-            <Bar dataKey="s1" stackId="s" name={t('analytics.scopes.s1')} fill={chartColors.s1} stroke="var(--bg-primary)" strokeWidth={1} isAnimationActive animationDuration={500} />
-            <Bar dataKey="s2" stackId="s" name={t('analytics.scopes.s2')} fill={chartColors.s2} stroke="var(--bg-primary)" strokeWidth={1} isAnimationActive animationDuration={500} animationBegin={60} />
-            <Bar dataKey="s3" stackId="s" name={t('analytics.scopes.s3')} fill={chartColors.s3} stroke="var(--bg-primary)" strokeWidth={1} radius={[4, 4, 0, 0]} isAnimationActive animationDuration={500} animationBegin={120} />
+            {stack.series.map((sc, i) => (
+              <Bar
+                key={sc.key}
+                dataKey={sc.key}
+                name={sc.label}
+                fill={sc.color}
+                {...stack.segment}
+                radius={i === stack.series.length - 1 ? [4, 4, 0, 0] : undefined}
+                isAnimationActive
+                animationDuration={500}
+                animationBegin={i * 60}
+              />
+            ))}
           </BarChart>
         </ChartFrame>
       )}

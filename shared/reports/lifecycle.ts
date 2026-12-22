@@ -1,5 +1,5 @@
 /**
- * Report lifecycle — the pure rules (no I/O). The API (`api/_reportLifecycle.ts`)
+ * Report lifecycle — the pure rules (no I/O). The API (`server/reports/lifecycle.ts`)
  * loads facts, calls these, and only then writes; the SPA uses the same
  * functions to explain why an action is unavailable. Gate ids follow the
  * report-domain spec:
@@ -50,8 +50,15 @@ export const isStale = (s: CitationStatus) => STALE_STATUSES.includes(s)
 
 /** Inline content of a section. Values are never stored in the text: a `cite` run points at a citation. */
 export type Run = { t: 'text'; text: string } | { t: 'cite'; id: string }
-export interface Block { id: string; type: 'p' | 'h'; runs: Run[] }
-export interface SectionBody { v: 1; blocks: Block[] }
+export interface Block {
+  id: string
+  type: 'p' | 'h'
+  runs: Run[]
+}
+export interface SectionBody {
+  v: 1
+  blocks: Block[]
+}
 
 export const EMPTY_BODY: SectionBody = { v: 1, blocks: [] }
 
@@ -78,7 +85,10 @@ export function citationStatus(pinned: Pick<PinnedValue, 'fingerprint'>, source:
   return source.fingerprint === pinned.fingerprint ? 'ok' : 'changed'
 }
 
-export interface GateFailure { gate: string; detail?: Record<string, unknown> }
+export interface GateFailure {
+  gate: string
+  detail?: Record<string, unknown>
+}
 export type GateResult = { ok: true } | { ok: false; failures: GateFailure[] }
 
 const result = (failures: GateFailure[]): GateResult => (failures.length === 0 ? { ok: true } : { ok: false, failures })
@@ -92,10 +102,14 @@ export function citationIds(body: SectionBody): string[] {
 
 /** True when the body has any non-whitespace text or a citation. */
 export function hasContent(body: SectionBody): boolean {
-  return body.blocks.some(b => b.runs.some(r => r.t === 'cite' || r.text.trim().length > 0))
+  return body.blocks.some((b) => b.runs.some((r) => r.t === 'cite' || r.text.trim().length > 0))
 }
 
-export interface CitationFact { id: string; status: CitationStatus; label: string }
+export interface CitationFact {
+  id: string
+  status: CitationStatus
+  label: string
+}
 
 export interface SectionFacts {
   status: SectionStatus
@@ -109,10 +123,10 @@ export interface SectionFacts {
 function contentGates(s: SectionFacts): GateFailure[] {
   const failures: GateFailure[] = []
   if (!hasContent(s.body)) failures.push({ gate: 'S3' })
-  const unpinned = s.citations.filter(c => c.status === 'unapproved' || c.status === 'available')
-  if (unpinned.length > 0) failures.push({ gate: 'S1', detail: { citations: unpinned.map(c => c.label) } })
-  const stale = s.citations.filter(c => isStale(c.status))
-  if (stale.length > 0) failures.push({ gate: 'S6', detail: { citations: stale.map(c => c.label) } })
+  const unpinned = s.citations.filter((c) => c.status === 'unapproved' || c.status === 'available')
+  if (unpinned.length > 0) failures.push({ gate: 'S1', detail: { citations: unpinned.map((c) => c.label) } })
+  const stale = s.citations.filter((c) => isStale(c.status))
+  if (stale.length > 0) failures.push({ gate: 'S6', detail: { citations: stale.map((c) => c.label) } })
   return failures
 }
 
@@ -144,25 +158,25 @@ export interface ReportFacts {
 export function canStartReadThrough(r: ReportFacts): GateResult {
   const failures: GateFailure[] = []
   if (r.state !== 'drafting') failures.push({ gate: 'state', detail: { state: r.state } })
-  const behind = r.sections.filter(s => s.status !== 'in_review' && s.status !== 'final')
-  if (behind.length > 0) failures.push({ gate: 'R1', detail: { sections: behind.map(s => s.number) } })
+  const behind = r.sections.filter((s) => s.status !== 'in_review' && s.status !== 'final')
+  if (behind.length > 0) failures.push({ gate: 'R1', detail: { sections: behind.map((s) => s.number) } })
   return result(failures)
 }
 
 /** People whose read receipt on the current content is needed before freezing (R6). */
 export function requiredReaders(r: Pick<ReportFacts, 'ownerId' | 'sections'>): string[] {
-  return [...new Set([r.ownerId, ...r.sections.map(s => s.ownerId).filter((x): x is string => !!x)])]
+  return [...new Set([r.ownerId, ...r.sections.map((s) => s.ownerId).filter((x): x is string => !!x)])]
 }
 
 export function canFreeze(r: ReportFacts, actorId: string): GateResult {
   const failures: GateFailure[] = []
   if (r.state !== 'in_review') failures.push({ gate: 'state', detail: { state: r.state } })
-  const notFinal = r.sections.filter(s => s.status !== 'final')
-  if (notFinal.length > 0) failures.push({ gate: 'R2', detail: { sections: notFinal.map(s => s.number) } })
-  const stale = r.sections.filter(s => s.staleCount > 0)
-  if (stale.length > 0) failures.push({ gate: 'R2', detail: { stale: stale.map(s => s.number) } })
-  const readers = new Set(r.receipts.filter(x => x.contentHash === r.contentHash).map(x => x.userId))
-  const missing = requiredReaders(r).filter(u => !readers.has(u))
+  const notFinal = r.sections.filter((s) => s.status !== 'final')
+  if (notFinal.length > 0) failures.push({ gate: 'R2', detail: { sections: notFinal.map((s) => s.number) } })
+  const stale = r.sections.filter((s) => s.staleCount > 0)
+  if (stale.length > 0) failures.push({ gate: 'R2', detail: { stale: stale.map((s) => s.number) } })
+  const readers = new Set(r.receipts.filter((x) => x.contentHash === r.contentHash).map((x) => x.userId))
+  const missing = requiredReaders(r).filter((u) => !readers.has(u))
   if (missing.length > 0) failures.push({ gate: 'R6', detail: { users: missing } })
   if (r.signatoryIds.length === 0) failures.push({ gate: 'RS', detail: { reason: 'none' } })
   if (r.signatoryIds.includes(actorId)) failures.push({ gate: 'RS', detail: { reason: 'freezer_is_signatory' } })
@@ -187,8 +201,9 @@ export function canSign(v: VersionFacts, signatoryIds: string[], actorId: string
   if (!signatoryIds.includes(actorId)) failures.push({ gate: 'signatory' })
   if (actorId === v.frozenBy) failures.push({ gate: 'L2' })
   if (presentedHash !== v.contentHash) failures.push({ gate: 'hash_mismatch' })
-  if (v.recomputedHash !== v.contentHash || v.staleSources > 0) failures.push({ gate: 'L4', detail: { staleSources: v.staleSources } })
-  if (v.signatures.some(s => s.signerId === actorId && !s.voided)) failures.push({ gate: 'already_signed' })
+  if (v.recomputedHash !== v.contentHash || v.staleSources > 0)
+    failures.push({ gate: 'L4', detail: { staleSources: v.staleSources } })
+  if (v.signatures.some((s) => s.signerId === actorId && !s.voided)) failures.push({ gate: 'already_signed' })
   return result(failures)
 }
 
@@ -203,11 +218,13 @@ export function civilDate(at: Date | string, timeZone: string): string {
 }
 
 /** CN orgs keep Beijing time; everyone else UTC. */
-export const orgTimeZone = (country: string | null | undefined) => ((country ?? '').toUpperCase() === 'CN' ? 'Asia/Shanghai' : 'UTC')
+export const orgTimeZone = (country: string | null | undefined) =>
+  (country ?? '').toUpperCase() === 'CN' ? 'Asia/Shanghai' : 'UTC'
 
 export function validateBoardResolution(meetingDate: string, frozenDate: string, today: string): GateResult {
   const failures: GateFailure[] = []
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(meetingDate) || Number.isNaN(Date.parse(meetingDate))) failures.push({ gate: 'L3', detail: { reason: 'invalid_date' } })
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(meetingDate) || Number.isNaN(Date.parse(meetingDate)))
+    failures.push({ gate: 'L3', detail: { reason: 'invalid_date' } })
   else {
     if (meetingDate > today) failures.push({ gate: 'L3', detail: { reason: 'future' } })
     if (meetingDate < frozenDate) failures.push({ gate: 'L3', detail: { reason: 'before_freeze' } })
@@ -218,22 +235,30 @@ export function validateBoardResolution(meetingDate: string, frozenDate: string,
 export function canLock(v: VersionFacts, signatoryIds: string[]): GateResult {
   const failures: GateFailure[] = []
   if (v.state !== 'candidate') failures.push({ gate: 'state', detail: { state: v.state } })
-  const valid = new Set(v.signatures.filter(s => !s.voided && s.contentHash === v.contentHash).map(s => s.signerId))
-  const missing = signatoryIds.filter(id => !valid.has(id))
+  const valid = new Set(v.signatures.filter((s) => !s.voided && s.contentHash === v.contentHash).map((s) => s.signerId))
+  const missing = signatoryIds.filter((id) => !valid.has(id))
   if (signatoryIds.length === 0 || missing.length > 0) failures.push({ gate: 'L1', detail: { users: missing } })
-  if (v.signatures.some(s => !s.voided && s.signerId === v.frozenBy)) failures.push({ gate: 'L2' })
+  if (v.signatures.some((s) => !s.voided && s.signerId === v.frozenBy)) failures.push({ gate: 'L2' })
   if (!v.boardMeetingDate) failures.push({ gate: 'L3', detail: { reason: 'missing' } })
-  if (v.recomputedHash !== v.contentHash || v.staleSources > 0) failures.push({ gate: 'L4', detail: { staleSources: v.staleSources } })
+  if (v.recomputedHash !== v.contentHash || v.staleSources > 0)
+    failures.push({ gate: 'L4', detail: { staleSources: v.staleSources } })
   return result(failures)
 }
 
-export function canPublish(v: VersionFacts, publisherId: string, today: string, annualReportDate: string | null): GateResult {
+export function canPublish(
+  v: VersionFacts,
+  publisherId: string,
+  today: string,
+  annualReportDate: string | null,
+): GateResult {
   const failures: GateFailure[] = []
   if (v.state !== 'locked') failures.push({ gate: 'P1', detail: { state: v.state } })
-  const people = new Set([v.frozenBy, publisherId, ...v.signatures.filter(s => !s.voided).map(s => s.signerId)])
+  const people = new Set([v.frozenBy, publisherId, ...v.signatures.filter((s) => !s.voided).map((s) => s.signerId)])
   if (people.size < 2) failures.push({ gate: 'P2' })
-  if (v.boardMeetingDate && today < v.boardMeetingDate) failures.push({ gate: 'P3', detail: { reason: 'before_board', date: v.boardMeetingDate } })
-  if (annualReportDate && today < annualReportDate) failures.push({ gate: 'P3', detail: { reason: 'before_annual_report', date: annualReportDate } })
+  if (v.boardMeetingDate && today < v.boardMeetingDate)
+    failures.push({ gate: 'P3', detail: { reason: 'before_board', date: v.boardMeetingDate } })
+  if (annualReportDate && today < annualReportDate)
+    failures.push({ gate: 'P3', detail: { reason: 'before_annual_report', date: annualReportDate } })
   if (v.recomputedHash !== v.contentHash) failures.push({ gate: 'L4' })
   return result(failures)
 }

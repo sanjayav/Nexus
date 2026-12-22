@@ -1,19 +1,22 @@
-import { FormEvent, useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { Mail, ArrowRight, Loader2, ArrowLeft, AlertCircle } from 'lucide-react'
-import { z } from 'zod'
+import { ArrowLeft, ArrowRight, Loader2, Mail } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { auth as authApi } from '../../lib/api'
+import { AnimatePresence, motion } from 'framer-motion'
+import { auth as authApi } from '../../lib/api/auth'
+import { errorMessage } from '../../lib/http/client'
+import { ButtonLink, Illustration } from '../../ui'
+import { dur, ease } from '../../ui/motion'
 import AuthShell from './components/AuthShell'
 import AuthField from './components/AuthField'
-import { Illustration } from '../../ui'
+import AuthHeading from './components/AuthHeading'
+import { AnimatedAlert } from './components/FormAlert'
 
-const emailSchema = z.string().trim().email('Enter a valid email address.')
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /**
- * /forgot-password — public page (sibling of /login, NOT inside the authed
- * shell). Always shows the same success message after submit, regardless of
- * whether the email is registered, to prevent user-enumeration.
+ * /forgot-password — always answers with the same confirmation, whether or
+ * not the address has an account (no user enumeration).
  */
 export default function ForgotPassword() {
   const { t } = useTranslation()
@@ -22,26 +25,19 @@ export default function ForgotPassword() {
   const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const invalid = !EMAIL.test(email.trim())
 
-  // Field-level email validation. Surfaces only after blur so the user
-  // isn't yelled at while still typing.
-  const fieldError: string | null = (() => {
-    const r = emailSchema.safeParse(email)
-    return r.success ? null : t('auth.register.errors.email')
-  })()
-  const showFieldError = touched && fieldError
-
-  const handleSubmit = async (e: FormEvent) => {
+  async function submit(e: FormEvent) {
     e.preventDefault()
     setError(null)
     setTouched(true)
-    if (fieldError) return
+    if (invalid) return
     setLoading(true)
     try {
       await authApi.forgotPassword(email.trim().toLowerCase())
       setSubmitted(true)
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('auth.forgot.genericError'))
+      setError(errorMessage(err) || t('auth.forgot.genericError'))
     } finally {
       setLoading(false)
     }
@@ -49,72 +45,69 @@ export default function ForgotPassword() {
 
   return (
     <AuthShell>
-      {submitted ? (
-        <div className="space-y-5" role="status">
-          <Illustration name="inbox" size={112} />
-          <div>
-            <h1 className="type-h1" style={{ color: 'var(--text-primary)' }}>{t('auth.forgot.checkEmail')}</h1>
-            <p className="mt-2 type-body" style={{ color: 'var(--text-secondary)' }}>{t('auth.forgot.sentBody')}</p>
-          </div>
-          <p className="type-small" style={{ color: 'var(--text-tertiary)' }}>{t('auth.forgot.spamHint')}</p>
-          <Link to="/login" className="btn-secondary h-11 text-[14px]">
-            <ArrowLeft className="w-4 h-4" aria-hidden />
-            {t('auth.backToSignIn')}
-          </Link>
-        </div>
-      ) : (
-        <div className="space-y-6">
-          <div>
-            <h1 id="forgot-title" className="type-h1" style={{ color: 'var(--text-primary)' }}>{t('auth.forgot.title')}</h1>
-            <p className="mt-2 type-body" style={{ color: 'var(--text-secondary)' }}>{t('auth.forgot.subtitle')}</p>
-          </div>
-
-          {error && (
-            <div
-              role="alert"
-              className="flex items-start gap-2.5 rounded-[10px] px-3.5 py-3 type-small"
-              style={{ background: 'var(--status-danger-soft)', border: '1px solid var(--status-danger-line)', color: 'var(--status-danger)' }}
-            >
-              <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" aria-hidden />
-              <p>{error}</p>
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} noValidate aria-labelledby="forgot-title" className="space-y-4">
-            <AuthField
-              id="email"
-              type="email"
-              autoComplete="email"
-              icon={Mail}
-              label={t('login.email')}
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              onBlur={() => setTouched(true)}
-              required
-              error={showFieldError ? fieldError : null}
-              placeholder="user@company.com"
-            />
-            <button type="submit" disabled={loading || !!fieldError} className="btn-primary w-full h-11 text-[14px]">
-              {loading ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <>
-                  <span>{t('auth.forgot.send')}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
-            <Link
-              to="/login"
-              className="flex items-center justify-center gap-1.5 h-10 type-small rounded-md hover:underline underline-offset-4"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              <ArrowLeft className="w-4 h-4" aria-hidden />
+      <AnimatePresence mode="wait" initial={false}>
+        {submitted ? (
+          <motion.div
+            key="sent"
+            className="space-y-5"
+            role="status"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: dur.base, ease: ease.out }}
+          >
+            <Illustration name="inbox" size={112} />
+            <AuthHeading title={t('auth.forgot.checkEmail')}>{t('auth.forgot.sentBody')}</AuthHeading>
+            <p className="text-small text-[var(--text-tertiary)]">{t('auth.forgot.spamHint')}</p>
+            <ButtonLink to="/login" size="xl" icon={<ArrowLeft className="h-4 w-4" aria-hidden />}>
               {t('auth.backToSignIn')}
-            </Link>
-          </form>
-        </div>
-      )}
+            </ButtonLink>
+          </motion.div>
+        ) : (
+          <motion.div key="form" className="space-y-6" exit={{ opacity: 0, y: -4, transition: { duration: dur.fast } }}>
+            <AuthHeading id="forgot-title" title={t('auth.forgot.title')}>
+              {t('auth.forgot.subtitle')}
+            </AuthHeading>
+            <AnimatedAlert message={error} />
+            <form onSubmit={(e) => void submit(e)} noValidate aria-labelledby="forgot-title" className="space-y-4">
+              <AuthField
+                id="email"
+                type="email"
+                autoComplete="email"
+                icon={Mail}
+                label={t('login.email')}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                onBlur={() => setTouched(true)}
+                required
+                error={touched && invalid ? t('auth.register.errors.email') : null}
+                placeholder={t('auth.signup.emailPlaceholder')}
+              />
+              <button
+                type="submit"
+                disabled={loading}
+                aria-busy={loading}
+                className="btn-primary h-11 w-full text-[14px]"
+              >
+                {loading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                ) : (
+                  <>
+                    <span>{t('auth.forgot.send')}</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden />
+                  </>
+                )}
+              </button>
+              <Link
+                to="/login"
+                className="flex h-10 items-center justify-center gap-1.5 rounded-[var(--radius-md)] text-small text-[var(--text-secondary)] hover:underline underline-offset-4"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden />
+                {t('auth.backToSignIn')}
+              </Link>
+            </form>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </AuthShell>
   )
 }

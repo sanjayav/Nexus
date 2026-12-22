@@ -1,0 +1,16 @@
+# Build and test output
+dist/
+coverage/
+playwright-report/
+test-results/
+.vercel/
+
+# Generated or vendored
+package-lock.json
+public/
+
+# Machine-maintained by scripts/lint-ratchet.ts
+eslint-baseline.json
+
+# Edited by hand; tables are aligned for reading in a terminal
+README.md

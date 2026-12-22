@@ -5,7 +5,7 @@
  * we don't validate Claude's actual output, only that the wire contract
  * (analysis, cached, generatedAt, usage) matches `src/lib/api.ts`.
  */
-import { ai } from '../../lib/api'
+import { ai } from '../../lib/api/ai'
 
 describe('ai.analyzeGaps response shape', () => {
   it('returns a structured analysis with summary + missingItems + recommendedNextSteps', async () => {

@@ -1,368 +1,285 @@
-/**
- * FactDetailsPanel — Workiva-style XBRL "click any number, see the fact"
- * surface. Replaces the linked-data + metadata content of the cell rail
- * with a richer fact-centric view:
- *
- *   • Concept         — gri_code + line_item (the XBRL concept name)
- *   • Dimensions      — period FY, scope_split, reporting_scope
- *   • Fiscal Period   — start/end derived from reportingYear
- *   • Source Value    — assignment.value or data_value.value + unit
- *   • XBRL Footnotes  — fetched from /api/footnotes, add/delete inline
- *   • Other Fact Locations — concept_mappings peers (clickable to navigate)
- *
- * Footnote add/delete is gated on `data.upload`. "Override locally" is
- * gated on `data.approve` and calls /api/concept-mappings (action='override')
- * via the existing `conceptMappings.override` client.
- */
-import { useCallback, useEffect, useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { itemLabel } from '../../../lib/itemLabel'
-import {
-  Link2, ExternalLink, Plus, Trash2, Loader2, AlertTriangle, MessageSquare, Lock,
-} from 'lucide-react'
-import {
-  conceptMappings, footnotes as footnotesApi, type ConceptPeer, type XbrlFootnote,
-  type NexusQuestionnaireItem,
-} from '../../../lib/api'
-import type { QuestionAssignment } from '../../../lib/orgStore'
+import { ExternalLink, Link2, Lock, Plus, Trash2 } from 'lucide-react'
+import type { QuestionAssignment } from '../../../lib/api/assignments'
+import type { NexusQuestionnaireItem } from '../../../lib/api/collection'
 import { getFramework } from '../../../lib/frameworks'
-import { useAuth } from '../../auth/AuthContext'
+import { itemLabel } from '../../../lib/itemLabel'
+import { useFmt } from '../../../lib/fmt'
+import { errorMessage } from '../../../lib/http/client'
+import { useAuth } from '../../../lib/session'
 import { hasPermission } from '../../../lib/rbac'
-import { Skeleton } from '../../../ui/Skeleton'
+import { Badge, Button, Skeleton, StatusPill, Textarea, Tooltip, notify } from '../../../ui'
+import { useAddFootnote, useConceptPeers, useFootnotes, useOverrideConcept, useRemoveFootnote } from '../queries'
 
 export interface FactDetailsPanelProps {
   item: NexusQuestionnaireItem
   assignment: QuestionAssignment | null
   reportingYear: number
-  /** Optional override — defaults to the current framework id of the URL. */
+  /** The framework open in the editor. */
   currentFrameworkId: string
 }
 
-function frameworkLabel(id: string): string {
-  return getFramework(id)?.code ?? id.toUpperCase()
-}
-
-function formatValue(v: number | null | undefined, unit: string | null | undefined, locale?: string): string {
-  if (v == null || !Number.isFinite(v)) return '—'
-  const formatted = Math.abs(v) >= 1
-    ? Number(v).toLocaleString(locale, { maximumFractionDigits: 2 })
-    : String(v)
-  return unit ? `${formatted} ${unit}` : formatted
-}
-
+/**
+ * "Click any number, see the fact": the XBRL concept, dimensions, fiscal
+ * period and source value of the selected cell; its XBRL footnotes (add and
+ * delete need `data.upload`); and the other frameworks the same concept
+ * appears in, with "override locally" (needs `data.approve`) to stop
+ * propagation into this value.
+ */
 export default function FactDetailsPanel({
-  item, assignment, reportingYear, currentFrameworkId,
+  item,
+  assignment,
+  reportingYear,
+  currentFrameworkId,
 }: FactDetailsPanelProps) {
   const navigate = useNavigate()
   const { permissions } = useAuth()
   const { t, i18n } = useTranslation()
-  const canEditFootnotes = hasPermission(permissions, 'data.upload')
+  const f = useFmt()
   const canOverride = hasPermission(permissions, 'data.approve')
+  const peersQ = useConceptPeers(item.id)
+  const override = useOverrideConcept()
+  const peers = (peersQ.data?.mappings ?? []).filter((p) => p.questionnaire_item_id !== item.id)
+  const conceptKey = peersQ.data?.concept_key ?? null
 
-  const [peers, setPeers] = useState<ConceptPeer[]>([])
-  const [conceptKey, setConceptKey] = useState<string | null>(null)
-  const [loadingPeers, setLoadingPeers] = useState(true)
-  const [foots, setFoots] = useState<XbrlFootnote[]>([])
-  const [loadingFoots, setLoadingFoots] = useState(false)
-  const [newFootnote, setNewFootnote] = useState('')
-  const [adding, setAdding] = useState(false)
-  const [footError, setFootError] = useState<string | null>(null)
-  const [overrideBusy, setOverrideBusy] = useState(false)
-  const [overrideError, setOverrideError] = useState<string | null>(null)
-  const [overridden, setOverridden] = useState(false)
+  const dimensions = [
+    t('disclosureEditor.fact.periodFy', { year: reportingYear }),
+    ...(item.scope_split
+      ? [t(`disclosureEditor.fact.scope.${item.scope_split}`, { defaultValue: item.scope_split.replace(/_/g, ' ') })]
+      : []),
+    item.reporting_scope === 'jv' ? t('disclosureEditor.fact.jv') : t('disclosureEditor.fact.group'),
+  ]
+  const value = assignment?.value
+  const valueDisplay =
+    value == null || !Number.isFinite(value)
+      ? '—'
+      : `${f.number(value, { maxFraction: 2 })}${item.unit ? ` ${item.unit}` : ''}`
+  const xbrlConcept = `${currentFrameworkId.split('-')[0]}:${item.line_item.replace(/[^a-z0-9]/gi, '')}`
 
-  // Reset state on cell change.
-  useEffect(() => {
-    setPeers([])
-    setConceptKey(null)
-    setFoots([])
-    setNewFootnote('')
-    setFootError(null)
-    setOverrideError(null)
-    setOverridden(false)
-  }, [item.id])
-
-  // Load concept peers.
-  useEffect(() => {
-    let cancelled = false
-    setLoadingPeers(true)
-    conceptMappings.forQuestion(item.id)
-      .then(res => {
-        if (cancelled) return
-        setConceptKey(res.concept_key)
-        setPeers(res.mappings.filter(p => p.questionnaire_item_id !== item.id))
-      })
-      .catch(() => {
-        if (!cancelled) { setConceptKey(null); setPeers([]) }
-      })
-      .finally(() => { if (!cancelled) setLoadingPeers(false) })
-    return () => { cancelled = true }
-  }, [item.id])
-
-  // Load footnotes — only when we have a data_value (assignment) to anchor them to.
-  useEffect(() => {
-    let cancelled = false
-    if (!assignment) { setFoots([]); return }
-    setLoadingFoots(true)
-    footnotesApi.list(assignment.id)
-      .then(res => { if (!cancelled) setFoots(res.footnotes) })
-      .catch(() => { if (!cancelled) setFoots([]) })
-      .finally(() => { if (!cancelled) setLoadingFoots(false) })
-    return () => { cancelled = true }
-  }, [assignment])
-
-  const handleAddFootnote = useCallback(async () => {
-    if (!assignment || !newFootnote.trim()) return
-    setAdding(true); setFootError(null)
-    try {
-      const res = await footnotesApi.create(assignment.id, newFootnote.trim())
-      setFoots(prev => [...prev, res.footnote])
-      setNewFootnote('')
-    } catch (e) {
-      setFootError(e instanceof Error ? e.message : t('disclosureEditor.fact.addFailed'))
-    } finally {
-      setAdding(false)
-    }
-  }, [assignment, newFootnote, t])
-
-  const handleDeleteFootnote = useCallback(async (id: string) => {
-    try {
-      await footnotesApi.remove(id)
-      setFoots(prev => prev.filter(f => f.id !== id))
-    } catch (e) {
-      setFootError(e instanceof Error ? e.message : t('disclosureEditor.fact.deleteFailed'))
-    }
-  }, [t])
-
-  const handlePeerClick = useCallback((peer: ConceptPeer) => {
-    if (peer.framework_id === currentFrameworkId) {
-      // Same framework — change URL search param, parent's syncing effect picks it up.
-      navigate(`/disclosure-editor/${peer.framework_id}?cell=${peer.questionnaire_item_id}`)
-    } else {
-      navigate(`/disclosure-editor/${peer.framework_id}?cell=${peer.questionnaire_item_id}`)
-    }
-  }, [navigate, currentFrameworkId])
-
-  const handleOverride = useCallback(async () => {
+  const runOverride = async () => {
     if (!assignment) return
-    setOverrideBusy(true); setOverrideError(null)
     try {
-      await conceptMappings.override(assignment.id)
-      setOverridden(true)
+      await override.mutateAsync(assignment.id)
     } catch (e) {
-      setOverrideError(e instanceof Error ? e.message : t('disclosureEditor.fact.overrideFailed'))
-    } finally {
-      setOverrideBusy(false)
+      notify.error(t('disclosureEditor.fact.overrideFailed'), { description: errorMessage(e) })
     }
-  }, [assignment, t])
-
-  const dimensions: string[] = []
-  dimensions.push(t('disclosureEditor.fact.periodFy', { year: reportingYear }))
-  if (item.scope_split) dimensions.push(t(`disclosureEditor.fact.scope.${item.scope_split}`, { defaultValue: item.scope_split.replace(/_/g, ' ') }))
-  if (item.reporting_scope) dimensions.push(item.reporting_scope === 'jv' ? t('disclosureEditor.fact.jv') : t('disclosureEditor.fact.group'))
-
-  const period = {
-    start: `${reportingYear}-01-01`,
-    end:   `${reportingYear}-12-31`,
   }
-
-  const valueDisplay = formatValue(assignment?.value ?? null, item.unit, i18n.language?.startsWith('zh') ? 'zh-CN' : undefined)
-  const xbrlConcept = `${currentFrameworkId.split('-')[0] ?? 'esrs'}:${item.line_item.replace(/[^a-z0-9]/gi, '')}`
 
   return (
     <section data-testid="fact-details-panel" className="space-y-5">
-      {/* Concept */}
-      <div>
-        <div className="text-caption font-semibold text-[var(--text-secondary)] mb-1.5">
-          {t('disclosureEditor.fact.concept')}
-        </div>
-        <div className="text-small font-semibold text-[var(--text-primary)] leading-snug">
+      <Block label={t('disclosureEditor.fact.concept')}>
+        <p className="text-small font-medium leading-snug text-[var(--text-primary)]">
           {itemLabel(item, i18n.language)}
-        </div>
-        <div className="text-caption font-mono text-[var(--text-tertiary)] mt-1 truncate" title={xbrlConcept}>
+        </p>
+        <p className="mt-1 truncate font-mono text-caption text-[var(--text-tertiary)]" title={xbrlConcept}>
           {xbrlConcept}
-        </div>
-      </div>
+        </p>
+      </Block>
 
-      {/* Dimensions */}
-      <div>
-        <div className="text-caption font-semibold text-[var(--text-secondary)] mb-1.5">
-          {t('disclosureEditor.fact.dimensions')}
-        </div>
+      <Block label={t('disclosureEditor.fact.dimensions')}>
         <div className="flex flex-wrap gap-1">
-          {dimensions.map(d => (
-            <span key={d} className="inline-flex items-center px-2 h-5 rounded-full bg-[var(--bg-tertiary)] text-[var(--text-secondary)] text-caption font-medium">
+          {dimensions.map((d) => (
+            <Badge key={d} variant="gray" size="sm">
               {d}
-            </span>
+            </Badge>
           ))}
         </div>
-      </div>
+      </Block>
 
-      {/* Fiscal Period */}
-      <div>
-        <div className="text-caption font-semibold text-[var(--text-secondary)] mb-1.5">
-          {t('disclosureEditor.fact.fiscalPeriod')}
-        </div>
-        <div className="text-caption font-mono text-[var(--text-primary)]">
-          {period.start} → {period.end}
-        </div>
-      </div>
-
-      {/* Source Value */}
-      <div>
-        <div className="text-caption font-semibold text-[var(--text-secondary)] mb-1.5">
-          {t('disclosureEditor.fact.sourceValue')}
-        </div>
-        <div className="type-figure text-[15px] text-[var(--text-primary)]">
-          {valueDisplay}
-        </div>
-      </div>
-
-      {/* XBRL Footnotes */}
-      <div>
-        <div className="flex items-center justify-between mb-1.5">
-          <div className="text-caption font-semibold text-[var(--text-secondary)] flex items-center gap-1">
-            <MessageSquare className="w-3 h-3" />
-            {t('disclosureEditor.fact.footnotes')}
-          </div>
-          {foots.length > 0 && (
-            <span className="text-caption text-[var(--text-tertiary)]">{foots.length}</span>
-          )}
-        </div>
-        {!assignment ? (
-          <p className="text-caption text-[var(--text-tertiary)]">
-            {t('disclosureEditor.fact.footnotesEmpty')}
+      <div className="grid grid-cols-2 gap-4">
+        <Block label={t('disclosureEditor.fact.fiscalPeriod')}>
+          <p className="font-mono text-caption text-[var(--text-primary)]">
+            {reportingYear}-01-01 → {reportingYear}-12-31
           </p>
-        ) : loadingFoots ? (
-          <div className="space-y-1.5" aria-busy="true"><Skeleton className="h-4 w-3/4" /><Skeleton className="h-4 w-1/2" /></div>
-        ) : (
-          <>
-            {foots.length === 0 ? (
-              <p className="text-caption text-[var(--text-tertiary)]">{t('disclosureEditor.fact.noFootnotes')}</p>
-            ) : (
-              <ul className="space-y-1.5 mb-2">
-                {foots.map(f => (
-                  <li
-                    key={f.id}
-                    className="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-2 text-caption text-[var(--text-primary)] leading-relaxed flex items-start justify-between gap-2"
-                  >
-                    <span className="flex-1">{f.footnote_text}</span>
-                    {canEditFootnotes && (
-                      <button
-                        type="button"
-                        onClick={() => void handleDeleteFootnote(f.id)}
-                        className="text-[var(--text-tertiary)] hover:text-[var(--status-reject)] flex-shrink-0"
-                        aria-label={t('disclosureEditor.fact.deleteFootnote')}
-                      >
-                        <Trash2 className="w-3 h-3" />
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-            {canEditFootnotes && (
-              <div className="space-y-1.5">
-                <textarea
-                  value={newFootnote}
-                  onChange={e => setNewFootnote(e.target.value)}
-                  placeholder={t('disclosureEditor.fact.footnotePlaceholder')}
-                  rows={2}
-                  disabled={adding}
-                  className="w-full px-2 py-1.5 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-primary)] text-caption text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-brand)] resize-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => void handleAddFootnote()}
-                  disabled={adding || !newFootnote.trim()}
-                  className="inline-flex items-center gap-1 px-2.5 h-8 rounded-[var(--radius-sm)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)] text-caption font-semibold hover:bg-[var(--btn-primary-bg-hover)] disabled:opacity-50"
-                >
-                  {adding
-                    ? <><Loader2 className="w-3 h-3 animate-spin" /> {t('disclosureEditor.fact.adding')}</>
-                    : <><Plus className="w-3 h-3" /> {t('disclosureEditor.fact.applyFootnote')}</>}
-                </button>
-                {footError && (
-                  <div className="text-caption text-[var(--status-reject)] flex items-start gap-1">
-                    <AlertTriangle className="w-3 h-3 flex-shrink-0 mt-0.5" />
-                    <span>{footError}</span>
-                  </div>
-                )}
-              </div>
-            )}
-          </>
-        )}
+        </Block>
+        <Block label={t('disclosureEditor.fact.sourceValue')}>
+          <p className="type-figure text-h3 text-[var(--text-primary)]">{valueDisplay}</p>
+        </Block>
       </div>
 
-      {/* Other Fact Locations */}
-      <div>
-        <div className="flex items-center justify-between mb-1.5">
-          <div className="text-caption font-semibold text-[var(--text-secondary)] flex items-center gap-1">
-            <Link2 className="w-3 h-3 text-[var(--color-brand)]" />
+      <Footnotes assignmentId={assignment?.id ?? null} />
+
+      <Block
+        label={
+          <span className="inline-flex items-center gap-1">
+            <Link2 className="h-3 w-3 text-[var(--color-brand)]" aria-hidden />
             {t('disclosureEditor.fact.otherLocations')}
-            {!loadingPeers && peers.length > 0 && (
-              <span className="text-[var(--text-tertiary)] font-mono">({peers.length})</span>
-            )}
-          </div>
-          {conceptKey && (
-            <span className="text-caption font-mono text-[var(--text-tertiary)] truncate max-w-[120px]" title={conceptKey}>
+            {peers.length > 0 && <span className="tabular-nums text-[var(--text-tertiary)]">({peers.length})</span>}
+          </span>
+        }
+        aside={
+          conceptKey && (
+            <span
+              className="max-w-[140px] truncate font-mono text-caption text-[var(--text-tertiary)]"
+              title={conceptKey}
+            >
               {conceptKey}
             </span>
-          )}
-        </div>
-        {loadingPeers ? (
-          <div className="space-y-1.5" aria-busy="true"><Skeleton className="h-8 w-full" /><Skeleton className="h-8 w-full" /></div>
+          )
+        }
+      >
+        {peersQ.isPending ? (
+          <div className="space-y-1.5" aria-busy="true">
+            <Skeleton className="h-8 w-full" />
+            <Skeleton className="h-8 w-full" />
+          </div>
         ) : peers.length === 0 ? (
-          <p className="text-caption text-[var(--text-tertiary)]">
-            {t('disclosureEditor.fact.notLinked')}
-          </p>
+          <p className="text-caption text-[var(--text-tertiary)]">{t('disclosureEditor.fact.notLinked')}</p>
         ) : (
           <ul className="space-y-1">
-            {peers.map(p => (
+            {peers.map((p) => (
               <li key={p.id}>
                 <button
                   type="button"
-                  onClick={() => handlePeerClick(p)}
+                  onClick={() =>
+                    navigate(`/disclosure-editor/${p.framework_id}?cell=${encodeURIComponent(p.questionnaire_item_id)}`)
+                  }
                   data-testid={`fact-peer-${p.framework_id}`}
-                  className="w-full flex items-center gap-2 px-2 h-9 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-primary)] hover:bg-[var(--bg-secondary)] text-left text-caption"
+                  className="flex h-9 w-full items-center gap-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-2 text-left text-caption transition-colors duration-micro hover:bg-[var(--bg-hover)]"
                 >
-                  <span className="inline-flex items-center justify-center px-1.5 h-5 rounded-[var(--radius-xs)] bg-[var(--bg-tertiary)] text-caption font-semibold text-[var(--text-secondary)] flex-shrink-0 whitespace-nowrap">
-                    {frameworkLabel(p.framework_id)}
-                  </span>
-                  <span className="font-mono text-[var(--text-tertiary)] flex-shrink-0">{p.gri_code}</span>
-                  <span className="text-[var(--text-primary)] truncate">{itemLabel(p, i18n.language)}</span>
-                  <ExternalLink className="w-2.5 h-2.5 text-[var(--text-tertiary)] ml-auto flex-shrink-0" />
+                  <Badge variant="gray" size="sm">
+                    {getFramework(p.framework_id)?.code ?? p.framework_id}
+                  </Badge>
+                  <span className="flex-shrink-0 font-mono text-[var(--text-tertiary)]">{p.gri_code}</span>
+                  <span className="truncate text-[var(--text-primary)]">{itemLabel(p, i18n.language)}</span>
+                  <ExternalLink className="ml-auto h-3 w-3 flex-shrink-0 text-[var(--text-tertiary)]" aria-hidden />
                 </button>
               </li>
             ))}
           </ul>
         )}
-
-        {/* Override locally */}
-        {assignment && peers.length > 0 && (
-          <div className="mt-2 flex items-center justify-between">
-            {overridden ? (
-              <span className="nx-pill" data-tone="warning" data-size="sm">
-                <AlertTriangle className="w-3 h-3" /> {t('disclosureEditor.fact.overridden')}
-              </span>
-            ) : canOverride ? (
-              <button
-                type="button"
-                onClick={() => void handleOverride()}
-                disabled={overrideBusy}
-                className="inline-flex items-center gap-1 px-2.5 h-8 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-primary)] text-caption text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] disabled:opacity-50"
-                title={t('disclosureEditor.fact.overrideTitle')}
-              >
-                {overrideBusy ? <Loader2 className="w-3 h-3 animate-spin" /> : <Lock className="w-3 h-3" />}
-                {t('disclosureEditor.fact.overrideLocally')}
-              </button>
-            ) : null}
-            {overrideError && (
-              <span className="text-caption text-[var(--status-reject)]">{overrideError}</span>
-            )}
-          </div>
-        )}
-      </div>
+        {assignment &&
+          peers.length > 0 &&
+          (override.isSuccess ? (
+            <StatusPill tone="warning" size="sm" className="mt-2">
+              {t('disclosureEditor.fact.overridden')}
+            </StatusPill>
+          ) : (
+            canOverride && (
+              <Tooltip content={t('disclosureEditor.fact.overrideTitle')}>
+                <Button
+                  variant="secondary"
+                  size="xs"
+                  className="mt-2"
+                  loading={override.isPending}
+                  onClick={() => void runOverride()}
+                  icon={<Lock className="h-3 w-3" aria-hidden />}
+                >
+                  {t('disclosureEditor.fact.overrideLocally')}
+                </Button>
+              </Tooltip>
+            )
+          ))}
+      </Block>
     </section>
+  )
+}
+
+function Block({ label, aside, children }: { label: ReactNode; aside?: ReactNode; children: ReactNode }) {
+  return (
+    <div>
+      <div className="mb-1.5 flex items-center justify-between gap-2">
+        <p className="text-caption font-medium text-[var(--text-tertiary)]">{label}</p>
+        {aside}
+      </div>
+      {children}
+    </div>
+  )
+}
+
+function Footnotes({ assignmentId }: { assignmentId: string | null }) {
+  const { t } = useTranslation()
+  const { permissions } = useAuth()
+  const canEdit = hasPermission(permissions, 'data.upload')
+  const list = useFootnotes(assignmentId)
+  const add = useAddFootnote(assignmentId)
+  const remove = useRemoveFootnote(assignmentId)
+  const [draft, setDraft] = useState('')
+  const rows = list.data ?? []
+
+  const submit = async () => {
+    const text = draft.trim()
+    if (!text) return
+    try {
+      await add.mutateAsync(text)
+      setDraft('')
+    } catch (e) {
+      notify.error(t('disclosureEditor.fact.addFailed'), { description: errorMessage(e) })
+    }
+  }
+  const drop = async (id: string) => {
+    try {
+      await remove.mutateAsync(id)
+    } catch (e) {
+      notify.error(t('disclosureEditor.fact.deleteFailed'), { description: errorMessage(e) })
+    }
+  }
+
+  return (
+    <Block
+      label={t('disclosureEditor.fact.footnotes')}
+      aside={
+        rows.length > 0 && <span className="text-caption tabular-nums text-[var(--text-tertiary)]">{rows.length}</span>
+      }
+    >
+      {!assignmentId ? (
+        <p className="text-caption text-[var(--text-tertiary)]">{t('disclosureEditor.fact.footnotesEmpty')}</p>
+      ) : list.isPending ? (
+        <div className="space-y-1.5" aria-busy="true">
+          <Skeleton className="h-4 w-3/4" />
+          <Skeleton className="h-4 w-1/2" />
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {rows.length === 0 ? (
+            <p className="text-caption text-[var(--text-tertiary)]">{t('disclosureEditor.fact.noFootnotes')}</p>
+          ) : (
+            <ul className="space-y-1.5">
+              {rows.map((fn) => (
+                <li
+                  key={fn.id}
+                  className="flex items-start justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] p-2 text-caption leading-relaxed text-[var(--text-primary)]"
+                >
+                  <span className="flex-1">{fn.footnote_text}</span>
+                  {canEdit && (
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      aria-label={t('disclosureEditor.fact.deleteFootnote')}
+                      onClick={() => void drop(fn.id)}
+                      icon={<Trash2 className="h-3 w-3" aria-hidden />}
+                    />
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          {canEdit && (
+            <>
+              <Textarea
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                placeholder={t('disclosureEditor.fact.footnotePlaceholder')}
+                aria-label={t('disclosureEditor.fact.footnotePlaceholder')}
+                rows={2}
+                disabled={add.isPending}
+              />
+              <Button
+                size="xs"
+                variant="secondary"
+                onClick={() => void submit()}
+                loading={add.isPending}
+                disabled={!draft.trim()}
+                icon={<Plus className="h-3 w-3" aria-hidden />}
+              >
+                {t('disclosureEditor.fact.applyFootnote')}
+              </Button>
+            </>
+          )}
+        </div>
+      )}
+    </Block>
   )
 }

@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { PcafAssetClass } from '../../../lib/api'
+import type { PcafAssetClass } from '../api'
 import { useFmt, toNumber, type Numeric } from '../../../lib/fmt'
 
 export const ASSET_CLASS_LABEL: Record<PcafAssetClass, string> = {
@@ -23,7 +23,7 @@ export const num = (v: Numeric): number => toNumber(v) ?? 0
 export function useAssetClassLabel() {
   const { t } = useTranslation()
   return useCallback(
-    (ac: PcafAssetClass): string => t(`pcaf.assetClasses.${ac}.label`, { defaultValue: ASSET_CLASS_LABEL[ac] ?? ac }),
+    (ac: PcafAssetClass): string => t(`pcaf.assetClasses.${ac}.label`, { defaultValue: ASSET_CLASS_LABEL[ac] }),
     [t],
   )
 }
@@ -48,7 +48,10 @@ export function usePcafFormat() {
     },
     [locale],
   )
-  const tonnes = useCallback((v: Numeric, compact = false) => f.value(v, 'tCO2e', compact ? { compact: true } : { maxFraction: 1 }), [f])
+  const tonnes = useCallback(
+    (v: Numeric, compact = false) => f.value(v, 'tCO2e', compact ? { compact: true } : { maxFraction: 1 }),
+    [f],
+  )
   return { f, money, tonnes }
 }
 

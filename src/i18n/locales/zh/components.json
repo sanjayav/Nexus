@@ -4,7 +4,6 @@
     "phase1": "第一阶段 · 仅 GRI",
     "on": "已启用",
     "off": "未启用",
-    "soon": "即将推出",
     "items_one": "{{count}} 项",
     "items_other": "{{count}} 项"
   },
@@ -28,10 +27,7 @@
     "whatIs": "什么是{{term}}？"
   },
   "integration": {
-    "ai": "当前环境未配置 AI。请联系管理员设置 ANTHROPIC_API_KEY。",
-    "email": "未配置邮件发送。请联系管理员设置 RESEND_API_KEY。",
-    "sso": "未配置单点登录（SSO）。请联系管理员设置 WORKOS_API_KEY。",
-    "realtime": "未配置实时协作。请联系管理员设置 LIVEBLOCKS_SECRET_KEY。"
+    "ai": "当前环境未配置 AI。请联系管理员设置 ANTHROPIC_API_KEY。"
   },
   "live": {
     "soloTitle": "未配置实时协作。在服务器上添加 LIVEBLOCKS_SECRET_KEY 即可启用多人编辑。",
@@ -41,40 +37,7 @@
     "reconnecting": "正在重新连接…",
     "connecting": "正在连接…",
     "offlineTitle": "实时同步已离线。连接恢复前，您的编辑仅保存在本地。",
-    "offline": "离线",
-    "liveTitle": "实时同步已开启——编辑内容将同步给此房间内的其他编辑者。",
-    "live": "实时"
-  },
-  "demoSeed": {
-    "stages": {
-      "org": "组织架构（集团 + 3 家子公司 + 3 个工厂）",
-      "targets": "气候目标（SBTi + 净零）",
-      "materiality": "重要议题（5 个优先议题）",
-      "period": "2025 年度报告期"
-    },
-    "seedFailed": "数据写入失败",
-    "title": "加载演示示例",
-    "subtitle": "为本组织预填演示数据，几秒钟即可演示所有流程。",
-    "intro": "将在本组织中创建以下内容。现有数据不受影响。之后您可以保留、编辑或删除任何内容。",
-    "recommended": "推荐用于演示。如需手动入门设置可跳过——所有步骤也可在设置指南中完成。",
-    "working": "处理中…",
-    "done": "完成",
-    "allSet": "全部完成，正在关闭…",
-    "couldNotSeed": "无法写入演示数据",
-    "load": "加载示例数据"
-  },
-  "reset": {
-    "failed": "重置失败",
-    "triggerTitle": "清除组织数据——保留用户和登录信息",
-    "trigger": "重置组织数据",
-    "title": "重置组织数据？",
-    "closeAria": "关闭重置组织数据对话框",
-    "body": "此操作将永久删除本组织的<b>所有实体、成员、气候目标、重要议题、报告期间、任务指派、鉴证请求和已发布报告</b>。",
-    "preserved": "保留内容：您的登录信息、用户与角色、GRI 问卷目录以及审计追踪。",
-    "typeToConfirm": "请在下方输入 <b>RESET</b> 以确认。",
-    "done": "组织数据已重置，正在重新加载…",
-    "resetting": "正在重置…",
-    "everything": "全部重置"
+    "offline": "离线"
   },
   "journey": {
     "stages": {
@@ -134,25 +97,7 @@
     "allComplete": "所有阶段已完成",
     "publishGroup": "发布集团报告",
     "yourTurn": "轮到您",
-    "stagesComplete": "个阶段已完成",
-    "pipelineShort": "流程",
-    "sixStages": "工厂 → 报告 · 六个阶段",
-    "youWorkAt": "您所在阶段",
-    "legend": {
-      "complete": "已完成",
-      "active": "进行中",
-      "upcoming": "待开始"
-    },
-    "doNext": "下一步",
-    "owners": {
-      "platform_admin": "管理员",
-      "group_sustainability_officer": "集团可持续发展负责人",
-      "subsidiary_lead": "子公司负责人",
-      "plant_manager": "工厂经理",
-      "data_contributor": "填报人",
-      "narrative_owner": "叙述负责人",
-      "auditor": "审计师"
-    }
+    "stagesComplete": "个阶段已完成"
   },
   "notifications": {
     "ariaUnread": "通知，{{count}} 条未读",
@@ -266,7 +211,7 @@
     "title": "关联数据",
     "autoFilled": "已从其他框架自动填充",
     "overridden": "已本地覆盖",
-    "appearsIn": "该数值出现在 <b>{{count}}</b> 个披露框架中。每个关联披露项均通过各自的填报任务采集和审批，确保每个数值都经过独立的双人复核。"
+    "appearsIn_other": "该数值出现在 <b>{{count}}</b> 个披露框架中。每个关联披露项均通过各自的填报任务采集和审批，确保每个数值都经过独立的双人复核。"
   },
   "history": {
     "loadFailed": "加载失败",
@@ -275,7 +220,6 @@
     "calcMethod": "计算方法",
     "entry": "{{year}} 年度填报值",
     "target": "目标",
-    "avg": "均值",
     "noValues": "暂无历史数值记录",
     "nYearAvg": "{{n}} 年均值",
     "min": "最小值",
@@ -297,52 +241,10 @@
       "ratioTitle": "为历史均值的 {{ratio}} 倍",
       "ratioBody": "通常意味着单位错误（吨与千克、立方米与升）。请仔细核对单位和数量级。",
       "okTitle": "处于历史范围内",
-      "okBody": "未检测到统计异常。数值与四年历史数据一致。"
+      "okBody_other": "未发现统计异常，数值与过去 {{count}} 年的数据一致。",
+      "noHistoryTitle": "暂无历史数据可供比对",
+      "noHistoryBody": "该项目尚无以往年度的已报告数据，因此无法核对数值是否处于历史区间内。"
     }
-  },
-  "excel": {
-    "scope1": "范围1",
-    "scope2": "范围2",
-    "scope3": "范围3",
-    "unknown": "未知",
-    "empty": "该电子表格似乎为空。",
-    "parseError": "无法解析文件。请确认文件为有效的 .xlsx 或 .csv 格式。",
-    "title": "导入排放数据",
-    "subtitle": "上传 Excel / CSV 温室气体清单",
-    "closeAria": "关闭 Excel 导入",
-    "parsing": "正在解析电子表格…",
-    "drop": "将 Excel 或 CSV 文件拖放到此处",
-    "supports": "支持 .xlsx、.xls、.csv——自动识别列",
-    "expectedColumns": "所需列",
-    "flexible": "列名支持灵活匹配——“Fuel Type”、“Energy Type”、“Emission Factor”均可正确映射。",
-    "detected": "检测到 {{rows}} 行 · {{cols}} 列",
-    "autoMapped": "已自动映射",
-    "fields": {
-      "scope": "范围",
-      "category": "类别",
-      "source": "来源",
-      "fuelOrFactor": "燃料 / 因子",
-      "quantity": "数量",
-      "unit": "单位"
-    },
-    "skip": "— 跳过 —",
-    "rawPreview": "原始数据预览（前 3 行）",
-    "totalRows": "总行数",
-    "sources": "个排放源",
-    "rows_one": "{{count}} 行",
-    "rows_other": "{{count}} 行",
-    "successTitle": "数据导入成功",
-    "successBody": "已将 {{count}} 个排放源加载到计算器中。打开任一计算器即可查看预填数据。",
-    "footerUpload": "拖入文件即可开始",
-    "footerMapping": "来自 {{file}} 的 {{count}} 行",
-    "footerPreview": "{{count}} 行待导入",
-    "previewData": "预览数据",
-    "importRows": "导入 {{count}} 行"
-  },
-  "brand": {
-    "sustainability": "可持续发展",
-    "esgReporting": "ESG 报告",
-    "tagline": "可持续发展智能平台"
   },
   "notFound": {
     "title": "页面未找到",
@@ -351,12 +253,46 @@
     "backToDashboard": "返回仪表盘"
   },
   "inbox": {
-    "description": "共 {{total}} 条 · {{unread}} 条未读。使用方向键浏览，按 Enter 打开。",
-    "emptyTitle": "暂无通知",
-    "emptyBody": "任务指派、审核和审批通知将在发生时显示在此处。",
     "loadMore": "加载更多（剩余 {{count}} 条）"
   },
   "cnFiling": {
     "aria": "网站备案信息"
+  },
+  "saveStatus": {
+    "saving": "正在保存…",
+    "unsaved": "有未保存的更改",
+    "failed": "保存失败",
+    "savedAgo": "已保存 · {{time}}",
+    "retry": "重试"
+  },
+  "reason": {
+    "counter": "{{count}} / 至少 {{min}} 个字符"
+  },
+  "returned": {
+    "note": "审核意见",
+    "noteFrom": "{{name}}的审核意见",
+    "noteBy": "{{name}}：{{note}}",
+    "quoted": "“{{note}}”",
+    "noNote": "退回时未填写意见，请打开查看评论。"
+  },
+  "age": {
+    "waiting": "已等待 {{age}}",
+    "hours_other": "{{count}} 小时",
+    "days_other": "{{count}} 天"
+  },
+  "rolePicker": {
+    "orgWide": "全组织",
+    "orgWideHint": "可查看并处理全组织的数据。",
+    "unitScoped": "仅限所负责单位",
+    "unitScopedHint": "可查看并处理某一单位及其下属单位的数据。"
+  },
+  "scopes": {
+    "s1": "范围1",
+    "s2": "范围2",
+    "s3": "范围3"
+  },
+  "aiLabel": {
+    "text": "人工智能生成",
+    "title": "本内容由人工智能模型生成，使用前须经人工审核。"
   }
 }

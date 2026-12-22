@@ -1,60 +1,87 @@
 {
   "title": "系统状态",
-  "subtitle": "实时查看本部署的运行状况及已接入的集成。每 30 秒检查一次。",
+  "subtitle": "查看本部署是否运行正常、哪些服务已配置。每 30 秒自动检查一次。",
   "errors": {
-    "unreachable": "无法连接 /api/health",
     "title": "无法连接健康检查服务",
     "body": "状态服务未响应，当前状态未知。这并不代表平台已停止服务。",
     "stale": "最近一次检查失败，显示 {{time}} 的结果。"
   },
+  "overall": {
+    "ok": {
+      "title": "一切运行正常",
+      "body": "数据库与 API 响应正常，成员可以正常登录、填报数据和发布报告。"
+    },
+    "slow": {
+      "title": "运行正常，但响应较慢",
+      "body": "数据库响应偏慢，恢复前页面加载可能需要更长时间。"
+    },
+    "down": {
+      "title": "平台出现故障",
+      "body": "数据库无响应，恢复前数据填报和报告发布将受影响。"
+    },
+    "servicesReady": "项服务已配置"
+  },
   "banner": {
-    "allOk": "所有系统运行正常",
-    "degraded": "服务降级",
-    "lastChecked": "上次检查：{{time}}",
-    "probing": "正在检测…",
-    "allOkBody": "数据库与 API 响应正常。",
-    "degradedBody": "至少有一项核心服务异常，恢复前数据填报可能受影响。"
+    "lastChecked": "上次检查：{{time}}"
   },
   "db": {
     "title": "数据库",
-    "latency": "SELECT 1 耗时 {{ms}} 毫秒",
     "unavailable": "不可用",
     "healthy": "正常",
     "down": "不可用",
-    "engine": "Neon Postgres",
-    "latencyLabel": "数据库延迟",
-    "latencyHint": "SELECT 1 往返耗时",
+    "engine": "Postgres",
+    "latencyLabel": "数据库响应",
+    "latencyHint": "测试查询往返耗时",
     "ms": "毫秒"
+  },
+  "storage": {
+    "hint": "佐证材料和报告文件的存放位置",
+    "databaseHint": "文件存放在数据库中"
   },
   "integration": {
     "configured": "已配置",
     "notConfigured": "未配置",
-    "ready": "就绪",
-    "missing": "缺失",
-    "setupGuide": "配置指南",
+    "notSetUpHint": "{{purpose}}本部署尚未配置。",
     "count": "已配置 {{configured}} 项，共 {{total}} 项"
   },
-  "integrations": {
-    "email": "事务邮件",
-    "sso": "单点登录（SAML）",
-    "ai": "AI 辅助撰写",
-    "sentry": "错误监控",
-    "euRegion": "数据存储地域：欧盟",
-    "apacRegion": "数据存储地域：亚太",
-    "cnRegion": "中国大陆数据存储（阿里云华东 2 上海）",
-    "sms": "短信验证码登录（境内服务商）"
+  "sections": {
+    "services": "服务",
+    "servicesBody": "各项服务的用途及服务商，由平台运维方负责配置。",
+    "residency": "数据存储地域",
+    "residencyBody": "数据存储于{{region}}。如组织须将数据存储在其他地域，需先在此配置该地域。"
+  },
+  "services": {
+    "email": { "name": "邮件", "purpose": "发送成员邀请、催办提醒和审批通知。" },
+    "storage": { "name": "文件存储", "purpose": "存放佐证材料和已发布的报告。" },
+    "sso": { "name": "单点登录", "purpose": "成员可使用企业身份提供商登录。" },
+    "ai": { "name": "AI 辅助撰写", "purpose": "起草披露文字并读取上传的文件。" },
+    "realtime": { "name": "协同编辑", "purpose": "显示正在编辑同一份报告的成员。" },
+    "sentry": { "name": "错误监控", "purpose": "将应用错误及时通知运维团队。" },
+    "sms": { "name": "短信验证码", "purpose": "通过境内短信服务商发送手机登录验证码。" },
+    "eu": { "name": "欧盟地域", "purpose": "为须在欧盟境内存储数据的组织存放数据。" },
+    "apac": { "name": "亚太（新加坡）", "purpose": "为须在亚太地区存储数据的组织存放数据。" },
+    "cn": { "name": "中国大陆地域", "purpose": "在中国大陆存储数据（阿里云华东 2 上海）。" }
+  },
+  "providers": {
+    "smtp": "SMTP 邮件服务",
+    "resend": "Resend",
+    "supabase": "Supabase 存储",
+    "database": "数据库",
+    "workos": "WorkOS",
+    "claude": "Anthropic Claude",
+    "liveblocks": "Liveblocks",
+    "sentry": "Sentry"
   },
   "footer": {
     "version": "版本",
-    "region": "区域",
-    "probedAt": "检测时间"
+    "schema": "数据库结构版本",
+    "probedAt": "检查时间"
   },
   "checkNow": "立即检查",
   "checking": "正在检查…",
   "ledger": {
     "label": "系统健康指标",
-    "integrations": "集成",
-    "integrationsHint": "本环境已配置",
-    "version": "版本 {{version}}"
+    "primaryRegion": "数据存储地域",
+    "servedFrom": "服务节点：{{region}}"
   }
 }

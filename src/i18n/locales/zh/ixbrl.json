@@ -13,7 +13,6 @@
   },
   "actions": {
     "generating": "正在生成…",
-    "generate": "生成",
     "regenerate": "重新生成",
     "validate": "校验",
     "download": "下载 .xhtml"
@@ -25,24 +24,13 @@
     "includeUnapproved": "包含未批准数值"
   },
   "stale": {
-    "pill": "已过期",
-    "body": "生成文档后筛选条件已更改。"
+    "pill": "已过期"
   },
   "unapprovedNote": "本草稿包含尚未批准的数值。所有数值通过批准前，请勿提交申报。",
   "stats": {
     "label": "文档概要",
     "facts": "已标记事实",
-    "mapped": "已映射概念",
-    "ofConcepts": "共 {{count}} 个概念",
-    "gaps": "概念缺口",
-    "gapsHint": "必填但无数值",
-    "noGaps": "所有概念均有数值",
-    "contextsUnits": "上下文 / 单位",
-    "validation": "校验",
-    "notRun": "未运行",
-    "passed": "通过",
-    "errorCount_one": "{{count}} 个错误",
-    "errorCount_other": "{{count}} 个错误"
+    "validation": "校验"
   },
   "tabs": {
     "label": "iXBRL 视图",
@@ -63,7 +51,13 @@
     "asAt": "截至 {{date}}",
     "range": "{{from}} 至 {{to}}",
     "none": "本文档中没有已标记的事实",
-    "noneBody": "请先批准所选框架的数值，然后重新生成。"
+    "noneBody": "请先批准所选框架的数值，然后重新生成。",
+    "search": "搜索概念",
+    "filterAll": "全部 {{count}}",
+    "filterTagged": "已标记 {{count}}",
+    "filterNil": "无数值 {{count}}",
+    "allFrameworks": "全部框架",
+    "showing": "显示 {{shown}} / {{total}} 个事实"
   },
   "units": {
     "CNY": "元",
@@ -107,7 +101,9 @@
     "status": "状态",
     "mapped": "已映射",
     "missing": "缺失（必填）",
-    "empty": "暂无概念映射，请先生成。"
+    "empty": "暂无概念映射，请先生成。",
+    "filterMissing": "缺失 {{count}}",
+    "filterMapped": "已映射 {{count}}"
   },
   "validation": {
     "notRunTitle": "尚未运行校验",
@@ -125,5 +121,35 @@
     "line": "第 {{line}} 行",
     "noIssues": "无错误或警告。",
     "footnote": "仅为结构性校验。正式申报还需由认证校验工具（CoreFiling、ParsePort、IRIS Carbon）依据完整的 EFRAG ESRS 链接库进行检查。"
+  },
+  "generatorWarnings_other": "生成时出现 {{count}} 条警告",
+  "readiness": {
+    "coverage": "概念覆盖率",
+    "coverageBody": "{{total}} 个必填概念中，{{mapped}} 个已有标记数值",
+    "barLabel": "已标记 {{mapped}} 个概念，缺失 {{missing}} 个",
+    "tagged": "已标记",
+    "missing": "缺少数值",
+    "contexts": "上下文",
+    "units": "单位",
+    "warnings": "生成警告",
+    "issueCount": "错误 {{errors}} 个 · 警告 {{warnings}} 个",
+    "review": "查看校验报告",
+    "rerun": "重新校验",
+    "state": {
+      "idle": {
+        "title": "尚未校验",
+        "body": "申报前请运行结构性检查：上下文、单位、数值和日期。"
+      },
+      "running": {
+        "title": "正在校验…",
+        "body": "正在检查上下文、单位、数值和日期。"
+      },
+      "passed": {
+        "title": "结构校验通过"
+      },
+      "failed": {
+        "title_other": "{{count}} 个错误，暂不可申报"
+      }
+    }
   }
 }

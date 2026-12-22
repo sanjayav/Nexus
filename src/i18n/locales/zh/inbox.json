@@ -1,0 +1,47 @@
+{
+  "title": "消息中心",
+  "summary": "{{unread}} 条未读 · 共 {{total}} 条",
+  "summaryAllRead": "已全部读完 · 共 {{total}} 条",
+  "markAllRead": "全部标为已读",
+  "markRead": "标为已读",
+  "markedAll_other": "已将 {{count}} 条通知标为已读",
+  "markFailed": "无法更新通知",
+  "loadMore": "显示更多（剩余 {{count}} 条）",
+  "loadMoreFailed": "无法加载更多通知",
+  "unreadSr": "未读：",
+  "today": "今天",
+  "yesterday": "昨天",
+  "filterAria": "筛选通知",
+  "tabs": {
+    "label": "消息视图",
+    "all": "全部",
+    "unread": "未读"
+  },
+  "kind": {
+    "label": "通知类型",
+    "all": "全部类型"
+  },
+  "keys": {
+    "move": "上下切换",
+    "open": "打开",
+    "read": "标为已读"
+  },
+  "empty": {
+    "title": "暂无通知",
+    "body": "任务指派、审核和审批通知将在发生时显示在此处。",
+    "cta": "打开我的任务"
+  },
+  "cleared": {
+    "title": "通知已全部读完",
+    "body": "暂无未读通知，新通知会显示在这里。",
+    "showAll": "显示全部"
+  },
+  "filtered": {
+    "title": "没有此类型的通知",
+    "body": "请选择其他类型或清除筛选。"
+  },
+  "error": {
+    "title": "无法加载消息中心",
+    "body": "无法连接服务器，此处内容尚未确认。"
+  }
+}

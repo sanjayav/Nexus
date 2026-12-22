@@ -13,47 +13,63 @@
     -->
     <link rel="preload" href="/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin />
     <title>Nexus · Sustainability reporting</title>
-    <meta name="description" content="Nexus is a bilingual (English / 简体中文) sustainability reporting platform: collect ESG data, review and approve it, and publish reports against GRI, ISSB, ESRS, CDP and China exchange guidelines (SSE, SZSE, BSE, HKEX)." />
-    <meta name="theme-color" content="#10B981" />
+    <meta
+      name="description"
+      content="Nexus is a bilingual (English / 简体中文) sustainability reporting platform: collect ESG data, review and approve it, and publish reports against GRI, ISSB, ESRS, CDP and China exchange guidelines (SSE, SZSE, BSE, HKEX)."
+    />
+    <meta name="theme-color" content="#F4F4F1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B0C0C" media="(prefers-color-scheme: dark)" />
 
     <!-- Open Graph / social sharing -->
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Nexus · Sustainability reporting" />
-    <meta property="og:description" content="Nexus is a bilingual (English / 简体中文) sustainability reporting platform: collect ESG data, review and approve it, and publish reports against GRI, ISSB, ESRS, CDP and China exchange guidelines (SSE, SZSE, BSE, HKEX)." />
+    <meta
+      property="og:description"
+      content="Nexus is a bilingual (English / 简体中文) sustainability reporting platform: collect ESG data, review and approve it, and publish reports against GRI, ISSB, ESRS, CDP and China exchange guidelines (SSE, SZSE, BSE, HKEX)."
+    />
     <meta property="og:site_name" content="Nexus by Aeiforo" />
     <meta property="og:url" content="https://nexus.aeiforo.co.uk/" />
 
     <!-- Twitter card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Nexus · Sustainability reporting" />
-    <meta name="twitter:description" content="Nexus is a bilingual (English / 简体中文) sustainability reporting platform: collect ESG data, review and approve it, and publish reports against GRI, ISSB, ESRS, CDP and China exchange guidelines (SSE, SZSE, BSE, HKEX)." />
+    <meta
+      name="twitter:description"
+      content="Nexus is a bilingual (English / 简体中文) sustainability reporting platform: collect ESG data, review and approve it, and publish reports against GRI, ISSB, ESRS, CDP and China exchange guidelines (SSE, SZSE, BSE, HKEX)."
+    />
     <script>
       // Apply persisted theme + color mode before first paint to avoid flash.
-      (function() {
+      ;(function () {
         try {
-          var t = localStorage.getItem('nexus-theme');
+          var t = localStorage.getItem('nexus-theme')
           if (t === 'glass' || t === 'demo-flat') {
-            document.documentElement.setAttribute('data-theme', t);
+            document.documentElement.setAttribute('data-theme', t)
           }
         } catch (e) {}
         try {
-          var m = localStorage.getItem('aeiforo_color_mode') || 'auto';
-          var resolved = m;
+          var m = localStorage.getItem('aeiforo_color_mode') || 'auto'
+          var resolved = m
           if (m === 'auto') {
-            resolved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-              ? 'dark' : 'light';
+            resolved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
           }
           if (resolved === 'light' || resolved === 'dark') {
-            document.documentElement.setAttribute('data-color-mode', resolved);
+            document.documentElement.setAttribute('data-color-mode', resolved)
           }
         } catch (e) {}
-      })();
+      })()
     </script>
     <style>
-      html { background-color: #F8FAF9; }
-      html[data-theme='glass'] { background-color: #FAFAF8; }
-      html[data-color-mode='light'] { background-color: #F8FAF9; }
-      html[data-color-mode='dark']  { background-color: #0B0E13; }
+      /* Canvas colour before the stylesheet loads (= --bg-app in src/index.css). */
+      html {
+        background-color: #f4f4f1;
+      }
+      html[data-color-mode='light'] {
+        background-color: #f4f4f1;
+      }
+      html[data-color-mode='dark'] {
+        background-color: #0b0c0c;
+        color-scheme: dark;
+      }
     </style>
   </head>
   <body>

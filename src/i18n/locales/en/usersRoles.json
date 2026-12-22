@@ -1,196 +1,68 @@
 {
-  "breadcrumbAdmin": "Admin",
   "title": "Users & roles",
-  "eyebrow": "Admin",
-  "description": "Each person has one role, and each role bundles a set of permissions. Open any role to see exactly what it can do.",
-  "kpi": {
-    "teamMembers": "Team members",
-    "active": "Active",
-    "ofTotal": "of {{total}} members",
-    "rolesDefined": "Roles defined",
-    "label": "Team summary",
-    "inactive": "Inactive"
+  "description": "Who can use Nexus, what each person may do, and which part of the organisation they answer for.",
+  "tabs": {
+    "label": "Users and roles sections",
+    "people": "People",
+    "invitations": "Invitations",
+    "roles": "Roles",
+    "support": "Support access"
   },
-  "users": {
-    "heading": "Team members",
-    "searchPlaceholder": "Search name, email, role…",
-    "colUser": "User",
-    "colRole": "Role",
-    "colLastSeen": "Last seen",
-    "colActions": "Actions",
+  "kpi": {
+    "label": "Team summary",
+    "members": "People",
+    "active": "Active",
+    "activeHint": "{{count}} inactive",
+    "pending": "Pending invitations",
+    "pendingHint": "Waiting to accept",
+    "roles": "Roles",
+    "rolesHint": "{{count}} custom"
+  },
+  "people": {
+    "searchLabel": "Search people",
+    "searchPlaceholder": "Search name, email or role",
+    "statusLabel": "Status",
+    "all": "All",
+    "active": "Active",
     "inactive": "Inactive",
-    "viewRolePermissions": "View role permissions",
+    "roleFilter": "Role",
+    "allRoles": "All roles",
+    "colPerson": "Person",
+    "colRole": "Role",
+    "colScope": "Responsible for",
+    "colStatus": "Status",
+    "colLastSeen": "Last sign-in",
+    "colActions": "Actions",
+    "orgWide": "Whole organisation",
+    "noScope": "No unit yet",
     "noRole": "No role",
     "never": "Never",
-    "changeRole": "Change role",
-    "deactivateUser": "Deactivate user",
-    "reactivateUser": "Reactivate user",
+    "editAccess": "Edit access",
+    "editAccessFor": "Edit access for {{name}}",
+    "more": "More actions for {{name}}",
     "deactivate": "Deactivate",
     "reactivate": "Reactivate",
-    "intro": "Select people to change roles or deactivate in bulk.",
-    "searchLabel": "Search team members",
-    "colStatus": "Status",
-    "active": "Active"
+    "you": "You",
+    "count_one": "{{count}} person",
+    "count_other": "{{count}} people"
   },
   "empty": {
-    "noMatchTitle": "No users match that search",
-    "noUsersTitle": "No team members yet",
-    "noMatchBody": "Try a different keyword, or clear the search to see everyone.",
-    "noUsersBody": "Add your first team member and assign them a role. They'll get an email to log in.",
-    "clearSearch": "Clear search",
-    "addFirst": "Add the first user",
-    "noRolesTitle": "No roles defined",
-    "noRolesBody": "Create a role to group permissions, then assign it to people."
+    "noMatchTitle": "No one matches",
+    "noMatchBody": "Try another name or role, or clear the filters to see everyone.",
+    "noUsersTitle": "No one here yet",
+    "noUsersBody": "Invite the people who collect, review and approve your data. Each gets a role and a unit.",
+    "addFirst": "Invite people"
   },
-  "switcher": {
-    "heading": "Switch role (demo)",
-    "intro": "One-click sign-in as any role to preview their experience. Lands you on that role's home page.",
-    "footnote": "Each click signs you out and back in as that user. Useful for showing a customer the same workflow from different perspectives."
-  },
-  "roles": {
-    "heading": "Roles",
-    "intro": "Click any role to see its permissions. Custom roles can be edited or deleted; system roles are read-only.",
-    "newRole": "New role",
-    "userCount_one": "{{count}} user",
-    "userCount_other": "{{count}} users",
-    "permissionCount_one": "{{count}} permission",
-    "permissionCount_other": "{{count}} permissions",
-    "viewDetails": "{{perms}} · View details",
-    "editDescriptionSystem": "Edit description (system role)",
-    "editRole": "Edit role",
-    "deleteRole": "Delete role",
-    "systemNotEditable": "System role · not editable",
-    "system": "System role"
-  },
-  "roleEditor": {
-    "editTitle": "Edit role",
-    "createTitle": "Create role",
-    "systemNote": "System role — only description is editable.",
-    "displayName": "Display name",
-    "displayNamePlaceholder": "e.g. Plant Sustainability Lead",
-    "slug": "Slug (URL-safe id)",
-    "slugPlaceholder": "e.g. plant-lead",
-    "description": "Description",
-    "descriptionPlaceholder": "Plain-English description of what this role can do.",
-    "permissions": "Permissions",
+  "access": {
+    "title": "Edit access",
+    "role": "Role",
+    "unit": "Responsible for",
+    "unitHint": "They see data for this unit and everything below it.",
+    "chooseUnit": "Choose a unit",
+    "needUnit": "Choose the unit this person answers for.",
+    "save": "Save access",
     "cancel": "Cancel",
-    "saveChanges": "Save changes",
-    "createRole": "Create role"
-  },
-  "editRoleModal": {
-    "title": "Change role",
-    "cancel": "Cancel",
-    "saveChange": "Save change"
-  },
-  "roleDetail": {
-    "close": "Close",
-    "notGranted": "Not granted"
-  },
-  "toast": {
-    "unknownError": "Unknown error",
-    "failed": "Failed: {{message}}",
-    "roleUpdated": "Role updated",
-    "quickLoginDisabled": "Quick-login is disabled — VITE_DEMO_PASSWORD not set in this build",
-    "signInFailed": "Could not sign in as {{email}}. Has the user been seeded?",
-    "roleCreated": "{{name}} created",
-    "systemRoleDelete": "System roles cannot be deleted",
-    "confirmDeleteRole": "Delete role \"{{name}}\"? Users with only this role will lose access.",
-    "roleRemoved": "{{name}} removed",
-    "userReactivated": "{{name}} reactivated",
-    "userDeactivated": "{{name}} deactivated"
-  },
-  "relative": {
-    "justNow": "just now",
-    "minAgo": "{{count}} min ago",
-    "hrAgo": "{{count}} hr ago",
-    "dayAgo_one": "{{count}} day ago",
-    "dayAgo_other": "{{count}} days ago"
-  },
-  "platformRoles": {
-    "platform_admin": "Platform Admin",
-    "group_sustainability_officer": "Group Sustainability Officer",
-    "subsidiary_lead": "Subsidiary Lead",
-    "plant_manager": "Plant Manager",
-    "data_contributor": "Data Contributor",
-    "narrative_owner": "Narrative Owner",
-    "auditor": "Auditor"
-  },
-  "systemRoles": {
-    "admin": {
-      "name": "Platform Admin",
-      "description": "Full access — manages users, org, and all modules."
-    },
-    "team-lead": {
-      "name": "Team Lead",
-      "description": "Reviews and approves data submissions, manages a subsidiary or plant."
-    },
-    "analyst": {
-      "name": "Analyst",
-      "description": "Enters data, runs calculators, drafts reports — does not approve."
-    },
-    "auditor": {
-      "name": "Auditor",
-      "description": "Read-only access to published data and the audit trail. Cannot edit anything."
-    },
-    "viewer": {
-      "name": "Viewer",
-      "description": "Read-only access to dashboards and reports. The lightest-touch role."
-    }
-  },
-  "permResources": {
-    "dashboard": "Dashboard",
-    "data": "Data",
-    "reports": "Reports",
-    "workflow": "Workflow",
-    "admin": "Admin",
-    "audit": "Audit"
-  },
-  "permActions": {
-    "view": "View",
-    "upload": "Upload",
-    "approve": "Approve",
-    "create": "Create",
-    "publish": "Publish",
-    "users": "Users",
-    "roles": "Roles"
-  },
-  "permDescriptions": {
-    "dashboard": {
-      "view": "View dashboard"
-    },
-    "data": {
-      "view": "View data",
-      "upload": "Upload data",
-      "approve": "Approve data"
-    },
-    "reports": {
-      "view": "View reports",
-      "create": "Create reports",
-      "publish": "Publish reports"
-    },
-    "workflow": {
-      "view": "View workflow",
-      "approve": "Approve workflow"
-    },
-    "admin": {
-      "users": "Manage users",
-      "roles": "Manage roles"
-    },
-    "audit": {
-      "view": "View audit trail"
-    }
-  },
-  "error": {
-    "title": "Team members didn't load",
-    "rolesTitle": "Roles didn't load",
-    "body": "We couldn't reach the server, so no list is shown rather than an incomplete one. Try again."
-  },
-  "confirm": {
-    "deleteRoleTitle": "Delete the {{name}} role?",
-    "deleteRoleBody_one": "{{count}} person has this role. People with only this role lose access until they are given another one.",
-    "deleteRoleBody_other": "{{count}} people have this role. People with only this role lose access until they are given another one.",
-    "deactivateTitle": "Deactivate {{name}}?",
-    "deactivateBody": "They are signed out and can no longer sign in. Their assignments, submissions and audit history are kept, and you can reactivate them at any time."
+    "saved": "Access updated for {{name}}"
   },
   "bulk": {
     "toolbar": "Bulk actions for selected people",
@@ -212,17 +84,150 @@
     "deactivated_other": "{{count}} people deactivated",
     "reactivated_one": "{{count}} person reactivated",
     "reactivated_other": "{{count}} people reactivated",
-    "partialFailure": "{{failed}} of {{count}} updates failed. The list shows the current state."
+    "partialFailure_one": "{{failed}} of {{count}} update failed. The list shows the current state.",
+    "partialFailure_other": "{{failed}} of {{count}} updates failed. The list shows the current state.",
+    "roleTitle": "Change role",
+    "apply_one": "Apply to {{count}} person",
+    "apply_other": "Apply to {{count}} people",
+    "changeRole": "Change role",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate"
   },
-  "modal": {
-    "close": "Close"
+  "roles": {
+    "intro": "A role is a set of permissions. System roles cover most teams; create a custom role when you need a different mix.",
+    "newRole": "New role",
+    "system": "System role",
+    "custom": "Custom role",
+    "userCount_one": "{{count}} person",
+    "userCount_other": "{{count}} people",
+    "permissionCount_one": "{{count}} permission",
+    "permissionCount_other": "{{count}} permissions",
+    "editRole": "Edit role",
+    "editDescription": "Edit description",
+    "deleteRole": "Delete role",
+    "actionsFor": "Actions for {{name}}",
+    "scopeOrg": "Whole organisation",
+    "scopeEntity": "Assigned units only"
   },
-  "roleLegend": "Role",
+  "roleEditor": {
+    "editTitle": "Edit role",
+    "createTitle": "New role",
+    "systemNote": "This is a system role. Only its description can be changed.",
+    "displayName": "Name",
+    "displayNamePlaceholder": "For example, plant sustainability lead",
+    "slug": "Identifier",
+    "slugHint": "Lowercase letters, digits and hyphens. Used in integrations; it can’t be changed later.",
+    "slugPlaceholder": "plant-lead",
+    "description": "Description",
+    "descriptionPlaceholder": "In plain words, what people with this role do.",
+    "permissions": "Permissions",
+    "permissionsHint": "Choose what people with this role may do.",
+    "selected": "{{count}} of {{total}} selected",
+    "cancel": "Cancel",
+    "saveChanges": "Save changes",
+    "createRole": "Create role",
+    "nameRequired": "Enter a name.",
+    "slugRequired": "Enter an identifier."
+  },
+  "roleDetail": {
+    "can": "Can",
+    "cannot": "Cannot",
+    "close": "Close",
+    "people": "People with this role"
+  },
+  "roleDesc": {
+    "platform_admin": "Sets up the organisation: members, roles, structure, periods and assignments.",
+    "report_owner": "Runs the reporting cycle: assigns work, reviews and publishes. Does not approve data.",
+    "group_sustainability_officer": "Approves consolidated figures and publishes the group report.",
+    "board_signatory": "Signs off the frozen report. Read-only otherwise.",
+    "subsidiary_lead": "Reviews submissions from their tier-2 unit and its sites.",
+    "plant_manager": "Owns data for a site and assigns its contributors.",
+    "data_contributor": "Answers assigned indicators and attaches supporting documents.",
+    "section_author": "Writes assigned narrative sections of the report.",
+    "narrative_owner": "Writes governance, strategy and management-approach disclosures.",
+    "auditor": "Read-only access to data, reports and the audit trail.",
+    "viewer": "Read-only access to dashboards, data and reports."
+  },
+  "perm": {
+    "admin_assignments": "Assign indicators and manage reporting periods",
+    "admin_org": "Manage the organisation structure and settings",
+    "admin_roles": "Manage roles and permissions",
+    "admin_settings": "Manage system settings, factor library and integrations",
+    "admin_users": "Invite people and change their access",
+    "aggregator_view": "See the group roll-up",
+    "analytics_view": "See analytics and anomaly detection",
+    "audit_view": "See the audit trail",
+    "calculators_edit": "Run calculations and save results",
+    "calculators_view": "Open the GHG calculators",
+    "dashboard_view": "See dashboards and the home page",
+    "data_approve": "Approve submitted activity data",
+    "data_enter": "Enter values on assigned indicators",
+    "data_upload": "Upload activity data and supporting documents",
+    "data_view": "See collected data",
+    "mytasks_view": "See their own tasks",
+    "reports_author": "Write assigned report sections",
+    "reports_create": "Create and edit reports",
+    "reports_publish": "Publish reports externally",
+    "reports_signoff": "Sign off a frozen report (board)",
+    "reports_view": "See reports and published documents",
+    "workflow_approve": "Approve reviewed disclosures (second line)",
+    "workflow_review": "Review submitted disclosures (first line)",
+    "workflow_view": "See review and approval queues"
+  },
+  "resource": {
+    "admin": "Administration",
+    "aggregator": "Group roll-up",
+    "analytics": "Analytics",
+    "audit": "Audit trail",
+    "calculators": "Calculators",
+    "dashboard": "Home",
+    "data": "Data",
+    "mytasks": "My tasks",
+    "reports": "Reports",
+    "workflow": "Review and approval"
+  },
+  "toast": {
+    "failed": "That didn’t work: {{message}}",
+    "roleUpdated": "Role updated",
+    "roleCreated": "{{name}} created",
+    "roleRemoved": "{{name}} deleted",
+    "userReactivated": "{{name}} reactivated",
+    "userDeactivated": "{{name}} deactivated",
+    "signInFailed": "Could not sign in as {{email}}. Has the user been seeded?"
+  },
+  "confirm": {
+    "deleteRoleTitle": "Delete the {{name}} role?",
+    "deleteRoleBody_one": "{{count}} person has this role. People with only this role lose access until they are given another one.",
+    "deleteRoleBody_other": "{{count}} people have this role. People with only this role lose access until they are given another one.",
+    "deactivateTitle": "Deactivate {{name}}?",
+    "deactivateBody": "They are signed out and can no longer sign in. Their assignments, submissions and audit history are kept, and you can reactivate them at any time."
+  },
+  "switcher": {
+    "heading": "Switch role (demo)",
+    "intro": "One-click sign-in as any role to preview their experience. Lands you on that role's home page.",
+    "footnote": "Each click signs you out and back in as that user. Useful for showing a customer the same workflow from different perspectives."
+  },
+  "platformRoles": {
+    "platform_admin": "Platform Admin",
+    "group_sustainability_officer": "Group Sustainability Officer",
+    "subsidiary_lead": "Subsidiary Lead",
+    "plant_manager": "Plant Manager",
+    "data_contributor": "Data Contributor",
+    "narrative_owner": "Narrative Owner",
+    "auditor": "Auditor"
+  },
+  "invitations": {
+    "intro": "Pending, expired and accepted invitations. Resending issues a new link and the old one stops working."
+  },
   "invite": "Invite people",
-  "invitationsIntro": "Pending, expired and accepted invitations. Resend issues a new link.",
   "inviteSheet": {
     "title": "Invite people",
     "description": "Each person gets a role and the unit they are responsible for."
+  },
+  "error": {
+    "title": "People didn’t load",
+    "rolesTitle": "Roles didn’t load",
+    "body": "We couldn’t reach the server, so nothing is shown rather than an incomplete list."
   },
   "support": {
     "heading": "Nexus support access",

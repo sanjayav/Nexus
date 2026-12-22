@@ -28,13 +28,13 @@ interface Props {
 }
 
 export default class ErrorBoundary extends Component<Props, State> {
-  state: State = { error: null, info: null }
+  override state: State = { error: null, info: null }
 
   static getDerivedStateFromError(error: Error): Partial<State> {
     return { error }
   }
 
-  componentDidCatch(error: Error, info: ErrorInfo): void {
+  override componentDidCatch(error: Error, info: ErrorInfo): void {
     if (import.meta.env.DEV) {
       // eslint-disable-next-line no-console
       console.error('[ErrorBoundary]', error, info.componentStack)
@@ -43,7 +43,7 @@ export default class ErrorBoundary extends Component<Props, State> {
     captureError(error, { componentStack: info.componentStack, boundary: this.props.variant ?? 'app' })
   }
 
-  componentDidUpdate(prev: Props): void {
+  override componentDidUpdate(prev: Props): void {
     if (this.state.error && prev.resetKey !== this.props.resetKey) this.reset()
   }
 
@@ -54,7 +54,7 @@ export default class ErrorBoundary extends Component<Props, State> {
     window.location.href = '/'
   }
 
-  render() {
+  override render() {
     if (!this.state.error) return this.props.children
 
     const t = i18n.t.bind(i18n)
@@ -97,7 +97,11 @@ export default class ErrorBoundary extends Component<Props, State> {
     }
 
     return (
-      <div role="alert" className="min-h-screen w-full flex items-center justify-center p-6" style={{ background: 'var(--bg-app)' }}>
+      <div
+        role="alert"
+        className="min-h-screen w-full flex items-center justify-center p-6"
+        style={{ background: 'var(--bg-app)' }}
+      >
         <div className="surface-paper max-w-lg w-full p-8">
           <div
             className="w-12 h-12 rounded-[var(--radius-xl)] flex items-center justify-center mb-4"

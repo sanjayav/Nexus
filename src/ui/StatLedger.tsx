@@ -82,18 +82,21 @@ const COLS: Record<number, string> = {
   6: 'md:grid-cols-6',
 }
 
-export default function StatLedger({ items, loading = false, className = '', 'aria-label': ariaLabel }: StatLedgerProps) {
+export default function StatLedger({
+  items,
+  loading = false,
+  className = '',
+  'aria-label': ariaLabel,
+}: StatLedgerProps) {
   const n = Math.min(Math.max(items.length, 1), 6)
+  // When any cell carries a footnote (delta or hint), every cell reserves that
+  // line so figures and footnotes sit on the same baselines across the strip.
+  const footnoteRow = items.some((i) => Boolean(i.delta || i.hint))
   return (
-    <section
-      aria-label={ariaLabel}
-      className={`surface-paper overflow-hidden ${className}`}
-    >
-      <div
-        className={`grid grid-cols-2 ${COLS[n]} gap-px bg-[var(--border-subtle)]`}
-      >
+    <section aria-label={ariaLabel} className={`surface-paper overflow-hidden ${className}`}>
+      <div className={`grid grid-cols-2 ${COLS[n]} gap-px bg-[var(--border-subtle)]`}>
         {items.map((it) => (
-          <LedgerCell key={it.id} item={it} loading={loading || it.loading} />
+          <LedgerCell key={it.id} item={it} loading={loading || it.loading} footnoteRow={footnoteRow} />
         ))}
         {/* Fill the trailing cell on odd counts in the 2-col mobile grid. */}
         {items.length % 2 === 1 && <div className="bg-[var(--bg-primary)] md:hidden" aria-hidden />}
@@ -102,7 +105,7 @@ export default function StatLedger({ items, loading = false, className = '', 'ar
   )
 }
 
-function LedgerCell({ item, loading }: { item: StatLedgerItem; loading?: boolean }) {
+function LedgerCell({ item, loading, footnoteRow }: { item: StatLedgerItem; loading?: boolean; footnoteRow: boolean }) {
   const tone = item.tone ?? 'neutral'
   const interactive = Boolean(item.to || item.onClick)
   const body = (
@@ -131,20 +134,25 @@ function LedgerCell({ item, loading }: { item: StatLedgerItem; loading?: boolean
             <span className="text-small text-[var(--text-tertiary)] font-medium whitespace-nowrap">{item.unit}</span>
           )}
         </span>
-        {item.spark && !loading && <Sparkline data={item.spark} color={DOT[tone === 'neutral' ? 'brand' : tone]} className="mb-2" />}
+        {item.spark && !loading && (
+          <Sparkline data={item.spark} color={DOT[tone === 'neutral' ? 'brand' : tone]} className="mb-2" />
+        )}
       </div>
-      {(item.delta || item.hint) && !loading && (
-        <div className="mt-2 flex items-center gap-2 min-w-0 text-caption text-[var(--text-tertiary)]">
-          {item.delta && <DeltaChip delta={item.delta} />}
-          {item.delta?.label && <span className="truncate">{item.delta.label}</span>}
-          {!item.delta && item.hint && <span className="truncate">{item.hint}</span>}
+      {footnoteRow && (
+        <div
+          className="mt-auto flex min-h-[20px] min-w-0 items-center gap-2 pt-2 text-caption text-[var(--text-tertiary)]"
+          data-ledger-footnote
+        >
+          {!loading && item.delta && <DeltaChip delta={item.delta} />}
+          {!loading && item.delta?.label && <span className="truncate">{item.delta.label}</span>}
+          {!loading && !item.delta && item.hint && <span className="truncate">{item.hint}</span>}
         </div>
       )}
     </>
   )
 
   const cellClass =
-    'relative block text-left bg-[var(--bg-primary)] px-4 py-4 sm:px-5 sm:py-5 min-w-0 ' +
+    'relative flex flex-col text-left bg-[var(--bg-primary)] px-4 py-4 sm:px-5 sm:py-5 min-w-0 ' +
     (interactive
       ? 'transition-colors duration-micro ease-out hover:bg-[var(--bg-hover)] focus-visible:relative focus-visible:z-10 cursor-pointer'
       : '')
@@ -171,8 +179,7 @@ export function DeltaChip({ delta }: { delta: LedgerDelta }) {
   const { t } = useTranslation()
   const dir = delta.value > 0 ? 'up' : delta.value < 0 ? 'down' : 'flat'
   const good = delta.goodWhen ?? 'up'
-  const tone: LedgerTone =
-    dir === 'flat' || good === 'neutral' ? 'neutral' : dir === good ? 'success' : 'danger'
+  const tone: LedgerTone = dir === 'flat' || good === 'neutral' ? 'neutral' : dir === good ? 'success' : 'danger'
   const Icon = dir === 'up' ? ArrowUpRight : dir === 'down' ? ArrowDownRight : Minus
   return (
     <span

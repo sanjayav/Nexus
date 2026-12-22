@@ -57,7 +57,10 @@
     "approved": "已审定",
     "insert": "插入",
     "insertAria": "插入 {{item}}",
-    "approvedBy": "审批人：{{name}}，{{date}}"
+    "approvedBy": "审批人：{{name}}，{{date}}",
+    "filter": "显示范围",
+    "all": "全部",
+    "loadFailed": "数据未能加载"
   },
   "frameworks": {
     "cn-sse": "交易所可持续发展报告指引",
@@ -91,7 +94,7 @@
     "L3_before_freeze": "董事会会议日期不能早于签批稿冻结日期。",
     "L3_invalid_date": "请输入有效的会议日期。",
     "L4": "冻结内容与其哈希不一致，请撤回后重新冻结。",
-    "L4stale": "冻结后有 {{count}} 项引用数据发生变更，请撤回签批稿后重新冻结。",
+    "L4stale_other": "冻结后有 {{count}} 项引用数据发生变更，请撤回签批稿后重新冻结。",
     "P1": "只能发布已锁定的版本。",
     "P2": "冻结、签批与发布须至少由两位不同人员完成。",
     "P3_before_board": "不得早于董事会会议日期（{{date}}）。",
@@ -127,21 +130,19 @@
     "snapshot_missing": "该文件发布于冻结副本功能上线之前。"
   },
   "home": {
-    "eyebrow": "报告",
-    "title": "报告编制与发布",
+    "title": "发布中心",
     "subtitle": "每个报告期一份报告：引用已审定数据撰写章节，经审阅、冻结、签批后发布。",
     "create": "创建报告",
     "noFreePeriod": "所有报告期均已创建报告。",
     "loadFailed": "报告未能加载",
     "awaitingTitle": "待我签批",
-    "listTitle": "报告",
+    "listTitle": "全部报告",
     "listSubtitle": "状态、进度与待签批版本。",
     "emptyTitle": "还没有报告",
     "emptyBody": "为报告期创建报告后，即可分配章节并开始撰写。",
     "emptyNoPeriod": "请先创建报告期，每份报告对应一个报告期。",
     "emptyReader": "报告发布或待您签批后会显示在这里。",
     "createPeriod": "创建报告期",
-    "cardMeta": "{{period}} · 主编：{{owner}}",
     "progress": "已定稿 {{final}}/{{total}} 个章节",
     "progressAria": "已定稿章节",
     "mine": "我负责 {{count}} 个章节",
@@ -149,7 +150,37 @@
     "awaitingMe": "待我签批",
     "nextDue": "最近截止：{{date}}",
     "assuranceSubtitle": "为报告期邀请鉴证机构，对方通过一次性链接上传签署的鉴证报告。",
-    "assurancePeriod": "报告期"
+    "assurancePeriod": "报告期",
+    "owner": "主编：{{owner}}",
+    "next": {
+      "sign": "版本 {{label}} 等待您签批。",
+      "write_other": "您负责 {{count}} 个章节，可从上次停下的地方继续撰写。",
+      "drafting": "已定稿 {{final}}/{{total}} 个章节，各章节正在撰写和审阅。",
+      "readThrough": "通读进行中：冻结前，各章节负责人须通读全文。",
+      "signoff": "版本 {{label}} 已冻结，正在收集签批。",
+      "publish": "版本 {{label}} 已锁定。发布后将生成 PDF 与公开核验链接。",
+      "published": "版本 {{label}} 已发布，任何人均可凭哈希核验。"
+    },
+    "cta": {
+      "sign": "审阅并签批",
+      "write": "继续撰写",
+      "drafting": "打开报告",
+      "readThrough": "阅读全文",
+      "signoff": "查看签批",
+      "publish": "前往发布",
+      "published": "查看发布版本"
+    },
+    "sectionsFinal": "已定稿章节",
+    "mineLabel": "我负责",
+    "inReviewLabel": "待审阅",
+    "staleLabel": "数据已变更",
+    "nextDueLabel": "最近截止",
+    "colReport": "报告",
+    "colState": "状态",
+    "colProgress": "定稿进度",
+    "colVersion": "版本",
+    "colUpdated": "更新时间",
+    "assuranceFailed": "鉴证申请未能加载"
   },
   "create": {
     "title": "创建报告",
@@ -165,7 +196,8 @@
     "chaptersHint": "必备章节不可删除。",
     "mandatory": "必备",
     "submit": "创建报告",
-    "done": "报告已创建"
+    "done": "报告已创建",
+    "chaptersCount": "已选 {{count}}/{{total}}"
   },
   "files": {
     "title": "已发布文件",
@@ -176,16 +208,21 @@
     "word": "Word",
     "share": "分享链接",
     "anchored": "已锚定时间戳",
-    "meta": "{{date}} · {{name}}",
     "legacyTitle": "{{year}} {{framework}} 报告",
     "downloadFailed": "下载失败",
-    "hantEdition": "繁體中文（香港）版"
+    "hantEdition": "繁體中文（香港）版",
+    "loadFailed": "已发布文件未能加载",
+    "colFile": "文件",
+    "colPublished": "发布",
+    "colHash": "PDF 哈希",
+    "colActions": "操作",
+    "more": "更多操作",
+    "downloadWord": "下载 Word",
+    "downloadIxbrl": "下载 iXBRL"
   },
   "builder": {
     "someone": "成员",
     "loadFailed": "报告未能加载",
-    "back": "全部报告",
-    "meta": "{{period}} · 主编：{{owner}}",
     "preview": "通读预览",
     "frozenBanner": {
       "pending_signoff": "内容已冻结待签批。如需修改，须先撤回签批稿。",
@@ -203,7 +240,17 @@
     "tabData": "数据",
     "tabSection": "章节",
     "tabSignoff": "签批",
-    "presenceIn": "{{name}} · {{section}}"
+    "presenceIn": "{{name}} · {{section}}",
+    "summary": "主编：{{owner}} · 已定稿 {{final}}/{{total}} 个章节",
+    "outlineProgress": "已定稿 {{final}}/{{total}}",
+    "sealed": {
+      "pending_signoff": "已冻结待签批 · {{label}}",
+      "locked": "已锁定 · {{label}}",
+      "published": "已发布 · {{label}}"
+    },
+    "sealedHash": "内容哈希 {{hash}}…",
+    "presenceMore_other": "另有 {{count}} 人在此报告中",
+    "presenceMore_one": "另有 {{count}} 人在此报告中"
   },
   "editor": {
     "aria": "章节 {{number}} {{title}}",
@@ -218,14 +265,14 @@
     "cannotEdit": "暂时无法编辑本章节",
     "lockedBy": "{{name}}正在编辑",
     "empty": "尚未撰写内容。",
-    "emptyEditable": "尚未撰写内容。点击“编辑”，并从数据面板插入已审定数据。"
+    "emptyEditable": "尚未撰写内容。点击“编辑”，并从数据面板插入已审定数据。",
+    "editingHint": "编辑中 · 修改将自动保存"
   },
   "section": {
     "actionFailed": "操作未完成",
     "staleFlag": "数据已变更，需复核",
     "people": "负责人：{{owner}} · 审阅人：{{reviewer}}",
     "unassigned": "未指定",
-    "returnNote": "退回意见：{{note}}",
     "submit": "提交审阅",
     "submitted": "已提交审阅",
     "return": "退回修改",
@@ -240,7 +287,9 @@
     "reopenTitle": "重新打开章节 {{number}}",
     "reopenBody": "章节将回到撰写中，须重新审阅并定稿。",
     "note": "说明（必填）",
-    "noteRequired": "请先填写说明。"
+    "noteRequired": "请先填写说明。",
+    "due": "截止 {{date}}",
+    "citedCount_other": "引用 {{count}} 项数据"
   },
   "assign": {
     "owner": "负责人（撰稿人）",
@@ -248,7 +297,9 @@
     "due": "截止日期",
     "save": "保存",
     "saved": "章节分工已保存",
-    "failed": "章节分工未能保存"
+    "failed": "章节分工未能保存",
+    "intro": "指定章节 {{number}} 的撰稿人、审阅人和截止日期。",
+    "reviewerHint": "四眼原则：审阅人不能是撰稿人本人。"
   },
   "signoff": {
     "readThroughTitle": "通读",
@@ -287,7 +338,7 @@
     "downloadPdf": "下载 PDF",
     "verify": "核验",
     "withdrawnTitle": "已撤回的签批稿",
-    "withdrawnRow": "{{label}} 于 {{date}} 撤回：{{reason}}（作废签批 {{count}} 个）",
+    "withdrawnRow_other": "{{label}} 于 {{date}} 撤回：{{reason}}（作废签批 {{count}} 个）",
     "signTitle": "签批《{{title}}》{{label}}",
     "signBody": "您的签批绑定内容哈希 {{hash}}…，报告如有任何修改，签批即作废。",
     "signConfirm": "签批 {{label}}",
@@ -313,10 +364,16 @@
     "withdrawTitle": "撤回 {{label}}",
     "withdrawBody": "签批稿将保留用于审计追溯，其上全部签批作废，报告回到审阅中。",
     "withdrawn": "签批稿已撤回，签批已作废",
-    "reason": "原因（必填）"
+    "reason": "原因（必填）",
+    "readersCaption": "通读回执",
+    "readersCount": "已通读 {{done}}/{{total}}",
+    "freezeHint": "冻结后，定稿文本及全部引用数据将生成带哈希的签批稿，供签批人签批。",
+    "contentHash": "内容哈希",
+    "signedCount": "已签批 {{signed}}/{{total}}",
+    "verifyHint": "任何人无需登录即可核验此版本是否与发布哈希一致。",
+    "downloadVersion": "下载 {{label}} PDF"
   },
   "reader": {
-    "back": "返回报告",
     "loadFailed": "报告未能加载",
     "markRead": "我已通读全文",
     "alreadyRead": "已记录通读",
@@ -325,7 +382,15 @@
     "downloadPdf": "下载 PDF",
     "readingHash": "当前内容 · 通读哈希 {{hash}}…",
     "versionHash": "{{label}} · 内容哈希 {{hash}}",
-    "emptySection": "尚未撰写内容。"
+    "emptySection": "尚未撰写内容。",
+    "contents": "目录",
+    "crumb": "通读",
+    "byline": "{{org}} · {{period}}",
+    "draft": "当前草稿",
+    "intact": "哈希一致",
+    "versionNote": "冻结版本：服务器已根据存储副本重新计算内容哈希。",
+    "draftNote": "您正在阅读当前文本。通读回执绑定下方的通读哈希，此后如有修改须重新通读。",
+    "colophon": "{{org}} · 报告期截至 {{end}}"
   },
   "verify": {
     "chip": "报告核验",
@@ -375,7 +440,10 @@
     "boardValue": "{{no}}，会议日期：{{date}}",
     "anchor": "时间戳",
     "anchorValue": "已于 {{date}} 通过 OpenTimestamps 锚定",
-    "anchorNone": "尚未锚定"
+    "anchorNone": "尚未锚定",
+    "verifiedBody": "文件、冻结内容及全部签批均与发布记录一致。",
+    "failedBody": "以下至少一项核验与发布记录不一致，请勿依赖此文件。",
+    "checking": "正在核验…"
   },
   "public": {
     "chip": "已发布报告",
@@ -395,6 +463,22 @@
     "colValue": "数值",
     "colUnit": "单位",
     "signoff": "版本与签批",
-    "contentHash": "内容哈希 {{hash}}"
+    "issuedWith": "由 Nexus 发布",
+    "colophon": "本报告通过 Nexus 发布，核验页会独立重新计算全部哈希。",
+    "passwordBody": "请输入随链接一同收到的密码。",
+    "board": "董事会决议：{{value}}",
+    "scan": "扫码核验",
+    "loading": "正在加载报告…"
+  },
+  "lifecycle": {
+    "aria": "报告流程",
+    "freezePoint": "自此内容冻结并以哈希固定",
+    "step": {
+      "drafting": "编制",
+      "in_review": "通读",
+      "pending_signoff": "签批",
+      "locked": "锁定",
+      "published": "发布"
+    }
   }
 }

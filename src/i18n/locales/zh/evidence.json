@@ -3,7 +3,7 @@
   "description": {
     "loading": "正在列出本组织所有披露所附的文件。",
     "empty": "尚未上传佐证材料。请在数据录入页面为披露附加文件。",
-    "summary": "{{disclosures}}共附有{{files}}。",
+    "summary": "{{disclosures}}共附有 {{files}}。",
     "fileCount_one": "{{count}} 个文件",
     "fileCount_other": "{{count}} 个文件",
     "disclosureCount_one": "{{count}} 项披露",
@@ -12,8 +12,7 @@
   "uploadPrompt": {
     "title": "为披露附加佐证材料",
     "body": "佐证材料需关联到具体数值。请从“我的任务”中打开一项披露，在其“佐证材料”区域上传文件。",
-    "openMyTasks": "打开我的任务",
-    "dismiss": "关闭"
+    "openMyTasks": "打开我的任务"
   },
   "empty": {
     "title": "暂无佐证材料",
@@ -25,10 +24,37 @@
     "files": "文件",
     "assignee": "负责人",
     "lastUpdated": "最近更新",
-    "status": "状态"
+    "status": "状态",
+    "entity": "实体"
   },
-  "openDisclosure": "打开披露",
   "error": {
     "title": "无法加载佐证材料"
+  },
+  "openNamed": "打开 {{code}}",
+  "tableAria": "披露及其佐证材料",
+  "search": "按代码或措辞搜索",
+  "viewAria": "显示哪些披露",
+  "view": {
+    "attached": "已附佐证",
+    "missing": "缺少佐证",
+    "attachedN": "已附佐证 · {{count}}",
+    "missingN": "缺少佐证 · {{count}}"
+  },
+  "emptySearch": "没有符合搜索条件的披露。",
+  "emptyMissing": {
+    "title": "所有已提交的数值均附有佐证材料",
+    "body": "未附文件即进入审核的数值会列在这里。"
+  },
+  "stats": {
+    "aria": "佐证材料概览",
+    "coverage": "佐证覆盖率",
+    "coverageHint_one": "共 {{count}} 个已提交数值",
+    "coverageHint_other": "共 {{count}} 个已提交数值",
+    "coverageNone": "尚无已提交的数值",
+    "files": "已附文件",
+    "disclosures": "已附佐证的披露",
+    "missing": "已提交但缺少佐证",
+    "missingHint": "请提醒填报人补充文件",
+    "missingNone": "无缺漏"
   }
 }

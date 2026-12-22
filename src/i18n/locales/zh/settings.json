@@ -12,6 +12,16 @@
     "security": "安全",
     "language": "语言与显示"
   },
+  "groups": {
+    "workspace": {
+      "label": "全组织",
+      "hint": "对所有成员生效"
+    },
+    "personal": {
+      "label": "个人",
+      "hint": "仅对你生效"
+    }
+  },
   "saveBar": {
     "region": "未保存的更改",
     "unsaved": "有未保存的更改",
@@ -87,7 +97,6 @@
     "heading": "框架",
     "intro": "选择本组织遵循的报告框架。当前启用的是{{name}}，其他框架可按需开启。",
     "currentlyActive": "当前启用",
-    "comingSoon": "即将上线",
     "lineItems_one": "{{count}} 个条目",
     "lineItems_other": "{{count}} 个条目",
     "enabledCount": "已启用 {{count}} / {{total}}",
@@ -212,9 +221,7 @@
       "none": "不发送",
       "daily": "每日",
       "weekly": "每周"
-    },
-    "saved": "已于 {{time}} 保存",
-    "saving": "正在保存…"
+    }
   },
   "channels": {
     "title": "团队通知渠道",
@@ -325,19 +332,5 @@
     "densityAria": "显示密度",
     "comfortable": "舒适",
     "compact": "紧凑"
-  },
-  "theme": {
-    "heading": "主题",
-    "intro": "在扁平演示主题与 Nexus 经典玻璃质感 UI 之间切换。"
-  },
-  "themes": {
-    "demoFlat": {
-      "label": "扁平演示主题",
-      "description": "默认主题。翡翠绿品牌色、扁平纸面风格，符合 WCAG 2.1 AA。"
-    },
-    "glass": {
-      "label": "玻璃质感 UI",
-      "description": "Nexus 经典主题。柔和阴影、毛玻璃界面、圆角设计。"
-    }
   }
 }

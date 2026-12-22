@@ -1,23 +1,29 @@
-import { Suspense, createElement, useEffect, useRef } from 'react'
+import { Suspense, createElement, type ReactNode } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import AppToaster from '../ui/Toaster'
 import AppShell from './shell/AppShell'
+import { ShellBanner } from './shell/ShellBanner'
 import ProductTour from './shell/ProductTour'
 import RouteLoader from './RouteLoader'
 import ErrorBoundary from './ErrorBoundary'
-import { APP_ROUTES, CONSOLE_ROUTES, PUBLIC_ROUTES, REDIRECTS, lazyPage, type RouteDef } from './routes'
-import { useAuth } from '../features/auth/AuthContext'
-import { setToken } from '../lib/api'
+import RouteGuard from './RouteGuard'
+import { APP_ROUTES, CONSOLE_ROUTES, PUBLIC_ROUTES, REDIRECTS, SERVED_PATHS, lazyPage, type RouteDef } from './routes'
+import { RouteTableProvider } from '../lib/RouteTableProvider'
+import { isConsoleOnly, useAuth } from '../lib/session'
+import { useSsoHandoff } from './useSsoHandoff'
 // Sign-in and the post-login home are eager so neither flashes a loader;
 // every other page is a lazy chunk (see routes.tsx).
 import Login from '../features/auth/Login'
 import ForgotPassword from '../features/auth/ForgotPassword'
 import ResetPassword from '../features/auth/ResetPassword'
 import MyDay from '../features/home/MyDay'
+import TrialNotices from '../features/subscription/TrialNotices'
 
 const NotFound = lazyPage('NotFound')
 const AcceptInvite = lazyPage('AcceptInvite')
-const PUBLIC_PREFIXES = PUBLIC_ROUTES.map(r => r.path.split('/:')[0] + '/')
+const Signup = lazyPage('Signup')
+const SignupVerify = lazyPage('SignupVerify')
+const PUBLIC_PREFIXES = PUBLIC_ROUTES.map((r) => r.path.split('/:')[0] + '/')
 
 function elementFor(r: RouteDef) {
   if (r.page === 'MyDay') return <MyDay />
@@ -28,39 +34,53 @@ const redirectRoutes = Object.entries(REDIRECTS).map(([from, to]) => (
   <Route key={from} path={from} element={<Navigate to={to} replace />} />
 ))
 
+const renderTrialBanner = (banner: ReactNode) => (
+  <ShellBanner id="trial" priority={10}>
+    {banner}
+  </ShellBanner>
+)
+
 function AppRoutes() {
   const location = useLocation()
-  const { isAuthenticated, user, refreshUser } = useAuth()
-  const ssoHandled = useRef(false)
-
-  // SSO callback hand-off: the WorkOS callback redirects to "/?sso_token=...".
-  // Persist the token, hydrate the user via /api/auth/me, and strip the token
-  // from the URL so it doesn't linger in history / referrers.
-  useEffect(() => {
-    if (ssoHandled.current) return
-    const search = new URLSearchParams(window.location.search)
-    const ssoToken = search.get('sso_token')
-    if (!ssoToken) return
-    ssoHandled.current = true
-    setToken(ssoToken)
-    search.delete('sso_token')
-    const cleaned = window.location.pathname + (search.toString() ? `?${search}` : '') + window.location.hash
-    window.history.replaceState({}, '', cleaned)
-    void refreshUser()
-  }, [refreshUser])
+  const { isAuthenticated, user, signInWithToken } = useAuth()
+  // Enterprise SSO hand-off ("/?sso_code=…"): nothing redirects to /login until it settles.
+  const ssoPending = useSsoHandoff(signInWithToken)
+  if (ssoPending) return <RouteLoader />
 
   const path = location.pathname
   if (path === '/login') return isAuthenticated ? <Navigate to="/" replace /> : <Login />
   if (path === '/forgot-password') return <ForgotPassword />
   if (path === '/reset-password') return <ResetPassword />
-  if (path === '/register') return <Suspense fallback={<RouteLoader />}><AcceptInvite /></Suspense>
+  if (path === '/register')
+    return (
+      <Suspense fallback={<RouteLoader />}>
+        <AcceptInvite />
+      </Suspense>
+    )
+  // Self-serve trial sign-up. A signed-in visitor already has an organisation.
+  if (path === '/signup')
+    return isAuthenticated ? (
+      <Navigate to="/" replace />
+    ) : (
+      <Suspense fallback={<RouteLoader />}>
+        <Signup />
+      </Suspense>
+    )
+  if (path === '/signup/verify')
+    return (
+      <Suspense fallback={<RouteLoader />}>
+        <SignupVerify />
+      </Suspense>
+    )
 
   // Token-gated public pages: no login, no shell.
-  if (PUBLIC_PREFIXES.some(p => path.startsWith(p))) {
+  if (PUBLIC_PREFIXES.some((p) => path.startsWith(p))) {
     return (
       <Suspense fallback={<RouteLoader />}>
         <Routes>
-          {PUBLIC_ROUTES.map(r => <Route key={r.path} path={r.path} element={elementFor(r)} />)}
+          {PUBLIC_ROUTES.map((r) => (
+            <Route key={r.path} path={r.path} element={elementFor(r)} />
+          ))}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
@@ -71,11 +91,13 @@ function AppRoutes() {
 
   // Nexus staff (platform operators) get the platform console only — a
   // separate surface with no tenant shell and no tenant data.
-  if (user?.isPlatformOperator && (user.roles ?? []).length === 0) {
+  if (isConsoleOnly(user)) {
     return (
       <Suspense fallback={<RouteLoader />}>
         <Routes>
-          {CONSOLE_ROUTES.map(r => <Route key={r.path} path={r.path} element={elementFor(r)} />)}
+          {CONSOLE_ROUTES.map((r) => (
+            <Route key={r.path} path={r.path} element={<RouteGuard>{elementFor(r)}</RouteGuard>} />
+          ))}
           <Route path="*" element={<Navigate to="/console" replace />} />
         </Routes>
       </Suspense>
@@ -84,12 +106,16 @@ function AppRoutes() {
 
   return (
     <AppShell>
+      {/* Free-trial banner (shell slot) and the read-only notice for expired trials. */}
+      <TrialNotices slot={renderTrialBanner} />
       {/* First-run product tour; per-user, hidden forever once completed or skipped.
           Not over the setup checklist, which is itself the guided first run. */}
       {user && path !== '/setup' && <ProductTour userId={user.id ?? user.email} />}
       <Suspense fallback={<RouteLoader />}>
         <Routes>
-          {APP_ROUTES.map(r => <Route key={r.path} path={r.path} element={elementFor(r)} />)}
+          {APP_ROUTES.map((r) => (
+            <Route key={r.path} path={r.path} element={<RouteGuard>{elementFor(r)}</RouteGuard>} />
+          ))}
           {redirectRoutes}
           <Route path="*" element={<NotFound />} />
         </Routes>
@@ -102,7 +128,9 @@ export default function App() {
   return (
     <ErrorBoundary>
       <BrowserRouter>
-        <AppRoutes />
+        <RouteTableProvider paths={SERVED_PATHS}>
+          <AppRoutes />
+        </RouteTableProvider>
         {/* Global feedback surface, mounted once: toasts (`ui/toast` → notify)
             plus the host behind useConfirm(). */}
         <AppToaster />

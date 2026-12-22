@@ -1,7 +1,7 @@
-import type { QuestionAssignment } from '../../../lib/orgStore'
-import type { NexusQuestionnaireItem } from '../../../lib/api'
+import type { QuestionAssignment } from '../../../lib/api/assignments'
+import type { NexusQuestionnaireItem } from '../../../lib/api/collection'
 import type { TFunction } from 'i18next'
-import { rankOpenAssignments, isAssignmentOverdue } from '../../../lib/journey'
+import { daysUntil, isAssignmentOverdue } from '../../../lib/journey'
 
 export type FilterState = 'all' | 'overdue' | 'pending' | 'in_progress' | 'submitted' | 'approved'
 export type ViewMode = 'list' | 'board' | 'calendar'
@@ -14,15 +14,18 @@ export function isOverdue(a: { is_overdue?: boolean; due_date: string | null; st
 export function dueThisWeek(a: { due_date: string | null; status: string }): boolean {
   if (!a.due_date) return false
   if (a.status === 'approved' || a.status === 'reviewed' || a.status === 'submitted') return false
-  const days = (new Date(a.due_date).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
-  return days >= 0 && days <= 7
+  const days = daysUntilDue(a.due_date)
+  return days != null && days >= 0 && days <= 7
 }
 
-/** Days until due_date — negative = overdue. Null when no deadline. */
-export function daysUntilDue(due_date: string | null): number | null {
-  if (!due_date) return null
-  const ms = new Date(due_date).getTime() - Date.now()
-  return Math.ceil(ms / (1000 * 60 * 60 * 24))
+/**
+ * Calendar days from today to due_date in the user's time zone — 0 is today,
+ * negative is overdue. A date-only deadline is a local day, so this compares
+ * local midnights (not UTC instants, which shift a day east of Greenwich).
+ * Null when there is no deadline.
+ */
+export function daysUntilDue(due_date: string | null, now: Date = new Date()): number | null {
+  return daysUntil(due_date, now)
 }
 
 /** Locale for Intl date formatting: zh → 'zh-CN', otherwise the browser default. */
@@ -80,7 +83,17 @@ export const GROUP_LABELS: Record<DateGroupKey, string> = {
   done: 'tasks.group.done',
 }
 
-export const GROUP_ORDER: DateGroupKey[] = ['returned', 'overdue', 'today', 'week', 'month', 'later', 'none', 'submitted', 'done']
+export const GROUP_ORDER: DateGroupKey[] = [
+  'returned',
+  'overdue',
+  'today',
+  'week',
+  'month',
+  'later',
+  'none',
+  'submitted',
+  'done',
+]
 
 /** Groups collapsed on first render (finished work stays out of the way). */
 export const DEFAULT_COLLAPSED: DateGroupKey[] = ['done']
@@ -111,7 +124,7 @@ export const BOARD_COLUMNS: { key: BoardColumnKey; label: string }[] = [
 
 /** Build a minimal NexusQuestionnaireItem from an assignment. */
 export function synthesizeQuestion(a: QuestionAssignment): NexusQuestionnaireItem {
-  const firstMode = a.entry_modes?.[0] ?? 'Manual'
+  const firstMode = a.entry_modes.at(0) ?? 'Manual'
   return {
     id: a.questionId,
     section: 'Natural Capital',
@@ -120,10 +133,13 @@ export function synthesizeQuestion(a: QuestionAssignment): NexusQuestionnaireIte
     line_item: a.line_item,
     line_item_zh: a.line_item_zh ?? null,
     unit: a.unit ?? null,
-    scope_split: a.gri_code.startsWith('305-1') ? 'Scope 1'
-      : a.gri_code.startsWith('305-2') ? 'Scope 2'
-      : a.gri_code.startsWith('305-3') ? 'Scope 3'
-      : null,
+    scope_split: a.gri_code.startsWith('305-1')
+      ? 'Scope 1'
+      : a.gri_code.startsWith('305-2')
+        ? 'Scope 2'
+        : a.gri_code.startsWith('305-3')
+          ? 'Scope 3'
+          : null,
     default_workflow_role: 'FM',
     entry_mode_default: firstMode,
     target_fy2026: null,
@@ -132,20 +148,56 @@ export function synthesizeQuestion(a: QuestionAssignment): NexusQuestionnaireIte
   }
 }
 
-export function pickConnector(item: NexusQuestionnaireItem): string {
-  if (item.gri_code.startsWith('305-7')) return 'CEMS — Site telemetry'
-  if (item.gri_code.startsWith('302-')) return 'Utilities ERP'
-  if (item.gri_code.startsWith('303-')) return 'Water meter telemetry'
-  if (item.gri_code.startsWith('305-')) return 'GHG Inventory (IPCC)'
-  if (item.gri_code.startsWith('401-') || item.gri_code.startsWith('404-')) return 'SuccessFactors — HR'
-  if (item.gri_code.startsWith('201-')) return 'SAP ERP — FI/CO'
-  return 'Generic ERP'
+export interface TaskStats {
+  total: number
+  overdue: number
+  dueThisWeek: number
+  notStarted: number
+  inProgress: number
+  returned: number
+  submitted: number
+  approved: number
+  approvedThisWeek: number
 }
 
-/**
- * Pick the single highest-priority open task. Delegates to the one ranking in
- * `lib/journey` so My Day and My Tasks always suggest the same item.
- */
-export function pickFocus(assignments: QuestionAssignment[]): QuestionAssignment | null {
-  return rankOpenAssignments(assignments)[0] ?? null
+/** Real counts behind the stats strip and the page description. */
+export function taskStats(assignments: QuestionAssignment[], now = Date.now()): TaskStats {
+  const week = now - 7 * 24 * 60 * 60 * 1000
+  const count = (fn: (a: QuestionAssignment) => boolean) => assignments.filter(fn).length
+  return {
+    total: assignments.length,
+    overdue: count(isOverdue),
+    dueThisWeek: count(dueThisWeek),
+    notStarted: count((a) => a.status === 'not_started'),
+    inProgress: count((a) => a.status === 'in_progress'),
+    returned: count((a) => a.status === 'rejected'),
+    submitted: count((a) => a.status === 'submitted' || a.status === 'reviewed'),
+    approved: count((a) => a.status === 'approved'),
+    approvedThisWeek: count(
+      (a) => a.status === 'approved' && !!a.last_updated && new Date(a.last_updated).getTime() >= week,
+    ),
+  }
+}
+
+/** Does an assignment pass the stats-strip filter? */
+export function matchesFilter(a: QuestionAssignment, filter: FilterState): boolean {
+  switch (filter) {
+    case 'all':
+      return true
+    case 'overdue':
+      return isOverdue(a)
+    case 'pending':
+      return a.status === 'not_started'
+    case 'in_progress':
+      return a.status === 'in_progress' || a.status === 'rejected'
+    case 'submitted':
+      return a.status === 'submitted' || a.status === 'reviewed'
+    case 'approved':
+      return a.status === 'approved'
+  }
+}
+
+/** Local calendar date as YYYY-MM-DD (due dates are calendar days). */
+export function toIsoDay(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }

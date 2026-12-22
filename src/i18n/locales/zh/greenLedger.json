@@ -9,15 +9,6 @@
   "ledgerAria": "{{year}} 年度绿电与碳信用合计",
   "records": "台账记录",
   "kpi": {
-    "certified": "经认证的绿色电力",
-    "certifiedHint": "绿证 {{gec}} · 绿电 {{trade}} MWh",
-    "none": "尚无证书记录",
-    "scope2": "范围2（市场法）",
-    "scope2Hint": "剩余排放因子 {{factor}} kgCO₂/kWh",
-    "needsElectricity": "需要用电数据",
-    "credits": "已注销碳信用",
-    "ccerHint": "其中 CCER {{value}} tCO₂e",
-    "share": "可再生电力占比",
     "notAvailable": "暂无数据"
   },
   "scope2": {
@@ -26,7 +17,6 @@
     "noElectricityTitle": "尚未记录外购电力",
     "noElectricityBody": "市场法范围2 需要本年度的外购电力活动数据。证书记录会保留，待数据录入后自动抵扣。",
     "addElectricity": "前往数据采集",
-    "covered": "证书覆盖 {{pct}}%",
     "barAria": "{{purchased}} MWh 中有 {{certified}} MWh 由证书覆盖",
     "legendCertified": "经认证的绿色电力",
     "legendResidual": "剩余电网电力",
@@ -35,19 +25,21 @@
     "residual": "剩余电力",
     "factor": "剩余排放因子",
     "result": "范围2（市场法）",
-    "overClaim": "已记录 {{certified}} MWh 证书，超过外购电量，仅按外购电量抵扣。"
+    "overClaim": "已记录 {{certified}} MWh 证书，超过外购电量，仅按外购电量抵扣。",
+    "factorMissing": "未设置",
+    "method": "市场法范围2 =（外购电量 − 经认证绿电电量）× 剩余排放因子。经认证的绿色电力按零排放计（生态环境部、国家统计局 2023 年指引），仅计二氧化碳。"
   },
   "exchange": {
     "title": "交易所气候披露",
     "subtitle": "上交所 / 深交所 / 北交所可持续发展报告：应对气候变化议题",
-    "rows": {
+    "note": "记录变更后数据随之更新。发布前请在披露编辑器中审批。",
+    "short": {
       "creditsRetired": "碳信用注销量",
       "ccerRetired": "其中 CCER",
-      "gec": "绿色电力证书（绿证）",
-      "trade": "绿色电力交易（绿电交易）",
+      "gec": "绿证",
+      "trade": "绿电交易",
       "share": "可再生电力占比"
-    },
-    "note": "记录变更后数据随之更新。发布前请在披露编辑器中审批。"
+    }
   },
   "tabs": {
     "eac": "证书",
@@ -65,7 +57,8 @@
     "project": "项目",
     "vintage": "年份",
     "status": "状态",
-    "tco2e": "tCO₂e"
+    "tco2e": "tCO₂e",
+    "actions": "操作"
   },
   "instruments": {
     "gec": "绿色电力证书（绿证）",
@@ -93,7 +86,6 @@
   "retired": "已注销",
   "held": "持有中",
   "editRow": "编辑 {{label}}",
-  "deleteRow": "删除 {{label}}",
   "empty": {
     "certTitle": "本年度暂无证书",
     "certBody": "记录绿证、绿电交易、I-REC 或购电协议，使市场法范围2 低于基于位置的结果。",
@@ -106,7 +98,8 @@
     "body": "该记录将从台账中移除，合计数据将重新计算。此操作无法撤销。",
     "confirm": "删除记录",
     "done": "记录已删除",
-    "failed": "无法删除记录"
+    "failed": "无法删除记录",
+    "action": "删除记录"
   },
   "toast": {
     "certAdded": "证书已添加",
@@ -150,6 +143,50 @@
     "retiredOn": "注销日期",
     "purpose": "用途",
     "purposePlaceholder": "例如：自愿抵消范围1 排放",
-    "save": "保存更改"
-  }
+    "save": "保存更改",
+    "cancel": "取消",
+    "saveFailed": "无法保存记录",
+    "notSpecified": "未指定"
+  },
+  "loadErrorBody": "无法连接服务器。记录不会丢失，请稍后重试。",
+  "moreActions": "{{label}} 的更多操作",
+  "periodRange": "{{from}} 至 {{to}}",
+  "totalRow_one": "{{count}} 张证书",
+  "totalRow_other": "{{count}} 张证书",
+  "hero": {
+    "label": "证书覆盖的外购电力 · {{year}} 年度",
+    "sentence": "{{year}} 年度外购电力 {{purchased}} MWh，其中 {{certified}} MWh 由经认证的绿色电力覆盖，其余电量按剩余排放因子计算。",
+    "certified": "经认证的绿色电力",
+    "retired": "已注销碳信用"
+  },
+  "charts": {
+    "heading": "来源构成",
+    "description": "按类型统计的经认证绿色电力，以及按年份统计的已注销碳信用。",
+    "instrumentTitle": "按类型统计的绿色电力",
+    "instrumentSubtitle": "本年度抵扣电量（MWh）",
+    "instrumentEmpty": "本年度尚无证书",
+    "vintageTitle": "按年份统计的已注销碳信用",
+    "vintageSubtitle": "本年度注销量（tCO₂e）",
+    "vintageEmpty": "本年度尚未注销碳信用",
+    "retiredSeries": "已注销",
+    "ccerShare": "已注销的 {{total}} tCO₂e 中，CCER 占 {{ccer}} tCO₂e。"
+  },
+  "instrumentsShort": {
+    "gec": "绿证",
+    "green_power_trade": "绿电交易",
+    "irec": "I-REC 国际绿证",
+    "ppa": "购电协议",
+    "other": "其他"
+  },
+  "retire": {
+    "action": "注销碳信用",
+    "title": "注销碳信用",
+    "description": "记录该批碳信用已在登记系统中注销。已注销的碳信用计入本年度披露。",
+    "confirm": "标记为已注销",
+    "dateRequired": "请输入注销日期。",
+    "purposeHint": "例如这批碳信用所抵消的排放或声明。",
+    "done": "已将 {{amount}} tCO₂e 标记为已注销"
+  },
+  "retiredTotalRow_one": "已注销 {{count}} 批",
+  "retiredTotalRow_other": "已注销 {{count}} 批"
 }

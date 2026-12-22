@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { useAuth } from '../../features/auth/AuthContext'
+import { useAuth } from '../../lib/session'
 import SetupChecklistCard from '../../features/onboarding/SetupChecklistCard'
 import { isSetupOwner } from '../../features/onboarding/useSetupChecklist'
 
@@ -17,11 +17,19 @@ export default function SetupGuide({ collapsed }: { collapsed: boolean }) {
   const { pathname } = useLocation()
   const owner = isSetupOwner(user)
   const [dismissed, setDismissed] = useState(() => {
-    try { return localStorage.getItem(DISMISS_KEY) === '1' } catch { return false }
+    try {
+      return localStorage.getItem(DISMISS_KEY) === '1'
+    } catch {
+      return false
+    }
   })
   if (!owner || dismissed || HIDDEN_ON.has(pathname)) return null
   const dismiss = () => {
-    try { localStorage.setItem(DISMISS_KEY, '1') } catch { /* private mode */ }
+    try {
+      localStorage.setItem(DISMISS_KEY, '1')
+    } catch {
+      /* private mode */
+    }
     setDismissed(true)
   }
   return <SetupChecklistCard collapsed={collapsed} onDismiss={collapsed ? undefined : dismiss} />

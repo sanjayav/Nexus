@@ -1,9 +1,21 @@
 {
   "title": "Calendar",
   "openMyTasks": "Open My Tasks",
-  "description": "Regulatory deadlines and your task due dates in one place.",
-  "tasksTitle": "Your task deadlines",
-  "tasksBody": "Pick a day to see its tasks in My Tasks.",
+  "description": "Filing deadlines for your markets and your own due dates, in one place.",
+  "tasksTitle": "Deadlines by day",
+  "tasksBody": "Your task due dates, with the filing deadlines that apply to you. Pick a day to see its tasks.",
   "noTasksTitle": "No tasks with deadlines",
-  "noTasksBody": "Disclosures assigned to you appear on this calendar by due date."
+  "noTasksBody": "Disclosures assigned to you appear on this calendar by due date.",
+  "lead": {
+    "aria": "Next deadlines",
+    "filing": "Next filing deadline",
+    "task": "Your next task",
+    "today": "Due today",
+    "overdue_one": "{{count}} day overdue",
+    "overdue_other": "{{count}} days overdue",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "noFiling": "No dated filing deadlines ahead for your markets.",
+    "noTask": "None of your open tasks has a deadline."
+  }
 }

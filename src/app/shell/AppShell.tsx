@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef, createContext, useContext } from 'react'
+import { useState, useEffect, useCallback, useRef, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -6,30 +6,49 @@ import Sidebar from './Sidebar'
 import TopBar from './TopBar'
 import PageTransition from './PageTransition'
 import ErrorBoundary from '../ErrorBoundary'
-import CommandPalette, { useCommandPalette, useTrackRecentNav } from './CommandPalette'
+import CommandPalette from './CommandPalette'
+import { useCommandPalette, useTrackRecentNav } from './commands'
+import { ShellBannerProvider, ShellBannerOutlet } from './ShellBanner'
 import { useIsBelowLg } from '../../lib/breakpoints'
-import { dur, ease, spring } from '../../ui/motion'
+import { MobileNavContext, PaletteCtx } from './shellContext'
+import { overlayVariants, sheetVariants } from '../../ui/motion'
 
-// Expose the command palette opener to any descendant (the TopBar search button uses it).
-const PaletteCtx = createContext<() => void>(() => {})
-export const useOpenPalette = () => useContext(PaletteCtx)
+const SIDEBAR_COLLAPSED_KEY = 'nexus_sidebar_collapsed'
 
-// Mobile drawer context — TopBar's hamburger toggles this; the drawer's nav
-// links close it on navigation. Kept separate from the desktop `collapsed`
-// state so the two never bleed into each other.
-interface MobileNavCtx {
-  /** True on < 1024px viewports (the tier where the sidebar lives in a drawer). */
-  isMobile: boolean
-  /** Drawer visibility. Always false on desktop. */
-  open: boolean
-  setOpen: (next: boolean) => void
-}
-const MobileNavContext = createContext<MobileNavCtx>({ isMobile: false, open: false, setOpen: () => {} })
-export const useMobileNav = () => useContext(MobileNavContext)
-
-export default function AppShell({ children }: { children: React.ReactNode }) {
+/**
+ * AppShell — canvas + inset panel.
+ *
+ *   ┌ canvas (--bg-app) ───────────────────────────────────────────┐
+ *   │ Sidebar │ ┌ panel (--bg-panel, radius-panel, shadow-panel) ┐ │
+ *   │         │ │ ShellBannerOutlet  (full-width banner slot)     │ │
+ *   │         │ │ TopBar             (sticky, translucent)        │ │
+ *   │         │ │ main#main-content  (scrolls; max-w 1440 page)   │ │
+ *   │         │ └─────────────────────────────────────────────────┘ │
+ *   └──────────────────────────────────────────────────────────────┘
+ *
+ * Below lg the panel goes edge-to-edge and the sidebar moves into a drawer.
+ * `banner` renders into the same slot as `<ShellBanner>` (see ShellBanner.tsx).
+ */
+export default function AppShell({ children, banner }: { children: ReactNode; banner?: ReactNode }) {
   const { t } = useTranslation()
-  const [collapsed, setCollapsed] = useState(false)
+  const [collapsed, setCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1'
+    } catch {
+      return false
+    }
+  })
+  const toggleCollapsed = useCallback(() => {
+    setCollapsed((prev) => {
+      const next = !prev
+      try {
+        localStorage.setItem(SIDEBAR_COLLAPSED_KEY, next ? '1' : '0')
+      } catch {
+        /* storage unavailable */
+      }
+      return next
+    })
+  }, [])
   const [mobileOpen, setMobileOpen] = useState(false)
   const [open, openPalette, closePalette] = useCommandPalette()
   const isBelowLg = useIsBelowLg()
@@ -37,11 +56,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   useTrackRecentNav()
 
   // Close the drawer on any route change so tapping a nav link feels natural.
-  useEffect(() => { setMobileOpen(false) }, [location.pathname])
+  useEffect(() => {
+    setMobileOpen(false)
+  }, [location.pathname])
 
   // If the viewport grows back to desktop, force-close the drawer so it
   // doesn't leave a stale overlay sitting around.
-  useEffect(() => { if (!isBelowLg) setMobileOpen(false) }, [isBelowLg])
+  useEffect(() => {
+    if (!isBelowLg) setMobileOpen(false)
+  }, [isBelowLg])
 
   // Body scroll lock while the drawer is open — prevents the page from
   // ghost-scrolling behind the overlay on iOS Safari.
@@ -49,13 +72,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     if (!mobileOpen) return
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = prev }
+    return () => {
+      document.body.style.overflow = prev
+    }
   }, [mobileOpen])
 
   // ESC closes the drawer.
   useEffect(() => {
     if (!mobileOpen) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMobileOpen(false) }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false)
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [mobileOpen])
@@ -63,40 +90,45 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <PaletteCtx.Provider value={openPalette}>
       <MobileNavContext.Provider value={{ isMobile: isBelowLg, open: mobileOpen, setOpen: setMobileOpen }}>
-        {/* WCAG 2.4.1 — bypass blocks. Visible only when focused via keyboard. */}
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-3 focus:py-2 focus:rounded-md focus:bg-[var(--btn-primary-bg)] focus:text-[var(--btn-primary-fg)] focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-white"
-        >
-          {t('shell.skipToContent')}
-        </a>
-        <div className="flex h-screen overflow-hidden bg-[var(--bg-app)]">
-          {/* Desktop sidebar — always present at lg+. */}
-          {!isBelowLg && (
-            <Sidebar collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} />
-          )}
+        <ShellBannerProvider>
+          {/* WCAG 2.4.1 — bypass blocks. Visible only when focused via keyboard. */}
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-[var(--radius-md)] focus:bg-[var(--btn-primary-bg)] focus:px-3 focus:py-2 focus:text-small focus:font-medium focus:text-[var(--btn-primary-fg)] focus:shadow-[var(--shadow-raised)]"
+          >
+            {t('shell.skipToContent')}
+          </a>
+          <div className="flex h-[100dvh] overflow-hidden bg-[var(--bg-app)]">
+            {/* Desktop sidebar — sits on the canvas at lg+. */}
+            {!isBelowLg && <Sidebar collapsed={collapsed} onToggle={toggleCollapsed} />}
 
-          {/* Mobile drawer — overlay sidebar at < lg. */}
-          <MobileDrawer open={mobileOpen} onClose={() => setMobileOpen(false)} />
+            {/* Mobile drawer — overlay sidebar at < lg. */}
+            <MobileDrawer open={mobileOpen} onClose={() => setMobileOpen(false)} />
 
-          <div className="flex-1 flex flex-col min-w-0 relative">
-            <TopBar />
-            <main
-              id="main-content"
-              tabIndex={-1}
-              className="flex-1 overflow-y-auto relative focus:outline-none"
+            {/* The panel — the one inset work surface. */}
+            <div
+              className="nx-shell-panel relative flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--bg-panel)]
+                lg:my-2 lg:mr-2 lg:rounded-[var(--radius-panel)] lg:shadow-[var(--shadow-panel)]"
             >
-              <div className="px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-7 max-w-[1440px] mx-auto">
-                {/* Route-level boundary: a page crash keeps the sidebar and top
-                    bar; navigating elsewhere (resetKey) recovers automatically. */}
-                <ErrorBoundary variant="route" resetKey={location.pathname}>
-                  <PageTransition>{children}</PageTransition>
-                </ErrorBoundary>
-              </div>
-            </main>
+              <ShellBannerOutlet extra={banner} />
+              <TopBar />
+              <main
+                id="main-content"
+                tabIndex={-1}
+                className="relative flex-1 overflow-y-auto overscroll-contain focus:outline-none"
+              >
+                <div className="mx-auto w-full max-w-[1440px] px-4 pb-16 pt-6 sm:px-6 lg:px-10 lg:pt-8">
+                  {/* Route-level boundary: a page crash keeps the sidebar and top
+                      bar; navigating elsewhere (resetKey) recovers automatically. */}
+                  <ErrorBoundary variant="route" resetKey={location.pathname}>
+                    <PageTransition>{children}</PageTransition>
+                  </ErrorBoundary>
+                </div>
+              </main>
+            </div>
+            <CommandPalette open={open} onClose={closePalette} />
           </div>
-          <CommandPalette open={open} onClose={closePalette} />
-        </div>
+        </ShellBannerProvider>
       </MobileNavContext.Provider>
     </PaletteCtx.Provider>
   )
@@ -116,7 +148,7 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
   // Save the originating focus + focus the first focusable in the drawer on open.
   useEffect(() => {
     if (!open) return
-    lastFocusRef.current = (document.activeElement as HTMLElement) ?? null
+    lastFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
     requestAnimationFrame(() => {
       const node = drawerRef.current
       if (!node) return
@@ -127,7 +159,7 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
     })
     return () => {
       // Return focus to the trigger when closing — usually the hamburger.
-      lastFocusRef.current?.focus?.()
+      lastFocusRef.current?.focus()
     }
   }, [open])
 
@@ -140,7 +172,7 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
       node.querySelectorAll<HTMLElement>(
         'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"]), input, select, textarea',
       ),
-    ).filter(el => !el.hasAttribute('disabled'))
+    ).filter((el) => !el.hasAttribute('disabled'))
     if (focusables.length === 0) return
     const first = focusables[0]
     const last = focusables[focusables.length - 1]
@@ -159,10 +191,10 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
         <>
           <motion.div
             key="backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: dur.fast, ease: ease.out }}
+            variants={overlayVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
             onClick={onClose}
             className="fixed inset-0 z-40 lg:hidden"
             style={{ background: 'var(--bg-overlay)' }}
@@ -175,12 +207,12 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
             role="dialog"
             aria-modal="true"
             aria-label={t('shell.navMenu')}
-            initial={{ x: '-100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '-100%' }}
-            transition={spring.gentle}
+            variants={sheetVariants('left')}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
             onKeyDown={onKeyDown}
-            className="fixed top-0 left-0 bottom-0 z-50 w-[280px] max-w-[85vw] lg:hidden shadow-[var(--shadow-overlay)]"
+            className="fixed bottom-0 left-0 top-0 z-50 w-[288px] max-w-[85vw] bg-[var(--bg-app)] shadow-[var(--shadow-overlay)] lg:hidden"
           >
             {/* Reuse the existing Sidebar component — same nav, same RBAC, same
                 badges. Force the expanded variant since the drawer always has

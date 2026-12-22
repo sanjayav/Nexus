@@ -1,8 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Copy, ShieldAlert } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { iconSwapVariants, popIn } from '../../../ui/motion'
-import { notify } from '../../../ui'
+import { iconSwapVariants, popIn, transition } from '../../../ui/motion'
+import { Button, notify } from '../../../ui'
 
 /**
  * CopyButton — copies `value`, swaps the copy glyph for a check for ~2 s.
@@ -47,7 +47,7 @@ export function CopyButton({
     <button
       type="button"
       onClick={() => void copy()}
-      className={`inline-flex items-center justify-center gap-2 h-10 px-3.5 rounded-[var(--radius-md)] text-small font-semibold whitespace-nowrap transition-colors duration-micro ease-out ${look} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 h-10 px-3.5 rounded-[var(--radius-md)] text-small font-medium whitespace-nowrap transition-colors duration-micro ease-out ${look} ${className}`}
     >
       <span className="relative inline-flex w-4 h-4 flex-shrink-0" aria-hidden>
         <AnimatePresence initial={false}>
@@ -101,14 +101,16 @@ export default function SecretReveal({
   return (
     <motion.section
       {...popIn()}
-      exit={{ opacity: 0, y: -4, transition: { duration: 0.18 } }}
+      exit={{ opacity: 0, y: -4, transition: transition.fast }}
       aria-labelledby={titleId}
       className="surface-paper overflow-hidden"
     >
       <div className="flex items-start gap-3 px-5 py-4 bg-[var(--status-warning-soft)] border-b border-[var(--status-warning-line)]">
         <ShieldAlert className="w-5 h-5 mt-0.5 flex-shrink-0 text-[var(--status-warning)]" aria-hidden />
         <div className="min-w-0">
-          <h2 id={titleId} className="text-h3 text-[var(--text-primary)]">{title}</h2>
+          <h2 id={titleId} className="type-h3 text-[var(--text-primary)]">
+            {title}
+          </h2>
           <p className="text-small text-[var(--text-secondary)] mt-0.5 text-pretty">{warning}</p>
         </div>
       </div>
@@ -126,9 +128,9 @@ export default function SecretReveal({
         {meta && <div className="mt-3 text-caption text-[var(--text-tertiary)]">{meta}</div>}
       </div>
       <div className="flex justify-end px-5 py-3 border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
-        <button type="button" onClick={onDone} className="btn-secondary">
+        <Button variant="secondary" onClick={onDone}>
           {doneLabel}
-        </button>
+        </Button>
       </div>
     </motion.section>
   )

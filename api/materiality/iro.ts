@@ -1,8 +1,7 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node'
-import handler from './index.js'
+import { route } from '../../server/http/route.js'
+import { loadMateriality, addIro, iroSchema } from '../../server/materiality/service.js'
 
-export default async function (req: VercelRequest, res: VercelResponse) {
-  // Re-route through the index handler with action=iro.
-  req.query.action = 'iro'
-  return handler(req, res)
-}
+/** POST /api/materiality/iro — add an impact / risk / opportunity to a topic (admin.org). GET lists the assessment. */
+export default route({ auth: 'session' })
+  .get({ handler: (ctx) => loadMateriality(ctx.sql, ctx.orgId) })
+  .post({ permission: 'admin.org', body: iroSchema, handler: (ctx) => addIro(ctx.sql, ctx.orgId, ctx.body) })

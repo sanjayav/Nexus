@@ -1,31 +1,18 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { Link } from 'react-router-dom'
-import { Sparkles, Settings2, PowerOff, ServerCog } from 'lucide-react'
+import { Check, Settings2, PowerOff, ServerCog } from 'lucide-react'
 import { dur, ease } from '../../../ui/motion'
 import { useFmt } from '../../../lib/fmt'
 import { Skeleton } from '../../../ui/Skeleton'
-
-/* ── AI-generated label ──────────────────────────────────────────────────
- * Regulatory labelling (CAC 《人工智能生成合成内容标识办法》): every piece of
- * AI-generated text carries an explicit, visible label. Server-provided
- * `ai_label` wins (it is localised to the caller); otherwise the i18n copy.
- */
-export function AiLabel({ label, className = '' }: { label?: string | null; className?: string }) {
-  const { t } = useTranslation()
-  return (
-    <span className={`nx-pill ${className}`} data-tone="info" role="note">
-      <Sparkles className="w-3 h-3" aria-hidden />
-      {label || t('aiReport.label.generated')}
-    </span>
-  )
-}
+import { ButtonLink } from '../../../ui'
 
 /* ── Generation progress ─────────────────────────────────────────────────
- * The draft endpoint returns one response, so steps advance on a calm clock
- * and none is ever marked done — only the active one moves. Elapsed seconds
- * keep the wait honest.
+ * The draft endpoint answers once, in order: gather approved values, draft,
+ * check each figure. Steps advance on a calm clock (earlier ones are ticked
+ * because the server works through them in that order); the last step stays
+ * active until the answer lands. An indeterminate track and the elapsed
+ * seconds keep the wait honest — no invented percentage.
  */
 export function DraftProgress({ section, provider }: { section: string; provider: string }) {
   const { t } = useTranslation()
@@ -45,7 +32,17 @@ export function DraftProgress({ section, provider }: { section: string; provider
   const active = elapsed < 2 ? 0 : elapsed < 6 ? 1 : 2
 
   return (
-    <div role="status" aria-live="polite" aria-busy="true" className="px-5 py-6 sm:px-10 sm:py-9">
+    <div role="status" aria-live="polite" aria-busy="true" className="relative px-5 py-6 sm:px-12 sm:py-9">
+      <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 overflow-hidden bg-[var(--bg-tertiary)]">
+        {!reduce && (
+          <motion.span
+            className="absolute inset-y-0 left-0 w-1/3 rounded-full bg-[var(--color-signal)]"
+            initial={{ x: '-100%' }}
+            animate={{ x: '300%' }}
+            transition={{ duration: 1.6, ease: 'linear', repeat: Infinity }}
+          />
+        )}
+      </span>
       <ol className="space-y-2.5">
         {steps.map((s, i) => {
           const state = i < active ? 'past' : i === active ? 'active' : 'next'
@@ -56,21 +53,27 @@ export function DraftProgress({ section, provider }: { section: string; provider
                   <>
                     {!reduce && (
                       <motion.span
-                        className="absolute inset-0 rounded-full bg-[var(--color-brand)]"
+                        className="absolute inset-0 rounded-full bg-[var(--color-signal)]"
                         initial={{ opacity: 0.35, scale: 0.6 }}
                         animate={{ opacity: 0, scale: 1.6 }}
                         transition={{ duration: 1.4, ease: ease.out, repeat: Infinity }}
                       />
                     )}
-                    <span className="w-2 h-2 rounded-full bg-[var(--color-brand)]" />
+                    <span className="w-2 h-2 rounded-full bg-[var(--color-signal)]" />
                   </>
+                ) : state === 'past' ? (
+                  <Check className="h-3.5 w-3.5 text-[var(--color-brand)]" strokeWidth={2.5} />
                 ) : (
-                  <span className={`w-1.5 h-1.5 rounded-full ${state === 'past' ? 'bg-[var(--text-tertiary)]' : 'bg-[var(--border-strong)]'}`} />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--border-strong)]" />
                 )}
               </span>
               <span
                 className={`text-small min-w-0 ${
-                  state === 'active' ? 'text-[var(--text-primary)] font-medium' : state === 'past' ? 'text-[var(--text-tertiary)]' : 'text-[var(--text-quaternary)]'
+                  state === 'active'
+                    ? 'text-[var(--text-primary)] font-medium'
+                    : state === 'past'
+                      ? 'text-[var(--text-tertiary)]'
+                      : 'text-[var(--text-quaternary)]'
                 }`}
               >
                 {s}
@@ -79,7 +82,7 @@ export function DraftProgress({ section, provider }: { section: string; provider
           )
         })}
       </ol>
-      <p className="mt-3 pl-7 text-caption text-[var(--text-tertiary)] tabular-nums">
+      <p className="mt-3 pl-7 text-caption text-[var(--text-tertiary)] tabular-nums" aria-live="off">
         {t('aiReport.progress.elapsed', { s: f.number(elapsed) })}
       </p>
       <div className="mt-8 space-y-3 max-w-[68ch]" aria-hidden>
@@ -129,9 +132,8 @@ export function DraftBody({ html, revealKey }: { html: string; revealKey: number
         { duration: 420, delay: Math.min(i, 14) * 70, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' },
       ),
     )
-    return () => anims.forEach(a => a.cancel())
+    return () => anims.forEach((a) => a.cancel())
     // Replay only when a new draft arrives, not on every re-render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [revealKey, reduce])
   return <div ref={ref} className={PROSE} dangerouslySetInnerHTML={{ __html: html }} />
 }
@@ -157,15 +159,19 @@ export function AiDisabledPanel({
       initial={reduce ? false : { opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: dur.base, ease: ease.out }}
-      className="px-5 py-10 sm:px-10 sm:py-14"
+      className="px-5 py-10 sm:px-12 sm:py-14"
       role="status"
     >
       <div className="max-w-[56ch]">
         <span className="inline-flex w-10 h-10 items-center justify-center rounded-[var(--radius-lg)] bg-[var(--status-neutral-soft)] text-[var(--text-secondary)] border border-[var(--status-neutral-line)]">
           <Icon className="w-5 h-5" strokeWidth={1.75} aria-hidden />
         </span>
-        <h3 className="type-h2 text-[var(--text-primary)] mt-5 text-balance">{t(`aiReport.disabled.${reason}.title`)}</h3>
-        <p className="type-body text-[var(--text-secondary)] mt-2 text-pretty">{t(`aiReport.disabled.${reason}.body`)}</p>
+        <h3 className="type-h2 text-[var(--text-primary)] mt-5 text-balance">
+          {t(`aiReport.disabled.${reason}.title`)}
+        </h3>
+        <p className="type-body text-[var(--text-secondary)] mt-2 text-pretty">
+          {t(`aiReport.disabled.${reason}.body`)}
+        </p>
         <dl className="mt-6 grid gap-x-6 gap-y-3 sm:grid-cols-[auto_1fr] text-small">
           <dt className="text-[var(--text-tertiary)]">{t('aiReport.disabled.whoLabel')}</dt>
           <dd className="text-[var(--text-primary)]">{t(`aiReport.disabled.${reason}.who`)}</dd>
@@ -176,14 +182,11 @@ export function AiDisabledPanel({
         </dl>
         <div className="mt-7 flex flex-wrap items-center gap-2">
           {reason === 'organisation' && canManage ? (
-            <Link to="/settings" className="btn-primary">
-              <Settings2 className="w-4 h-4" aria-hidden />
+            <ButtonLink to="/settings" variant="primary" icon={<Settings2 className="h-4 w-4" aria-hidden />}>
               {t('aiReport.disabled.openSettings')}
-            </Link>
+            </ButtonLink>
           ) : null}
-          <Link to={editorTo} className="btn-secondary">
-            {t('aiReport.disabled.writeManually')}
-          </Link>
+          <ButtonLink to={editorTo}>{t('aiReport.disabled.writeManually')}</ButtonLink>
         </div>
       </div>
     </motion.div>

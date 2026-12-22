@@ -1,41 +1,28 @@
 {
-  "breadcrumbs": {
-    "data": "Data",
-    "connectors": "Connectors"
-  },
-  "eyebrow": "Data ingestion",
   "title": "Connectors",
   "subtitle": "Connect source systems for scheduled syncs, or import a CSV export with a mapping template. Imported rows land as draft activity data for review.",
   "errors": {
     "loadTemplates": "Failed to load templates",
     "startOAuth": "Failed to start OAuth",
-    "importFailed": "Import failed",
-    "templatesUnavailable": "Mapping templates didn't load ({{message}}). Reload the page to try again; live integrations are unaffected."
+    "importFailed": "Import failed"
   },
   "toast": {
-    "importSlow": "Import is taking longer than expected — you can leave this page and check back in Recent imports."
+    "importSlow": "Large files can take a few minutes. You can close this panel: the import keeps running and appears under Import from CSV."
   },
   "live": {
     "heading": "Live integrations",
-    "providers_one": "{{count}} provider",
-    "providers_other": "{{count}} providers",
     "connected": "Connected",
     "error": "Error",
     "disconnected": "Disconnected",
-    "comingSoon": "Coming soon",
-    "comingSoonHint": "This integration is not yet available.",
-    "lastSync": "Last sync: {{date}}",
     "manage": "Manage",
     "connect": "Connect",
-    "configure": "Configure",
-    "serverNotConfiguredTitle": "Server admin must set OAuth client_id / secret env vars",
-    "serverNotConfigured": "Server not configured",
     "intro": "Authorise once; Nexus pulls activity data on demand and keeps a sync history.",
-    "notYetAvailable": "Not yet available",
     "errorTitle": "Integrations didn't load",
     "errorBody": "We couldn't reach the connector registry. Connection status is unknown until it loads.",
     "emptyTitle": "No integrations available",
-    "emptyBody": "This workspace has no connector adapters enabled. CSV import below still works."
+    "emptyBody": "This workspace has no connector adapters enabled. CSV import below still works.",
+    "filterAria": "Filter integrations by category",
+    "all": "All"
   },
   "categories": {
     "ERP": "ERP",
@@ -69,18 +56,14 @@
   },
   "templatesCount_one": "{{count}} template",
   "templatesCount_other": "{{count}} templates",
-  "allSources": "All sources",
   "noTemplates": "No templates available for this source yet.",
   "scope": "Scope {{scope}}",
   "requiredColumns": "Required columns",
   "userDefined": "User-defined",
-  "backToTemplates": "Back to templates",
-  "uploadCsv": "Upload CSV",
   "rowsParsed_one": "{{count}} row parsed (preview of first 10)",
   "rowsParsed_other": "{{count}} rows parsed (preview of first 10)",
   "importRows_one": "Import {{count}} row",
   "importRows_other": "Import {{count}} rows",
-  "cancelTitle": "Stop watching this import. The job keeps running on the server; results will appear in Recent imports.",
   "cancel": "Cancel",
   "importComplete": "Import complete",
   "importSummary": "{{imported}} imported · {{failed}} failed · {{total}} total",
@@ -89,9 +72,8 @@
     "error": "Error"
   },
   "recent": {
-    "heading": "Recent imports",
     "emptyTitle": "No imports yet",
-    "emptyBody": "Pick a source above and upload a CSV. Nexus maps columns to the right disclosure fields.",
+    "emptyBody": "Import an export from SAP, NetSuite, Snowflake or any system with a CSV mapping.",
     "file": "File",
     "template": "Template",
     "imported": "Imported",
@@ -101,7 +83,10 @@
     "count_one": "{{count}} import",
     "count_other": "{{count}} imports",
     "errorTitle": "Recent imports didn't load",
-    "errorBody": "We couldn't load the import history. Your imports are not lost."
+    "errorBody": "We couldn't load the import history. Your imports are not lost.",
+    "by": "Imported by",
+    "totalRows_one": "{{value}} row imported",
+    "totalRows_other": "{{value}} rows imported"
   },
   "importStatus": {
     "pending": "Pending",
@@ -109,24 +94,55 @@
     "complete": "Complete",
     "failed": "Failed"
   },
-  "dismiss": "Dismiss",
   "chooseFile": "Choose a CSV file",
   "templatesLoading": "Loading templates…",
-  "cn": {
-    "heading": "Mainland China — coming soon",
-    "intro": "Planned integrations for systems used by A-share and A+H listed companies. They are not connectable yet; prepare equivalent CSV exports using the planned field mappings.",
-    "count_one": "{{count}} planned",
-    "count_other": "{{count}} planned",
-    "mappings_one": "Planned field mapping ({{count}})",
-    "mappings_other": "Planned field mappings ({{count}})",
-    "mappingsCaption": "Planned field mappings for {{name}}",
-    "source": "Source field",
-    "target": "Nexus field",
-    "notes": "Notes",
-    "mappingsNote": "Planned mapping; subject to change before release."
-  },
   "csv": {
     "heading": "Import from CSV",
-    "intro": "Pick a source, choose a mapping template, then upload an export. Preview the mapping before anything is written."
+    "intro": "Bring in an export with a mapping template. You preview the mapping before anything is written; rows land as draft activity data for review.",
+    "start": "Import a CSV",
+    "sheetTitle": "Import a CSV",
+    "stepOf": "Step {{step}} of {{total}}",
+    "pickSource": "Which system is the export from?",
+    "pickTemplate": "Choose the mapping template that matches the export.",
+    "noTemplatesBody": "Use Generic CSV to map the columns yourself.",
+    "dropHint": "Drop the {{template}} export here, or choose the file.",
+    "replaceFile": "Choose another file",
+    "parseFailed": "This file couldn’t be read as CSV",
+    "missingColumns": "Required columns not found: {{columns}}. Rows without them will be refused.",
+    "previewCaption_one": "First row of the file, with the Nexus field each column maps to",
+    "previewCaption_other": "First {{count}} rows of the file, with the Nexus field each column maps to",
+    "mapsTo": "maps to",
+    "importDisabled": "Choose a file to import",
+    "importPartial": "Import finished with errors",
+    "draftNote": "Imported rows are drafts until they are reviewed and approved.",
+    "back": "Back",
+    "another": "Import another file",
+    "done": "Done",
+    "stopWaiting": "Stop waiting",
+    "stoppedWaiting": "The import keeps running. Its result will appear under Import from CSV."
+  },
+  "retry": "Try again",
+  "summary": {
+    "aria": "Data ingestion at a glance",
+    "connected": "Connected systems",
+    "attention": "Need attention",
+    "attentionHint": "Last sync failed",
+    "allHealthy": "All syncing normally",
+    "lastSync": "Latest sync",
+    "never": "Not yet",
+    "csvRows": "Rows imported by CSV",
+    "csvHint_one": "From {{count}} file",
+    "csvHint_other": "From {{count}} files"
+  },
+  "connections": {
+    "heading": "Your connections",
+    "intro": "Systems this organisation has authorised. Open one to sync, see its history or disconnect it.",
+    "lastSync": "Synced {{when}}",
+    "neverSynced": "Not synced yet"
+  },
+  "mappings": {
+    "source": "Source field",
+    "target": "Nexus field",
+    "notes": "Notes"
   }
 }

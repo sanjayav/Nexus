@@ -41,7 +41,10 @@
   "sidebar": {
     "expand": "Expand sidebar",
     "collapse": "Collapse sidebar",
-    "flagship": "Flagship feature"
+    "flagship": "Flagship feature",
+    "accountMenu": "Account menu",
+    "signedInAs": "Signed in as",
+    "organisation": "Organisation"
   },
   "roles": {
     "platform_admin": {
@@ -87,7 +90,8 @@
     "connectorDetail": "Connector",
     "ixbrlPreview": "iXBRL preview",
     "organisation": "Organisation",
-    "setup": "Organisation setup"
+    "setup": "Organisation setup",
+    "assuranceReview": "Assurance review"
   },
   "topbar": {
     "there": "there",

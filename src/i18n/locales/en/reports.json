@@ -57,7 +57,10 @@
     "approved": "Approved",
     "insert": "Insert",
     "insertAria": "Insert {{item}}",
-    "approvedBy": "Approved by {{name}} on {{date}}"
+    "approvedBy": "Approved by {{name}} on {{date}}",
+    "filter": "Show",
+    "all": "All",
+    "loadFailed": "Values could not be loaded"
   },
   "frameworks": {
     "cn-sse": "Exchange sustainability guideline",
@@ -91,7 +94,8 @@
     "L3_before_freeze": "The board meeting date cannot be before the candidate was frozen.",
     "L3_invalid_date": "Enter a valid meeting date.",
     "L4": "The frozen content no longer matches its hash. Withdraw and freeze again.",
-    "L4stale": "{{count}} cited value(s) changed since the freeze. Withdraw the candidate and freeze again.",
+    "L4stale_one": "1 cited value changed since the freeze. Withdraw the candidate and freeze again.",
+    "L4stale_other": "{{count}} cited values changed since the freeze. Withdraw the candidate and freeze again.",
     "P1": "Only a locked version can be published.",
     "P2": "Publishing needs at least two different people across freezing, signing and publishing.",
     "P3_before_board": "Not before the board meeting ({{date}}).",
@@ -127,21 +131,19 @@
     "snapshot_missing": "This file was published before frozen copies existed."
   },
   "home": {
-    "eyebrow": "Reports",
-    "title": "Reports",
+    "title": "Publish centre",
     "subtitle": "One report per reporting period: write chapters that cite approved data, review, freeze, sign off and publish.",
     "create": "Create report",
     "noFreePeriod": "Every reporting period already has a report.",
     "loadFailed": "Reports could not be loaded",
     "awaitingTitle": "Waiting for your signature",
-    "listTitle": "Reports",
+    "listTitle": "All reports",
     "listSubtitle": "Status, progress and the version awaiting sign-off.",
     "emptyTitle": "No reports yet",
     "emptyBody": "Create the report for a reporting period to assign chapters and start writing.",
     "emptyNoPeriod": "Create a reporting period first; a report belongs to one period.",
     "emptyReader": "Reports appear here once they are published or awaiting your sign-off.",
     "createPeriod": "Create a reporting period",
-    "cardMeta": "{{period}} · owner {{owner}}",
     "progress": "{{final}} of {{total}} sections final",
     "progressAria": "Sections final",
     "mine": "{{count}} assigned to me",
@@ -149,7 +151,38 @@
     "awaitingMe": "Awaiting my signature",
     "nextDue": "Next due {{date}}",
     "assuranceSubtitle": "Invite an assurance provider for a reporting period. They upload their signed statement through a one-time link.",
-    "assurancePeriod": "Reporting period"
+    "assurancePeriod": "Reporting period",
+    "owner": "Owner {{owner}}",
+    "next": {
+      "sign": "Version {{label}} is waiting for your signature.",
+      "write_one": "One section is assigned to you. Pick up where you left off.",
+      "write_other": "{{count}} sections are assigned to you. Pick up where you left off.",
+      "drafting": "{{final}} of {{total}} sections are final. Chapters are being written and reviewed.",
+      "readThrough": "The read-through is under way: everyone who wrote a section reads the full text before the freeze.",
+      "signoff": "Version {{label}} is frozen and collecting signatures.",
+      "publish": "Version {{label}} is locked. Publish it to issue the PDF and the public verify link.",
+      "published": "Version {{label}} is published. Anyone can verify it against its hash."
+    },
+    "cta": {
+      "sign": "Review and sign",
+      "write": "Continue writing",
+      "drafting": "Open report",
+      "readThrough": "Read the full report",
+      "signoff": "Open sign-off",
+      "publish": "Go to publishing",
+      "published": "View published version"
+    },
+    "sectionsFinal": "Sections final",
+    "mineLabel": "Assigned to me",
+    "inReviewLabel": "Awaiting review",
+    "staleLabel": "Data changed",
+    "nextDueLabel": "Next due",
+    "colReport": "Report",
+    "colState": "State",
+    "colProgress": "Sections final",
+    "colVersion": "Version",
+    "colUpdated": "Updated",
+    "assuranceFailed": "Assurance requests could not be loaded"
   },
   "create": {
     "title": "Create report",
@@ -165,7 +198,8 @@
     "chaptersHint": "Mandatory chapters cannot be left out.",
     "mandatory": "Mandatory",
     "submit": "Create report",
-    "done": "Report created"
+    "done": "Report created",
+    "chaptersCount": "{{count}} of {{total}} selected"
   },
   "files": {
     "title": "Published files",
@@ -176,16 +210,21 @@
     "word": "Word",
     "share": "Share link",
     "anchored": "Timestamp anchored",
-    "meta": "{{date}} · {{name}}",
     "legacyTitle": "{{year}} {{framework}} report",
     "downloadFailed": "Download failed",
-    "hantEdition": "Traditional Chinese (HK) edition"
+    "hantEdition": "Traditional Chinese (HK) edition",
+    "loadFailed": "Published files could not be loaded",
+    "colFile": "File",
+    "colPublished": "Published",
+    "colHash": "PDF SHA-256",
+    "colActions": "Actions",
+    "more": "More actions",
+    "downloadWord": "Download Word",
+    "downloadIxbrl": "Download iXBRL"
   },
   "builder": {
     "someone": "Someone",
     "loadFailed": "The report could not be loaded",
-    "back": "All reports",
-    "meta": "{{period}} · owner {{owner}}",
     "preview": "Read through",
     "frozenBanner": {
       "pending_signoff": "Content is frozen for sign-off. To change anything, withdraw the candidate first.",
@@ -203,7 +242,17 @@
     "tabData": "Data",
     "tabSection": "Section",
     "tabSignoff": "Sign-off",
-    "presenceIn": "{{name}} · {{section}}"
+    "presenceIn": "{{name}} · {{section}}",
+    "summary": "Owner {{owner}} · {{final}} of {{total}} sections final",
+    "outlineProgress": "{{final}}/{{total}} final",
+    "sealed": {
+      "pending_signoff": "Frozen for sign-off · {{label}}",
+      "locked": "Locked · {{label}}",
+      "published": "Published · {{label}}"
+    },
+    "sealedHash": "Content hash {{hash}}…",
+    "presenceMore_one": "{{count}} more person in this report",
+    "presenceMore_other": "{{count}} more people in this report"
   },
   "editor": {
     "aria": "Section {{number}} {{title}}",
@@ -218,14 +267,14 @@
     "cannotEdit": "You cannot edit this section now",
     "lockedBy": "{{name}} is editing",
     "empty": "Nothing written yet.",
-    "emptyEditable": "Nothing written yet. Choose Edit, then insert approved figures from the Data panel."
+    "emptyEditable": "Nothing written yet. Choose Edit, then insert approved figures from the Data panel.",
+    "editingHint": "Editing · changes save automatically"
   },
   "section": {
     "actionFailed": "The action was refused",
     "staleFlag": "Data changed, review again",
     "people": "Owner {{owner}} · reviewer {{reviewer}}",
     "unassigned": "Unassigned",
-    "returnNote": "Returned: {{note}}",
     "submit": "Submit for review",
     "submitted": "Submitted for review",
     "return": "Return for changes",
@@ -240,7 +289,10 @@
     "reopenTitle": "Reopen section {{number}}",
     "reopenBody": "The section goes back to drafting and must be reviewed and finalised again.",
     "note": "Note (required)",
-    "noteRequired": "Write a note first."
+    "noteRequired": "Write a note first.",
+    "due": "Due {{date}}",
+    "citedCount_one": "{{count}} cited figure",
+    "citedCount_other": "{{count}} cited figures"
   },
   "assign": {
     "owner": "Owner (author)",
@@ -248,7 +300,9 @@
     "due": "Due date",
     "save": "Save",
     "saved": "Section assignment saved",
-    "failed": "Could not save the assignment"
+    "failed": "Could not save the assignment",
+    "intro": "Who writes section {{number}}, who reviews it, and by when.",
+    "reviewerHint": "Four-eyes: the reviewer cannot be the author."
   },
   "signoff": {
     "readThroughTitle": "Read-through",
@@ -287,7 +341,8 @@
     "downloadPdf": "Download PDF",
     "verify": "Verify",
     "withdrawnTitle": "Withdrawn candidates",
-    "withdrawnRow": "{{label}} withdrawn {{date}}: {{reason}} ({{count}} signature(s) voided)",
+    "withdrawnRow_one": "{{label}} withdrawn {{date}}: {{reason}} (1 signature voided)",
+    "withdrawnRow_other": "{{label}} withdrawn {{date}}: {{reason}} ({{count}} signatures voided)",
     "signTitle": "Sign {{title}} {{label}}",
     "signBody": "Your signature binds to content hash {{hash}}… Any change to the report voids it.",
     "signConfirm": "Sign {{label}}",
@@ -313,10 +368,16 @@
     "withdrawTitle": "Withdraw {{label}}",
     "withdrawBody": "The candidate is kept for the audit trail, every signature on it is voided, and the report returns to read-through.",
     "withdrawn": "Candidate withdrawn; signatures voided",
-    "reason": "Reason (required)"
+    "reason": "Reason (required)",
+    "readersCaption": "Read-through receipts",
+    "readersCount": "{{done}} of {{total}} read",
+    "freezeHint": "Freezing turns the final text and every cited value into a hashed candidate for the signatories.",
+    "contentHash": "Content hash",
+    "signedCount": "{{signed}} of {{total}} signed",
+    "verifyHint": "Anyone can check this version against its published hashes, no login needed.",
+    "downloadVersion": "Download {{label}} PDF"
   },
   "reader": {
-    "back": "Back to the report",
     "loadFailed": "The report could not be loaded",
     "markRead": "I have read the whole report",
     "alreadyRead": "Read-through recorded",
@@ -325,7 +386,15 @@
     "downloadPdf": "Download PDF",
     "readingHash": "Current content · reading hash {{hash}}…",
     "versionHash": "{{label}} · content hash {{hash}}",
-    "emptySection": "Nothing written yet."
+    "emptySection": "Nothing written yet.",
+    "contents": "Contents",
+    "crumb": "Read-through",
+    "byline": "{{org}} · {{period}}",
+    "draft": "Current draft",
+    "intact": "Hash intact",
+    "versionNote": "A frozen version: the server recomputed its content hash from the stored copy.",
+    "draftNote": "You are reading the current text. Your read-through receipt binds to this reading hash; any later edit needs a new read.",
+    "colophon": "{{org}} · reporting period ending {{end}}"
   },
   "verify": {
     "chip": "Report verification",
@@ -375,7 +444,10 @@
     "boardValue": "{{no}}, meeting of {{date}}",
     "anchor": "Timestamp",
     "anchorValue": "Anchored with OpenTimestamps on {{date}}",
-    "anchorNone": "Not anchored yet"
+    "anchorNone": "Not anchored yet",
+    "verifiedBody": "The file, its frozen content and every signature match the published record.",
+    "failedBody": "At least one check below does not match the published record. Do not rely on this file.",
+    "checking": "Checking…"
   },
   "public": {
     "chip": "Published report",
@@ -395,6 +467,22 @@
     "colValue": "Value",
     "colUnit": "Unit",
     "signoff": "Version and sign-off",
-    "contentHash": "Content hash {{hash}}"
+    "issuedWith": "Issued with Nexus",
+    "colophon": "Published and verified on Nexus. The verify page recomputes every hash independently.",
+    "passwordBody": "Enter the password you received with the link.",
+    "board": "Board resolution: {{value}}",
+    "scan": "Scan to verify",
+    "loading": "Loading the report…"
+  },
+  "lifecycle": {
+    "aria": "Report lifecycle",
+    "freezePoint": "From here on the content is frozen behind a hash",
+    "step": {
+      "drafting": "Draft",
+      "in_review": "Read-through",
+      "pending_signoff": "Sign-off",
+      "locked": "Locked",
+      "published": "Published"
+    }
   }
 }

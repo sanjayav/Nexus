@@ -27,15 +27,24 @@ export interface TargetGapChartProps {
   className?: string
 }
 
-export default function TargetGapChart({ gap, title, subtitle, actions, footnote, height = 240, framed = true, className = '' }: TargetGapChartProps) {
+export default function TargetGapChart({
+  gap,
+  title,
+  subtitle,
+  actions,
+  footnote,
+  height = 240,
+  framed = true,
+  className = '',
+}: TargetGapChartProps) {
   const { t } = useTranslation()
   const f = useFmt()
   const ct = useChartTheme()
-  const [ref, seen] = useFirstView<HTMLDivElement>()
+  const [ref, seen] = useFirstView()
   const unit = gap.target.baseline_unit || 'tCO2e'
 
-  const data = useMemo(() => gap.rows.map(r => ({ ...r })), [gap.rows])
-  const lastIdx = gap.latestYear != null ? data.findIndex(r => r.year === gap.latestYear) : -1
+  const data = useMemo(() => gap.rows.map((r) => ({ ...r })), [gap.rows])
+  const lastIdx = gap.latestYear != null ? data.findIndex((r) => r.year === gap.latestYear) : -1
   const targetIdx = data.length - 1
 
   const gapLabel =
@@ -70,9 +79,11 @@ export default function TargetGapChart({ gap, title, subtitle, actions, footnote
             <YAxis {...ct.yAxis} domain={[0, 'auto']} />
             <Tooltip
               {...ct.tooltip({ unit })}
-              content={(p: { active?: boolean; label?: unknown; payload?: Array<{ dataKey?: unknown; value?: unknown }> }) => (
-                <GapTooltip active={p.active} label={p.label} payload={p.payload} unit={unit} />
-              )}
+              content={(p: {
+                active?: boolean
+                label?: unknown
+                payload?: Array<{ dataKey?: unknown; value?: unknown }>
+              }) => <GapTooltip active={p.active} label={p.label} payload={p.payload} unit={unit} />}
             />
             <Area
               dataKey="band"
@@ -148,12 +159,22 @@ export default function TargetGapChart({ gap, title, subtitle, actions, footnote
   )
 }
 
-function GapTooltip({ active, label, payload, unit }: { active?: boolean; label?: unknown; payload?: Array<{ dataKey?: unknown; value?: unknown }>; unit: string }) {
+function GapTooltip({
+  active,
+  label,
+  payload,
+  unit,
+}: {
+  active?: boolean
+  label?: unknown
+  payload?: Array<{ dataKey?: unknown; value?: unknown }>
+  unit: string
+}) {
   const { t } = useTranslation()
   const f = useFmt()
   if (!active || !payload?.length) return null
   const get = (k: string) => {
-    const v = payload.find(p => p.dataKey === k)?.value
+    const v = payload.find((p) => p.dataKey === k)?.value
     return typeof v === 'number' ? v : null
   }
   const actual = get('actual')
@@ -161,14 +182,21 @@ function GapTooltip({ active, label, payload, unit }: { active?: boolean; label?
   const diff = actual != null && pathway != null ? actual - pathway : null
   return (
     <div className="rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--bg-elevated)] shadow-[var(--shadow-overlay)] px-3 py-2.5 min-w-[180px]">
-      <div className="text-caption text-[var(--text-tertiary)] mb-1.5">{t('analytics.targetChart.fy', { year: String(label) })}</div>
+      <div className="text-caption text-[var(--text-tertiary)] mb-1.5">
+        {t('analytics.targetChart.fy', { year: String(label) })}
+      </div>
       <Row color={chartColors.ink} name={t('analytics.targetChart.actual')} value={actual} unit={unit} />
       <Row color={chartColors.target} name={t('analytics.targetChart.pathway')} value={pathway} unit={unit} />
       {diff != null && (
-        <div className={`mt-1.5 pt-1.5 border-t border-[var(--border-subtle)] text-caption font-semibold tabular-nums ${diff > 0 ? 'text-[var(--status-danger)]' : 'text-[var(--status-success)]'}`}>
+        <div
+          className={`mt-1.5 pt-1.5 border-t border-[var(--border-subtle)] text-caption font-semibold tabular-nums ${diff > 0 ? 'text-[var(--status-danger)]' : 'text-[var(--status-success)]'}`}
+        >
           {diff > 0
             ? t('analytics.targetChart.above', { value: f.number(diff, { maxFraction: 0 }), unit: f.unit(unit) })
-            : t('analytics.targetChart.below', { value: f.number(Math.abs(diff), { maxFraction: 0 }), unit: f.unit(unit) })}
+            : t('analytics.targetChart.below', {
+                value: f.number(Math.abs(diff), { maxFraction: 0 }),
+                unit: f.unit(unit),
+              })}
         </div>
       )}
     </div>
@@ -185,7 +213,9 @@ function Row({ color, name, value, unit }: { color: string; name: string; value:
       </span>
       <span className="text-[16px] leading-5 font-semibold tabular-nums text-[var(--text-primary)] whitespace-nowrap">
         {value == null ? '—' : f.number(value, { maxFraction: 0 })}
-        {value != null && <span className="text-caption text-[var(--text-tertiary)] font-medium ml-1">{f.unit(unit)}</span>}
+        {value != null && (
+          <span className="text-caption text-[var(--text-tertiary)] font-medium ml-1">{f.unit(unit)}</span>
+        )}
       </span>
     </div>
   )

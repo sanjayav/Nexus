@@ -9,8 +9,8 @@
  * (scripts/_env.ts).
  */
 import { loadLocalEnv, dbHost } from './_env.js'
-import { createSql } from '../api/_db.js'
-import { runEscalation } from '../api/_escalation.js'
+import { createSql } from '../server/platform/db.js'
+import { runEscalation } from '../server/collection/escalation.js'
 
 loadLocalEnv('jobs-escalate.ts')
 
@@ -28,13 +28,13 @@ if (day !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(day)) {
 
 const sql = createSql(url)
 console.log(`▶ jobs:escalate → ${dbHost(url)}${day ? ` · day ${day}` : ''}`)
-runEscalation(sql, { day, force: process.argv.includes('--force'), log: m => console.log('  ' + m) })
-  .then(async stats => {
+runEscalation(sql, { day, force: process.argv.includes('--force'), log: (m) => console.log('  ' + m) })
+  .then(async (stats) => {
     console.log(JSON.stringify(stats, null, 2))
     await (sql as unknown as { end?: () => Promise<void> }).end?.()
     process.exit(0)
   })
-  .catch(e => {
+  .catch((e) => {
     console.error('✗ escalation failed:', e)
     process.exit(1)
   })

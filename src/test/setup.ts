@@ -9,10 +9,10 @@ beforeAll(async () => {
   await i18n.changeLanguage('en')
 })
 
-// Ensure crypto is available for jose / api/_crypto.ts.
+// Ensure crypto is available for jose / server/platform/crypto.ts.
 // jsdom in vitest already provides it, but be explicit.
 
-// MFA encryption key for api/_crypto.ts (must be ≥ 32 chars).
+// MFA encryption key for server/platform/crypto.ts (must be ≥ 32 chars).
 if (!process.env.MFA_ENC_KEY && !process.env.JWT_SECRET) {
   process.env.MFA_ENC_KEY = 'unit-test-mfa-enc-key-12345678901234567890'
 }
@@ -22,7 +22,9 @@ class IO {
   observe() {}
   unobserve() {}
   disconnect() {}
-  takeRecords() { return [] }
+  takeRecords() {
+    return []
+  }
   root: Element | null = null
   rootMargin = ''
   thresholds: number[] = []
@@ -32,16 +34,17 @@ vi.stubGlobal('ResizeObserver', IO as unknown as typeof ResizeObserver)
 
 // matchMedia shim
 if (!window.matchMedia) {
-  window.matchMedia = (q: string) => ({
-    matches: false,
-    media: q,
-    onchange: null,
-    addListener: () => {},
-    removeListener: () => {},
-    addEventListener: () => {},
-    removeEventListener: () => {},
-    dispatchEvent: () => false,
-  }) as unknown as MediaQueryList
+  window.matchMedia = (q: string) =>
+    ({
+      matches: false,
+      media: q,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }) as unknown as MediaQueryList
 }
 
 // localStorage in jsdom already exists but we make sure it's fresh per file

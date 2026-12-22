@@ -14,10 +14,14 @@
  * China demo gets a valid 统一社会信用代码 (fictional; check digit per GB 32100-2015).
  */
 import * as bcrypt from 'bcryptjs'
-import type { Sql } from '../../../api/_db.js'
-import { PLATFORM_ORG_ID } from '../../../api/_operator.js'
+import type { Sql } from '../../../server/platform/db.js'
+import { PLATFORM_ORG_ID } from '../../../server/tenancy/operator.js'
 
-export const DEMO_OPERATOR = { id: '00000000-0000-0000-0000-0000000a0100', email: 'ops@aeiforo.com', name: 'Nexus Operations' }
+export const DEMO_OPERATOR = {
+  id: '00000000-0000-0000-0000-0000000a0100',
+  email: 'ops@aeiforo.com',
+  name: 'Nexus Operations',
+}
 const DEMO_ORG = '00000000-0000-0000-0000-000000000001'
 const CN_ORG = '00000000-0000-0000-0000-0000000c0001'
 

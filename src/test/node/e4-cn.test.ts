@@ -3,18 +3,22 @@
  * phone validation, SMS provider gating, and 繁體中文（香港） conversion.
  */
 import { describe, it, expect, afterEach } from 'vitest'
-import { REGIONS, REGION_ENV, parseRegion, orgRegion, residencyLabel } from '../../../shared/regions'
+import { REGIONS, parseRegion, residencyLabel } from '../../../shared/regions'
+import { orgRegion, regionEnvVar } from '../../../server/platform/db'
 import { toE164, isValidNationalNumber, formatNational, maskE164 } from '../../../shared/phone'
 import { toHantHK, toHantHKDeep, HANT_HK_TERMS } from '../../../shared/zhHant'
 import { homePersona } from '../../../shared/home'
 
 describe('cn data-residency region', () => {
   const saved = process.env.DATABASE_URL_CN
-  afterEach(() => { if (saved === undefined) delete process.env.DATABASE_URL_CN; else process.env.DATABASE_URL_CN = saved })
+  afterEach(() => {
+    if (saved === undefined) delete process.env.DATABASE_URL_CN
+    else process.env.DATABASE_URL_CN = saved
+  })
 
   it('is a known region with its own database URL and an Alibaba Cloud Shanghai label', () => {
     expect(REGIONS).toContain('cn')
-    expect(REGION_ENV.cn).toBe('DATABASE_URL_CN')
+    expect(regionEnvVar('cn', {})).toBe('DATABASE_URL_CN')
     expect(residencyLabel('cn', 'en')).toBe('Mainland China (Alibaba Cloud Shanghai)')
     expect(residencyLabel('cn', 'zh')).toMatch(/阿里云/)
   })
@@ -22,19 +26,20 @@ describe('cn data-residency region', () => {
   it('parses only known regions; unknown → control plane', () => {
     expect(parseRegion('cn')).toBe('cn')
     expect(parseRegion('mars')).toBeUndefined()
-    expect(orgRegion(null)).toBe('us')
+    expect(orgRegion(null, {})).toBe('us')
+    expect(orgRegion(null, { PRIMARY_DATA_REGION: 'apac' })).toBe('apac')
   })
 
   it('getDb("cn") throws instead of falling back when DATABASE_URL_CN is unset', async () => {
     delete process.env.DATABASE_URL_CN
-    const { getDb, isRegionConfigured, RegionNotConfiguredError } = await import('../../../api/_db')
+    const { getDb, isRegionConfigured, RegionNotConfiguredError } = await import('../../../server/platform/db')
     expect(isRegionConfigured('cn')).toBe(false)
     expect(() => getDb('cn')).toThrow(RegionNotConfiguredError)
   })
 
   it('a session token keeps org_region cn', async () => {
     process.env.JWT_SECRET = process.env.JWT_SECRET || 'unit-test-secret-'.padEnd(64, 'z')
-    const { signToken, verifySessionJwt } = await import('../../../api/_auth')
+    const { signToken, verifySessionJwt } = await import('../../../server/auth/tokens')
     const tok = await signToken({ sub: 'u', org: 'o', email: 'e@x', org_region: 'cn' })
     expect((await verifySessionJwt(tok))?.org_region).toBe('cn')
   })
@@ -59,7 +64,7 @@ describe('mobile numbers', () => {
 
 describe('SMS provider gating', () => {
   it('demo sender outside production, refusal in production, refusal for an unknown provider', async () => {
-    const { smsSender, smsConfigured, DEMO_CODE } = await import('../../../api/_sms')
+    const { smsSender, smsConfigured, DEMO_CODE } = await import('../../../server/notify/sms')
     const demo = smsSender({ NODE_ENV: 'development' })
     expect(demo?.demo).toBe(true)
     expect(await demo!.sendCode('+8613800000000', 'zh')).toBe(DEMO_CODE)

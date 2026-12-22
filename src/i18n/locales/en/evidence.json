@@ -12,8 +12,7 @@
   "uploadPrompt": {
     "title": "Attach evidence to a disclosure",
     "body": "Evidence is attached to a specific value. Open a disclosure from My Tasks and add files in its Evidence section.",
-    "openMyTasks": "Open My Tasks",
-    "dismiss": "Dismiss"
+    "openMyTasks": "Open My Tasks"
   },
   "empty": {
     "title": "No evidence yet",
@@ -25,10 +24,37 @@
     "files": "Files",
     "assignee": "Assignee",
     "lastUpdated": "Last updated",
-    "status": "Status"
+    "status": "Status",
+    "entity": "Entity"
   },
-  "openDisclosure": "Open disclosure",
   "error": {
     "title": "Couldn't load evidence"
+  },
+  "openNamed": "Open {{code}}",
+  "tableAria": "Disclosures and their evidence",
+  "search": "Search by code or wording",
+  "viewAria": "Which disclosures to show",
+  "view": {
+    "attached": "With evidence",
+    "missing": "Missing evidence",
+    "attachedN": "With evidence · {{count}}",
+    "missingN": "Missing evidence · {{count}}"
+  },
+  "emptySearch": "No disclosure matches your search.",
+  "emptyMissing": {
+    "title": "Every submitted value has evidence",
+    "body": "Values that reach review without a file will be listed here."
+  },
+  "stats": {
+    "aria": "Evidence at a glance",
+    "coverage": "Evidence coverage",
+    "coverageHint_one": "of {{count}} submitted value",
+    "coverageHint_other": "of {{count}} submitted values",
+    "coverageNone": "Nothing submitted yet",
+    "files": "Files attached",
+    "disclosures": "Disclosures with evidence",
+    "missing": "Submitted without evidence",
+    "missingHint": "Ask the contributor to attach a file",
+    "missingNone": "Nothing missing"
   }
 }

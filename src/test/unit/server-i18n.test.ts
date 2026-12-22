@@ -1,5 +1,5 @@
 /**
- * Server message dictionary (api/_i18n.ts): en/zh parity, th subset,
+ * Server message dictionary (server/i18n/messages.ts): en/zh parity, th subset,
  * locale parsing / resolution order, interpolation and pluralisation.
  */
 import { describe, it, expect } from 'vitest'
@@ -14,7 +14,7 @@ import {
   translateLegacyPhrase,
   languageInstruction,
   intlTag,
-} from '../../../api/_i18n'
+} from '../../../server/i18n/messages'
 
 describe('dictionary parity', () => {
   const en = Object.keys(MESSAGES.en).sort()

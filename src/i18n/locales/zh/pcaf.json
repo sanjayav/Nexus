@@ -1,11 +1,7 @@
 {
   "page": {
     "title": "PCAF 投资组合",
-    "titleWithYear": "PCAF 投资组合——{{year}} 年度融资排放",
     "lockedDescription": "面向金融机构的融资排放追踪。",
-    "lockedBefore": "您需要 ",
-    "lockedAfter": " 权限才能查看或更新 PCAF 资产。请联系组织管理员为您分配相应角色。",
-    "breadcrumbData": "数据",
     "breadcrumbCalculators": "计算器",
     "eyebrow": "PCAF · 范围3 类别 15",
     "description": "追踪投资组合中的范围3 类别 15 排放。按资产计算归因因子 × 交易对手排放，并给出 PCAF 数据质量评分（1–5）。",
@@ -13,12 +9,12 @@
     "refresh": "刷新",
     "addAsset": "添加资产",
     "loadFailed": "投资组合加载失败",
-    "loadingPortfolio": "正在加载投资组合…",
     "lockedTitle": "您没有 PCAF 资产的访问权限",
     "reportingYear": "报告年度",
     "emptyTitle": "{{year}} 年度暂无 PCAF 资产",
     "emptyBody": "添加上市股权、贷款、债券等持仓，开始核算投融资排放。",
-    "refreshFailed": "投资组合刷新失败，当前显示上次加载的数据"
+    "refreshFailed": "投资组合刷新失败，当前显示上次加载的数据",
+    "lockedBody": "查看和更新 PCAF 资产需要计算器编辑权限。请联系组织管理员为您分配包含该权限的角色。"
   },
   "kpi": {
     "totalFinanced": "融资排放总量",
@@ -34,10 +30,10 @@
   },
   "charts": {
     "byAssetClass": "按资产类别划分的融资排放",
-    "contribution": "各资产类别贡献（tCO₂e）",
     "empty": "本报告年度尚无资产。",
     "unit": "tCO₂e，融资排放",
-    "financed": "融资排放"
+    "financed": "融资排放",
+    "unsplit": "未按范围拆分"
   },
   "summaryTable": {
     "assetClass": "资产类别",
@@ -49,20 +45,19 @@
   },
   "sync": {
     "title": "同步至范围3",
-    "description": "为 {{year}} 年度写入一条 activity_data 草稿记录（类别 15——投资），并流转至 ESRS E1-6 / GRI 305-3 / TCFD / SEC 披露。",
+    "description": "将 {{year}} 年度投资组合合计写入一条范围3 类别 15（投资）草稿记录，审核后流转至 ESRS E1-6、GRI 305-3、TCFD 及 SEC 披露。",
     "noFacilities": "暂无设施",
     "button": "同步至范围3",
-    "pickFacility": "请选择要关联范围3 记录的设施",
     "failed": "同步失败",
-    "success": "已同步 {{total}} CO₂e（加权数据质量评分 {{dq}}）——activity_data ID {{id}}…",
+    "success": "已同步 {{total}} CO₂e，加权数据质量评分 {{dq}}。草稿待审核。",
     "facility": "设施",
     "toast": "已将 {{total}} 同步至范围3 类别 15",
-    "disabledHint": "请先添加资产再同步。"
+    "disabledHint": "请先添加资产再同步。",
+    "loadingFacilities": "正在加载设施…"
   },
   "drawer": {
     "title": "添加 PCAF 资产",
     "pickDifferent": "← 选择其他资产类别",
-    "close": "关闭",
     "saved": "资产已保存",
     "intro": "请选择与持仓相符的 PCAF 资产类别，各类别采用不同的归因规则。"
   },
@@ -77,11 +72,7 @@
     "attribution": "归因因子",
     "financed": "融资排放",
     "dq": "数据质量",
-    "emptyBefore": "没有符合筛选条件的资产。点击“",
     "emptyAction": "添加资产",
-    "emptyAfter": "”添加第一项资产。",
-    "confirm": "确认",
-    "cancel": "取消",
     "delete": "删除",
     "title": "投资组合",
     "deleteTitle": "删除{{name}}？",
@@ -99,9 +90,7 @@
     "warnings": "警告",
     "verifyServer": "验证服务器计算",
     "saved": "已保存",
-    "saving": "正在保存",
     "saveAsset": "保存资产",
-    "yes": "是",
     "serverComputeFailed": "服务器计算失败",
     "saveFailed": "保存失败",
     "counterpartyRequired": "交易对手／借款人名称为必填项",
@@ -112,7 +101,6 @@
       "financedS2": "融资排放（范围2）",
       "financedS3": "融资排放（范围3）",
       "totalFinanced": "融资排放合计",
-      "dataQuality": "数据质量评分",
       "dqValue": "DQ {{score}} / 5",
       "rationale": "计算依据"
     },

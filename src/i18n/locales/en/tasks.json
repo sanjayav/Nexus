@@ -4,9 +4,13 @@
     "overdue": "Overdue",
     "open": "Not started",
     "inProgress": "In progress",
-    "submitted": "Submitted",
-    "approved7d": "Approved · 7d",
-    "filterAria": "Filter by status"
+    "submitted": "With reviewers",
+    "filterAria": "Filter by status",
+    "approved": "Approved",
+    "returnedHint_one": "{{count}} sent back",
+    "returnedHint_other": "{{count}} sent back",
+    "approvedWeekHint_one": "{{count}} this week",
+    "approvedWeekHint_other": "{{count}} this week"
   },
   "group": {
     "overdue": "Overdue",
@@ -18,11 +22,6 @@
     "returned": "Sent back to you",
     "submitted": "Submitted · awaiting review",
     "done": "Approved"
-  },
-  "mode": {
-    "Manual": "Manual",
-    "Calculator": "Calculator",
-    "Connector": "Connector"
   },
   "row": {
     "aria": "{{code}} {{item}} for {{entity}}, status {{status}}",
@@ -44,8 +43,7 @@
     "seeApproved": "See approved history",
     "upNext": "Up next",
     "skipAria": "Skip this task for now",
-    "skip": "Skip for now",
-    "open": "Open"
+    "skip": "Skip for now"
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",
@@ -56,58 +54,9 @@
     "board": "Board view",
     "calendar": "Calendar view",
     "overlay": "Show this overlay",
-    "close": "Close overlay / inline editor"
-  },
-  "pill": {
-    "todo": "To do",
-    "draft": "Draft",
-    "submitted": "Submitted",
-    "reviewed": "Reviewed",
-    "approved": "Approved",
-    "rejected": "Rejected"
-  },
-  "answer": {
-    "needEvidence": "Attach at least one piece of evidence before submitting.",
-    "question": "Question:",
-    "unit": "Unit: {{unit}}",
-    "enterValue": "Enter value",
-    "valuePlaceholder": "e.g. 12345.67",
-    "select": "Select…",
-    "computed": "Computed",
-    "autoPull": "Auto-pull · signed with receipt hash",
-    "pulled": "Pulled",
-    "value": "Value:",
-    "pulling": "Pulling…",
-    "pull": "Pull from source",
-    "commentLabel": "Comment (optional)",
-    "commentPlaceholder": "Notes, methodology, or caveats for the reviewer.",
-    "saveDraft": "Save draft",
-    "submitForReview": "Submit for review"
-  },
-  "narrative": {
-    "minLengthAlert_one": "Narrative needs at least {{count}} character before submitting.",
-    "minLengthAlert_other": "Narrative needs at least {{count}} characters before submitting.",
-    "prompt": "Disclosure prompt:",
-    "intro": "This is a <b>narrative disclosure</b> (<tip></tip> GRI 2 / GRI 3 management approach). Write a factual description — policies, governance, how the topic is managed. Plain-text is fine; line breaks preserved.",
-    "yourResponse_one": "Your response ({{count}} char)",
-    "yourResponse_other": "Your response ({{count}} chars)",
-    "placeholder": "Describe the governance, strategy or management approach. Reference specific policies, frameworks, or processes. This text appears verbatim in the final GRI report.",
-    "moreNeeded_one": "{{count}} more character needed before submit.",
-    "moreNeeded_other": "{{count}} more characters needed before submit."
-  },
-  "evidence": {
-    "title": "Evidence",
-    "hint": "Attach the source doc the reviewer will need. PDF, XLSX, CSV, PNG.",
-    "drop": "Drop file or browse",
-    "addAnother": "Add another"
-  },
-  "handoff": {
-    "sentTo": "Sent to",
-    "subsidiaryLead": "your subsidiary lead",
-    "with": "With",
-    "groupSO": "the group sustainability officer",
-    "approved": "Approved — included in the group rollup",
-    "notify": "you'll get a notification on the decision"
+    "close": "Close overlay / inline editor",
+    "button": "Shortcuts",
+    "description": "Work through your list without the mouse."
   },
   "board": {
     "dropHere": "Drop tasks here",
@@ -130,38 +79,36 @@
     "dayAria_one": "{{date}}, {{count}} task",
     "dayAria_other": "{{date}}, {{count}} tasks",
     "more_one": "+{{count}} more",
-    "more_other": "+{{count}} more"
+    "more_other": "+{{count}} more",
+    "filingAria": "Filing deadline: {{title}}",
+    "legend": {
+      "overdue": "Overdue",
+      "open": "Open",
+      "submitted": "With reviewers",
+      "approved": "Approved",
+      "filing": "Filing deadline"
+    }
   },
   "page": {
-    "treeLoadFailed": "Could not load question definitions",
-    "treeLoadWarning": "Could not load question definitions — values may be missing context",
-    "crumbWork": "Work",
-    "crumbTasks": "Tasks",
     "title": "My tasks",
     "descriptionEmpty": "Disclosures assigned to you will appear here.",
-    "descriptionStats": "{{overdue}} overdue · {{week}} due this week · {{total}} total",
-    "allSubmitted": "All your disclosures are submitted, {{name}}. Good work.",
-    "openCount_one": "You have {{count}} disclosure open. Start with the one closest to its deadline.",
-    "openCount_other": "You have {{count}} disclosures open. Start with the one closest to its deadline.",
-    "browseAll": "Browse all tasks",
-    "startWorking": "Start working",
-    "filteredTo": "Filtered to",
-    "clear": "Clear",
-    "treeWarningBanner": "Could not load question definitions — assignment values may be missing context."
+    "descriptionStats": "{{overdue}} overdue · {{week}} due this week · {{total}} in total",
+    "dueOn": "Due {{date}}",
+    "clearDay": "Show every date",
+    "widenedTitle": "None of your tasks are in {{framework}}",
+    "widenedBody_one": "Showing your {{count}} task from the other frameworks you report on.",
+    "widenedBody_other": "Showing your {{count}} tasks from the other frameworks you report on.",
+    "treeWarningTitle": "Question details didn’t load",
+    "treeWarningBody": "You can still answer every task. Section names and guidance may be missing until you reload."
   },
   "empty": {
-    "noneTitle": "No assignments yet",
     "nothingInView": "Nothing in view",
     "nothingInBucket": "Nothing in this bucket",
-    "noneBody": "Your admin hasn't assigned you GRI line items yet. They will land here as soon as they do.",
     "filteredBody": "Switch tabs or clear filters to see other items."
   },
   "next": {
     "aria": "Your next action",
     "kicker": "Your next action",
-    "pipelineAria": "Reporting pipeline",
-    "yourStage": "Your stage",
-    "stageOf": "Stage {{n}} of {{total}}: {{label}}",
     "kind": {
       "fix": "Sent back to you"
     },
@@ -219,25 +166,11 @@
     "saveFailed": "Couldn't save your changes",
     "moved": "{{code}} moved to {{status}}"
   },
-  "inbox": {
-    "today": "Today",
-    "yesterday": "Yesterday",
-    "all": "All",
-    "unreadOnly": "Unread ({{count}})",
-    "allKinds": "All types",
-    "filterAria": "Filter notifications",
-    "errorTitle": "Couldn't load your inbox",
-    "errorBody": "We couldn't reach the server, so nothing here is confirmed yet.",
-    "clearedTitle": "You're all caught up",
-    "clearedBody": "No unread notifications. New ones will appear here.",
-    "showAll": "Show all",
-    "filteredTitle": "No notifications of this type",
-    "filteredBody": "Pick another type or clear the filter.",
-    "openTasks": "Open My tasks",
-    "markedAll_one": "Marked {{count}} notification as read",
-    "markedAll_other": "Marked {{count}} notifications as read",
-    "markFailed": "Couldn't update the notification",
-    "loadMoreFailed": "Couldn't load more notifications",
-    "unreadSr": "Unread:"
+  "progress": {
+    "aria": "Your progress",
+    "caption": "Approved",
+    "value": "{{approved}} of {{total}}",
+    "open": "Open",
+    "waiting": "With reviewers"
   }
 }

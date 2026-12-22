@@ -4,7 +4,8 @@
   "signOut": "退出登录",
   "nav": {
     "tenants": "租户管理",
-    "audit": "运维审计"
+    "audit": "运维审计",
+    "requests": "正式版申请"
   },
   "tenants": {
     "title": "租户管理",
@@ -16,17 +17,24 @@
       "all": "全部",
       "setup": "开通中",
       "attention": "需关注",
-      "suspended": "已停用"
+      "suspended": "已停用",
+      "trial": "试用"
     },
     "setupValue": "{{done}}/{{total}}",
-    "membersValue": "{{count}} 名成员 · {{pending}} 份待接受",
+    "membersValue_other": "{{count}} 名成员 · {{pending}} 份待接受",
     "emptyTitle": "暂无租户",
     "emptyBody": "新建首个租户，开始组织开通。",
     "noMatch": "没有符合条件的租户",
     "errorTitle": "无法加载租户列表。"
   },
   "cols": {
-    "region": "部署区域"
+    "region": "部署区域",
+    "organisation": "组织",
+    "plan": "版本",
+    "setup": "开通进度",
+    "members": "成员",
+    "health": "状态",
+    "status": "处理状态"
   },
   "status": {
     "active": "已开通",
@@ -141,7 +149,11 @@
   "audit": {
     "title": "运维审计",
     "intro": "Nexus 运营人员的全部操作，按时间倒序。",
-    "empty": "暂无运维操作"
+    "empty": "暂无运维操作",
+    "when": "时间",
+    "operator": "运营人员",
+    "action": "操作",
+    "target": "组织"
   },
   "actions": {
     "tenant_provision": "开通租户",
@@ -152,6 +164,101 @@
     "support_read": "查看配置",
     "support_approve_by_tenant": "租户批准支持访问",
     "support_deny_by_tenant": "租户拒绝支持访问",
-    "support_revoke_by_tenant": "租户结束支持访问"
+    "support_revoke_by_tenant": "租户结束支持访问",
+    "tenant_self_serve_signup": "自助注册",
+    "tenant_extend_trial": "延长试用",
+    "tenant_convert_full_platform": "转为正式版",
+    "full_platform_request_status": "更新正式版申请"
+  },
+  "kpi": {
+    "tenants": "租户总数",
+    "onTrial": "试用中",
+    "expired": "试用已结束",
+    "openRequests": "待处理申请"
+  },
+  "trial": {
+    "title": "试用",
+    "expired": "试用已结束",
+    "openEnded": "试用 · 无结束日期",
+    "daysLeft_other": "试用 · 剩余 {{count}} 天",
+    "selfServe": "自助注册",
+    "requested": "已申请正式版",
+    "requestOpen": "正式版申请待处理",
+    "source": {
+      "operator": "由运营人员开通",
+      "self_serve": "自助注册"
+    }
+  },
+  "convert": {
+    "title": "转为正式版",
+    "body": "立即结束试用：恢复编辑权限，并通过邮件通知该组织的管理员。适用于客户在申请流程之外已确认的情况。",
+    "tier": "内部版本",
+    "seats": "席位上限",
+    "unlimited": "不限",
+    "note": "版本仅供内部使用，不会向客户展示。席位上限留空表示不限。",
+    "submit": "转为正式版"
+  },
+  "extend": {
+    "title": "延长试用",
+    "body": "在试用结束日期上增加天数（如已结束则从今天起算），并重新发送到期提醒。",
+    "days": "延长",
+    "daysOption_other": "{{count}} 天",
+    "reason": "原因",
+    "reasonPlaceholder": "例如：等待预算审批",
+    "submit": "延长试用",
+    "done_other": "试用已延长 {{count}} 天"
+  },
+  "requests": {
+    "title": "正式版申请",
+    "intro": "申请开通正式版的组织。联系客户后，可转为正式版、延长试用或拒绝申请。",
+    "errorTitle": "无法加载申请列表。",
+    "filter": "筛选申请",
+    "filters": {
+      "open": "待处理",
+      "contacted": "已联系",
+      "converted": "已开通",
+      "declined": "已拒绝",
+      "all": "全部"
+    },
+    "status": {
+      "open": "待处理",
+      "contacted": "已联系",
+      "converted": "已开通",
+      "declined": "已拒绝"
+    },
+    "empty": {
+      "open": "暂无待处理申请",
+      "openBody": "新的申请会显示在这里，并通过邮件发送至销售邮箱。",
+      "other": "暂无申请"
+    },
+    "requester": "申请人",
+    "seatsEstimate": "预计人数",
+    "trial": "试用",
+    "received": "提交时间",
+    "receivedOn": "提交于 {{date}}",
+    "requesterGone": "申请人的账号已不存在。",
+    "organisation": "组织",
+    "trialDates": "试用期",
+    "trialRange": "{{start}} 至 {{end}}",
+    "seatLimit": "席位上限",
+    "source": "来源",
+    "slug": "租户标识",
+    "notes": "运营备注",
+    "notesPlaceholder": "沟通记录、商定的配置、后续步骤……",
+    "notesSaved": "备注已保存",
+    "saveNotes": "保存备注",
+    "convertTitle": "开通正式版",
+    "convertBody": "设置内部版本和席位上限，结束试用，并邮件通知申请人。",
+    "convert": "转为正式版",
+    "converted": "{{org}}已开通正式版",
+    "markContacted": "标记为已联系",
+    "markedContacted": "已标记为已联系",
+    "decline": "拒绝",
+    "declineConfirm": "拒绝{{org}}的申请？",
+    "declineBody": "申请将关闭，该组织的试用不受影响。",
+    "declined": "申请已拒绝",
+    "saved": "申请已更新",
+    "notEmailed": "客户通知邮件发送失败，请直接告知客户。",
+    "closedBy": "{{who}}于 {{date}} 标记为{{status}}。"
   }
 }

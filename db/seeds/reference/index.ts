@@ -11,8 +11,8 @@
  *   concepts      cross-framework concept mappings (needs the frameworks)
  *   standard      ESG data standard (definitions, cadence, owners) on questionnaire items
  */
-import type { Sql } from '../../../api/_db.js'
-import { syncAccessCatalogue } from '../../../api/_roles.js'
+import type { Sql } from '../../../server/platform/db.js'
+import { syncAccessCatalogue } from '../../../server/access/roles.js'
 import { seedEmissionFactors } from './emission-factors.js'
 import { seedGRI } from './frameworks/gri.js'
 import { seedESRSE1 } from './frameworks/esrs-e1.js'
@@ -44,9 +44,29 @@ import { seedDataStandard } from './data-standard.js'
 
 /** Framework ids whose catalogue this seed installs (used by the demo seed to enable them). */
 export const REFERENCE_FRAMEWORKS = [
-  'gri', 'csrd-e1', 'csrd-e2', 'csrd-e3', 'csrd-e4', 'csrd-e5', 'csrd-s1', 'csrd-s2', 'csrd-s3', 'csrd-s4', 'csrd-g1',
-  'issb-s1', 'issb-s2', 'tcfd', 'cdp-2024', 'sec-climate', 'ca-sb253', 'ca-sb261', 'eu-taxonomy',
-  'cn-sse', 'cn-csds', 'hkex-esg', 'cass-esg',
+  'gri',
+  'csrd-e1',
+  'csrd-e2',
+  'csrd-e3',
+  'csrd-e4',
+  'csrd-e5',
+  'csrd-s1',
+  'csrd-s2',
+  'csrd-s3',
+  'csrd-s4',
+  'csrd-g1',
+  'issb-s1',
+  'issb-s2',
+  'tcfd',
+  'cdp-2024',
+  'sec-climate',
+  'ca-sb253',
+  'ca-sb261',
+  'eu-taxonomy',
+  'cn-sse',
+  'cn-csds',
+  'hkex-esg',
+  'cass-esg',
 ] as const
 
 export async function seedReference(sql: Sql, log: (m: string) => void = () => {}): Promise<void> {
@@ -59,10 +79,32 @@ export async function seedReference(sql: Sql, log: (m: string) => void = () => {
   await step('emission factors', () => seedEmissionFactors(sql))
   await step('GRI', () => seedGRI(sql))
   await step('ESRS E1–G1', async () => {
-    for (const f of [seedESRSE1, seedESRSE2, seedESRSE3, seedESRSE4, seedESRSE5, seedESRSS1, seedESRSS2, seedESRSS3, seedESRSS4, seedESRSG1]) await f(sql)
+    for (const f of [
+      seedESRSE1,
+      seedESRSE2,
+      seedESRSE3,
+      seedESRSE4,
+      seedESRSE5,
+      seedESRSS1,
+      seedESRSS2,
+      seedESRSS3,
+      seedESRSS4,
+      seedESRSG1,
+    ])
+      await f(sql)
   })
   await step('ISSB / TCFD / CDP / SEC / CA / EU Taxonomy', async () => {
-    for (const f of [seedISSBS1, seedISSBS2, seedTCFD, seedCDP, seedSECClimate, seedCASB253, seedCASB261, seedEUTaxonomy]) await f(sql)
+    for (const f of [
+      seedISSBS1,
+      seedISSBS2,
+      seedTCFD,
+      seedCDP,
+      seedSECClimate,
+      seedCASB253,
+      seedCASB261,
+      seedEUTaxonomy,
+    ])
+      await f(sql)
   })
   await step('China pack (CN-SSE, CN-CSDS, HKEX ESG, CASS-ESG)', async () => {
     for (const f of [seedCNSSE, seedCNCSDS, seedHKEXESG, seedCASSESG]) await f(sql)

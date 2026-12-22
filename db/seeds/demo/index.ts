@@ -2,11 +2,11 @@
  * Demo seeds — fictional organisations, users with a known password, tasks and
  * values for local development and sales demos. NEVER production: the CLI
  * (db/seed.ts) refuses `--demo` when NODE_ENV=production, and refuses any
- * non-local database unless NEXUS_ALLOW_REMOTE_DB=1 (a Neon dev branch).
+ * non-local database unless NEXUS_ALLOW_REMOTE_DB=1 (a deliberate one-off, e.g. a Supabase branch).
  *
  * Requires the migrations and the reference seed.
  */
-import type { Sql } from '../../../api/_db.js'
+import type { Sql } from '../../../server/platform/db.js'
 import { backfillAssignmentCadence } from '../reference/data-standard.js'
 import { seedNexusDemoOrg } from './nexus-demo-org.js'
 import { seedOrgStructure } from './org-structure.js'
@@ -17,6 +17,7 @@ import { seedCollectionRouting } from './collection-routing.js'
 import { seedPlatformOperator, seedDemoOnboardingState } from './platform-operator.js'
 import { seedDemoPersonas } from './personas.js'
 import { seedDemoReports } from './reports.js'
+import { seedTrialOrgs } from './trial-orgs.js'
 
 export function assertDemoAllowed(env: Record<string, string | undefined> = process.env): void {
   if (env.NODE_ENV === 'production') {
@@ -43,4 +44,5 @@ export async function seedDemo(sql: Sql, opts: { cn?: boolean; log?: (m: string)
   await step('platform operator ops@aeiforo.com', () => seedPlatformOperator(sql))
   await step('demo tenants onboarding state', () => seedDemoOnboardingState(sql))
   await step('demo reports (lifecycle drafts)', () => seedDemoReports(sql, { cn: opts.cn }))
+  await step('self-serve trial orgs (12 days left, expired)', () => seedTrialOrgs(sql))
 }

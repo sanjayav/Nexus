@@ -2,7 +2,10 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { vi } from 'vitest'
-import { AuthProvider } from '../../features/auth/AuthContext'
+import { http, HttpResponse } from 'msw'
+import i18n from '../../i18n'
+import { server } from '../server'
+import { TestProviders } from '../providers'
 
 // Mock useNavigate so we can assert navigation without re-rendering.
 const navigateMock = vi.fn()
@@ -13,19 +16,20 @@ vi.mock('react-router-dom', async () => {
 
 import Login from '../../features/auth/Login'
 
-function renderLogin() {
+function renderLogin(path = '/login') {
   return render(
-    <MemoryRouter>
-      <AuthProvider>
+    <MemoryRouter initialEntries={[path]}>
+      <TestProviders>
         <Login />
-      </AuthProvider>
-    </MemoryRouter>
+      </TestProviders>
+    </MemoryRouter>,
   )
 }
 
 describe('<Login />', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     navigateMock.mockClear()
+    await i18n.changeLanguage('en')
   })
 
   it('renders email and password inputs and a sign-in button', () => {
@@ -53,15 +57,108 @@ describe('<Login />', () => {
     await user.type(screen.getByLabelText(/email/i), 'admin@aeiforo.com')
     await user.type(screen.getByLabelText(/password/i), 'demo2026')
     fireEvent.submit(screen.getByLabelText(/email/i).closest('form')!)
-    await waitFor(() => {
-      expect(navigateMock).toHaveBeenCalled()
-    }, { timeout: 3000 })
+    await waitFor(
+      () => {
+        expect(navigateMock).toHaveBeenCalled()
+      },
+      { timeout: 3000 },
+    )
   })
 
-  it('offers no self-registration: accounts come from invitations', () => {
+  it('offers a free trial to newcomers and explains invitations', () => {
     renderLogin()
-    expect(screen.queryByRole('button', { name: /create one/i })).not.toBeInTheDocument()
-    expect(screen.queryByLabelText(/workspace/i)).not.toBeInTheDocument()
-    expect(screen.getByText(/created by invitation/i)).toBeInTheDocument()
+    expect(screen.getByTestId('start-trial')).toHaveAttribute('href', '/signup')
+    expect(screen.getByText(/start a free trial/i)).toBeInTheDocument()
+    expect(screen.getByText(/invitation email/i)).toBeInTheDocument()
+  })
+
+  it('shows the full brand lockup credits', () => {
+    renderLogin()
+    expect(
+      screen.getAllByRole('group', { name: /powered by aeiforo, in partnership with smartesg/i }).length,
+    ).toBeGreaterThan(0)
+    expect(screen.getAllByAltText(/smartesg/i).length).toBeGreaterThan(0)
+  })
+
+  it('explains a refused single sign-on hand-off', () => {
+    renderLogin('/login?sso=invalid')
+    expect(screen.getByRole('status')).toHaveTextContent(/expired or was already used/i)
+  })
+
+  it('ignores an unknown sso reason', () => {
+    renderLogin('/login?sso=<script>')
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('explains calmly that the session ended and the user must sign in again', () => {
+    renderLogin('/login?expired=1')
+    const notice = screen.getByRole('status')
+    expect(notice).toHaveTextContent('For your security, your session has ended. Please sign in again.')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('confirms a sign-out from every device', () => {
+    renderLogin('/login?signedOut=all')
+    expect(screen.getByRole('status')).toHaveTextContent("You've been signed out on all devices.")
+  })
+
+  describe('sign-in methods follow GET /api/auth/providers', () => {
+    const providers = (phone: boolean) =>
+      server.use(http.get('/api/auth/providers', () => HttpResponse.json({ phone })))
+
+    it('offers mobile + SMS code as a secondary action in English when the server can send codes', async () => {
+      providers(true)
+      const user = userEvent.setup()
+      renderLogin()
+      await user.click(await screen.findByRole('button', { name: 'Mobile number + SMS code' }))
+      expect(await screen.findByTestId('phone-sign-in')).toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Back to email sign-in' }))
+      expect(await screen.findByLabelText(/password/i)).toBeInTheDocument()
+    })
+
+    it('shows e-mail / mobile tabs in Chinese when the server can send codes', async () => {
+      providers(true)
+      await i18n.changeLanguage('zh')
+      renderLogin()
+      expect(await screen.findByRole('tab', { name: '手机号' })).toBeInTheDocument()
+      expect(screen.getByRole('tab', { name: '邮箱' })).toBeInTheDocument()
+    })
+
+    it('offers only e-mail sign-in when the server cannot send codes', async () => {
+      let asked = 0
+      server.use(
+        http.get('/api/auth/providers', () => {
+          asked += 1
+          return HttpResponse.json({ phone: false })
+        }),
+      )
+      renderLogin()
+      await waitFor(() => expect(asked).toBe(1))
+      expect(screen.queryByRole('button', { name: 'Mobile number + SMS code' })).not.toBeInTheDocument()
+      expect(screen.queryByTestId('phone-sign-in')).not.toBeInTheDocument()
+    })
+
+    it('offers no tabs in Chinese when the server cannot send codes, and never workplace-app buttons', async () => {
+      let asked = 0
+      server.use(
+        http.get('/api/auth/providers', () => {
+          asked += 1
+          return HttpResponse.json({ phone: false })
+        }),
+      )
+      await i18n.changeLanguage('zh')
+      renderLogin()
+      await waitFor(() => expect(asked).toBe(1))
+      expect(screen.queryByRole('tab')).not.toBeInTheDocument()
+      for (const name of ['企业微信', '钉钉', '飞书']) expect(screen.queryByText(name)).not.toBeInTheDocument()
+      expect(screen.getByLabelText('邮箱')).toBeInTheDocument()
+    })
+
+    it('falls back to e-mail only when the providers request fails', async () => {
+      server.use(http.get('/api/auth/providers', () => HttpResponse.json({ error: 'down' }, { status: 500 })))
+      renderLogin()
+      await new Promise((r) => setTimeout(r, 50))
+      expect(screen.queryByRole('button', { name: 'Mobile number + SMS code' })).not.toBeInTheDocument()
+    })
   })
 })

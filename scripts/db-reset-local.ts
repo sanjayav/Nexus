@@ -20,11 +20,17 @@
  * Flags:
  *   --no-drop   keep existing data; just apply pending migrations + seeds (idempotent)
  *   --no-cn     skip the Chinese demo org
+ *   --rate-limits  only empty rate_limit_buckets (no migrations, no seeds) — for re-running
+ *               specs against an already seeded database without the sign-in / OTP /
+ *               sign-up limiters left over from the last run refusing them.
+ *               (`npm run e2e:stack` runs a full reset first, so it never needs this.)
+ *
+ * Every mode empties rate_limit_buckets; a full reset does so by dropping the schema.
  */
 import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
 import { loadLocalEnv, isLocalUrl, dbHost, ROOT } from './_env.js'
-import { createSql } from '../api/_db.js'
+import { createSql } from '../server/platform/db.js'
 import { migrate } from '../db/migrate.js'
 import { seedReference } from '../db/seeds/reference/index.js'
 import { seedDemo } from '../db/seeds/demo/index.js'
@@ -37,7 +43,9 @@ if (!url) {
   process.exit(1)
 }
 if (!isLocalUrl(url)) {
-  console.error(`✗ Refusing to reset a non-local database (host=${dbHost(url)}). db:reset:local only touches localhost.`)
+  console.error(
+    `✗ Refusing to reset a non-local database (host=${dbHost(url)}). db:reset:local only touches localhost.`,
+  )
   process.exit(1)
 }
 if (process.env.NODE_ENV === 'production') {
@@ -47,14 +55,22 @@ if (process.env.NODE_ENV === 'production') {
 
 const NO_DROP = process.argv.includes('--no-drop')
 const NO_CN = process.argv.includes('--no-cn')
+const RATE_LIMITS_ONLY = process.argv.includes('--rate-limits')
 
 const BACKFILLS: Array<{ name: string; file: string; args?: string[] }> = [
-  { name: 'Link periods → reporting years',  file: 'backfill-period-years.ts', args: ['--apply'] },
-  { name: 'Stamp data_value.org_id',         file: 'backfill-data-value-org.ts', args: ['--apply'] },
+  { name: 'Link periods → reporting years', file: 'backfill-period-years.ts', args: ['--apply'] },
+  { name: 'Stamp data_value.org_id', file: 'backfill-data-value-org.ts', args: ['--apply'] },
 ]
 
 async function main() {
   const sql = createSql(url!) as unknown as Parameters<typeof seedReference>[0] & { end?: () => Promise<void> }
+  if (RATE_LIMITS_ONLY) {
+    await sql`TRUNCATE rate_limit_buckets`
+    await sql.end?.()
+    console.log(`✓ Rate-limit buckets cleared → ${dbHost(url)} ${new URL(url!).pathname}`)
+    return
+  }
+
   console.log(`\n▶ Local DB reset → ${dbHost(url)} ${new URL(url!).pathname}\n`)
 
   if (!NO_DROP) {
@@ -65,33 +81,42 @@ async function main() {
   }
 
   console.log('\n━━━ Migrations (db/migrations) ━━━')
-  const r = await migrate(url!, { log: m => console.log(m) })
+  const r = await migrate(url!, { log: (m) => console.log(m) })
   console.log(`  ${r.applied.length} applied, ${r.skipped.length} already applied`)
 
   console.log('\n━━━ Reference seed ━━━')
-  await seedReference(sql, m => console.log(m))
+  await seedReference(sql, (m) => console.log(m))
 
   console.log('\n━━━ Demo seed ━━━')
-  await seedDemo(sql, { cn: !NO_CN, log: m => console.log(m) })
+  await seedDemo(sql, { cn: !NO_CN, log: (m) => console.log(m) })
 
   for (const step of BACKFILLS) {
     console.log(`\n━━━ ${step.name} (${step.file}) ━━━`)
-    const res = spawnSync(process.execPath, ['--import', 'tsx', join(ROOT, 'scripts', step.file), ...(step.args ?? [])], {
-      stdio: 'inherit',
-      env: process.env,
-      cwd: ROOT,
-    })
+    const res = spawnSync(
+      process.execPath,
+      ['--import', 'tsx', join(ROOT, 'scripts', step.file), ...(step.args ?? [])],
+      {
+        stdio: 'inherit',
+        env: process.env,
+        cwd: ROOT,
+      },
+    )
     if (res.status !== 0) {
       console.error(`\n✗ Step "${step.name}" failed with exit code ${res.status}.`)
       process.exit(res.status ?? 1)
     }
   }
 
+  if (NO_DROP) {
+    await sql`TRUNCATE rate_limit_buckets`
+    console.log('\n  ✓ rate-limit buckets cleared')
+  }
+
   await sql.end?.()
   console.log('\n✓ Local database ready. Start the stack with: npm run dev:all\n')
 }
 
-main().catch(e => {
+main().catch((e) => {
   console.error('\n✗ db:reset:local failed:', e)
   process.exit(1)
 })

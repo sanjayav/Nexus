@@ -27,11 +27,11 @@ export function hasPermission(perms: PermList | null | undefined, key: string): 
 }
 
 export function hasAnyPermission(perms: PermList | null | undefined, keys: readonly string[]): boolean {
-  return keys.some(k => hasPermission(perms, k))
+  return keys.some((k) => hasPermission(perms, k))
 }
 
 export function hasAllPermissions(perms: PermList | null | undefined, keys: readonly string[]): boolean {
-  return keys.length > 0 && keys.every(k => hasPermission(perms, k))
+  return keys.length > 0 && keys.every((k) => hasPermission(perms, k))
 }
 
 /** Map a stored slug (canonical or legacy) to the canonical system slug, or null for custom roles. */
@@ -87,7 +87,11 @@ export interface GrantCheckInput {
 
 export type GrantDecision =
   | { ok: true }
-  | { ok: false; code: 'self_grant' | 'missing_admin_users' | 'platform_role' | 'rank_exceeded' | 'permission_escalation'; detail?: string }
+  | {
+      ok: false
+      code: 'self_grant' | 'missing_admin_users' | 'platform_role' | 'rank_exceeded' | 'permission_escalation'
+      detail?: string
+    }
 
 /** Pure grant rule shared by /api/users (role assignment) and /api/roles (role edits). */
 export function canGrantRole(input: GrantCheckInput): GrantDecision {
@@ -142,12 +146,57 @@ export const ROUTE_PERMISSIONS: Record<string, Permission> = {
   '/console': 'platform.tenants',
 }
 
-/** Deny-by-default route check: unknown routes need only an authenticated session (caller ensures that). */
+/**
+ * Routes any tenant member may open, whatever their role — the holder needs at
+ * least one tenant-scope permission. Platform operators (platform permissions
+ * only) are refused: these pages describe the signed-in user's own tenant.
+ */
+export const MEMBER_ROUTES: readonly string[] = ['/settings/workspace-access']
+
+/** SPA routes rendered without a session (self-serve sign-up and its e-mail verification). */
+export const PUBLIC_APP_ROUTES: readonly string[] = ['/signup', '/signup/verify']
+
+/** How a route is gated: a specific permission, any tenant membership, or nothing. */
+export type RouteRule = { kind: 'permission'; permission: Permission } | { kind: 'member' } | { kind: 'public' }
+
+const ROUTE_RULES: ReadonlyArray<readonly [string, RouteRule]> = [
+  ...Object.entries(ROUTE_PERMISSIONS).map(([r, permission]) => [r, { kind: 'permission', permission }] as const),
+  ...MEMBER_ROUTES.map((r) => [r, { kind: 'member' }] as const),
+  ...PUBLIC_APP_ROUTES.map((r) => [r, { kind: 'public' }] as const),
+].sort((a, b) => b[0].length - a[0].length)
+
+function matches(route: string, prefix: string): boolean {
+  return route === prefix || route.startsWith(prefix + '/')
+}
+
+/** The rule that governs `route` (longest prefix wins), or null for routes with no entry. */
+export function routeRule(route: string): RouteRule | null {
+  for (const [prefix, rule] of ROUTE_RULES) if (matches(route, prefix)) return rule
+  return null
+}
+
+/** True for SPA routes that render without a session. */
+export function isPublicAppRoute(route: string): boolean {
+  return routeRule(route)?.kind === 'public'
+}
+
+/** True when the permission list includes at least one tenant-scope permission. */
+export function isTenantMember(perms: PermList | null | undefined): boolean {
+  if (!perms) return false
+  for (const p of asSet(perms)) if (TENANT_PERMISSIONS.includes(p as Permission)) return true
+  return false
+}
+
+/**
+ * Deny-by-default route check. Public routes always open; every other route
+ * needs a non-empty permission list, then the rule's permission (or tenant
+ * membership). Routes with no entry need only an authenticated session.
+ */
 export function canAccessRoute(perms: PermList | null | undefined, route: string): boolean {
+  const rule = routeRule(route)
+  if (rule?.kind === 'public') return true
   if (!perms || asSet(perms).size === 0) return false
-  const prefixes = Object.keys(ROUTE_PERMISSIONS).sort((a, b) => b.length - a.length)
-  for (const prefix of prefixes) {
-    if (route === prefix || route.startsWith(prefix + '/')) return hasPermission(perms, ROUTE_PERMISSIONS[prefix])
-  }
-  return true
+  if (!rule) return true
+  if (rule.kind === 'member') return isTenantMember(perms)
+  return hasPermission(perms, rule.permission)
 }

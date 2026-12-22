@@ -14,21 +14,27 @@ const BLOCK_TAGS = new Set(['P', 'DIV', 'H1', 'H2', 'H3', 'H4', 'LI', 'BLOCKQUOT
 
 function pushText(runs: Run[], text: string) {
   if (!text) return
-  const last = runs[runs.length - 1]
-  if (last && last.t === 'text') last.text += text
+  const last = runs.length > 0 ? runs[runs.length - 1] : undefined
+  if (last?.t === 'text') last.text += text
   else runs.push({ t: 'text', text })
 }
 
 function collectRuns(node: Node, runs: Run[]) {
-  node.childNodes.forEach(child => {
+  node.childNodes.forEach((child) => {
     if (child.nodeType === Node.TEXT_NODE) {
       pushText(runs, (child.textContent ?? '').replace(/\u200b/g, '').replace(/\u00a0/g, ' '))
       return
     }
     if (!(child instanceof HTMLElement)) return
     const cite = child.dataset.cite
-    if (cite) { runs.push({ t: 'cite', id: cite }); return }
-    if (child.tagName === 'BR') { pushText(runs, ' '); return }
+    if (cite) {
+      runs.push({ t: 'cite', id: cite })
+      return
+    }
+    if (child.tagName === 'BR') {
+      pushText(runs, ' ')
+      return
+    }
     collectRuns(child, runs)
   })
 }
@@ -38,16 +44,17 @@ export function domToBlocks(root: HTMLElement): Block[] {
   const blocks: Block[] = []
   let loose: Run[] = []
   const flushLoose = () => {
-    if (loose.some(r => r.t === 'cite' || r.text.trim())) blocks.push({ id: newBlockId(), type: 'p', runs: loose })
+    if (loose.some((r) => r.t === 'cite' || r.text.trim())) blocks.push({ id: newBlockId(), type: 'p', runs: loose })
     loose = []
   }
-  root.childNodes.forEach(child => {
+  root.childNodes.forEach((child) => {
     if (child instanceof HTMLElement && BLOCK_TAGS.has(child.tagName) && !child.dataset.cite) {
       flushLoose()
       const runs: Run[] = []
       collectRuns(child, runs)
       const type = /^H[1-4]$/.test(child.tagName) ? 'h' : 'p'
-      if (runs.some(r => r.t === 'cite' || r.text.trim())) blocks.push({ id: child.dataset.block || newBlockId(), type, runs })
+      if (runs.some((r) => r.t === 'cite' || r.text.trim()))
+        blocks.push({ id: child.dataset.block || newBlockId(), type, runs })
     } else {
       const wrapper = document.createElement('span')
       wrapper.appendChild(child.cloneNode(true))
@@ -58,7 +65,11 @@ export function domToBlocks(root: HTMLElement): Block[] {
   return blocks
 }
 
-export interface ChipView { text: string; tone: 'ok' | 'pending' | 'stale'; title: string }
+export interface ChipView {
+  text: string
+  tone: 'ok' | 'pending' | 'stale'
+  title: string
+}
 
 /** Render blocks into the editor root (DOM nodes, never innerHTML with user text). */
 export function renderBlocks(root: HTMLElement, blocks: Block[], chip: (id: string) => ChipView, editable: boolean) {
@@ -80,9 +91,11 @@ export function renderBlocks(root: HTMLElement, blocks: Block[], chip: (id: stri
 }
 
 export const CHIP_CLASS: Record<ChipView['tone'], string> = {
-  ok: 'inline-block mx-0.5 px-1.5 rounded-[var(--radius-sm)] border border-[var(--status-success-line)] bg-[var(--status-success-soft)] text-[var(--text-primary)] font-medium whitespace-nowrap',
-  pending: 'inline-block mx-0.5 px-1.5 rounded-[var(--radius-sm)] border border-dashed border-[var(--status-warning)] text-[var(--status-warning)] font-medium',
-  stale: 'inline-block mx-0.5 px-1.5 rounded-[var(--radius-sm)] border border-[var(--status-warning)] bg-[var(--status-warning-soft)] text-[var(--text-primary)] font-medium whitespace-nowrap',
+  ok: 'mx-0.5 px-1.5 py-px [box-decoration-break:clone] rounded-[var(--radius-sm)] border border-[var(--status-success-line)] bg-[var(--status-success-soft)] text-[var(--text-primary)] font-medium whitespace-nowrap',
+  pending:
+    'mx-0.5 px-1.5 py-px [box-decoration-break:clone] rounded-[var(--radius-sm)] border border-dashed border-[var(--status-warning)] text-[var(--status-warning)] font-medium',
+  stale:
+    'mx-0.5 px-1.5 py-px [box-decoration-break:clone] rounded-[var(--radius-sm)] border border-[var(--status-warning)] bg-[var(--status-warning-soft)] text-[var(--text-primary)] font-medium whitespace-nowrap',
 }
 
 export function chipNode(id: string, view: ChipView, editable: boolean): HTMLSpanElement {
@@ -125,10 +138,14 @@ export function insertChipAtCaret(root: HTMLElement, node: HTMLSpanElement, save
 
 /** Plain-text rendering of blocks (read-only views, tests). */
 export function blocksToText(blocks: Block[], chip: (id: string) => string): string {
-  return blocks.map(b => b.runs.map(r => (r.t === 'text' ? r.text : chip(r.id))).join('')).join('\n')
+  return blocks.map((b) => b.runs.map((r) => (r.t === 'text' ? r.text : chip(r.id))).join('')).join('\n')
 }
 
 /** Citation ids present in blocks. */
 export function citedIds(blocks: Block[]): string[] {
-  return [...new Set(blocks.flatMap(b => b.runs.filter((r): r is { t: 'cite'; id: string } => r.t === 'cite').map(r => r.id)))]
+  return [
+    ...new Set(
+      blocks.flatMap((b) => b.runs.filter((r): r is { t: 'cite'; id: string } => r.t === 'cite').map((r) => r.id)),
+    ),
+  ]
 }

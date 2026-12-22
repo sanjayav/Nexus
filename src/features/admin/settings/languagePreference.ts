@@ -1,5 +1,6 @@
 import i18n from '../../../i18n'
-import { toAppLocale, userLocale, type AppLocale, type UserLocaleResponse } from '../../../lib/api'
+import type { AppLocale } from '../../../lib/api/orgSettings'
+import { toAppLocale, userLocale, type UserLocaleResponse } from '../../../lib/api/users'
 
 export const UI_LANGUAGES: Array<{ code: AppLocale; label: string }> = [
   { code: 'en', label: 'English' },

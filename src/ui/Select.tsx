@@ -1,26 +1,31 @@
 import { SelectHTMLAttributes, forwardRef, useId } from 'react'
 import { ChevronDown } from 'lucide-react'
+import { controlClass } from './Field'
 
 interface Option {
   value: string
   label: string
 }
 
-interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'children'> {
+interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'children' | 'size'> {
   label?: string
   options: Option[]
   placeholder?: string
   error?: string
+  hint?: string
+  size?: 'sm' | 'md' | 'lg'
 }
 
+/** Select — native <select> (accessible, mobile-friendly) in the control style. */
 const Select = forwardRef<HTMLSelectElement, SelectProps>(
-  ({ label, options, placeholder, error, className = '', id, ...props }, ref) => {
+  ({ label, options, placeholder, error, hint, className = '', id, size = 'md', ...props }, ref) => {
     const auto = useId()
     const selectId = id ?? auto
+    const msgId = `${selectId}-msg`
     return (
       <div className={className}>
         {label && (
-          <label htmlFor={selectId} className="block text-[length:var(--text-sm)] font-medium text-[var(--text-primary)] mb-1.5">
+          <label htmlFor={selectId} className="mb-1.5 block text-small font-medium text-[var(--text-primary)]">
             {label}
           </label>
         )}
@@ -29,17 +34,8 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
             ref={ref}
             id={selectId}
             aria-invalid={error ? true : props['aria-invalid']}
-            className={`
-              w-full h-10 px-3 pr-9 text-[length:var(--text-base)] text-[var(--text-primary)]
-              bg-[var(--bg-primary)] border rounded-[var(--radius-md)]
-              appearance-none cursor-pointer
-              transition-colors duration-micro
-              focus:outline-none focus:ring-2 focus:ring-[var(--accent-teal)] focus:ring-offset-1
-              ${error
-                ? 'border-[var(--accent-red)]'
-                : 'border-[var(--border-default)] hover:border-[var(--border-strong)]'
-              }
-            `}
+            aria-describedby={error || hint ? msgId : props['aria-describedby']}
+            className={`${controlClass({ size, invalid: Boolean(error) })} appearance-none cursor-pointer pr-9`}
             {...props}
           >
             {placeholder && (
@@ -53,14 +49,24 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
               </option>
             ))}
           </select>
-          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)] pointer-events-none" />
+          <ChevronDown
+            className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-tertiary)]"
+            aria-hidden
+          />
         </div>
         {error && (
-          <p className="mt-1 text-[length:var(--text-xs)] text-[var(--accent-red)]">{error}</p>
+          <p id={msgId} className="mt-1.5 text-caption text-[var(--status-danger)]">
+            {error}
+          </p>
+        )}
+        {hint && !error && (
+          <p id={msgId} className="mt-1.5 text-caption text-[var(--text-tertiary)]">
+            {hint}
+          </p>
         )}
       </div>
     )
-  }
+  },
 )
 
 Select.displayName = 'Select'

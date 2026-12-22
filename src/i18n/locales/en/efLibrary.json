@@ -11,9 +11,7 @@
   },
   "actions": {
     "export": "Export",
-    "import": "Import",
-    "addFactor": "Add factor",
-    "importSoon": "Bulk import is coming soon. Add factors one at a time for now."
+    "addFactor": "Add factor"
   },
   "kpi": {
     "total": "Total factors",
@@ -24,7 +22,10 @@
     "preferredRegion": "Preferred for your region",
     "preferredHint": "One per activity and region",
     "cnOfficial": "Official China factors",
-    "cnOfficialHint": "MEE, MEE/NBS and GB/T"
+    "cnOfficialHint": "MEE, MEE/NBS and GB/T",
+    "totalHint": "Every version, current and past",
+    "sourcesHint": "Publishers and editions",
+    "deprecatedHint": "Past their end date"
   },
   "tabs": {
     "all": "All factors"
@@ -35,25 +36,27 @@
     "3": "Scope 3"
   },
   "status": {
-    "active": "Active",
-    "deprecated": "Deprecated",
-    "preferred": "Preferred"
+    "deprecated": "Deprecated"
   },
   "search": {
-    "placeholder": "Search name, category, source, region or unit…",
+    "placeholder": "Search factor, source, region or unit",
     "clear": "Clear search"
   },
   "filters": {
     "allSources": "All sources",
     "allCategories": "All categories",
     "allRegions": "All regions",
-    "showDeprecated": "Show deprecated",
-    "preferredOnly": "Preferred only",
     "resultCount_one": "{{count}} factor",
-    "resultCount_other": "{{count}} factors"
+    "resultCount_other": "{{count}} factors",
+    "versionsLabel": "Versions shown",
+    "versions": {
+      "preferred": "Preferred only",
+      "current": "All current versions",
+      "all": "Include deprecated"
+    },
+    "allYears": "All years"
   },
   "loadError": {
-    "unknown": "Unknown error",
     "title": "Couldn't load emission factors",
     "body": "No factors are shown rather than an incomplete list. Try again; if this persists, ask an admin to run setup to seed the table."
   },
@@ -75,8 +78,8 @@
       "name": "IEA 2024",
       "desc": "International Energy Agency country grid factors. Used where no official national source exists."
     },
-    "title": "Publishers",
-    "subtitle": "Where the library's factors come from.",
+    "title": "Where preferred factors come from",
+    "subtitle": "Share of the preferred set by publisher, and when each publisher is used.",
     "subtitleCn": "For mainland sites, official China sources are preferred over IEA.",
     "mee": {
       "name": "MEE / NBS (China)",
@@ -85,6 +88,19 @@
     "gbt": {
       "name": "GB/T 32150-2015",
       "desc": "China's industrial GHG accounting standard — default fuel parameters (NCV × carbon content × oxidation)."
+    },
+    "chartLabel": "Preferred factors by publisher",
+    "count_one": "{{count}} factor · {{share}}",
+    "count_other": "{{count}} factors · {{share}}",
+    "barAria_one": "{{name}}: 1 preferred factor",
+    "barAria_other": "{{name}}: {{count}} preferred factors",
+    "epa": {
+      "name": "US EPA",
+      "desc": "US Environmental Protection Agency GHG emission factors hub. Used for US activity."
+    },
+    "other": {
+      "name": "Other publishers",
+      "desc": "Factors added by your organisation or from publishers outside the standard packs."
     }
   },
   "confirmDelete": "Historical activity data that references this factor is kept; it will no longer appear in the library.",
@@ -92,7 +108,6 @@
     "removed": "Emission factor removed",
     "added": "Emission factor added",
     "deleteFailed": "Couldn't delete the factor",
-    "saveFailed": "Couldn't save the factor",
     "copied": "Copied {{value}}",
     "copyFailed": "Couldn't copy to the clipboard",
     "exported_one": "Exported {{count}} factor",
@@ -118,12 +133,8 @@
   },
   "row": {
     "copy": "Copy value",
-    "delete": "Delete (soft — historical data preserved)",
-    "value": "Value",
-    "source": "Source",
     "region": "Region",
     "validFrom": "Valid",
-    "status": "Status",
     "deleteShort": "Delete",
     "gases": "Per gas",
     "gasesNone": "CO₂e only",
@@ -141,7 +152,9 @@
     "regionLabel": "Region",
     "orgDisabled": "AI features are turned off for your organisation. An admin can turn them on in Settings.",
     "notConfigured": "AI factor matching isn't connected in this workspace. An admin can connect an AI provider in Settings → Integrations.",
-    "china": "China"
+    "china": "China",
+    "failed": "Couldn't suggest a factor",
+    "confidence": "{{value}} match"
   },
   "emptyLibrary": {
     "title": "The library is empty",
@@ -155,7 +168,8 @@
     "region": "Region",
     "value": "Value",
     "source": "Source",
-    "actions": "Actions"
+    "actions": "Actions",
+    "unit": "Unit"
   },
   "deleteTitle": "Delete {{name}}?",
   "categories": {
@@ -181,5 +195,26 @@
     "gasoline": "Gasoline",
     "fuel_oil": "Fuel oil",
     "lpg": "LPG"
+  },
+  "table": {
+    "footer": "Select a factor for its full provenance. Press / to search, ↑ ↓ to move between rows."
+  },
+  "detail": {
+    "publisher": "Publisher",
+    "version": "Edition",
+    "dataYear": "Data year",
+    "validOpen": "From {{from}}, no end date",
+    "added": "Added to library",
+    "factorValue": "Emission factor",
+    "provenance": "Provenance",
+    "versions_one": "{{count}} version of this factor",
+    "versions_other": "{{count}} versions of this factor",
+    "versionsHint": "Same activity and region. The preferred version is the one calculations use."
+  },
+  "form": {
+    "required": "Enter a value.",
+    "positive": "Enter a number greater than 0.",
+    "fixFields": "Check the highlighted fields.",
+    "valueHint": "kg CO₂e per unit of activity"
   }
 }

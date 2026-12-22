@@ -1,16 +1,16 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { cors } from '../../../_auth.js'
-import { getDb } from '../../../_db.js'
-import { authenticateScim, scimJson, scimError, toScimUser, isScimJsonBody, type ScimUserRow } from '../../../_scim.js'
-
-interface UserDbRow {
-  id: string
-  email: string
-  name: string
-  is_active: boolean
-  external_id: string | null
-  created_at: string
-}
+import { cors } from '../../../../server/http/cors.js'
+import { describeError, log } from '../../../../server/http/log.js'
+import { getDb } from '../../../../server/platform/db.js'
+import { deactivateScimUser, findScimUser, updateScimUser } from '../../../../server/auth/repo.js'
+import {
+  authenticateScim,
+  scimJson,
+  scimError,
+  toScimUser,
+  isScimJsonBody,
+  type ScimUserRow,
+} from '../../../../server/auth/scim.js'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -27,19 +27,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const sql = getDb()
 
   try {
-    const fetchUser = async (): Promise<UserDbRow | null> => {
-      const rows = await sql`
-        SELECT id, email, name, is_active, external_id, created_at FROM users
-        WHERE id = ${id} AND org_id = ${session.orgId}
-      ` as UserDbRow[]
-      return rows[0] ?? null
-    }
-
-    const current = await fetchUser()
+    const current = await findScimUser(sql, session.orgId, id)
     if (!current) return scimError(res, 404, 'User not found')
 
     if (req.method === 'GET') {
-      return scimJson(res, 200, toScimUser(current as ScimUserRow))
+      return scimJson(res, 200, toScimUser(current))
     }
 
     if (req.method === 'PUT') {
@@ -47,26 +39,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const body = (req.body ?? {}) as Record<string, unknown>
       const userName = typeof body.userName === 'string' ? body.userName.trim() : current.email
       const active = body.active === undefined ? current.is_active : Boolean(body.active)
-      const name = (body.name && typeof body.name === 'object') ? body.name as Record<string, string> : {}
+      const name = body.name && typeof body.name === 'object' ? (body.name as Record<string, string>) : {}
       const externalId = body.externalId === undefined ? current.external_id : (body.externalId as string | null)
-      const fullName = (name.formatted as string)
-        || [name.givenName, name.familyName].filter(Boolean).join(' ').trim()
-        || current.name
+      const fullName =
+        (name.formatted as string) || [name.givenName, name.familyName].filter(Boolean).join(' ').trim() || current.name
       const emailLower = String(userName).toLowerCase()
 
-      const updated = await sql`
-        UPDATE users
-        SET email = ${emailLower}, name = ${fullName}, is_active = ${active}, external_id = ${externalId}
-        WHERE id = ${id} AND org_id = ${session.orgId}
-        RETURNING id, email, name, is_active, external_id, created_at
-      ` as UserDbRow[]
-      return scimJson(res, 200, toScimUser(updated[0] as ScimUserRow))
+      const updated = await updateScimUser(sql, session.orgId, id, {
+        email: emailLower,
+        name: fullName,
+        active,
+        externalId,
+      })
+      return scimJson(res, 200, toScimUser(updated as ScimUserRow))
     }
 
     if (req.method === 'PATCH') {
       if (!isScimJsonBody(req)) return scimError(res, 415, 'Expected application/scim+json body')
       const body = (req.body ?? {}) as Record<string, unknown>
-      const ops = Array.isArray(body.Operations) ? body.Operations as Array<Record<string, unknown>> : []
+      const ops = Array.isArray(body.Operations) ? (body.Operations as Array<Record<string, unknown>>) : []
       if (ops.length === 0) return scimError(res, 400, 'Operations required', 'invalidSyntax')
 
       let email = current.email
@@ -132,7 +123,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           case 'emails':
             if (Array.isArray(value)) {
               const arr = value as Array<{ value?: string; primary?: boolean }>
-              const primary = arr.find(e => e.primary)?.value ?? arr[0]?.value
+              const primary = arr.find((e) => e.primary)?.value ?? arr[0]?.value
               if (primary) email = String(primary).toLowerCase()
             }
             break
@@ -143,24 +134,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
       const composed = [given, family].filter(Boolean).join(' ').trim() || name
 
-      const updated = await sql`
-        UPDATE users
-        SET email = ${email}, name = ${composed}, is_active = ${active}, external_id = ${externalId}
-        WHERE id = ${id} AND org_id = ${session.orgId}
-        RETURNING id, email, name, is_active, external_id, created_at
-      ` as UserDbRow[]
-      return scimJson(res, 200, toScimUser(updated[0] as ScimUserRow))
+      const updated = await updateScimUser(sql, session.orgId, id, { email, name: composed, active, externalId })
+      return scimJson(res, 200, toScimUser(updated as ScimUserRow))
     }
 
     if (req.method === 'DELETE') {
-      await sql`UPDATE users SET is_active = false WHERE id = ${id} AND org_id = ${session.orgId}`
+      await deactivateScimUser(sql, session.orgId, id)
       res.setHeader('Content-Type', 'application/scim+json')
       return res.status(204).end()
     }
 
     return scimError(res, 405, 'Method not allowed')
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Unknown error'
-    return scimError(res, 500, message)
+    // Never echo database text (constraint names reveal which addresses exist elsewhere).
+    log.error('scim_users_failed', describeError(err))
+    return scimError(res, 500, 'Internal server error')
   }
 }

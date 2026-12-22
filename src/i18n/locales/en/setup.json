@@ -21,7 +21,8 @@
   "steps": {
     "profile": {
       "title": "Organisation details",
-      "description": "Legal name and identifiers exactly as on the business licence, and how you consolidate. These appear on the report cover and in filings."
+      "description": "Legal name and identifiers exactly as on the business licence, and how you consolidate. These appear on the report cover and in filings.",
+      "descriptionGlobal": "Your organisation's legal name and how you consolidate. These appear on the report cover."
     },
     "entities": {
       "title": "Organisation structure",
@@ -126,7 +127,11 @@
       }
     },
     "required": "{{field}} is required.",
-    "fixErrors": "Fix the highlighted fields to continue."
+    "fixErrors": "Fix the highlighted fields to continue.",
+    "addChinaDetails": "Add Chinese names and identifiers",
+    "addChinaDetailsHint": "For groups listed or registered in mainland China or Hong Kong: Chinese names, unified social credit code and A/H share codes.",
+    "chinaDetails": "Chinese names and identifiers",
+    "legalNameGlobal": "Legal name"
   },
   "entities": {
     "levels": {
@@ -250,5 +255,23 @@
     "title": "Finish setting up",
     "next": "Next: {{step}}",
     "hide": "Hide the setup checklist"
+  },
+  "hero": {
+    "continue": "Continue",
+    "readyTitle": "Everything is ready",
+    "readyBody": "All six steps are done. Start data collection to send contributors their to-dos and deadlines.",
+    "review": "Review and start",
+    "tour": "Take the product tour",
+    "doneKicker": "Setup complete",
+    "startedKicker": "Data collection started",
+    "openAssignments": "Open assignments",
+    "progressAria": "Setup progress: {{completed}} of {{total}} steps done",
+    "title_one": "{{count}} step to data collection",
+    "title_other": "{{count}} steps to data collection",
+    "body": "Work through the steps in order or jump to any of them. Everything is saved as you go.",
+    "nextStep": "Next up: {{step}}"
+  },
+  "stepper": {
+    "current": "In progress"
   }
 }

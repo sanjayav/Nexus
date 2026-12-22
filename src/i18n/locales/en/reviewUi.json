@@ -5,7 +5,6 @@
   },
   "public": {
     "languageLabel": "Page language",
-    "poweredBy": "Verified via <brand>Nexus</brand> by Aeiforo",
     "tamperNote": "Hash-anchored. Any change to the file changes its fingerprint."
   },
   "decision": {
@@ -14,7 +13,6 @@
     "prev": "Previous item",
     "next": "Next item",
     "position": "{{index}} of {{total}}",
-    "navHint": "to move",
     "done": "Done"
   },
   "comments": {

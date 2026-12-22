@@ -13,32 +13,65 @@
  *
  * Idempotent (skips a period that already has a report). Demo data only.
  */
-import type { Sql } from '../../../api/_db.js'
-import { assignSection, createReport, loadSections, orgPeople, saveSection, type Actor } from '../../../api/_reportLifecycle.js'
-import { loadSources, periodsOfYear } from '../../../api/_reportSources.js'
+import type { Sql } from '../../../server/platform/db.js'
+import {
+  assignSection,
+  createReport,
+  loadSections,
+  orgPeople,
+  saveSection,
+  type Actor,
+} from '../../../server/reports/lifecycle.js'
+import { loadSources, periodsOfYear } from '../../../server/reports/sources.js'
 
 const DEMO_ORG = '00000000-0000-0000-0000-000000000001'
 const CN_ORG = '00000000-0000-0000-0000-0000000c0001'
 
 interface Plan {
-  org: string; framework: string; owner: string; signatory: string; author: string
+  org: string
+  framework: string
+  owner: string
+  signatory: string
+  author: string
   /** Section → paragraph text; `{cite}` is replaced by the first approved figure whose code starts with `code`. */
   drafts: Array<{ key: string; text: string; code?: string }>
 }
 
 const PLANS: Plan[] = [
   {
-    org: DEMO_ORG, framework: 'gri', owner: 'ro@aeiforo.com', signatory: 'board@aeiforo.com', author: 'author@aeiforo.com',
+    org: DEMO_ORG,
+    framework: 'gri',
+    owner: 'ro@aeiforo.com',
+    signatory: 'board@aeiforo.com',
+    author: 'author@aeiforo.com',
     drafts: [
-      { key: 'climate', code: '305-3', text: 'Our value-chain (Scope 3) emissions for the year were {cite}, measured across the purchased goods, logistics and use-phase categories.' },
-      { key: 'about', text: 'This report covers the Nexus Demo Workspace group and its operating entities for the calendar year 2026, prepared with reference to the GRI Standards.' },
+      {
+        key: 'climate',
+        code: '305-3',
+        text: 'Our value-chain (Scope 3) emissions for the year were {cite}, measured across the purchased goods, logistics and use-phase categories.',
+      },
+      {
+        key: 'about',
+        text: 'This report covers the Nexus Demo Workspace group and its operating entities for the calendar year 2026, prepared with reference to the GRI Standards.',
+      },
     ],
   },
   {
-    org: CN_ORG, framework: 'hkex-esg', owner: 'zhang.lei@lvyuan.example', signatory: 'qian.hui@lvyuan.example', author: 'he.yun@lvyuan.example',
+    org: CN_ORG,
+    framework: 'hkex-esg',
+    owner: 'zhang.lei@lvyuan.example',
+    signatory: 'qian.hui@lvyuan.example',
+    author: 'he.yun@lvyuan.example',
     drafts: [
-      { key: 'climate', code: '305-2', text: '2026 年，宜宾基地外购电力产生的范围二温室气体排放（基于位置）为 {cite}，电力二氧化碳排放因子采用生态环境部发布的全国平均值。' },
-      { key: 'about', text: '本报告涵盖绿源控股集团及其纳入合并范围的二级单位与生产基地，报告期为 2026 年 1 月 1 日至 2026 年 12 月 31 日。' },
+      {
+        key: 'climate',
+        code: '305-2',
+        text: '2026 年，宜宾基地外购电力产生的范围二温室气体排放（基于位置）为 {cite}，电力二氧化碳排放因子采用生态环境部发布的全国平均值。',
+      },
+      {
+        key: 'about',
+        text: '本报告涵盖绿源控股集团及其纳入合并范围的二级单位与生产基地，报告期为 2026 年 1 月 1 日至 2026 年 12 月 31 日。',
+      },
     ],
   },
 ]
@@ -47,16 +80,16 @@ export async function seedDemoReports(sql: Sql, opts: { cn?: boolean } = {}): Pr
   let created = 0
   for (const plan of PLANS) {
     if (plan.org === CN_ORG && opts.cn === false) continue
-    const period = await sql`
+    const period = (await sql`
       SELECT id, year FROM reporting_periods WHERE org_id = ${plan.org} AND framework_id = ${plan.framework} ORDER BY year DESC LIMIT 1
-    ` as Array<{ id: string; year: number }>
+    `) as Array<{ id: string; year: number }>
     if (!period[0]) continue
-    const existing = await sql`SELECT id FROM reports WHERE period_id = ${period[0].id}` as unknown[]
+    const existing = (await sql`SELECT id FROM reports WHERE period_id = ${period[0].id}`) as unknown[]
     if (existing.length > 0) continue
 
     const people = await orgPeople(sql, plan.org)
     const actorFor = (email: string): Actor | null => {
-      const p = people.find(x => x.email === email)
+      const p = people.find((x) => x.email === email)
       return p ? { id: p.id, email: p.email, permissions: new Set(p.permissions), ip: null } : null
     }
     const owner = actorFor(plan.owner)
@@ -70,17 +103,27 @@ export async function seedDemoReports(sql: Sql, opts: { cn?: boolean } = {}): Pr
     const sources = [...(await loadSources(sql, plan.org, await periodsOfYear(sql, plan.org, period[0].year))).values()]
 
     for (const d of plan.drafts) {
-      const section = sections.find(s => s.template_key === d.key)
+      const section = sections.find((s) => s.template_key === d.key)
       if (!section) continue
-      await assignSection(sql, plan.org, owner, { sectionId: section.id, ownerId: author.id, reviewerId: owner.id, dueDate: `${period[0].year + 1}-03-15` })
-      const src = d.code ? sources.find(s => s.code.startsWith(d.code!) && s.approval) : undefined
+      await assignSection(sql, plan.org, owner, {
+        sectionId: section.id,
+        ownerId: author.id,
+        reviewerId: owner.id,
+        dueDate: `${period[0].year + 1}-03-15`,
+      })
+      const src = d.code ? sources.find((s) => s.code.startsWith(d.code!) && s.approval) : undefined
       const citeId = crypto.randomUUID()
-      const [before, after] = d.text.split('{cite}')
+      const [before = '', after = ''] = d.text.split('{cite}')
       const runs = src
-        ? [{ t: 'text' as const, text: before }, { t: 'cite' as const, id: citeId }, { t: 'text' as const, text: after ?? '' }]
+        ? [
+            { t: 'text' as const, text: before },
+            { t: 'cite' as const, id: citeId },
+            { t: 'text' as const, text: after },
+          ]
         : [{ t: 'text' as const, text: d.text.replace('{cite}', '') }]
       await saveSection(sql, plan.org, author, {
-        sectionId: section.id, baseRevision: 0,
+        sectionId: section.id,
+        baseRevision: 0,
         blocks: [{ id: 'b1', type: 'p', runs }],
         newCitations: src ? [{ id: citeId, assignmentId: src.assignmentId }] : [],
       })

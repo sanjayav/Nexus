@@ -57,7 +57,8 @@ export const SYSTEM_ROLES: Record<SystemRoleSlug, SystemRole> = {
     slug: 'platform_operator',
     name: 'Platform Operator',
     nameZh: '平台运营',
-    description: 'Nexus staff. Lives outside tenants (the platform organisation): provisions and suspends tenants, edits the global factor library. Never reads tenant data without a tenant-approved support grant. Granted only via the platform_operators table.',
+    description:
+      'Nexus staff. Lives outside tenants (the platform organisation): provisions and suspends tenants, edits the global factor library. Never reads tenant data without a tenant-approved support grant. Granted only via the platform_operators table.',
     scope: 'platform',
     tier: 'platform',
     rank: 100,
@@ -89,10 +90,16 @@ export const SYSTEM_ROLES: Record<SystemRoleSlug, SystemRole> = {
     homeRoute: '/',
     permissions: [
       ...BASE,
-      'data.view', 'data.approve',
-      'workflow.view', 'workflow.review', 'workflow.approve',
-      'reports.create', 'reports.publish',
-      'analytics.view', 'aggregator.view', 'audit.view',
+      'data.view',
+      'data.approve',
+      'workflow.view',
+      'workflow.review',
+      'workflow.approve',
+      'reports.create',
+      'reports.publish',
+      'analytics.view',
+      'aggregator.view',
+      'audit.view',
       'admin.assignments',
     ],
   },
@@ -100,7 +107,8 @@ export const SYSTEM_ROLES: Record<SystemRoleSlug, SystemRole> = {
     slug: 'report_owner',
     name: 'Report Owner',
     nameZh: '报告主编',
-    description: 'Runs the reporting cycle: assigns work, reviews, builds and publishes the report. Does not approve data.',
+    description:
+      'Runs the reporting cycle: assigns work, reviews, builds and publishes the report. Does not approve data.',
     scope: 'tenant',
     tier: 'group',
     rank: 70,
@@ -109,9 +117,14 @@ export const SYSTEM_ROLES: Record<SystemRoleSlug, SystemRole> = {
     permissions: [
       ...BASE,
       'data.view',
-      'workflow.view', 'workflow.review',
-      'reports.create', 'reports.author', 'reports.publish',
-      'analytics.view', 'aggregator.view', 'audit.view',
+      'workflow.view',
+      'workflow.review',
+      'reports.create',
+      'reports.author',
+      'reports.publish',
+      'analytics.view',
+      'aggregator.view',
+      'audit.view',
       'admin.assignments',
     ],
   },
@@ -125,7 +138,18 @@ export const SYSTEM_ROLES: Record<SystemRoleSlug, SystemRole> = {
     rank: 60,
     dataScope: 'org',
     homeRoute: '/',
-    permissions: ['dashboard.view', 'reports.view', 'reports.signoff', 'analytics.view', 'aggregator.view', 'audit.view'],
+    // workflow.view: analytics, the roll-up and the report pipeline are computed
+    // from the assignment list, which needs it (read-only; deciding needs
+    // workflow.review / workflow.approve).
+    permissions: [
+      'dashboard.view',
+      'workflow.view',
+      'reports.view',
+      'reports.signoff',
+      'analytics.view',
+      'aggregator.view',
+      'audit.view',
+    ],
   },
   subsidiary_lead: {
     slug: 'subsidiary_lead',
@@ -140,8 +164,10 @@ export const SYSTEM_ROLES: Record<SystemRoleSlug, SystemRole> = {
     permissions: [
       ...BASE,
       'data.view',
-      'workflow.view', 'workflow.review',
-      'analytics.view', 'aggregator.view',
+      'workflow.view',
+      'workflow.review',
+      'analytics.view',
+      'aggregator.view',
       'admin.assignments',
     ],
   },
@@ -158,8 +184,11 @@ export const SYSTEM_ROLES: Record<SystemRoleSlug, SystemRole> = {
     permissions: [
       ...BASE,
       'calculators.edit',
-      'data.view', 'data.enter', 'data.upload',
-      'workflow.view', 'workflow.review',
+      'data.view',
+      'data.enter',
+      'data.upload',
+      'workflow.view',
+      'workflow.review',
       'analytics.view',
       'admin.assignments',
     ],
@@ -211,8 +240,14 @@ export const SYSTEM_ROLES: Record<SystemRoleSlug, SystemRole> = {
     dataScope: 'org',
     homeRoute: '/',
     permissions: [
-      'dashboard.view', 'calculators.view', 'data.view', 'workflow.view',
-      'reports.view', 'analytics.view', 'aggregator.view', 'audit.view',
+      'dashboard.view',
+      'calculators.view',
+      'data.view',
+      'workflow.view',
+      'reports.view',
+      'analytics.view',
+      'aggregator.view',
+      'audit.view',
     ],
   },
   viewer: {
@@ -225,14 +260,22 @@ export const SYSTEM_ROLES: Record<SystemRoleSlug, SystemRole> = {
     rank: 10,
     dataScope: 'org',
     homeRoute: '/',
-    permissions: ['dashboard.view', 'mytasks.view', 'calculators.view', 'data.view', 'workflow.view', 'reports.view', 'analytics.view'],
+    permissions: [
+      'dashboard.view',
+      'mytasks.view',
+      'calculators.view',
+      'data.view',
+      'workflow.view',
+      'reports.view',
+      'analytics.view',
+    ],
   },
 }
 
 export const SYSTEM_ROLE_SLUGS = Object.keys(SYSTEM_ROLES) as SystemRoleSlug[]
 
 /** Roles every tenant receives (platform_operator is excluded — it lives outside tenants). */
-export const TENANT_ROLE_SLUGS = SYSTEM_ROLE_SLUGS.filter(s => SYSTEM_ROLES[s].scope === 'tenant')
+export const TENANT_ROLE_SLUGS = SYSTEM_ROLE_SLUGS.filter((s) => SYSTEM_ROLES[s].scope === 'tenant')
 
 /**
  * Legacy role slugs (api/setup.ts five-role model, register.ts) → canonical.

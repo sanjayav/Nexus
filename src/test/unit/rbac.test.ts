@@ -7,7 +7,7 @@ import {
   canAccessRoute,
   type PlatformRole,
 } from '../../lib/rbac'
-import type { User } from '../../features/auth/AuthContext'
+import type { User } from '../../lib/session'
 
 function userWith(roles: string[], permissions: string[] = []): User {
   return {
@@ -34,14 +34,14 @@ describe('RBAC — ROLE_CATALOG completeness', () => {
   ]
 
   it('exposes every PlatformRole', () => {
-    expectedRoles.forEach(r => {
+    expectedRoles.forEach((r) => {
       expect(ROLE_CATALOG[r]).toBeDefined()
       expect(ROLE_CATALOG[r].slug).toBe(r)
     })
   })
 
   it('every role has at least one permission', () => {
-    expectedRoles.forEach(r => {
+    expectedRoles.forEach((r) => {
       expect(ROLE_CATALOG[r].permissions.length).toBeGreaterThan(0)
     })
   })
@@ -78,7 +78,9 @@ describe('resolveRole', () => {
   })
 
   it('picks the most senior role when several are held', () => {
-    expect(resolveRole(userWith(['data_contributor', 'group_sustainability_officer']))).toBe('group_sustainability_officer')
+    expect(resolveRole(userWith(['data_contributor', 'group_sustainability_officer']))).toBe(
+      'group_sustainability_officer',
+    )
   })
 
   it('shows next-phase roles with the nearest existing persona', () => {

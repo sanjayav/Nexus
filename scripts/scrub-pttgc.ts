@@ -2,7 +2,7 @@
  * scripts/scrub-pttgc.ts
  *
  * One-shot DB cleanup: removes every trace of PTTGC / PTT Global Chemical / GC Group
- * demo data from a live Neon database. Safe to run multiple times (idempotent).
+ * demo data from a live database. Safe to run multiple times (idempotent).
  *
  * Usage:
  *   DATABASE_URL='postgres://…' npx tsx scripts/scrub-pttgc.ts
@@ -25,10 +25,10 @@
  *
  * Prints a per-table summary of rows changed.
  */
-import { createSql } from '../api/_db.js'
+import { createSql } from '../server/platform/db.js'
 import { loadLocalEnv } from './_env.js'
 
-// Loads .env.development.local / .env and refuses a remote Neon URL unless
+// Loads .env.development.local / .env and refuses a remote database URL unless
 // NEXUS_ALLOW_REMOTE_DB=1 (this script is meant for deliberate live cleanups).
 loadLocalEnv('scrub-pttgc.ts')
 
@@ -181,9 +181,9 @@ async function scrubReports(): Promise<number> {
 }
 
 async function tableExists(name: string): Promise<boolean> {
-  const res = await sql`
+  const res = (await sql`
     SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = ${name}) AS exists
-  ` as Array<{ exists: boolean }>
+  `) as Array<{ exists: boolean }>
   return res[0]?.exists ?? false
 }
 
@@ -220,9 +220,9 @@ async function main(): Promise<void> {
     if (!(await tableExists(t))) continue
     try {
       const col = t === 'organisations' || t === 'org_entities' || t === 'facilities' ? 'name' : 'title'
-      const res = await sql.query(
-        `SELECT COUNT(*)::int AS c FROM ${t} WHERE ${col} ILIKE '%PTT%' OR ${col} ILIKE '%PTTGC%'`
-      ) as { c: number }[]
+      const res = (await sql.query(
+        `SELECT COUNT(*)::int AS c FROM ${t} WHERE ${col} ILIKE '%PTT%' OR ${col} ILIKE '%PTTGC%'`,
+      )) as { c: number }[]
       const c = res[0]?.c ?? 0
       console.log(`  ${t.padEnd(28)} ${c} remaining`)
     } catch {
@@ -231,10 +231,12 @@ async function main(): Promise<void> {
   }
 
   console.log('\nDone. Refresh your browser (localStorage cache is auto-invalidated by the v2 key bump).')
-  console.log('If the sidebar still shows the old name, open DevTools → Application → Local Storage → delete `aeiforo_org_brand`.')
+  console.log(
+    'If the sidebar still shows the old name, open DevTools → Application → Local Storage → delete `aeiforo_org_brand`.',
+  )
 }
 
-main().catch(err => {
+main().catch((err) => {
   console.error('Fatal:', err)
   process.exit(1)
 })

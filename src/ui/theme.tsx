@@ -1,11 +1,8 @@
 import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react'
 
 /**
- * Theme system (two independent axes)
- * ────────────────────────────────────
- *  • `theme` — visual style: 'demo-flat' (default, flat enterprise) | 'glass'
- *    Applied to <html data-theme="…">. Existing token system keys off this.
- *
+ * Colour mode
+ * ───────────
  *  • `colorMode` — user color preference: 'light' | 'auto' | 'dark'
  *    Persisted as the user's intent. Resolved against OS preference when 'auto'.
  *    Applied to <html data-color-mode="…"> (only 'light' | 'dark' — auto resolves).
@@ -14,23 +11,11 @@ import { createContext, useContext, useEffect, useState, ReactNode, useCallback 
  *    `--bg-inverse`, which stays dark on both modes (premium navigation chrome).
  */
 
-export type Theme = 'demo-flat' | 'glass'
 export type ColorMode = 'light' | 'auto' | 'dark'
 export type ResolvedColorMode = 'light' | 'dark'
 
-const THEME_STORAGE_KEY = 'nexus-theme'
 const COLOR_MODE_STORAGE_KEY = 'aeiforo_color_mode'
-const DEFAULT_THEME: Theme = 'demo-flat'
 const DEFAULT_COLOR_MODE: ColorMode = 'auto'
-
-function readInitialTheme(): Theme {
-  if (typeof window === 'undefined') return DEFAULT_THEME
-  const current = document.documentElement.getAttribute('data-theme')
-  if (current === 'glass' || current === 'demo-flat') return current
-  const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
-  if (stored === 'glass' || stored === 'demo-flat') return stored
-  return DEFAULT_THEME
-}
 
 function readInitialColorMode(): ColorMode {
   if (typeof window === 'undefined') return DEFAULT_COLOR_MODE
@@ -50,9 +35,6 @@ function resolveColorMode(mode: ColorMode): ResolvedColorMode {
 }
 
 interface ThemeContextValue {
-  theme: Theme
-  setTheme: (t: Theme) => void
-  toggleTheme: () => void
   colorMode: ColorMode
   resolvedColorMode: ResolvedColorMode
   setColorMode: (m: ColorMode) => void
@@ -61,21 +43,10 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>(readInitialTheme)
   const [colorMode, setColorModeState] = useState<ColorMode>(readInitialColorMode)
   const [resolvedColorMode, setResolvedColorMode] = useState<ResolvedColorMode>(() =>
     resolveColorMode(readInitialColorMode()),
   )
-
-  // Apply visual style (demo-flat / glass).
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme)
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, theme)
-    } catch {
-      // localStorage unavailable (private mode, etc.) — in-memory only
-    }
-  }, [theme])
 
   // Apply color mode + listen for OS preference changes when in 'auto'.
   useEffect(() => {
@@ -106,19 +77,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   }, [colorMode])
 
-  const setTheme = useCallback((t: Theme) => setThemeState(t), [])
-  const toggleTheme = useCallback(
-    () => setThemeState(t => (t === 'demo-flat' ? 'glass' : 'demo-flat')),
-    [],
-  )
   const setColorMode = useCallback((m: ColorMode) => setColorModeState(m), [])
 
   return (
-    <ThemeContext.Provider
-      value={{ theme, setTheme, toggleTheme, colorMode, resolvedColorMode, setColorMode }}
-    >
-      {children}
-    </ThemeContext.Provider>
+    <ThemeContext.Provider value={{ colorMode, resolvedColorMode, setColorMode }}>{children}</ThemeContext.Provider>
   )
 }
 

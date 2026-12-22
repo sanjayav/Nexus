@@ -1,7 +1,7 @@
 /**
  * Nexus permission vocabulary — the ONE list of permission names.
  *
- * Imported by the API (`api/_auth.ts`, route guards, reference seed) and by the
+ * Imported by the API (`server/auth/principal.ts`, route guards, reference seed) and by the
  * SPA (`src/lib/rbac.ts`). Pure TypeScript: no DOM, Node or framework imports.
  *
  * Names are `resource.action`. The reference seed (`db/seeds/reference/access.ts`)
@@ -22,6 +22,7 @@ export interface PermissionDef {
 
 function p(key: string, scope: PermissionScope, description: string): PermissionDef {
   const [resource, action] = key.split('.')
+  if (!resource || !action) throw new Error(`Permission key '${key}' is not '<resource>.<action>'`)
   return { key, resource, action, scope, description }
 }
 
@@ -56,15 +57,15 @@ export const PERMISSION_DEFS = [
 
 export type Permission = (typeof PERMISSION_DEFS)[number]['key']
 
-export const PERMISSIONS: readonly Permission[] = PERMISSION_DEFS.map(d => d.key)
+export const PERMISSIONS: readonly Permission[] = PERMISSION_DEFS.map((d) => d.key)
 
-export const TENANT_PERMISSIONS: readonly Permission[] = PERMISSION_DEFS
-  .filter(d => d.scope === 'tenant')
-  .map(d => d.key)
+export const TENANT_PERMISSIONS: readonly Permission[] = PERMISSION_DEFS.filter((d) => d.scope === 'tenant').map(
+  (d) => d.key,
+)
 
-export const PLATFORM_PERMISSIONS: readonly Permission[] = PERMISSION_DEFS
-  .filter(d => d.scope === 'platform')
-  .map(d => d.key)
+export const PLATFORM_PERMISSIONS: readonly Permission[] = PERMISSION_DEFS.filter((d) => d.scope === 'platform').map(
+  (d) => d.key,
+)
 
 const KNOWN = new Set<string>(PERMISSIONS)
 

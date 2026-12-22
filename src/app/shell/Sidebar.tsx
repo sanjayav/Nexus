@@ -1,19 +1,24 @@
-import { NavLink, useLocation } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { useEffect, useMemo, useState } from 'react'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronLeft, ChevronRight, ChevronDown, LogOut, Cog } from 'lucide-react'
-import { useAuth } from '../../features/auth/AuthContext'
-import { resolveRole, ROLE_CATALOG } from '../../lib/rbac'
+import { ChevronDown, ChevronsUpDown, LogOut, PanelLeftClose, PanelLeftOpen, Settings, SunMoon } from 'lucide-react'
+import { useAuth } from '../../lib/session'
+import { hasPermission, resolvePermissions, resolveRole, ROLE_CATALOG } from '../../lib/rbac'
+import { roleDisplayName } from '../../lib/roles'
+import { systemRole } from '../../../shared/access'
 import { NAV, ADMIN_TRAY, canSee, type NavGroup, type NavItem } from './navigation'
 import SetupGuide from './SetupGuide'
-import { useOrgBrand } from '../../lib/useOrgBrand'
-import { orgStore } from '../../lib/orgStore'
-import NexusBrandCard from './NexusBrandCard'
-import { ContourField } from '../../ui/ContourField'
-import { spring } from '../../ui/motion'
+import { useAssignments, useMyAssignments, useOrgBrand } from '../../lib/queries'
+import { useAnomalyScan } from '../../features/analytics/anomalies/queries'
 import { useFramework } from '../../lib/frameworks'
 import { isOpenAssignment } from '../../lib/journey'
+import { collapseMotion, spring } from '../../ui/motion'
+import Avatar from '../../ui/Avatar'
+import Tooltip from '../../ui/Tooltip'
+import Menu from '../../ui/Menu'
+import BrandLockup, { NexusMark } from '../../ui/BrandLockup'
+import { useColorMode } from '../../ui/theme'
 
 const STORE_KEY = 'aeiforo_sidebar_open'
 const ADMIN_OPEN_KEY = 'aeiforo_sidebar_admin_open'
@@ -23,22 +28,50 @@ interface SidebarProps {
   onToggle: () => void
 }
 
+/**
+ * The SetupChecklistCard (features/onboarding) paints with the on-ink
+ * `--sidebar-*` tokens. The sidebar now sits on the light canvas, so map
+ * those tokens to the canvas navigation palette inside this subtree.
+ */
+const NAV_SCOPE = {
+  '--sidebar-fg': 'var(--nav-fg-strong)',
+  '--sidebar-fg-muted': 'var(--nav-fg-muted)',
+  '--sidebar-fg-subtle': 'var(--nav-fg-muted)',
+  '--sidebar-hover-bg': 'var(--nav-hover-bg)',
+  '--sidebar-divider': 'var(--nav-divider)',
+  '--sidebar-accent': 'var(--color-signal)',
+  '--sidebar-active-bg': 'var(--nav-active-bg)',
+  '--sidebar-badge-bg': 'var(--nav-badge-bg)',
+  '--sidebar-badge-fg': 'var(--nav-badge-fg)',
+  '--sidebar-warn': 'var(--status-warning)',
+  '--sidebar-warn-bg': 'var(--status-warning-soft)',
+} as CSSProperties
+
+/**
+ * Sidebar — sits directly on the canvas (no fill of its own), Linear/Mistral
+ * style: organisation header, grouped navigation with quiet sentence-case
+ * group labels, an admin group, the setup guide, the signed-in user and the
+ * partner credit line. One sliding active pill (layoutId) per mode.
+ */
 export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const location = useLocation()
-  const { user, logout } = useAuth()
+  const { user } = useAuth()
   const role = resolveRole(user)
-  const firstName = user?.name?.split(' ')[0] ?? 'U'
-  const roleMeta = ROLE_CATALOG[role]
+  // The footer names the user's own role (a board signatory is not "Auditor",
+  // even though the board shares the auditor's navigation).
+  const primary = (user as { primaryRole?: string | null } | null)?.primaryRole ?? null
+  const ownRole = primary && systemRole(primary) ? { slug: primary, name: systemRole(primary)?.name ?? primary } : null
+  const zh = i18n.language.startsWith('zh')
   const badges = useBadges()
   const brand = useOrgBrand()
 
   // Work out which section the current route belongs to.
   const activeKey = useMemo(() => {
     for (const g of NAV) {
-      if (g.items.some(it => isMatch(location.pathname, it.path))) return g.key
+      if (g.items.some((it) => isMatch(location.pathname, it.path))) return g.key
     }
-    if (ADMIN_TRAY.some(it => isMatch(location.pathname, it.path))) return 'admin'
+    if (ADMIN_TRAY.some((it) => isMatch(location.pathname, it.path))) return 'admin'
     return 'work'
   }, [location.pathname])
 
@@ -47,288 +80,345 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
     try {
       const stored = JSON.parse(localStorage.getItem(STORE_KEY) ?? 'null')
       if (Array.isArray(stored)) return new Set(stored)
-    } catch { /* ignore */ }
-    return new Set([activeKey])
+    } catch {
+      /* ignore */
+    }
+    return new Set(NAV.map((g) => g.key))
   })
   useEffect(() => {
-    setOpenSet(prev => { if (prev.has(activeKey)) return prev; const next = new Set(prev); next.add(activeKey); return next })
+    setOpenSet((prev) => {
+      if (prev.has(activeKey)) return prev
+      const next = new Set(prev)
+      next.add(activeKey)
+      return next
+    })
   }, [activeKey])
-  useEffect(() => { localStorage.setItem(STORE_KEY, JSON.stringify(Array.from(openSet))) }, [openSet])
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(Array.from(openSet)))
+    } catch {
+      /* ignore */
+    }
+  }, [openSet])
 
-  const toggleSection = (k: string) => setOpenSet(prev => { const next = new Set(prev); next.has(k) ? next.delete(k) : next.add(k); return next })
+  const toggleSection = (k: string) =>
+    setOpenSet((prev) => {
+      const next = new Set(prev)
+      if (next.has(k)) next.delete(k)
+      else next.add(k)
+      return next
+    })
 
-  // Admin tray — collapsed by default. Auto-opens when route is under /admin.
+  // Admin group — collapsed by default. Auto-opens when the route is under it.
   const [adminOpen, setAdminOpen] = useState<boolean>(() => {
-    try { return localStorage.getItem(ADMIN_OPEN_KEY) === '1' } catch { return false }
+    try {
+      return localStorage.getItem(ADMIN_OPEN_KEY) === '1'
+    } catch {
+      return false
+    }
   })
   useEffect(() => {
-    try { localStorage.setItem(ADMIN_OPEN_KEY, adminOpen ? '1' : '0') } catch { /* ignore */ }
+    try {
+      localStorage.setItem(ADMIN_OPEN_KEY, adminOpen ? '1' : '0')
+    } catch {
+      /* ignore */
+    }
   }, [adminOpen])
   useEffect(() => {
     if (activeKey === 'admin') setAdminOpen(true)
   }, [activeKey])
 
-  const visibleAdmin = ADMIN_TRAY.filter(it => canSee(role, it.roles))
+  const groups = NAV.filter((g) => canSee(role, g.roles))
+    .map((g) => ({ g, visibleItems: g.items.filter((it) => canSee(role, it.roles)) }))
+    .filter(({ visibleItems }) => visibleItems.length > 0)
+  const visibleAdmin = ADMIN_TRAY.filter((it) => canSee(role, it.roles))
+  const adminGroup: NavGroup = { key: 'admin', label: 'shell.nav.groups.admin', icon: Settings, items: visibleAdmin }
 
   return (
     <aside
-      className={`${collapsed ? 'w-[68px]' : 'w-[248px]'} flex-shrink-0 flex flex-col h-screen sticky top-0
-        bg-[var(--bg-inverse)] text-white transition-[width] duration-300 ease-[var(--ease-out-expo)]
-        shadow-[inset_-1px_0_0_var(--sidebar-edge)] relative overflow-hidden`}
+      style={NAV_SCOPE}
+      className={`${collapsed ? 'w-[var(--sidebar-w-collapsed)]' : 'w-[var(--sidebar-w)]'} relative flex h-full flex-shrink-0 flex-col
+        bg-[var(--bg-app)] text-[var(--nav-fg)] transition-[width] duration-[240ms] ease-[var(--ease-out)]`}
     >
-      {/* Signature: faint emerald contour lines behind the brand lockup. */}
-      <div aria-hidden className="pointer-events-none absolute -top-6 -right-28 w-[440px] h-[240px]" style={{ color: 'var(--sidebar-accent)', opacity: 0.11 }}>
-        <ContourField anchor="top-right" rings={11} seed={7} className="w-full h-full" />
-      </div>
+      {/* Organisation header + collapse */}
       <div
-        aria-hidden
-        className="pointer-events-none absolute top-0 inset-x-0 h-[160px]"
-        style={{ background: 'radial-gradient(80% 100% at 100% 0%, rgba(16,185,129,0.10), transparent 70%)' }}
-      />
-
-      {/* Brand lockup */}
-      <div className={`h-[64px] flex items-center ${collapsed ? 'justify-center px-0' : 'px-5'} flex-shrink-0 relative`}>
-        <NexusBrandCard industry={brand.industry} collapsed={collapsed} variant="dark" />
+        className={`flex h-[52px] flex-shrink-0 items-center ${collapsed ? 'justify-center px-0' : 'gap-2 pl-4 pr-2'}`}
+      >
+        {collapsed ? (
+          <Tooltip content={brand.name} side="right">
+            <span className="inline-flex rounded-[7px]">
+              <Avatar name={brand.name} shape="square" size="md" />
+            </span>
+          </Tooltip>
+        ) : (
+          <>
+            <Avatar name={brand.name} shape="square" size="sm" />
+            <div className="min-w-0 flex-1">
+              <p
+                className="truncate text-small font-semibold leading-tight text-[var(--nav-fg-strong)]"
+                title={brand.name}
+              >
+                {brand.name}
+              </p>
+            </div>
+            <Tooltip content={t('shell.sidebar.collapse')} side="right">
+              <button
+                type="button"
+                onClick={onToggle}
+                aria-label={t('shell.sidebar.collapse')}
+                className="pressable inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] text-[var(--nav-icon)] transition-colors hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-fg-strong)]"
+              >
+                <PanelLeftClose className="h-4 w-4" strokeWidth={1.75} />
+              </button>
+            </Tooltip>
+          </>
+        )}
       </div>
 
-      <SetupGuide collapsed={collapsed} />
-
-      {/* Nav sections */}
-      <nav className={`flex-1 overflow-y-auto ${collapsed ? 'px-2' : 'px-2.5'} pb-3 space-y-0.5 relative`}>
-        {NAV
-          .filter(g => canSee(role, g.roles))
-          .map(g => ({ g, visibleItems: g.items.filter(it => canSee(role, it.roles)) }))
-          .filter(({ visibleItems }) => visibleItems.length > 0)
-          .map(({ g, visibleItems }, i) => (
-            <Section
-              key={g.key}
-              group={g}
-              items={visibleItems}
-              collapsed={collapsed}
-              expanded={openSet.has(g.key)}
-              activeKey={activeKey}
-              onToggle={() => toggleSection(g.key)}
-              badges={badges}
-              pathname={location.pathname}
-              isFirst={i === 0}
-            />
-          ))}
+      {/* Navigation */}
+      <nav
+        aria-label={t('shell.navMenu')}
+        className={`nx-scroll-quiet flex-1 overflow-y-auto overflow-x-hidden ${collapsed ? 'px-2' : 'px-2.5'} pb-3 pt-1`}
+      >
+        {groups.map(({ g, visibleItems }, i) => (
+          <NavSection
+            key={g.key}
+            group={g}
+            items={visibleItems}
+            collapsed={collapsed}
+            expanded={openSet.has(g.key)}
+            onToggle={() => toggleSection(g.key)}
+            badges={badges}
+            pathname={location.pathname}
+            isFirst={i === 0}
+          />
+        ))}
+        {visibleAdmin.length > 0 && (
+          <NavSection
+            group={adminGroup}
+            items={visibleAdmin}
+            collapsed={collapsed}
+            expanded={adminOpen}
+            onToggle={() => setAdminOpen((o) => !o)}
+            badges={EMPTY_BADGES}
+            pathname={location.pathname}
+            isFirst={false}
+          />
+        )}
       </nav>
 
-      {/* Admin tray — bottom of sidebar, icon-only when closed */}
-      {visibleAdmin.length > 0 && (
-        <AdminTray
+      {/* Setup guide (setup owners only) */}
+      <div className="flex-shrink-0 [&>*]:mx-2.5 [&>*]:mb-2">
+        <SetupGuide collapsed={collapsed} />
+      </div>
+
+      {/* User + credits + expand */}
+      <div
+        className={`flex-shrink-0 border-t border-[var(--nav-divider)] ${collapsed ? 'px-2 py-2' : 'px-2.5 pb-3 pt-2'}`}
+      >
+        <UserRow
           collapsed={collapsed}
-          open={adminOpen}
-          onToggle={() => setAdminOpen(o => !o)}
-          items={visibleAdmin}
-          pathname={location.pathname}
+          roleName={
+            ownRole
+              ? roleDisplayName(ownRole, zh)
+              : t(`shell.roles.${role}.name`, { defaultValue: ROLE_CATALOG[role].name })
+          }
         />
-      )}
-
-      {/* User + logout */}
-      <div className={`flex-shrink-0 border-t border-[var(--sidebar-divider)] ${collapsed ? 'px-2' : 'px-3'} py-3 space-y-2 relative`}>
-        <div
-          className={`flex items-center ${collapsed ? 'justify-center py-2' : 'gap-3 px-2 py-2'} rounded-[10px]`}
-          style={{ background: 'rgba(255,255,255,0.03)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.04)' }}
-        >
-          <div
-            className="w-8 h-8 rounded-full flex items-center justify-center text-caption font-semibold text-white flex-shrink-0"
-            style={{
-              background: 'linear-gradient(135deg, var(--accent-600), var(--accent-800))',
-              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.18), 0 0 0 1px rgba(52,211,153,0.25)',
-            }}
-          >
-            {firstName[0]}
-          </div>
-          {!collapsed && (
-            <>
-              <div className="flex-1 min-w-0">
-                <p className="text-small font-semibold text-[var(--sidebar-fg)] truncate leading-tight">{user?.name}</p>
-                <p className="text-caption text-[var(--sidebar-fg-subtle)] truncate leading-tight mt-0.5 font-medium">{t(`shell.roles.${role}.name`, { defaultValue: roleMeta.name })}</p>
-              </div>
+        {collapsed ? (
+          <div className="mt-1 flex flex-col items-center gap-1">
+            <Tooltip content={t('shell.sidebar.expand')} side="right">
               <button
-                onClick={logout}
-                title={t('nav.logout')}
-                className="w-7 h-7 rounded-[6px] flex items-center justify-center text-[var(--sidebar-fg-subtle)] hover:text-white hover:bg-[var(--sidebar-hover-bg)] transition-colors"
+                type="button"
+                onClick={onToggle}
+                aria-label={t('shell.sidebar.expand')}
+                className="pressable inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] text-[var(--nav-icon)] transition-colors hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-fg-strong)]"
               >
-                <LogOut className="w-3.5 h-3.5" />
+                <PanelLeftOpen className="h-4 w-4" strokeWidth={1.75} />
               </button>
-            </>
-          )}
-        </div>
-
-        <button
-          onClick={onToggle}
-          className="w-full flex items-center justify-center h-7 rounded-[6px] text-[var(--sidebar-fg-subtle)] hover:text-[var(--sidebar-fg-muted)] hover:bg-[var(--sidebar-hover-bg)] transition-colors"
-          aria-label={collapsed ? t('shell.sidebar.expand') : t('shell.sidebar.collapse')}
-        >
-          {collapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
-        </button>
+            </Tooltip>
+            <Tooltip content={t('ui.brand.lockupLabel')} side="right">
+              <span className="inline-flex rounded-[6px] p-1 opacity-80">
+                <NexusMark size={18} />
+              </span>
+            </Tooltip>
+          </div>
+        ) : (
+          <div className="mt-3 px-2">
+            <BrandLockup variant="partners" size="sm" stacked />
+          </div>
+        )}
       </div>
     </aside>
   )
 }
+
+/* ─── User row (account menu) ─────────────────────────────────────────── */
+
+function UserRow({ collapsed, roleName }: { collapsed: boolean; roleName: string }) {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const { user, logout } = useAuth()
+  const role = resolveRole(user)
+  const { resolvedColorMode, setColorMode } = useColorMode()
+  const toggleTheme = () => setColorMode(resolvedColorMode === 'dark' ? 'light' : 'dark')
+  const name = user?.name ?? user?.email ?? ''
+
+  return (
+    <Menu
+      side="top"
+      align="start"
+      width={232}
+      className="w-full"
+      aria-label={t('shell.sidebar.accountMenu')}
+      header={
+        <div className="min-w-0">
+          <p className="text-caption text-[var(--text-tertiary)]">{t('shell.sidebar.signedInAs')}</p>
+          <p className="mt-0.5 truncate text-small font-medium text-[var(--text-primary)]">{user?.email ?? name}</p>
+        </div>
+      }
+      items={[
+        ...(canSee(role, ['platform_admin'])
+          ? [
+              {
+                id: 'settings',
+                label: t('shell.nav.items.settings'),
+                icon: <Settings className="h-4 w-4" />,
+                onSelect: () => navigate('/settings'),
+              },
+            ]
+          : []),
+        {
+          id: 'theme',
+          label: t('shell.palette.cmd.sys-theme'),
+          icon: <SunMoon className="h-4 w-4" />,
+          onSelect: toggleTheme,
+        },
+        { id: 'sep', separator: true as const },
+        { id: 'logout', label: t('nav.logout'), icon: <LogOut className="h-4 w-4" />, onSelect: logout },
+      ]}
+      trigger={(props) => (
+        <button
+          type="button"
+          {...props}
+          title={collapsed ? name : undefined}
+          className={`group flex w-full items-center rounded-[var(--radius-md)] text-left transition-colors hover:bg-[var(--nav-hover-bg)] aria-expanded:bg-[var(--nav-hover-bg)]
+            ${collapsed ? 'h-10 justify-center' : 'h-11 gap-2.5 px-2'}`}
+        >
+          <Avatar name={name} size={collapsed ? 'md' : 'sm'} />
+          {!collapsed && (
+            <>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-small font-medium leading-tight text-[var(--nav-fg-strong)]">
+                  {user?.name}
+                </span>
+                <span className="mt-0.5 block truncate text-caption leading-tight text-[var(--nav-fg-muted)]">
+                  {roleName}
+                </span>
+              </span>
+              <ChevronsUpDown className="h-3.5 w-3.5 flex-shrink-0 text-[var(--nav-fg-muted)] opacity-0 transition-opacity group-hover:opacity-100 group-aria-expanded:opacity-100" />
+            </>
+          )}
+        </button>
+      )}
+    />
+  )
+}
+
+/* ─── Matching ───────────────────────────────────────────────────────── */
 
 function isMatch(pathname: string, target: string): boolean {
   if (target === '/') return pathname === '/'
   return pathname === target || pathname.startsWith(target + '/')
 }
 
-const ALL_PATHS = [...NAV.flatMap(g => g.items.map(it => it.path)), ...ADMIN_TRAY.map(it => it.path)]
+const ALL_PATHS = [...NAV.flatMap((g) => g.items.map((it) => it.path)), ...ADMIN_TRAY.map((it) => it.path)]
 
 /** Active only when no more specific nav item also matches (so /data/evidence
  *  lights "Evidence", not "Data collection" as well). */
 function isActivePath(pathname: string, target: string): boolean {
   if (!isMatch(pathname, target)) return false
-  return !ALL_PATHS.some(p => p !== target && p.length > target.length && isMatch(pathname, p))
+  return !ALL_PATHS.some((p) => p !== target && p.length > target.length && isMatch(pathname, p))
 }
 
-// ─── Section (collapsible) ─────────────────────────────────────
+/* ─── Section ────────────────────────────────────────────────────────── */
 
 type BadgeMap = { myTasks: number; reviewQueue: number; approvalQueue: number; anomalies: number }
+const EMPTY_BADGES: BadgeMap = { myTasks: 0, reviewQueue: 0, approvalQueue: 0, anomalies: 0 }
 
-function Section({
-  group, items, collapsed, expanded, activeKey, onToggle, badges, pathname, isFirst,
+function NavSection({
+  group,
+  items,
+  collapsed,
+  expanded,
+  onToggle,
+  badges,
+  pathname,
+  isFirst,
 }: {
   group: NavGroup
   items: NavItem[]
   collapsed: boolean
   expanded: boolean
-  activeKey: string
   onToggle: () => void
   badges: BadgeMap
   pathname: string
   isFirst: boolean
 }) {
-  // Collapsed (icon-rail) mode: flat list of item icons.
+  const { t } = useTranslation()
+
+  // Collapsed (icon rail): flat list of icons, groups separated by a hairline.
   if (collapsed) {
     return (
-      <div className={isFirst ? '' : 'mt-1.5 pt-1.5 border-t border-[var(--sidebar-divider)]'}>
-        {items.map(it => <IconOnlyItem key={it.path} item={it} badges={badges} pathname={pathname} />)}
+      <div className={isFirst ? '' : 'mt-2 border-t border-[var(--nav-divider)] pt-2'}>
+        {items.map((it) => (
+          <RailItem key={it.path} item={it} badges={badges} pathname={pathname} />
+        ))}
       </div>
     )
   }
 
-  return (
-    <ExpandedSection
-      group={group}
-      items={items}
-      expanded={expanded}
-      activeKey={activeKey}
-      onToggle={onToggle}
-      badges={badges}
-      pathname={pathname}
-    />
-  )
-}
-
-function ExpandedSection({
-  group, items, expanded, activeKey, onToggle, badges, pathname,
-}: {
-  group: NavGroup
-  items: NavItem[]
-  expanded: boolean
-  activeKey: string
-  onToggle: () => void
-  badges: BadgeMap
-  pathname: string
-}) {
-  const { t } = useTranslation()
-  const isActive = activeKey === group.key
-  const SectIcon = group.icon
-  const aggBadge = items.reduce((s, it) => it.badgeKey ? s + (badges[it.badgeKey] ?? 0) : s, 0)
+  const aggBadge = items.reduce((s, it) => (it.badgeKey ? s + badges[it.badgeKey] : s), 0)
+  const hasActive = items.some((it) => isActivePath(pathname, it.path))
 
   return (
-    <div>
-      <button
-        onClick={onToggle}
-        className={`w-full flex items-center gap-2.5 px-2.5 h-9 lg:h-8 min-h-[44px] lg:min-h-0 rounded-[6px] text-micro font-semibold uppercase tracking-[0.06em] transition-colors duration-[120ms] ease-[var(--ease-out-expo)]
-          ${isActive && !expanded
-            ? 'bg-[var(--sidebar-hover-bg)] text-white'
-            : isActive
-              ? 'text-[var(--sidebar-fg)] hover:bg-[var(--sidebar-hover-bg)]'
-              : 'text-[var(--sidebar-fg-muted)] hover:text-white hover:bg-[var(--sidebar-hover-bg)]'
-          }`}
-      >
-        <SectIcon className={`w-[14px] h-[14px] flex-shrink-0 transition-colors ${isActive ? 'text-[var(--sidebar-accent)]' : ''}`} />
-        <span className="flex-1 text-left">{t(group.label)}</span>
-        {aggBadge > 0 && !expanded && (
-          <span
-            className="text-micro font-semibold px-1.5 min-w-[18px] h-[18px] rounded-full leading-none inline-flex items-center justify-center tabular-nums"
-            style={{ background: 'var(--sidebar-badge-bg)', color: 'var(--sidebar-badge-fg)' }}
-          >
-            {aggBadge}
-          </span>
-        )}
-        <ChevronDown
-          className={`w-3 h-3 text-[var(--sidebar-fg-subtle)] transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
-        />
-      </button>
-
-      <div
-        className="overflow-hidden transition-[max-height,opacity] duration-250 ease-[var(--ease-out-expo)]"
-        style={{
-          // 48px-per-row accommodates the 44px touch target plus row gap on
-          // mobile; harmless on desktop where rows only need ~32px.
-          maxHeight: expanded ? `${items.length * 48 + 12}px` : 0,
-          opacity: expanded ? 1 : 0,
-        }}
-      >
-        <div className="pt-0.5 pb-1 pl-[11px]" style={{ borderLeft: '1px solid var(--sidebar-divider)', marginLeft: '18px' }}>
-          {items.map(it => <ChildItem key={it.path} item={it} badges={badges} pathname={pathname} />)}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-// ─── Admin tray ──────────────────────────────────────────────
-
-function AdminTray({
-  collapsed, open, onToggle, items, pathname,
-}: {
-  collapsed: boolean
-  open: boolean
-  onToggle: () => void
-  items: NavItem[]
-  pathname: string
-}) {
-  const { t } = useTranslation()
-  if (collapsed) {
-    // Icon-only rail: the items render in the collapsed gap; render the
-    // gear at the bottom of the nav to keep parity.
-    return (
-      <div className="px-2 pb-2 border-t border-[var(--sidebar-divider)] pt-1.5">
-        {items.map(it => <IconOnlyItem key={it.path} item={it} badges={{ myTasks: 0, reviewQueue: 0, approvalQueue: 0, anomalies: 0 }} pathname={pathname} />)}
-      </div>
-    )
-  }
-  return (
-    <div className="px-2.5 pb-2 border-t border-[var(--sidebar-divider)] pt-2">
+    <div className={isFirst ? '' : 'mt-4'}>
       <button
         type="button"
         onClick={onToggle}
-        aria-expanded={open}
-        className="w-full flex items-center gap-2.5 px-2.5 h-10 rounded-[6px] text-small font-semibold text-[var(--sidebar-fg-muted)] hover:text-white hover:bg-[var(--sidebar-hover-bg)] transition-colors"
+        aria-expanded={expanded}
+        className="group flex h-7 w-full items-center gap-1 rounded-[var(--radius-sm)] px-2 text-left text-caption font-medium text-[var(--nav-fg-muted)] transition-colors hover:text-[var(--nav-fg-strong)]"
       >
-        <Cog className="w-[15px] h-[15px] flex-shrink-0" />
-        <span className="flex-1 text-left uppercase tracking-[0.06em] text-micro font-semibold">{t('shell.nav.groups.admin')}</span>
-        <ChevronDown className={`w-3 h-3 text-[var(--sidebar-fg-subtle)] transition-transform ${open ? 'rotate-180' : ''}`} />
+        <span className="truncate">{t(group.label)}</span>
+        <ChevronDown
+          aria-hidden
+          className={`h-3 w-3 flex-shrink-0 opacity-0 transition-[transform,opacity] duration-200 ease-[var(--ease-out)] group-hover:opacity-100 group-focus-visible:opacity-100 ${expanded ? '' : '-rotate-90 opacity-100'}`}
+        />
+        <span className="flex-1" />
+        {!expanded &&
+          (aggBadge > 0 || hasActive) &&
+          (aggBadge > 0 ? (
+            <CountBadge value={aggBadge} />
+          ) : (
+            <span aria-hidden className="mr-1 h-1.5 w-1.5 rounded-full bg-[var(--color-signal)]" />
+          ))}
       </button>
-      <div
-        className="overflow-hidden transition-[max-height,opacity] duration-250"
-        style={{ maxHeight: open ? `${items.length * 48 + 12}px` : 0, opacity: open ? 1 : 0 }}
-      >
-        <div className="pt-0.5 pl-[11px]" style={{ borderLeft: '1px solid var(--sidebar-divider)', marginLeft: '18px' }}>
-          {items.map(it => <ChildItem key={it.path} item={it} badges={{ myTasks: 0, reviewQueue: 0, approvalQueue: 0, anomalies: 0 }} pathname={pathname} />)}
-        </div>
-      </div>
+
+      <AnimatePresence initial={false}>
+        {expanded && (
+          <motion.div key="items" {...collapseMotion}>
+            <div className="space-y-px pt-0.5">
+              {items.map((it) => (
+                <NavRow key={it.path} item={it} badges={badges} pathname={pathname} />
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }
 
-// ─── Child nav item ───────────────────────────────────────────
+/* ─── Items ──────────────────────────────────────────────────────────── */
 
 function tourTagFor(path: string): string | undefined {
   if (path === '/' || path === '/my-tasks') return 'sidebar-home'
@@ -336,150 +426,151 @@ function tourTagFor(path: string): string | undefined {
   return undefined
 }
 
-function ChildItem({ item, badges, pathname }: { item: NavItem; badges: BadgeMap; pathname: string }) {
+function CountBadge({
+  value,
+  tone = 'neutral',
+  active = false,
+}: {
+  value: number
+  tone?: 'neutral' | 'warning'
+  active?: boolean
+}) {
+  const style: CSSProperties =
+    tone === 'warning'
+      ? { background: 'var(--status-warning-soft)', color: 'var(--status-warning)' }
+      : active
+        ? { background: 'var(--btn-primary-bg)', color: 'var(--btn-primary-fg)' }
+        : { background: 'var(--nav-badge-bg)', color: 'var(--nav-badge-fg)' }
+  return (
+    <span
+      className="relative inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1.5 text-[11px] font-medium leading-none tabular-nums"
+      style={style}
+    >
+      {value > 99 ? '99+' : value}
+    </span>
+  )
+}
+
+function NavRow({ item, badges, pathname }: { item: NavItem; badges: BadgeMap; pathname: string }) {
   const { t } = useTranslation()
   const Icon = item.icon
   const isActive = isActivePath(pathname, item.path)
   const badge = item.badgeKey ? badges[item.badgeKey] : 0
-  const tourTag = tourTagFor(item.path)
 
   return (
     <NavLink
       to={item.path}
       end={item.path === '/'}
-      data-tour={tourTag}
-      className={`group relative flex items-center gap-2 px-2.5 h-9 lg:h-8 min-h-[44px] lg:min-h-0 rounded-[6px] text-small font-medium transition-colors duration-[120ms] ease-[var(--ease-out-expo)]
-        ${isActive
-          ? 'text-white'
-          : 'text-[var(--sidebar-fg-muted)] hover:text-white hover:bg-[var(--sidebar-hover-bg)]'
-        }`}
+      data-tour={tourTagFor(item.path)}
+      className={`group relative flex h-11 items-center gap-2.5 rounded-[var(--radius-md)] px-2 text-small transition-colors duration-[120ms] lg:h-8
+        ${isActive ? 'font-medium text-[var(--nav-fg-strong)]' : 'text-[var(--nav-fg)] hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-fg-strong)]'}`}
     >
       {isActive && (
-        // Sliding active indicator: the pill and its rail glide between items.
+        // One sliding pill that glides between items.
         <motion.span
           layoutId="nav-active"
           transition={spring.snappy}
           aria-hidden
-          className="absolute inset-0 rounded-[6px]"
-          style={{ background: 'var(--sidebar-active-bg)', boxShadow: 'inset 0 0 0 1px rgba(52,211,153,0.10)' }}
-        >
-          <span
-            className="absolute -left-[12px] top-1/2 -translate-y-1/2 w-[2px] h-4 rounded-r-full"
-            style={{ background: 'var(--sidebar-accent)' }}
-          />
-        </motion.span>
+          className="absolute inset-0 rounded-[var(--radius-md)]"
+          style={{ background: 'var(--nav-active-bg)', boxShadow: 'var(--nav-active-ring)' }}
+        />
       )}
-      <Icon className={`relative w-[14px] h-[14px] flex-shrink-0 transition-colors ${isActive ? 'text-[var(--sidebar-accent)]' : 'group-hover:text-white/80'}`} />
-      <span className="relative truncate flex-1">{t(item.label)}</span>
-      {item.pin && !isActive && (
-        <span className="relative w-1.5 h-1.5 rounded-full bg-[var(--sidebar-warn)] flex-shrink-0" title={t('shell.sidebar.flagship')} />
-      )}
-      {badge > 0 && (
+      <Icon
+        strokeWidth={1.75}
+        className={`relative h-4 w-4 flex-shrink-0 transition-colors ${isActive ? 'text-[var(--color-brand)]' : 'text-[var(--nav-icon)] group-hover:text-[var(--nav-fg-strong)]'}`}
+      />
+      <span className="relative flex-1 truncate">{t(item.label)}</span>
+      {item.pin && !isActive && !badge && (
         <span
-          className="relative text-micro font-semibold px-1.5 min-w-[18px] h-[18px] rounded-full leading-none inline-flex items-center justify-center tabular-nums"
-          style={{
-            background: isActive
-              ? 'var(--sidebar-accent)'
-              : item.badgeKey === 'anomalies' ? 'var(--sidebar-warn-bg)' : 'rgba(255,255,255,0.08)',
-            color: isActive ? '#03241A' : item.badgeKey === 'anomalies' ? 'var(--sidebar-warn)' : 'var(--sidebar-fg)',
-          }}
-        >
-          {badge}
-        </span>
-      )}
-    </NavLink>
-  )
-}
-
-// ─── IconOnlyItem (for collapsed sidebar: flat icon rail) ─────
-
-function IconOnlyItem({ item, badges, pathname }: { item: NavItem; badges: BadgeMap; pathname: string }) {
-  const { t } = useTranslation()
-  const Icon = item.icon
-  const isActive = isActivePath(pathname, item.path)
-  const badge = item.badgeKey ? badges[item.badgeKey] : 0
-  const tourTag = tourTagFor(item.path)
-
-  return (
-    <NavLink
-      to={item.path}
-      end={item.path === '/'}
-      title={t(item.label)}
-      data-tour={tourTag}
-      className={`group relative flex items-center justify-center h-9 w-full rounded-[8px] my-0.5 transition-colors duration-150
-        ${isActive
-          ? 'text-white'
-          : 'text-[var(--sidebar-fg-muted)] hover:text-white hover:bg-[var(--sidebar-hover-bg)]'
-        }`}
-    >
-      {isActive && (
-        <motion.span
-          layoutId="nav-active-rail"
-          transition={spring.snappy}
-          aria-hidden
-          className="absolute inset-0 rounded-[8px]"
-          style={{ background: 'var(--sidebar-active-bg)', boxShadow: 'inset 0 0 0 1px rgba(52,211,153,0.10)' }}
-        >
-          <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[2px] h-5 rounded-r-full" style={{ background: 'var(--sidebar-accent)' }} />
-        </motion.span>
-      )}
-      <Icon className={`relative w-[16px] h-[16px] ${isActive ? 'text-[var(--sidebar-accent)]' : ''}`} />
-      {item.pin && !isActive && (
-        <span
-          className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-[var(--sidebar-warn)]"
+          className="relative h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[var(--accent-lime)]"
           title={t('shell.sidebar.flagship')}
         />
       )}
       {badge > 0 && (
-        <span
-          className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full text-micro font-semibold flex items-center justify-center tabular-nums leading-none"
-          style={{
-            background: item.badgeKey === 'anomalies' ? 'var(--sidebar-warn)' : 'var(--sidebar-accent)',
-            color: '#03241A',
-          }}
-        >
-          {badge}
-        </span>
+        <CountBadge
+          value={badge}
+          tone={item.badgeKey === 'anomalies' ? 'warning' : 'neutral'}
+          active={isActive && item.badgeKey !== 'anomalies'}
+        />
       )}
     </NavLink>
   )
 }
 
-// ─── Live badges ──────────────────────────────────────────────
+function RailItem({ item, badges, pathname }: { item: NavItem; badges: BadgeMap; pathname: string }) {
+  const { t } = useTranslation()
+  const Icon = item.icon
+  const isActive = isActivePath(pathname, item.path)
+  const badge = item.badgeKey ? badges[item.badgeKey] : 0
+  const label = t(item.label)
 
-function useBadges() {
-  const { user } = useAuth()
-  const { active: framework } = useFramework()
-  const [badges, setBadges] = useState<BadgeMap>({ myTasks: 0, reviewQueue: 0, approvalQueue: 0, anomalies: 0 })
-
-  useEffect(() => {
-    if (!user) return
-    let cancelled = false
-    const load = async () => {
-      try {
-        const [mine, rows, anomalies] = await Promise.all([
-          // Same source and definition as My Day / My Tasks (lib/journey):
-          // my assignments in the active framework that are open — not
-          // started, in progress or sent back.
-          orgStore.myAssignments(),
-          orgStore.listAssignments(),
-          orgStore.anomalyScan('role', { limit: 1 }).catch(() => ({ summary: { critical: 0, warn: 0, info: 0, total: 0, suppressed_total: 0, by_type: {} } as any })),
-        ])
-        if (cancelled) return
-        const fw = rows.filter(a => a.framework_id === framework.id)
-        setBadges({
-          myTasks: mine.filter(a => a.framework_id === framework.id && isOpenAssignment(a)).length,
-          reviewQueue: fw.filter(a => a.status === 'submitted').length,
-          approvalQueue: fw.filter(a => a.status === 'reviewed').length,
-          anomalies: anomalies.summary?.critical ?? 0,
-        })
-      } catch { /* silent */ }
-    }
-    load()
-    const iv = setInterval(load, 30000)
-    return () => { cancelled = true; clearInterval(iv) }
-  }, [user?.email, framework.id])
-
-  return badges
+  return (
+    <Tooltip content={label} side="right">
+      <NavLink
+        to={item.path}
+        end={item.path === '/'}
+        aria-label={label}
+        data-tour={tourTagFor(item.path)}
+        className={`group relative my-px flex h-9 w-full items-center justify-center rounded-[var(--radius-md)] transition-colors duration-[120ms]
+          ${isActive ? 'text-[var(--color-brand)]' : 'text-[var(--nav-icon)] hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-fg-strong)]'}`}
+      >
+        {isActive && (
+          <motion.span
+            layoutId="nav-active-rail"
+            transition={spring.snappy}
+            aria-hidden
+            className="absolute inset-0 rounded-[var(--radius-md)]"
+            style={{ background: 'var(--nav-active-bg)', boxShadow: 'var(--nav-active-ring)' }}
+          />
+        )}
+        <Icon strokeWidth={1.75} className="relative h-[18px] w-[18px]" />
+        {item.pin && !isActive && !badge && (
+          <span
+            className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[var(--accent-lime)]"
+            title={t('shell.sidebar.flagship')}
+          />
+        )}
+        {badge > 0 && (
+          <span
+            className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-semibold leading-none tabular-nums ring-2 ring-[var(--bg-app)]"
+            style={
+              item.badgeKey === 'anomalies'
+                ? { background: 'var(--status-warning)', color: '#fff' }
+                : { background: 'var(--btn-primary-bg)', color: 'var(--btn-primary-fg)' }
+            }
+          >
+            {badge > 99 ? '99+' : badge}
+          </span>
+        )}
+      </NavLink>
+    </Tooltip>
+  )
 }
 
+/* ─── Live badges ────────────────────────────────────────────────────── */
+
+function useBadges(): BadgeMap {
+  const { user } = useAuth()
+  const { active: framework } = useFramework()
+  // Don't ask for what the server will refuse: the scan needs analytics.view,
+  // the org-wide assignment list (the queue badges) needs workflow.view.
+  const perms = resolvePermissions(user)
+  const canScan = hasPermission(perms, 'analytics.view')
+  const canSeeQueues = hasPermission(perms, 'workflow.view')
+  // The shared caches My Day, My Tasks and the queues already read (and
+  // invalidate after every change) — no polling of its own.
+  const mine = useMyAssignments()
+  const all = useAssignments(canSeeQueues && !!user)
+  const scan = useAnomalyScan('role', { includeSuppressed: false, limit: 1, enabled: canScan && !!user })
+
+  return useMemo(() => {
+    const fw = (all.data ?? []).filter((a) => a.framework_id === framework.id)
+    return {
+      // Same definition as My Day / My Tasks (lib/journey): open = not started, in progress or sent back.
+      myTasks: (mine.data ?? []).filter((a) => a.framework_id === framework.id && isOpenAssignment(a)).length,
+      reviewQueue: fw.filter((a) => a.status === 'submitted').length,
+      approvalQueue: fw.filter((a) => a.status === 'reviewed').length,
+      anomalies: scan.data?.summary.critical ?? 0,
+    }
+  }, [all.data, mine.data, scan.data, framework.id])
+}

@@ -82,7 +82,11 @@ export default function StatusPill({
 
   const content = (
     <>
-      {icon ? <span className="inline-flex flex-shrink-0 [&>svg]:w-3 [&>svg]:h-3">{icon}</span> : showDot ? <span className="nx-pill-dot" /> : null}
+      {icon ? (
+        <span className="inline-flex flex-shrink-0 [&>svg]:w-3 [&>svg]:h-3">{icon}</span>
+      ) : showDot ? (
+        <span className="nx-pill-dot" />
+      ) : null}
       <span>{label}</span>
     </>
   )
@@ -104,12 +108,18 @@ export default function StatusPill({
     )
   }
   return (
-    <span className={`nx-pill ${className}`} data-tone={resolvedTone} data-size={size} data-status={status} title={title}>
+    <span
+      className={`nx-pill ${className}`}
+      data-tone={resolvedTone}
+      data-size={size}
+      data-status={status}
+      title={title}
+    >
       {content}
     </span>
   )
 }
 
 export function toneForStatus(status: string): PillTone {
-  return STATUS[status as PillStatus]?.tone ?? 'neutral'
+  return status in STATUS ? STATUS[status as PillStatus].tone : 'neutral'
 }

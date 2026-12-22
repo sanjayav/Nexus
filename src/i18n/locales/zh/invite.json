@@ -73,7 +73,6 @@
     "email": "邮箱",
     "name": "姓名",
     "password": "设置密码",
-    "passwordHint": "至少 8 位。",
     "confirm": "确认密码",
     "nameRequired": "请输入姓名。",
     "passwordShort": "密码至少 8 位。",

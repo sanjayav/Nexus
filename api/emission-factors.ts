@@ -1,175 +1,153 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { z } from 'zod'
-import { getDb } from './_db.js'
-import { verifyToken, cors, requirePermission } from './_auth.js'
-import { audit, auditIp } from './_audit.js'
-import { loadOrgSettings } from './_orgSettings.js'
-import { sortFactorsByPreference, type RankableFactor } from './_efCnFactors.js'
+import { route, created } from '../server/http/route.js'
+import { AppError, httpError } from '../server/http/errors.js'
+import { q, uuid } from '../server/http/validate.js'
+import { audit } from '../server/platform/audit.js'
+import { loadOrgSettings } from '../server/tenancy/orgSettings.js'
+import { sortFactorsByPreference } from '../server/data/efCnFactors.js'
+import {
+  deactivateEmissionFactor,
+  emissionFactorOwner,
+  listEmissionFactors,
+  upsertEmissionFactor,
+} from '../server/data/repo.js'
 
-// GET    /api/emission-factors?scope=1&category=...&region=UK&source=...
-//        Rows carry `preferred: true` on the row to use for each
-//        (scope, category, fuel_or_activity, region) group, and that row is
-//        listed first in its group. Orgs with org_settings.market = 'cn'
-//        prefer official China sources (MEE / MEE-NBS / GB/T) for CN regions
-//        over IEA; rows whose notes contain '[unverified]' are never preferred.
-//        &preferred_only=1 returns just the preferred row per group.
-// POST   /api/emission-factors           — upsert a factor
-//          body.scope_owner = 'org' (default) → this tenant's custom factor (admin.settings)
-//          body.scope_owner = 'global'        → the shared library (platform.emission_factors,
-//                                               held only by platform operators)
-// DELETE /api/emission-factors?id=<uuid> — soft-delete; same split by the row's owner
-//
-// Rows: org_id IS NULL = global library (every tenant reads it); org_id = tenant.
-// A tenant only ever sees global rows + its own.
+/**
+ * Emission-factor library.
+ *
+ * GET    /api/emission-factors?scope=1&category=…&region=UK&source=…&preferred_only=1&include_inactive=1
+ *        Rows carry `preferred: true` on the row to use for each
+ *        (scope, category, fuel_or_activity, region) group, listed first in
+ *        its group. Orgs with org_settings.market = 'cn' prefer official China
+ *        sources (MEE / MEE-NBS / GB/T) for CN regions over IEA; rows whose
+ *        notes contain '[unverified]' are never preferred.
+ * POST   /api/emission-factors — upsert a factor
+ *          scope_owner 'org' (default) → this tenant's custom factor (admin.settings)
+ *          scope_owner 'global'        → the shared library (platform.emission_factors,
+ *                                        held only by platform operators)
+ * DELETE /api/emission-factors?id=<uuid> — soft delete; same split by the row's owner
+ *
+ * Rows: org_id IS NULL = global library (every tenant reads it); org_id = tenant.
+ * A tenant only ever sees global rows and its own.
+ */
+const flag = () =>
+  q
+    .string(5)
+    .optional()
+    .transform((v) => v === '1')
 
-const efIdSchema = z.string().uuid()
+const listQuery = z.object({
+  scope: q.int(1, 3).optional(),
+  category: q.string(200).optional(),
+  region: q.string(100).optional(),
+  source: q.string(200).optional(),
+  preferred_only: flag(),
+  include_inactive: flag(),
+})
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  cors(res, req)
-  if (req.method === 'OPTIONS') return res.status(204).end()
+const optText = (max: number) => z.string().max(max).nullable().optional()
+const optNumber = z.coerce.number().finite().nullable().optional()
 
-  const sql = getDb()
+const upsertBody = z.object({
+  scope_owner: z.enum(['org', 'global']).optional(),
+  scope: z.coerce.number().int().min(1).max(3),
+  category: z.string().min(1).max(200),
+  subcategory: optText(200),
+  fuel_or_activity: z.string().min(1).max(300),
+  region: optText(100),
+  unit: z.string().min(1).max(80),
+  co2e_per_unit: z.coerce.number().finite(),
+  co2_per_unit: optNumber,
+  ch4_per_unit: optNumber,
+  n2o_per_unit: optNumber,
+  source: z.string().min(1).max(200),
+  source_version: optText(100),
+  valid_from: z.string().min(1).max(40),
+  valid_to: optText(40),
+  notes: optText(2000),
+})
 
-  try {
-    if (req.method === 'GET') {
-      const token = await verifyToken(req)
-      if (!token) return res.status(401).json({ error: 'Unauthorized' })
-      const preferredOnly = String(req.query.preferred_only ?? '0') === '1'
-
-      const scope = req.query.scope ? Number(req.query.scope) : null
-      const category = (req.query.category as string | undefined) || null
-      const region = (req.query.region as string | undefined) || null
-      const source = (req.query.source as string | undefined) || null
-
-      // Include soft-deleted rows only when caller explicitly opts in
-      // (e.g. an admin reviewing the deprecated set). Default to active.
-      const includeInactive = String(req.query.include_inactive ?? '0') === '1'
-
-      const rows = await sql`
-        SELECT id, scope, category, subcategory, fuel_or_activity, region, unit,
-               co2e_per_unit, co2_per_unit, ch4_per_unit, n2o_per_unit,
-               source, source_version, valid_from, valid_to, notes,
-               COALESCE(is_active, true) AS is_active, created_at,
-               org_id, (org_id IS NULL) AS is_global
-        FROM emission_factors
-        WHERE (${scope}::int IS NULL OR scope = ${scope}::int)
-          AND (${category}::text IS NULL OR category = ${category}::text)
-          AND (${region}::text IS NULL OR region = ${region}::text)
-          AND (${source}::text IS NULL OR source = ${source}::text)
-          AND (${includeInactive}::boolean OR COALESCE(is_active, true) = true)
-          AND (org_id IS NULL OR org_id = ${token.org})
-        ORDER BY scope, category, fuel_or_activity, region, valid_from DESC
-      ` as unknown as RankableFactor[]
-      const { market } = await loadOrgSettings(sql, token.org)
+export default route({ auth: 'session' })
+  .get({
+    query: listQuery,
+    handler: async (ctx) => {
+      const f = ctx.query
+      const rows = await listEmissionFactors(ctx.sql, ctx.orgId, {
+        scope: f.scope,
+        category: f.category,
+        region: f.region,
+        source: f.source,
+        includeInactive: f.include_inactive,
+      })
+      const { market } = await loadOrgSettings(ctx.sql, ctx.orgId)
       const ranked = sortFactorsByPreference(rows, market)
-      return res.status(200).json(preferredOnly ? ranked.filter(r => r.preferred) : ranked)
-    }
-
-    if (req.method === 'POST') {
-      const b = req.body ?? {}
+      return f.preferred_only ? ranked.filter((r) => r.preferred) : ranked
+    },
+  })
+  .post({
+    // Permission depends on the target library; API keys keep working as before.
+    apiKeys: true,
+    body: upsertBody,
+    handler: async (ctx) => {
+      const b = ctx.body
       const global = b.scope_owner === 'global'
       // Global library: platform operators only. Tenant factors: the tenant's settings admins.
-      const t = await requirePermission(req, res, global ? 'platform.emission_factors' : 'admin.settings')
-      if (!t) return // requirePermission already sent the error
-
-      const required = ['scope', 'category', 'fuel_or_activity', 'unit', 'co2e_per_unit', 'source', 'valid_from'] as const
-      for (const k of required) {
-        if (b[k] == null || b[k] === '') return res.status(400).json({ error: `${k} required` })
+      ctx.requirePermission(global ? 'platform.emission_factors' : 'admin.settings')
+      const v = {
+        scope: b.scope,
+        category: b.category,
+        subcategory: b.subcategory ?? null,
+        fuel: b.fuel_or_activity,
+        region: b.region ?? 'GLOBAL',
+        unit: b.unit,
+        co2e: b.co2e_per_unit,
+        co2: b.co2_per_unit ?? null,
+        ch4: b.ch4_per_unit ?? null,
+        n2o: b.n2o_per_unit ?? null,
+        source: b.source,
+        sver: b.source_version ?? null,
+        vfrom: b.valid_from,
+        vto: b.valid_to ?? null,
+        notes: b.notes ?? null,
       }
-      if (![1, 2, 3].includes(Number(b.scope))) return res.status(400).json({ error: 'scope must be 1, 2 or 3' })
-
-      const vals = {
-        scope: Number(b.scope), category: b.category, subcategory: b.subcategory ?? null,
-        fuel: b.fuel_or_activity, region: b.region ?? 'GLOBAL', unit: b.unit,
-        co2e: b.co2e_per_unit, co2: b.co2_per_unit ?? null, ch4: b.ch4_per_unit ?? null, n2o: b.n2o_per_unit ?? null,
-        source: b.source, sver: b.source_version ?? null, vfrom: b.valid_from, vto: b.valid_to ?? null, notes: b.notes ?? null,
-      }
-      const inserted = (global
-        ? await sql`
-            INSERT INTO emission_factors
-              (org_id, scope, category, subcategory, fuel_or_activity, region, unit,
-               co2e_per_unit, co2_per_unit, ch4_per_unit, n2o_per_unit,
-               source, source_version, valid_from, valid_to, notes)
-            VALUES
-              (NULL, ${vals.scope}, ${vals.category}, ${vals.subcategory}, ${vals.fuel}, ${vals.region}, ${vals.unit},
-               ${vals.co2e}, ${vals.co2}, ${vals.ch4}, ${vals.n2o},
-               ${vals.source}, ${vals.sver}, ${vals.vfrom}, ${vals.vto}, ${vals.notes})
-            ON CONFLICT (scope, category, fuel_or_activity, region, source, source_version, valid_from) WHERE org_id IS NULL
-            DO UPDATE SET
-              subcategory = EXCLUDED.subcategory, unit = EXCLUDED.unit,
-              co2e_per_unit = EXCLUDED.co2e_per_unit, co2_per_unit = EXCLUDED.co2_per_unit,
-              ch4_per_unit = EXCLUDED.ch4_per_unit, n2o_per_unit = EXCLUDED.n2o_per_unit,
-              valid_to = EXCLUDED.valid_to, notes = EXCLUDED.notes
-            RETURNING id`
-        : await sql`
-            INSERT INTO emission_factors
-              (org_id, scope, category, subcategory, fuel_or_activity, region, unit,
-               co2e_per_unit, co2_per_unit, ch4_per_unit, n2o_per_unit,
-               source, source_version, valid_from, valid_to, notes)
-            VALUES
-              (${t.org}, ${vals.scope}, ${vals.category}, ${vals.subcategory}, ${vals.fuel}, ${vals.region}, ${vals.unit},
-               ${vals.co2e}, ${vals.co2}, ${vals.ch4}, ${vals.n2o},
-               ${vals.source}, ${vals.sver}, ${vals.vfrom}, ${vals.vto}, ${vals.notes})
-            ON CONFLICT (org_id, scope, category, fuel_or_activity, region, source, source_version, valid_from) WHERE org_id IS NOT NULL
-            DO UPDATE SET
-              subcategory = EXCLUDED.subcategory, unit = EXCLUDED.unit,
-              co2e_per_unit = EXCLUDED.co2e_per_unit, co2_per_unit = EXCLUDED.co2_per_unit,
-              ch4_per_unit = EXCLUDED.ch4_per_unit, n2o_per_unit = EXCLUDED.n2o_per_unit,
-              valid_to = EXCLUDED.valid_to, notes = EXCLUDED.notes
-            RETURNING id`) as Array<{ id: string }>
+      const id = await upsertEmissionFactor(ctx.sql, global ? null : ctx.orgId, v)
+      if (!id) throw new AppError(500, 'server_error', { log: 'emission_factors upsert returned no id' })
       await audit({
-        orgId: t.org, userId: t.sub, action: global ? 'emission_factor.global_upsert' : 'emission_factor.upsert',
-        resourceType: 'emission_factor', resourceId: inserted[0].id, details: { global }, ip: auditIp(req),
+        orgId: ctx.orgId,
+        userId: ctx.principal.sub,
+        action: global ? 'emission_factor.global_upsert' : 'emission_factor.upsert',
+        resourceType: 'emission_factor',
+        resourceId: id,
+        details: { global },
+        ip: ctx.ip,
       })
-      return res.status(201).json({ ok: true, id: inserted[0].id })
-    }
+      return created({ ok: true, id })
+    },
+  })
+  .delete({
+    query: z.object({ id: q.uuid().optional() }),
+    handler: async (ctx) => {
+      // Soft delete only — historical activity_data may reference the row.
+      const bodyId = (ctx.req.body as { id?: unknown } | undefined)?.id
+      const parsed = uuid.safeParse(ctx.query.id ?? bodyId)
+      if (!parsed.success) throw httpError.badRequest('invalid_query')
+      const id = parsed.data
+      const owner = await emissionFactorOwner(ctx.sql, ctx.orgId, id)
+      if (!owner) throw httpError.notFound('emission_factor_not_found')
+      const global = owner.orgId === null
+      ctx.requirePermission(global ? 'platform.emission_factors' : 'admin.settings')
 
-    if (req.method === 'DELETE') {
-      // Soft-delete only — historical activity_data may reference the row.
-      const id = String(req.query.id ?? req.body?.id ?? '')
-      if (!efIdSchema.safeParse(id).success) {
-        return res.status(400).json({ error: 'valid id required' })
-      }
-      const caller = await verifyToken(req)
-      if (!caller) return res.status(401).json({ error: 'Unauthorized' })
-      const owner = await sql`
-        SELECT org_id FROM emission_factors WHERE id = ${id} AND (org_id IS NULL OR org_id = ${caller.org})
-      ` as Array<{ org_id: string | null }>
-      if (owner.length === 0) return res.status(404).json({ error: 'Emission factor not found or already inactive' })
-      const global = owner[0].org_id === null
-      const t = await requirePermission(req, res, global ? 'platform.emission_factors' : 'admin.settings')
-      if (!t) return
-
-      const updated = (global
-        ? await sql`
-            UPDATE emission_factors SET is_active = false
-            WHERE id = ${id} AND org_id IS NULL AND COALESCE(is_active, true) = true
-            RETURNING id`
-        : await sql`
-            UPDATE emission_factors SET is_active = false
-            WHERE id = ${id} AND org_id = ${t.org} AND COALESCE(is_active, true) = true
-            RETURNING id`) as Array<{ id: string }>
-      if (updated.length === 0) {
-        return res.status(404).json({ error: 'Emission factor not found or already inactive' })
-      }
+      if (!(await deactivateEmissionFactor(ctx.sql, id, owner))) throw httpError.notFound('emission_factor_not_found')
 
       await audit({
-        orgId: t.org,
-        userId: t.sub,
+        orgId: ctx.orgId,
+        userId: ctx.principal.sub,
         action: 'emission_factor.delete',
         resourceType: 'emission_factor',
         resourceId: id,
         details: { soft_delete: true, global },
-        ip: auditIp(req),
+        ip: ctx.ip,
       })
-
-      return res.status(200).json({ ok: true })
-    }
-
-    return res.status(405).json({ error: 'Method not allowed' })
-  } catch (err: unknown) {
-    // eslint-disable-next-line no-console
-    console.error('[emission-factors]', err instanceof Error ? err.message : err)
-    return res.status(500).json({ error: 'Request failed' })
-  }
-}
+      return { ok: true }
+    },
+  })

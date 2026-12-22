@@ -3,7 +3,7 @@
 // Section/subsection order mirrors the published FY2025 PDF so the regenerated report
 // lands in the same layout with updated FY2026 values (SRD §15.2, AC-07, AC-10).
 
-import type { NexusQuestionnaireItem, NexusHistoricalPoint } from './api'
+import type { NexusHistoricalPoint, NexusQuestionnaireItem } from './api/collection'
 import type { CurrentValue } from './collectionValues'
 
 export const CAPITAL_ORDER = [
@@ -18,14 +18,8 @@ export type Capital = (typeof CAPITAL_ORDER)[number]
 
 // Curated subsection order within each capital (the SPD section flow).
 export const SUBSECTION_ORDER: Record<string, string[]> = {
-  'Financial Capital': [
-    'Direct Economic Value Generated',
-    'Economic Value Distributed',
-    'Procurement Practices',
-  ],
-  'Manufacture Capital': [
-    'Return on Environmental Investment',
-  ],
+  'Financial Capital': ['Direct Economic Value Generated', 'Economic Value Distributed', 'Procurement Practices'],
+  'Manufacture Capital': ['Return on Environmental Investment'],
   'Human Capital': [
     'Workforce',
     'Workforce by Area',
@@ -75,7 +69,11 @@ export const SUBSECTION_ORDER: Record<string, string[]> = {
  * Translations live in `src/i18n/locales/<lng>/perfReport.json`.
  */
 export function i18nSlug(s: string): string {
-  return s.toLowerCase().replace(/%/g, 'pct').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '')
+  return s
+    .toLowerCase()
+    .replace(/%/g, 'pct')
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
 }
 
 export function capitalLabelKey(name: string): string {
@@ -113,30 +111,32 @@ export function buildTemplate(
   currentByItem: Map<string, CurrentValue>,
   reportingScope: 'group' | 'jv' = 'group',
 ): TemplateSection[] {
-  const scoped = items.filter(i => i.reporting_scope === reportingScope)
+  const scoped = items.filter((i) => i.reporting_scope === reportingScope)
 
-  return CAPITAL_ORDER.map(capital => {
-    const inCapital = scoped.filter(i => i.section === capital)
+  return CAPITAL_ORDER.map((capital) => {
+    const inCapital = scoped.filter((i) => i.section === capital)
     const knownSubs = SUBSECTION_ORDER[capital] || []
-    const allSubs = Array.from(new Set([
-      ...knownSubs.filter(s => inCapital.some(i => i.subsection === s)),
-      ...inCapital.map(i => i.subsection).filter(s => !knownSubs.includes(s)),
-    ]))
+    const allSubs = Array.from(
+      new Set([
+        ...knownSubs.filter((s) => inCapital.some((i) => i.subsection === s)),
+        ...inCapital.map((i) => i.subsection).filter((s) => !knownSubs.includes(s)),
+      ]),
+    )
 
     return {
       capital,
-      subsections: allSubs.map(sub => ({
+      subsections: allSubs.map((sub) => ({
         name: sub,
         rows: inCapital
-          .filter(i => i.subsection === sub)
-          .map(item => ({
+          .filter((i) => i.subsection === sub)
+          .map((item) => ({
             item,
             current: currentByItem.get(item.id) ?? null,
             history: historicalByItem.get(item.id) ?? [],
           })),
       })),
     }
-  }).filter(s => s.subsections.length > 0)
+  }).filter((s) => s.subsections.length > 0)
 }
 
 export interface PublishReadiness {
@@ -155,21 +155,43 @@ export function computeReadiness(
   items: NexusQuestionnaireItem[],
   currentByItem: Map<string, CurrentValue>,
 ): PublishReadiness {
-  const required = items.filter(i => i.reporting_scope === 'group') // JV is tracked separately; publish gate is on group
+  const required = items.filter((i) => i.reporting_scope === 'group') // JV is tracked separately; publish gate is on group
   const tally = {
-    approved: 0, published: 0, reviewed: 0, submitted: 0, draft: 0, notStarted: 0,
+    approved: 0,
+    published: 0,
+    reviewed: 0,
+    submitted: 0,
+    draft: 0,
+    notStarted: 0,
   }
   for (const it of required) {
     const dv = currentByItem.get(it.id)
-    if (!dv) { tally.notStarted++; continue }
+    if (!dv) {
+      tally.notStarted++
+      continue
+    }
     switch (dv.status) {
-      case 'approved':    tally.approved++;    break
-      case 'published':   tally.published++;   break
-      case 'reviewed':    tally.reviewed++;    break
-      case 'submitted':   tally.submitted++;   break
-      case 'draft':       tally.draft++;       break
-      case 'rejected':    tally.draft++;       break
-      case 'not_started': tally.notStarted++;  break
+      case 'approved':
+        tally.approved++
+        break
+      case 'published':
+        tally.published++
+        break
+      case 'reviewed':
+        tally.reviewed++
+        break
+      case 'submitted':
+        tally.submitted++
+        break
+      case 'draft':
+        tally.draft++
+        break
+      case 'rejected':
+        tally.draft++
+        break
+      case 'not_started':
+        tally.notStarted++
+        break
     }
   }
   const total = required.length
@@ -180,18 +202,6 @@ export function computeReadiness(
     pctApproved: total > 0 ? (okForPublish / total) * 100 : 0,
     ready: total > 0 && okForPublish === total,
   }
-}
-
-export function formatValue(v: number | null | undefined, unit?: string | null): string {
-  if (v === null || v === undefined) return '—'
-  const abs = Math.abs(v)
-  let str: string
-  if (abs >= 1e9) str = (v / 1e9).toFixed(2) + 'B'
-  else if (abs >= 1e6) str = (v / 1e6).toFixed(2) + 'M'
-  else if (abs >= 1e3) str = v.toLocaleString('en-US', { maximumFractionDigits: 2 })
-  else if (abs < 1 && abs > 0) str = v.toFixed(3)
-  else str = v.toLocaleString('en-US', { maximumFractionDigits: 2 })
-  return unit ? `${str}` : str
 }
 
 export function truncateHash(h: string | null | undefined, head = 6, tail = 4): string {

@@ -15,7 +15,10 @@
     "title": "Market",
     "description": "Language is chosen by each person. The market is chosen once for the workspace: it sets the defaults for frameworks, AI provider, hosting and calendars.",
     "global": { "label": "Global", "body": "GRI, ISSB, ESRS and CDP first. Global AI provider and hosting." },
-    "cn": { "label": "Mainland China", "body": "SSE / SZSE / BSE exchange guidelines first, mainland AI provider, onshore hosting and 绿证 / CCER ledgers." },
+    "cn": {
+      "label": "Mainland China",
+      "body": "SSE / SZSE / BSE exchange guidelines first, mainland AI provider, onshore hosting and 绿证 / CCER ledgers."
+    },
     "effects": {
       "global": {
         "language": "New people default to English until they pick a language",
@@ -48,7 +51,12 @@
       "hint": "Set by Nexus when this organisation was provisioned. It decides which database holds your data, so it cannot be changed here. To move to another region, contact Nexus support.",
       "fixed": "Fixed",
       "unset": "Not set (deployment default)",
-      "options": { "us": "United States", "eu": "European Union", "apac": "Asia-Pacific", "cn": "Mainland China (Alibaba Cloud Shanghai)" }
+      "options": {
+        "us": "United States",
+        "eu": "European Union",
+        "apac": "Asia-Pacific (Singapore)",
+        "cn": "Mainland China (Alibaba Cloud Shanghai)"
+      }
     },
     "icp": {
       "label": "ICP filing number",
@@ -84,12 +92,27 @@
       }
     },
     "timezone": { "label": "Timezone", "hint": "Deadlines and the regulatory calendar count days in this zone." },
-    "currency": { "label": "Reporting currency", "hint": "Used for intensity metrics and financial denominators.", "unset": "Not set" },
-    "fiscalYearEnd": { "label": "Fiscal year end", "hint": "Sets reporting-period defaults and filing deadlines.", "month": "Fiscal year end month", "day": "Fiscal year end day" },
+    "currency": {
+      "label": "Reporting currency",
+      "hint": "Used for intensity metrics and financial denominators.",
+      "unset": "Not set"
+    },
+    "fiscalYearEnd": {
+      "label": "Fiscal year end",
+      "hint": "Sets reporting-period defaults and filing deadlines.",
+      "month": "Fiscal year end month",
+      "day": "Fiscal year end day"
+    },
     "venues": {
       "label": "Listing venues",
       "hint": "Exchanges where the company is listed. Drives which exchange guidelines and deadlines are highlighted.",
-      "options": { "SSE": "Shanghai (SSE)", "SZSE": "Shenzhen (SZSE)", "BSE": "Beijing (BSE)", "HKEX": "Hong Kong (HKEX)", "OTHER": "Other" }
+      "options": {
+        "SSE": "Shanghai (SSE)",
+        "SZSE": "Shenzhen (SZSE)",
+        "BSE": "Beijing (BSE)",
+        "HKEX": "Hong Kong (HKEX)",
+        "OTHER": "Other"
+      }
     }
   },
   "audit": {

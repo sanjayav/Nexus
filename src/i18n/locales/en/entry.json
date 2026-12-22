@@ -13,16 +13,11 @@
     "days_other": "{{count}} days ago"
   },
   "save": {
-    "saving": "Saving…",
-    "unsaved": "Unsaved changes",
     "failed": "Couldn't save",
-    "savedAgo": "Saved · {{time}}",
-    "retry": "Retry",
     "conflict": "Someone else saved this item since you opened it. Their figures are shown; save again to replace them.",
     "conflictValue": "Someone else saved {{value}} since you opened this item. Check it, then save again to replace it."
   },
   "ai": {
-    "label": "AI-generated — review before use",
     "disabledTitle": "AI is switched off for this organisation",
     "disabledBody": "An administrator can turn AI features on in Settings. You can still enter the value by hand.",
     "extractedNote": "Value read by AI from {{file}}",
@@ -97,14 +92,11 @@
     "uploadFailed": "Upload failed",
     "removeFailed": "Couldn't remove the file",
     "open": "Open",
+    "openFailed": "Couldn't open the file",
     "remove": "Remove {{file}}",
     "receipt": "Connector receipt",
     "onRecord": "On record",
     "none": "No evidence attached."
-  },
-  "year": {
-    "noneShort": "No open reporting year — values can't be anchored yet.",
-    "cta": "Open Reporting cycles"
   },
   "reference": {
     "unavailable": "History isn't available for this item.",
@@ -124,7 +116,7 @@
   },
   "banner": {
     "sentBack": "Sent back for changes",
-    "sentBackBody": "Update the value or evidence and submit again. The reviewer's note is in the discussion.",
+    "sentBackBody": "No note was left. Check the comments below, update the value or its evidence, and submit it again.",
     "withReviewer": "With {{name}} for review",
     "withReviewerGeneric": "With the subsidiary lead for review",
     "withApprover": "With {{name}} for approval",

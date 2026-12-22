@@ -1,42 +1,63 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Trash2, Search, Loader2 } from 'lucide-react'
-import type { PcafAsset, PcafAssetClass } from '../../../lib/api'
-import { pcaf as pcafApi } from '../../../lib/api'
-import { EmptyState, notify, useConfirm } from '../../../ui'
-import { CalcSelect } from '../factors'
-import { ASSET_CLASSES, num, useAssetClassLabel, usePcafFormat, dqTone } from './format'
+import { Loader2, Search, Trash2 } from 'lucide-react'
+import { errorMessage } from '../../../lib/http/client'
+import {
+  EmptyState,
+  Input,
+  Section,
+  Select,
+  StatusPill,
+  Table,
+  TableFrame,
+  TableToolbar,
+  Td,
+  Th,
+  Tooltip,
+  Tr,
+  notify,
+  useConfirm,
+} from '../../../ui'
+import type { PcafAsset, PcafAssetClass } from '../api'
+import { useDeletePcafAsset } from '../queries'
+import { ASSET_CLASSES, dqTone, num, useAssetClassLabel, usePcafFormat } from './format'
+
+type SortKey = 'financed' | 'outstanding' | 'dq'
 
 /**
- * Portfolio table. Filterable by asset class and free-text counterparty
- * search. Delete is destructive — confirmed through the ConfirmSheet.
+ * The portfolio, one row per holding: search by counterparty, filter by
+ * asset class, sort by the figures. Delete is confirmed.
  */
-interface Props {
-  assets: PcafAsset[]
-  onChange?: () => void
-  /** Opens the add-asset drawer (empty state CTA). */
-  onAdd?: () => void
-}
-
-export default function PortfolioGrid({ assets, onChange, onAdd }: Props) {
+export default function PortfolioGrid({ assets, onAdd }: { assets: PcafAsset[]; onAdd: () => void }) {
   const { t } = useTranslation()
   const classLabel = useAssetClassLabel()
   const { f, money, tonnes } = usePcafFormat()
   const confirm = useConfirm()
+  const remove = useDeletePcafAsset()
   const [filterClass, setFilterClass] = useState<PcafAssetClass | ''>('')
   const [query, setQuery] = useState('')
-  const [busy, setBusy] = useState<string | null>(null)
+  const [sort, setSort] = useState<{ key: SortKey; dir: 'asc' | 'desc' }>({ key: 'financed', dir: 'desc' })
 
-  const filtered = useMemo(() => {
+  const rows = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return assets.filter(a => {
-      if (filterClass && a.asset_class !== filterClass) return false
-      if (q && !a.counterparty_name.toLowerCase().includes(q)) return false
-      return true
-    })
-  }, [assets, filterClass, query])
+    const value = (a: PcafAsset) =>
+      sort.key === 'financed'
+        ? num(a.financed_emissions_total)
+        : sort.key === 'outstanding'
+          ? num(a.outstanding_amount)
+          : a.data_quality_score
+    return assets
+      .filter(
+        (a) => (!filterClass || a.asset_class === filterClass) && (!q || a.counterparty_name.toLowerCase().includes(q)),
+      )
+      .sort((a, b) => (sort.dir === 'asc' ? value(a) - value(b) : value(b) - value(a)))
+  }, [assets, filterClass, query, sort])
 
-  const remove = async (a: PcafAsset) => {
+  const sortOn = (key: SortKey) => () =>
+    setSort((s) => ({ key, dir: s.key === key && s.dir === 'desc' ? 'asc' : 'desc' }))
+  const dirOf = (key: SortKey) => (sort.key === key ? sort.dir : 'none')
+
+  const onDelete = async (a: PcafAsset) => {
     const ok = await confirm({
       title: t('pcaf.grid.deleteTitle', { name: a.counterparty_name }),
       description: t('pcaf.grid.deleteBody'),
@@ -44,111 +65,143 @@ export default function PortfolioGrid({ assets, onChange, onAdd }: Props) {
       tone: 'destructive',
     })
     if (!ok) return
-    setBusy(a.id)
-    try {
-      await pcafApi.deleteAsset(a.id)
-      notify.success(t('pcaf.grid.deleted', { name: a.counterparty_name }))
-      onChange?.()
-    } catch (e) {
-      notify.error(t('pcaf.grid.deleteFailed'), { description: e instanceof Error ? e.message : undefined })
-    } finally {
-      setBusy(null)
-    }
+    remove.mutate(a.id, {
+      onSuccess: () => notify.success(t('pcaf.grid.deleted', { name: a.counterparty_name })),
+      onError: (e) => notify.error(t('pcaf.grid.deleteFailed'), { description: errorMessage(e) }),
+    })
   }
 
   const filtering = Boolean(query.trim() || filterClass)
 
   return (
-    <section className="surface-paper overflow-hidden" aria-labelledby="pcaf-portfolio">
-      <div className="px-5 pt-4 pb-3 flex flex-col md:flex-row md:items-center gap-3">
-        <h2 id="pcaf-portfolio" className="type-h3 text-[var(--text-primary)] md:mr-auto">{t('pcaf.grid.title')}</h2>
-        <div className="relative md:w-[260px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)]" aria-hidden />
-          <input
-            value={query}
-            onChange={e => setQuery(e.target.value)}
-            placeholder={t('pcaf.grid.searchPlaceholder')}
-            aria-label={t('pcaf.grid.searchPlaceholder')}
-            className="w-full h-10 pl-9 pr-3 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-primary)] text-body text-[var(--text-primary)] placeholder:text-[var(--text-quaternary)] outline-none hover:border-[var(--border-strong)] focus:border-[var(--border-focus)] focus:shadow-[0_0_0_3px_var(--color-brand-soft)] transition-[border-color,box-shadow] duration-micro"
+    <Section
+      title={t('pcaf.grid.title')}
+      description={t('pcaf.grid.countSummary', { shown: rows.length, count: assets.length })}
+    >
+      <TableFrame
+        toolbar={
+          <TableToolbar
+            search={
+              <Input
+                size="sm"
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t('pcaf.grid.searchPlaceholder')}
+                aria-label={t('pcaf.grid.searchPlaceholder')}
+                icon={<Search className="w-4 h-4" />}
+                className="w-full sm:w-[280px]"
+              />
+            }
+            filters={
+              <Select
+                size="sm"
+                value={filterClass}
+                onChange={(e) => setFilterClass(e.target.value as PcafAssetClass | '')}
+                aria-label={t('pcaf.grid.allAssetClasses')}
+                options={[
+                  { value: '', label: t('pcaf.grid.allAssetClasses') },
+                  ...ASSET_CLASSES.map((k) => ({ value: k, label: classLabel(k) })),
+                ]}
+                className="w-full sm:w-[220px]"
+              />
+            }
           />
-        </div>
-        <div className="md:w-[220px]">
-          <CalcSelect value={filterClass} onChange={e => setFilterClass(e.target.value as PcafAssetClass | '')} aria-label={t('pcaf.grid.allAssetClasses')}>
-            <option value="">{t('pcaf.grid.allAssetClasses')}</option>
-            {ASSET_CLASSES.map(k => <option key={k} value={k}>{classLabel(k)}</option>)}
-          </CalcSelect>
-        </div>
-        <span className="text-caption text-[var(--text-tertiary)] whitespace-nowrap" role="status">
-          {t('pcaf.grid.countSummary', { shown: filtered.length, count: assets.length })}
-        </span>
-      </div>
-
-      {filtered.length === 0 ? (
-        <div className="border-t border-[var(--border-subtle)]">
-          {filtering ? (
-            <EmptyState variant="filtered" density="compact" onClearFilters={() => { setQuery(''); setFilterClass('') }} />
+        }
+      >
+        {rows.length === 0 ? (
+          filtering ? (
+            <EmptyState
+              variant="filtered"
+              density="compact"
+              onClearFilters={() => {
+                setQuery('')
+                setFilterClass('')
+              }}
+            />
           ) : (
             <EmptyState
               density="compact"
               art="noData"
               title={t('pcaf.grid.emptyTitle')}
               body={t('pcaf.grid.emptyBody')}
-              cta={onAdd ? { label: t('pcaf.grid.emptyAction'), onClick: onAdd } : undefined}
+              cta={{ label: t('pcaf.grid.emptyAction'), onClick: onAdd }}
             />
-          )}
-        </div>
-      ) : (
-        <div className="overflow-x-auto border-t border-[var(--border-subtle)]">
-          <table className="data-table min-w-[760px]">
+          )
+        ) : (
+          <Table className="min-w-[760px]">
             <thead>
               <tr>
-                <th>{t('pcaf.grid.counterparty')}</th>
-                <th>{t('pcaf.grid.assetClass')}</th>
-                <th className="num">{t('pcaf.grid.outstanding')}</th>
-                <th className="num">{t('pcaf.grid.attribution')}</th>
-                <th className="num">{t('pcaf.grid.financed')}</th>
-                <th className="text-center">{t('pcaf.grid.dq')}</th>
-                <th><span className="sr-only">{t('pcaf.grid.actions')}</span></th>
+                <Th>{t('pcaf.grid.counterparty')}</Th>
+                <Th>{t('pcaf.grid.assetClass')}</Th>
+                <Th numeric sort={dirOf('outstanding')} onSort={sortOn('outstanding')}>
+                  {t('pcaf.grid.outstanding')}
+                </Th>
+                <Th numeric>{t('pcaf.grid.attribution')}</Th>
+                <Th numeric sort={dirOf('financed')} onSort={sortOn('financed')}>
+                  {t('pcaf.grid.financed')}
+                </Th>
+                <Th numeric sort={dirOf('dq')} onSort={sortOn('dq')}>
+                  {t('pcaf.grid.dq')}
+                </Th>
+                <Th className="w-12">
+                  <span className="sr-only">{t('pcaf.grid.actions')}</span>
+                </Th>
               </tr>
             </thead>
             <tbody>
-              {filtered.map(a => (
-                <tr key={a.id} className="group">
-                  <td>
-                    <div className="font-medium text-[var(--text-primary)]">{a.counterparty_name}</div>
-                    {a.counterparty_sector ? (
-                      <div className="text-caption text-[var(--text-tertiary)]">
-                        {t(`pcaf.options.counterpartySector.${a.counterparty_sector}`, { defaultValue: a.counterparty_sector })}
-                        {a.counterparty_country ? ` · ${a.counterparty_country}` : ''}
-                      </div>
-                    ) : null}
-                  </td>
-                  <td>{classLabel(a.asset_class)}</td>
-                  <td className="num text-[var(--text-primary)]">{money(a.outstanding_amount, { compact: false })}</td>
-                  <td className="num">{f.number(num(a.attribution_factor), { precision: 4 })}</td>
-                  <td className="num text-[var(--text-primary)] font-medium">{tonnes(a.financed_emissions_total)}</td>
-                  <td className="text-center">
-                    <span className="nx-pill" data-tone={dqTone(num(a.data_quality_score))} data-size="sm" title={t('pcaf.grid.dqTitle')}>
-                      {a.data_quality_score}
-                    </span>
-                  </td>
-                  <td className="text-right w-12">
-                    <button
-                      type="button"
-                      onClick={() => void remove(a)}
-                      disabled={busy === a.id}
-                      aria-label={t('pcaf.grid.deleteAria', { name: a.counterparty_name })}
-                      className="w-9 h-9 inline-flex items-center justify-center rounded-[var(--radius-md)] text-[var(--text-tertiary)] hover:text-[var(--status-danger)] hover:bg-[var(--status-danger-soft)] lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100 transition-[opacity,color,background-color] duration-micro disabled:opacity-100"
-                    >
-                      {busy === a.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
-                    </button>
-                  </td>
-                </tr>
-              ))}
+              {rows.map((a) => {
+                const busy = remove.isPending && remove.variables === a.id
+                return (
+                  <Tr key={a.id} className="group">
+                    <Td>
+                      <div className="font-medium text-[var(--text-primary)]">{a.counterparty_name}</div>
+                      {a.counterparty_sector && (
+                        <div className="text-caption text-[var(--text-tertiary)]">
+                          {t(`pcaf.options.counterpartySector.${a.counterparty_sector}`, {
+                            defaultValue: a.counterparty_sector,
+                          })}
+                          {a.counterparty_country ? ` · ${a.counterparty_country}` : ''}
+                        </div>
+                      )}
+                    </Td>
+                    <Td>{classLabel(a.asset_class)}</Td>
+                    <Td numeric>{money(a.outstanding_amount, { compact: false })}</Td>
+                    <Td numeric muted>
+                      {f.number(num(a.attribution_factor), { precision: 4 })}
+                    </Td>
+                    <Td numeric className="font-medium !text-[var(--text-primary)]">
+                      {tonnes(a.financed_emissions_total)}
+                    </Td>
+                    <Td numeric>
+                      <StatusPill tone={dqTone(a.data_quality_score)} size="sm" title={t('pcaf.grid.dqTitle')}>
+                        {a.data_quality_score}
+                      </StatusPill>
+                    </Td>
+                    <Td className="text-right">
+                      <Tooltip content={t('pcaf.grid.delete')}>
+                        <button
+                          type="button"
+                          onClick={() => void onDelete(a)}
+                          disabled={busy}
+                          aria-label={t('pcaf.grid.deleteAria', { name: a.counterparty_name })}
+                          className="w-8 h-8 inline-flex items-center justify-center rounded-[var(--radius-md)] text-[var(--text-tertiary)] hover:text-[var(--status-danger)] hover:bg-[var(--status-danger-soft)] lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100 transition-[opacity,color,background-color] duration-micro disabled:opacity-100"
+                        >
+                          {busy ? (
+                            <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
+                          ) : (
+                            <Trash2 className="w-4 h-4" aria-hidden />
+                          )}
+                        </button>
+                      </Tooltip>
+                    </Td>
+                  </Tr>
+                )
+              })}
             </tbody>
-          </table>
-        </div>
-      )}
-    </section>
+          </Table>
+        )}
+      </TableFrame>
+    </Section>
   )
 }

@@ -21,7 +21,8 @@
   "steps": {
     "profile": {
       "title": "组织信息",
-      "description": "企业全称及证照信息须与营业执照一致，并确定合并方法。这些信息将用于报告封面和对外披露。"
+      "description": "企业全称及证照信息须与营业执照一致，并确定合并方法。这些信息将用于报告封面和对外披露。",
+      "descriptionGlobal": "组织的法定名称及合并方式，将显示在报告封面上。"
     },
     "entities": {
       "title": "组织架构",
@@ -126,7 +127,11 @@
       }
     },
     "required": "请填写{{field}}。",
-    "fixErrors": "请修正标出的字段后继续。"
+    "fixErrors": "请修正标出的字段后继续。",
+    "addChinaDetails": "添加中文名称及识别码",
+    "addChinaDetailsHint": "适用于在中国内地或香港上市、注册的集团：中文名称、统一社会信用代码及 A 股、H 股代码。",
+    "chinaDetails": "中文名称及识别码",
+    "legalNameGlobal": "法定名称"
   },
   "entities": {
     "levels": {
@@ -244,5 +249,22 @@
     "title": "完成组织开通",
     "next": "下一步：{{step}}",
     "hide": "隐藏开通清单"
+  },
+  "hero": {
+    "continue": "继续",
+    "readyTitle": "准备就绪",
+    "readyBody": "前六步均已完成。启动填报后，填报人将收到待办事项和截止时间。",
+    "review": "检查并启动",
+    "tour": "查看产品导览",
+    "doneKicker": "组织开通已完成",
+    "startedKicker": "数据收集已启动",
+    "openAssignments": "查看任务分配",
+    "progressAria": "开通进度：已完成 {{completed}} / {{total}} 步",
+    "title_other": "还差 {{count}} 步即可启动填报",
+    "body": "可按顺序逐步完成，也可随时跳转到任一步骤，进度会自动保存。",
+    "nextStep": "下一步：{{step}}"
+  },
+  "stepper": {
+    "current": "进行中"
   }
 }

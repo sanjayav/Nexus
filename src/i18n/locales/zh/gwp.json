@@ -1,27 +1,17 @@
 {
   "title": "GWP 值",
-  "subtitle": "全球变暖潜势（GWP）参考表，提供用于温室气体清单计算的 IPCC AR5 与 AR6 数值。",
+  "subtitle": "每吨各类气体相当于多少吨 CO₂，数值来自 IPCC 评估报告。请选择披露所采用的数值版本，用于查阅与导出。",
   "actions": {
-    "exportCsv": "导出 CSV",
-    "addGas": "新增气体"
+    "exportCsv": "导出 CSV"
   },
   "kpi": {
-    "totalGases": "气体总数",
-    "highGwp": "高 GWP（>1000）",
+    "highGwp": "GWP 高于 1000 的气体",
     "kigali": "受基加利修正案管控",
-    "categories": "类别",
     "highestGwp": "最高 GWP",
     "label": "参考表概览",
-    "highGwpHint": "GWP-100，AR6",
-    "kigaliHint": "HFC 类及含 HFC 混合制冷剂"
-  },
-  "tabs": {
-    "all": "全部气体",
-    "common": "常见温室气体",
-    "hfc": "HFC 类",
-    "pfc": "PFC 类",
-    "blends": "混合制冷剂",
-    "natural": "天然制冷剂"
+    "kigaliHint": "HFC 类及含 HFC 混合制冷剂",
+    "methane": "甲烷（化石）",
+    "methaneHint": "所选版本下相当于 CO₂ 的倍数"
   },
   "categories": {
     "commonGhg": "常见温室气体",
@@ -38,7 +28,8 @@
     "formula": "化学式",
     "cas": "CAS 号",
     "category": "类别",
-    "lifetime": "寿命"
+    "lifetime": "寿命",
+    "logNote": "条形采用对数刻度：数值范围为 0 至 25,200。选择一种气体可对比三个数值版本。"
   },
   "commonBadge": "常见",
   "copyGwp": "复制 GWP",
@@ -73,38 +64,16 @@
     "kigaliTitle": "基加利修正案",
     "kigaliDesc": "根据《蒙特利尔议定书》的《基加利修正案》，HFC 正在逐步削减。请报告 HFC 使用情况，用于合规跟踪和转型规划。"
   },
-  "modal": {
-    "title": "新增温室气体",
-    "gasName": "气体名称",
-    "gasNamePlaceholder": "例如：HFC-32",
-    "formula": "化学式",
-    "formulaPlaceholder": "例如：CH₂F₂",
-    "cas": "CAS 号",
-    "casPlaceholder": "例如：75-10-5",
-    "category": "类别",
-    "lifetime": "大气寿命",
-    "lifetimePlaceholder": "例如：11.8 年",
-    "submit": "新增气体",
-    "description": "将该气体添加到本次会话的参考表中，便于查阅，不会保存到共享参考表。"
-  },
   "breadcrumbAdmin": "管理",
   "tableLabel": "GWP 参考表",
-  "tabsLabel": "气体类别",
-  "horizonLabel": "时间尺度",
-  "reportLabel": "IPCC 评估报告",
   "showing": "显示 {{shown}} / 共 {{total}} 种气体 · {{horizon}}",
   "copied": "已复制{{name}}的 {{horizon}}：{{value}}",
   "copyFailed": "无法复制到剪贴板",
   "exported_one": "已导出 {{count}} 种气体",
   "exported_other": "已导出 {{count}} 种气体",
-  "sessionBadge": "本次会话",
   "blend": "混合物",
   "expand": "展开详情",
-  "collapse": "收起详情",
   "notesLabel": "备注",
-  "added": "已添加{{name}}",
-  "addedSession": "仅在本次会话中可用。如需加入共享参考表，请联系管理员。",
-  "customSource": "用户录入",
   "gases": {
     "gwp-001": "二氧化碳",
     "gwp-002": "甲烷（化石源）",
@@ -130,5 +99,26 @@
     "gwp-022": "R-290（丙烷）",
     "gwp-023": "R-744（CO₂）",
     "gwp-024": "R-717（氨）"
+  },
+  "setLabel": "数值版本",
+  "sets": {
+    "ar6_100": {
+      "label": "GWP-100 · AR6",
+      "explain": "IPCC AR6（2021），100 年尺度。现行数值，CDP 2025+ 及 CSRD/ESRS 要求采用。"
+    },
+    "ar5_100": {
+      "label": "GWP-100 · AR5",
+      "explain": "IPCC AR5（2013），100 年尺度。多数框架仍予接受；如基准年采用 AR5，可继续使用以保持可比。"
+    },
+    "ar6_20": {
+      "label": "GWP-20 · AR6",
+      "explain": "IPCC AR6（2021），20 年尺度。反映短期增温影响，应与 GWP-100 并列报告，而非替代。"
+    }
+  },
+  "clearSearch": "清除搜索",
+  "detail": {
+    "timesCo2": "倍于同等质量 CO₂ 的增温效应",
+    "sets": "已发布的数值版本",
+    "reference": "参考数据"
   }
 }
