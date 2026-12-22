@@ -8,39 +8,45 @@ interface BadgeProps {
   size?: 'sm' | 'md'
 }
 
+const NEUTRAL = 'bg-[var(--bg-tertiary)] text-[var(--text-secondary)]'
+const ACCENT = 'bg-[var(--color-accent-tint)] text-[var(--color-accent)]'
+
+/**
+ * The colour names are kept for call sites; they resolve onto the system's
+ * five tones (neutral, accent, success, warning, danger). `teal`, `blue` and
+ * `brand` are the accent; `purple` is neutral.
+ */
 const variantStyles: Record<BadgeVariant, string> = {
-  gray: 'bg-[var(--status-neutral-soft)] text-[var(--text-secondary)] ring-1 ring-inset ring-[var(--border-subtle)]',
+  gray: NEUTRAL,
+  purple: NEUTRAL,
   outline: 'bg-transparent text-[var(--text-secondary)] ring-1 ring-inset ring-[var(--border-default)]',
-  teal: 'bg-[var(--color-brand-soft)] text-[var(--color-brand-strong)] ring-1 ring-inset ring-[var(--color-brand-line)]',
-  brand:
-    'bg-[var(--color-brand-soft)] text-[var(--color-brand-strong)] ring-1 ring-inset ring-[var(--color-brand-line)]',
-  green:
-    'bg-[var(--status-success-soft)] text-[var(--status-success)] ring-1 ring-inset ring-[var(--status-success-line)]',
-  blue: 'bg-[var(--status-info-soft)] text-[var(--status-info)] ring-1 ring-inset ring-[var(--status-info-line)]',
-  amber:
-    'bg-[var(--status-warning-soft)] text-[var(--status-warning)] ring-1 ring-inset ring-[var(--status-warning-line)]',
-  red: 'bg-[var(--status-danger-soft)] text-[var(--status-danger)] ring-1 ring-inset ring-[var(--status-danger-line)]',
-  purple: 'bg-[var(--accent-purple-light)] text-[var(--accent-purple)]',
+  teal: ACCENT,
+  brand: ACCENT,
+  blue: ACCENT,
+  green: 'bg-[var(--status-success-soft)] text-[var(--status-success)]',
+  amber: 'bg-[var(--status-warning-soft)] text-[var(--status-warning)]',
+  red: 'bg-[var(--status-danger-soft)] text-[var(--status-danger)]',
   ink: 'bg-[var(--bg-inverse)] text-[var(--sidebar-fg)]',
 }
 
 const dotColors: Record<BadgeVariant, string> = {
   gray: 'bg-[var(--text-quaternary)]',
+  purple: 'bg-[var(--text-quaternary)]',
   outline: 'bg-[var(--text-quaternary)]',
-  teal: 'bg-[var(--color-signal)]',
-  brand: 'bg-[var(--color-signal)]',
+  teal: 'bg-[var(--color-accent)]',
+  brand: 'bg-[var(--color-accent)]',
+  blue: 'bg-[var(--color-accent)]',
   green: 'bg-[var(--status-success)]',
-  blue: 'bg-[var(--status-info)]',
   amber: 'bg-[var(--status-warning)]',
   red: 'bg-[var(--status-danger)]',
-  purple: 'bg-[var(--accent-purple)]',
   ink: 'bg-[var(--sidebar-accent)]',
 }
 
 /**
  * Badge — a label (category, tag, count). 20 px, 12 px medium text (CJK
- * floor), never wraps (nowrap + keep-all) so 进行中 can't break as 进行/中.
- * For workflow statuses use `StatusPill`; for counts in nav use the sidebar.
+ * floor), soft fill with no outline, never wraps (nowrap + keep-all) so
+ * 进行中 can't break as 进行/中. Reach for `gray` first: a coloured badge is
+ * a status claim. For workflow statuses use `StatusPill`.
  */
 export default function Badge({ variant = 'gray', children, className = '', dot = false, size = 'md' }: BadgeProps) {
   return (

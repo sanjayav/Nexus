@@ -48,7 +48,7 @@ export default function ChoiceCard({
       onClick={onClick}
       data-testid={testId}
       className={[
-        'pressable relative flex flex-col items-stretch rounded-[var(--radius-lg)] border bg-[var(--bg-primary)] p-3 text-left',
+        'relative flex flex-col items-stretch rounded-panel border bg-[var(--bg-primary)] p-3 text-left',
         'transition-[border-color,box-shadow,background-color] duration-micro disabled:cursor-not-allowed disabled:opacity-50',
         checked
           ? 'border-[var(--text-primary)] ring-1 ring-[var(--text-primary)]'
@@ -61,7 +61,7 @@ export default function ChoiceCard({
           {icon && (
             <span
               aria-hidden
-              className={`inline-flex flex-shrink-0 [&>svg]:h-4 [&>svg]:w-4 ${checked ? 'text-[var(--color-brand)]' : 'text-[var(--text-tertiary)]'}`}
+              className={`inline-flex flex-shrink-0 [&>svg]:h-4 [&>svg]:w-4 ${checked ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)]'}`}
             >
               {icon}
             </span>
@@ -71,7 +71,7 @@ export default function ChoiceCard({
         {busy ? (
           <Loader2 className="h-4 w-4 flex-shrink-0 animate-spin text-[var(--text-tertiary)]" aria-hidden />
         ) : checked ? (
-          <Check className="h-4 w-4 flex-shrink-0 text-[var(--color-brand)]" aria-hidden />
+          <Check className="h-4 w-4 flex-shrink-0 text-[var(--text-primary)]" aria-hidden />
         ) : null}
       </span>
       {hint && <span className="mt-1 block text-caption text-[var(--text-secondary)]">{hint}</span>}

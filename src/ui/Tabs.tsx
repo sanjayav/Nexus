@@ -18,15 +18,16 @@ interface TabsProps {
   onChange?: (tabId: string) => void
   className?: string
   /**
-   * `segmented` (default) — pill track, for switching views of the same data.
-   * `underline` — page-level tabs under a PageHeader (Stripe/Linear style).
+   * `segmented` (default) — quiet track, for switching views of the same data.
+   * `underline` — page-level tabs under a PageHeader: a hairline with a 2 px
+   * ink rule under the active tab. For tabs that are routes, use `TabNav`.
    */
   variant?: 'segmented' | 'underline'
   /** Accessible name for the tab list. */
   'aria-label'?: string
   /** Stretch the tabs to share the full width equally (auth panels, narrow sheets). */
   fullWidth?: boolean
-  /** `segmented` only: `sm` 28 px (default) or `md` 36 px tall. */
+  /** `segmented` only: `sm` 28 px (default) or `md` 32 px tall. */
   size?: 'sm' | 'md'
 }
 
@@ -77,8 +78,8 @@ export default function Tabs({
         aria-label={ariaLabel}
         className={
           underline
-            ? `flex items-center gap-5 border-b border-[var(--border-subtle)] overflow-x-auto ${className}`
-            : `${fullWidth ? 'flex w-full' : 'inline-flex max-w-full'} items-center gap-0.5 overflow-x-auto rounded-[var(--radius-md)] bg-[var(--bg-tertiary)] p-[3px] ${className}`
+            ? `flex items-center gap-6 border-b border-[var(--border-default)] overflow-x-auto ${className}`
+            : `${fullWidth ? 'flex w-full' : 'inline-flex max-w-full'} items-center gap-0.5 overflow-x-auto rounded-control bg-[var(--bg-tertiary)] p-0.5 ${className}`
         }
       >
         {tabs.map((tab, i) => {
@@ -98,7 +99,7 @@ export default function Tabs({
                 underline
                   ? `relative -mb-px flex h-10 items-center gap-1.5 whitespace-nowrap text-small font-medium transition-colors duration-micro ease-out cursor-pointer
                      ${fullWidth ? 'flex-1 justify-center' : ''} ${isActive ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'}`
-                  : `relative flex ${size === 'md' ? 'h-9' : 'h-7'} items-center gap-1.5 whitespace-nowrap rounded-[6px] px-3 text-small font-medium transition-colors duration-micro ease-out cursor-pointer
+                  : `relative flex ${size === 'md' ? 'h-8' : 'h-7'} items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-xs)] px-3 text-small font-medium transition-colors duration-micro ease-out cursor-pointer
                      ${fullWidth ? 'flex-1 justify-center' : ''} ${isActive ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'}`
               }
             >
@@ -108,14 +109,14 @@ export default function Tabs({
                     layoutId="tab-underline"
                     transition={spring.snappy}
                     aria-hidden
-                    className="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-[var(--text-primary)]"
+                    className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--text-primary)]"
                   />
                 ) : (
                   <motion.span
                     layoutId="tab-active"
                     transition={spring.snappy}
                     aria-hidden
-                    className="absolute inset-0 rounded-[6px] bg-[var(--bg-primary)] shadow-[var(--nav-active-ring)]"
+                    className="absolute inset-0 rounded-[var(--radius-xs)] border border-[var(--border-default)] bg-[var(--bg-primary)]"
                   />
                 ))}
               {tab.icon && (
@@ -126,10 +127,8 @@ export default function Tabs({
               <span className="relative">{tab.label}</span>
               {tab.count !== undefined && (
                 <span
-                  className={`relative rounded-full px-1.5 py-0.5 text-caption leading-none tabular-nums ${
-                    isActive
-                      ? 'bg-[var(--bg-tertiary)] text-[var(--text-secondary)]'
-                      : 'bg-[var(--nav-badge-bg)] text-[var(--text-tertiary)]'
+                  className={`relative text-caption leading-none tabular-nums ${
+                    isActive ? 'text-[var(--text-secondary)]' : 'text-[var(--text-tertiary)]'
                   }`}
                 >
                   {tab.count}

@@ -7,9 +7,16 @@ import { spring } from './motion'
  * StatusPill — the one status encoding. Sentence case, 12 px, never wraps
  * (CJK-safe: `nowrap` + `keep-all`), tone from semantic status tokens.
  *
+ * Two looks:
+ *   `dot`  (default) a 6 px tone dot and plain text. Use it in tables, lists
+ *          and anywhere several statuses sit together, so the page is not a
+ *          wall of pills.
+ *   `pill` a soft filled pill. Use it for THE status of the object a header
+ *          or card is about — one per card.
+ *
  *   <StatusPill status="submitted" />
- *   <StatusPill status="approved" layoutId={`pill-${row.id}`} />   // morphs in place
- *   <StatusPill tone="warning" dot>Due in 3 days</StatusPill>
+ *   <StatusPill status="approved" variant="pill" />
+ *   <StatusPill tone="warning">Due in 3 days</StatusPill>
  */
 export type PillStatus =
   | 'not_started'
@@ -53,7 +60,9 @@ export interface StatusPillProps {
   tone?: PillTone
   /** Custom label (overrides the translated status label). */
   children?: ReactNode
-  /** Leading dot. Defaults per status (true for "in flight" states). */
+  /** `dot` (default): tone dot + plain text. `pill`: soft filled pill. */
+  variant?: 'dot' | 'pill'
+  /** `pill` only: leading dot. Defaults per status (true for "in flight" states). */
   dot?: boolean
   icon?: ReactNode
   size?: 'sm' | 'md'
@@ -67,6 +76,7 @@ export default function StatusPill({
   status,
   tone,
   children,
+  variant = 'dot',
   dot,
   icon,
   size = 'md',
@@ -77,7 +87,7 @@ export default function StatusPill({
   const { t } = useTranslation()
   const meta = status ? STATUS[status as PillStatus] : undefined
   const resolvedTone: PillTone = tone ?? meta?.tone ?? 'neutral'
-  const showDot = dot ?? meta?.dot ?? false
+  const showDot = variant === 'dot' ? true : (dot ?? meta?.dot ?? false)
   const label = children ?? (status ? t(`ui.status.${status}`, { defaultValue: meta?.fallback ?? status }) : null)
 
   const content = (
@@ -99,6 +109,7 @@ export default function StatusPill({
         transition={spring.snappy}
         className={`nx-pill ${className}`}
         data-tone={resolvedTone}
+        data-variant={variant}
         data-size={size}
         data-status={status}
         title={title}
@@ -111,6 +122,7 @@ export default function StatusPill({
     <span
       className={`nx-pill ${className}`}
       data-tone={resolvedTone}
+      data-variant={variant}
       data-size={size}
       data-status={status}
       title={title}

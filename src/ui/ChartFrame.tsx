@@ -11,11 +11,13 @@ import { Skeleton } from './Skeleton'
  * Style rules (applied through `useChartTheme()`):
  *   · horizontal gridlines only, 1 px --chart-grid, no axis lines
  *   · ticks 11 px (12 px in zh), tabular, --chart-axis
- *   · token colours: scopes are an emerald ordinal scale (s1 → s3), actuals
- *     are ink, targets dashed emerald, risk/gap in --chart-risk
+ *   · token colours: scopes are an ordinal lapis scale (s1 → s3), actuals and
+ *     targets are ink (targets dashed), risk/gap in --chart-risk; categorical
+ *     series use `seriesPalette` (lapis, ochre, sage, ink, then their tints)
  *   · direct end-of-line labels (`endLabel`) instead of detached legends
- *   · area fills 12 % → 0 % (`<AreaGradient/>`), bars with 4 px top radius
- *   · tooltip = paper card, 12 px caption, 16 px tabular value
+ *   · area fills 8 % → 0 % (`<AreaGradient/>`), bars with 2 px top radius
+ *   · tooltip = floating layer (radius 14, the one shadow), 12 px caption, tabular value
+ *   · the frame is flat: one hairline border, no shadow
  *
  *   const ct = useChartTheme()
  *   <ChartFrame title={t('…')} subtitle="tCO₂e" height={260} empty={!rows.length} loading={loading}>
@@ -39,19 +41,27 @@ export const chartColors = {
   target: 'var(--chart-target)',
   risk: 'var(--chart-risk)',
   band: 'var(--chart-band)',
-  c4: 'var(--chart-c4)',
-  c5: 'var(--chart-c5)',
-  c6: 'var(--chart-c6)',
-  c7: 'var(--chart-c7)',
+  c1: 'var(--chart-1)',
+  c2: 'var(--chart-2)',
+  c3: 'var(--chart-3)',
+  c4: 'var(--chart-4)',
+  c5: 'var(--chart-5)',
+  c6: 'var(--chart-6)',
+  c7: 'var(--chart-7)',
+  other: 'var(--chart-8)',
   grid: 'var(--chart-grid)',
   axis: 'var(--chart-axis)',
 } as const
 
-/** Ordered categorical series (scope scale first, then extras). */
+/**
+ * Ordered categorical series: lapis, ochre, sage, ink, then a tint of each.
+ * Use `chartColors.other` for the remainder bucket and `s1`–`s3` only for
+ * the three emission scopes.
+ */
 export const seriesPalette = [
-  chartColors.s1,
-  chartColors.s2,
-  chartColors.s3,
+  chartColors.c1,
+  chartColors.c2,
+  chartColors.c3,
   chartColors.c4,
   chartColors.c5,
   chartColors.c6,
@@ -186,16 +196,16 @@ export function useChartTheme() {
       },
       series: {
         isAnimationActive: true,
-        animationDuration: 600,
+        animationDuration: 400,
         animationEasing: 'ease-out' as const,
         strokeWidth: 2,
         dot: false,
         activeDot: { r: 4, strokeWidth: 2, stroke: 'var(--bg-primary)' },
       },
       bar: {
-        radius: [4, 4, 0, 0] as [number, number, number, number],
+        radius: [2, 2, 0, 0] as [number, number, number, number],
         isAnimationActive: true,
-        animationDuration: 500,
+        animationDuration: 400,
         animationEasing: 'ease-out' as const,
       },
       tooltip: (o: TooltipOpts = {}) => ({
@@ -224,7 +234,7 @@ export function ChartTooltip({ active, label, payload, unit, format, labelFormat
   const f = useFmt()
   if (!active || !payload || payload.length === 0) return null
   return (
-    <div className="rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--bg-elevated)] shadow-[var(--shadow-overlay)] px-3 py-2.5 min-w-[140px]">
+    <div className="rounded-float border border-[var(--border-default)] bg-[var(--bg-elevated)] shadow-overlay px-3 py-2.5 min-w-[140px]">
       {label != null && label !== '' && (
         <div className="text-caption text-[var(--text-tertiary)] mb-1.5">
           {labelFormat ? labelFormat(label) : String(label)}
@@ -241,11 +251,9 @@ export function ChartTooltip({ active, label, payload, unit, format, labelFormat
                 <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: color }} aria-hidden />
                 <span className="truncate">{p.name}</span>
               </span>
-              <span className="text-[16px] leading-5 font-semibold tabular-nums text-[var(--text-primary)] whitespace-nowrap">
+              <span className="text-body font-medium tabular-nums text-[var(--text-primary)] whitespace-nowrap">
                 {n == null ? '—' : format ? format(n) : f.number(n)}
-                {unit && (
-                  <span className="text-caption text-[var(--text-tertiary)] font-medium ml-1">{f.unit(unit)}</span>
-                )}
+                {unit && <span className="text-caption text-[var(--text-tertiary)] ml-1">{f.unit(unit)}</span>}
               </span>
             </li>
           )
@@ -255,8 +263,8 @@ export function ChartTooltip({ active, label, payload, unit, format, labelFormat
   )
 }
 
-/** 12 % → 0 % vertical area fill. Place inside the chart's <defs>. */
-export function AreaGradient({ id, color, from = 0.12 }: { id: string; color: string; from?: number }) {
+/** 8 % → 0 % vertical area fill under a line. Place inside the chart's <defs>. */
+export function AreaGradient({ id, color, from = 0.08 }: { id: string; color: string; from?: number }) {
   return (
     <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stopColor={color} stopOpacity={from} />
@@ -285,7 +293,7 @@ export function endLabel(
   return function EndLabel(props: EndLabelProps) {
     if (props.index !== lastIndex || props.x == null || props.y == null) return <g />
     return (
-      <text x={Number(props.x) + 8} y={Number(props.y)} dy={4} fill={color} fontSize={11} fontWeight={600}>
+      <text x={Number(props.x) + 8} y={Number(props.y)} dy={4} fill={color} fontSize={11} fontWeight={500}>
         {name}
       </text>
     )

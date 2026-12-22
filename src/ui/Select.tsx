@@ -25,7 +25,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
     return (
       <div className={className}>
         {label && (
-          <label htmlFor={selectId} className="mb-1.5 block text-small font-medium text-[var(--text-primary)]">
+          <label htmlFor={selectId} className="mb-1.5 block text-small font-medium text-[var(--text-secondary)]">
             {label}
           </label>
         )}
@@ -35,7 +35,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
             id={selectId}
             aria-invalid={error ? true : props['aria-invalid']}
             aria-describedby={error || hint ? msgId : props['aria-describedby']}
-            className={`${controlClass({ size, invalid: Boolean(error) })} appearance-none cursor-pointer pr-9`}
+            className={`${controlClass({ size, invalid: Boolean(error) })} appearance-none cursor-pointer pr-8`}
             {...props}
           >
             {placeholder && (
@@ -50,7 +50,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
             ))}
           </select>
           <ChevronDown
-            className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-tertiary)]"
+            className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-tertiary)]"
             aria-hidden
           />
         </div>

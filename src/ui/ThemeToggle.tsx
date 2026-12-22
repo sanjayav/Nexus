@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useColorMode, type ColorMode } from './theme'
 
 interface ThemeToggleProps {
-  /** Compact = 28px buttons (TopBar). Default = 36px (Settings). */
+  /** Compact = 28 × 24 px buttons (menus). Default = 32 × 28 px (Settings). */
   size?: 'compact' | 'default'
   className?: string
 }
@@ -23,7 +23,7 @@ const OPTIONS: { value: ColorMode; icon: typeof Sun; label: string }[] = [
 export default function ThemeToggle({ size = 'default', className }: ThemeToggleProps) {
   const { t } = useTranslation()
   const { colorMode, setColorMode } = useColorMode()
-  const dim = size === 'compact' ? 'w-7 h-7' : 'w-9 h-9'
+  const dim = size === 'compact' ? 'w-7 h-6' : 'w-8 h-7'
   const icon = size === 'compact' ? 'w-3.5 h-3.5' : 'w-4 h-4'
 
   return (
@@ -31,8 +31,8 @@ export default function ThemeToggle({ size = 'default', className }: ThemeToggle
       role="group"
       aria-label={t('components.theme.label')}
       className={[
-        'inline-flex items-center gap-0.5 p-1 rounded-[var(--radius-md)]',
-        'bg-[var(--bg-card-premium)] border border-[var(--border-card-premium)]',
+        'inline-flex items-center gap-0.5 p-0.5 rounded-control',
+        'bg-[var(--bg-tertiary)]',
         className ?? '',
       ].join(' ')}
     >
@@ -49,11 +49,11 @@ export default function ThemeToggle({ size = 'default', className }: ThemeToggle
             title={label}
             className={[
               dim,
-              'flex items-center justify-center rounded-[var(--radius-sm)]',
-              'transition-colors duration-[var(--dur-fast)] ease-[var(--ease-out-expo)]',
+              'flex items-center justify-center rounded-[var(--radius-xs)] border',
+              'transition-colors duration-micro ease-out',
               active
-                ? 'bg-[var(--color-brand-soft)] text-[var(--color-brand-strong)]'
-                : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]',
+                ? 'border-[var(--border-default)] bg-[var(--bg-primary)] text-[var(--text-primary)]'
+                : 'border-transparent text-[var(--text-tertiary)] hover:text-[var(--text-primary)]',
             ].join(' ')}
           >
             <Icon className={icon} strokeWidth={1.8} />

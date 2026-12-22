@@ -1,0 +1,68 @@
+import type { ReactNode } from 'react'
+import { NavLink } from 'react-router-dom'
+
+export interface TabNavItem {
+  /** Route this tab opens. */
+  to: string
+  label: string
+  /** Match the route exactly (use for an index route such as `/`). */
+  end?: boolean
+  count?: number
+  /** 14–16 px lucide glyph before the label. */
+  icon?: ReactNode
+  'data-testid'?: string
+}
+
+export interface TabNavProps {
+  items: TabNavItem[]
+  /** Accessible name for the navigation landmark. */
+  'aria-label': string
+  className?: string
+}
+
+/**
+ * TabNav — a page-level tab bar whose tabs are routes. Same look as
+ * `<Tabs variant="underline">` (hairline, 2 px ink rule under the current
+ * tab) but built from links inside a `nav`, so each tab has a URL, opens in a
+ * new tab on middle-click and is announced as the current page. Use `Tabs`
+ * when the tabs switch content in place.
+ *
+ *   <TabNav aria-label={t('hub.report')} items={[
+ *     { to: '/reports', label: t('…reports'), end: true },
+ *     { to: '/reports/library', label: t('…index') },
+ *   ]} />
+ */
+export default function TabNav({ items, 'aria-label': ariaLabel, className = '' }: TabNavProps) {
+  return (
+    <nav
+      aria-label={ariaLabel}
+      className={`flex items-center gap-6 overflow-x-auto border-b border-[var(--border-default)] ${className}`}
+    >
+      {items.map((item) => (
+        <NavLink
+          key={item.to}
+          to={item.to}
+          end={item.end}
+          data-testid={item['data-testid']}
+          className={({ isActive }) =>
+            `relative flex h-10 flex-shrink-0 items-center gap-1.5 whitespace-nowrap text-small font-medium transition-colors duration-micro ease-out ${
+              isActive
+                ? 'text-[var(--text-primary)] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-[var(--text-primary)]'
+                : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'
+            }`
+          }
+        >
+          {item.icon && (
+            <span aria-hidden className="inline-flex [&>svg]:h-4 [&>svg]:w-4">
+              {item.icon}
+            </span>
+          )}
+          <span>{item.label}</span>
+          {item.count !== undefined && (
+            <span className="text-caption leading-none tabular-nums text-[var(--text-tertiary)]">{item.count}</span>
+          )}
+        </NavLink>
+      ))}
+    </nav>
+  )
+}

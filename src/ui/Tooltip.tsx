@@ -176,11 +176,11 @@ export default function Tooltip({ content, children, side = 'top', shortcut, dis
                   initial="hidden"
                   animate="visible"
                   exit="exit"
-                  className="flex max-w-[280px] items-center gap-2 rounded-[6px] bg-[var(--bg-inverse)] px-2 py-1 text-caption font-medium text-[var(--sidebar-fg)] shadow-[var(--shadow-raised)]"
+                  className="flex max-w-[280px] items-center gap-2 rounded-control bg-[var(--bg-inverse)] px-2 py-1 text-caption font-medium text-[var(--sidebar-fg)] shadow-overlay"
                 >
                   <span>{content}</span>
                   {shortcut && (
-                    <span className="rounded-[4px] bg-white/10 px-1 font-mono text-[11px] leading-[16px] text-[var(--sidebar-fg-muted)]">
+                    <span className="rounded-[var(--radius-xs)] bg-white/10 px-1 font-mono text-micro text-[var(--sidebar-fg-muted)]">
                       {shortcut}
                     </span>
                   )}

@@ -1,11 +1,11 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import type { ReactNode } from 'react'
-import { ease } from './motion'
+import { dur, ease } from './motion'
 
 type Tone = 'brand' | 'success' | 'warning' | 'danger' | 'info' | 'neutral' | 'ink'
 
 const FILL: Record<Tone, string> = {
-  brand: 'var(--color-signal)',
+  brand: 'var(--text-primary)',
   success: 'var(--status-success)',
   warning: 'var(--status-warning)',
   danger: 'var(--status-danger)',
@@ -25,10 +25,12 @@ export interface ProgressProps {
 }
 
 /**
- * Progress — a thin track whose fill grows with scaleX (GPU). role=progressbar
- * with aria-valuenow. Reduced motion renders the final width.
+ * Progress — a thin track whose fill grows once with scaleX (GPU).
+ * role=progressbar with aria-valuenow. The default fill is ink (`brand` and
+ * `ink` are the same); use a status tone only when the bar IS the status.
+ * Reduced motion renders the final width.
  */
-export function Progress({ value, tone = 'brand', size = 'sm', label, className = '' }: ProgressProps) {
+export function Progress({ value, tone = 'ink', size = 'sm', label, className = '' }: ProgressProps) {
   const reduce = useReducedMotion()
   const pct = Math.max(0, Math.min(100, Number.isFinite(value) ? value : 0))
   const h = size === 'xs' ? 'h-1' : size === 'md' ? 'h-2' : 'h-1.5'
@@ -46,7 +48,7 @@ export function Progress({ value, tone = 'brand', size = 'sm', label, className 
         style={{ background: FILL[tone], transformOrigin: '0% 50%' }}
         initial={reduce ? false : { scaleX: 0 }}
         animate={{ scaleX: pct / 100 }}
-        transition={{ duration: 0.7, ease: ease.out }}
+        transition={{ duration: dur.draw, ease: ease.out }}
       />
     </div>
   )
@@ -57,14 +59,14 @@ export interface MeterProps extends Omit<ProgressProps, 'tone'> {
   caption?: ReactNode
   /** Right value text (e.g. "412 / 701"). Defaults to the percentage. */
   valueText?: ReactNode
-  /** Explicit tone, or derived from thresholds: <40 warning, <100 brand, 100 success. */
+  /** Explicit tone, or derived: ink while in progress, success at 100. */
   tone?: Tone
 }
 
 /** Meter — Progress with a caption row: label left, value right (tabular). */
 export function Meter({ value, caption, valueText, tone, size = 'sm', label, className = '' }: MeterProps) {
   const pct = Math.max(0, Math.min(100, value))
-  const derived: Tone = tone ?? (pct >= 100 ? 'success' : pct < 40 ? 'warning' : 'brand')
+  const derived: Tone = tone ?? (pct >= 100 ? 'success' : 'ink')
   return (
     <div className={className}>
       {(caption || valueText !== undefined) && (

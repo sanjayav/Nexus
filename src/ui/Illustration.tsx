@@ -4,16 +4,15 @@ import { circlePath, contourHill } from './contour'
 import { ease } from './motion'
 
 /**
- * Nexus spot illustrations — two-tone contour-line drawings (120 × 96).
+ * Nexus spot illustrations — monochrome line drawings (120 × 96).
  *
  * Colour comes entirely from CSS custom properties set on `.nx-illustration`
  * (see index.css), so light/dark work without props:
- *   currentColor   → line colour      (--ill-stroke: emerald 600 / 300)
- *   --ill-fill     → shape fill       (emerald 50 / 8 % emerald)
+ *   currentColor   → line colour      (--ill-stroke: warm grey)
+ *   --ill-fill     → shape fill       (the sunken surface)
  *   --ill-ink      → the single accent (ink in light, near-white in dark)
  *
- * On mount the contours and outlines draw in (pathLength 0 → 1, 0.8 s,
- * 60 ms stagger). Reduced-motion users get the finished drawing.
+ * On mount the outlines draw in (pathLength 0 → 1, 0.4 s, 30 ms stagger). Reduced-motion users get the finished drawing.
  */
 
 export type IllustrationName =
@@ -225,7 +224,7 @@ function PartPath({ part, index, play }: { part: Part; index: number; play: bool
     ink: { fill: 'var(--ill-ink)', stroke: 'none' },
   }
   const look = styleFor[part.kind]
-  const delay = Math.min(index, 10) * 0.06
+  const delay = Math.min(index, 10) * 0.03
 
   if (!play) return <path {...common} {...(look as object)} />
 
@@ -234,10 +233,9 @@ function PartPath({ part, index, play }: { part: Part; index: number; play: bool
       <motion.path
         {...common}
         {...(look as object)}
-        initial={{ opacity: 0, scale: 0.4 }}
-        animate={{ opacity: 1, scale: 1 }}
-        style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
-        transition={{ duration: 0.3, ease: ease.out, delay: 0.5 + delay }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.18, ease: ease.out, delay: 0.3 + delay }}
       />
     )
   }
@@ -250,7 +248,7 @@ function PartPath({ part, index, play }: { part: Part; index: number; play: bool
         {...(look as object)}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.5, ease: ease.out, delay: 0.3 + delay }}
+        transition={{ duration: 0.24, ease: ease.out, delay: 0.2 + delay }}
       />
     )
   }
@@ -263,9 +261,9 @@ function PartPath({ part, index, play }: { part: Part; index: number; play: bool
       initial={{ pathLength: 0, opacity: 0, ...(hasFill ? { fillOpacity: 0 } : {}) }}
       animate={{ pathLength: 1, opacity: 1, ...(hasFill ? { fillOpacity: 1 } : {}) }}
       transition={{
-        pathLength: { duration: 0.8, ease: ease.out, delay },
+        pathLength: { duration: 0.4, ease: ease.out, delay },
         opacity: { duration: 0.12, delay },
-        fillOpacity: { duration: 0.4, ease: ease.out, delay: delay + 0.45 },
+        fillOpacity: { duration: 0.24, ease: ease.out, delay: delay + 0.2 },
       }}
     />
   )

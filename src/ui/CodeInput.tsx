@@ -75,14 +75,14 @@ const CodeInput = forwardRef<HTMLInputElement, CodeInputProps>(function CodeInpu
           const border = invalid
             ? 'border-[var(--status-danger)]'
             : isActive
-              ? 'border-[var(--border-focus)] shadow-[0_0_0_3px_var(--color-brand-soft)]'
+              ? 'border-[var(--border-focus)] shadow-[0_0_0_3px_var(--color-accent-tint)]'
               : char
                 ? 'border-[var(--border-strong)]'
                 : 'border-[var(--border-default)]'
           return (
             <div
               key={i}
-              className={`relative flex h-14 items-center justify-center rounded-[var(--radius-lg)] border bg-[var(--bg-primary)] text-[24px] font-semibold tabular-nums text-[var(--text-primary)] transition-[border-color,box-shadow] duration-150 ${border} ${disabled ? 'opacity-60' : ''} ${length % 2 === 0 && i === length / 2 ? 'ml-1 sm:ml-2' : ''}`}
+              className={`relative flex h-14 items-center justify-center rounded-control border bg-[var(--bg-primary)] text-[24px] font-medium tabular-nums text-[var(--text-primary)] transition-[border-color,box-shadow] duration-150 ${border} ${disabled ? 'opacity-60' : ''} ${length % 2 === 0 && i === length / 2 ? 'ml-1 sm:ml-2' : ''}`}
             >
               {char ? (
                 <motion.span

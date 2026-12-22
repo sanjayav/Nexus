@@ -23,7 +23,7 @@ export function StepProgress({ steps, className = 'mb-6' }: { steps: boolean[]; 
         aria-label={t('ui.steps.progress', { done, total: steps.length })}
       >
         <motion.div
-          className="h-full origin-left rounded-full bg-[var(--color-signal)]"
+          className="h-full origin-left rounded-full bg-[var(--text-primary)]"
           initial={false}
           animate={{ transform: `scaleX(${done / total})` }}
           transition={{ duration: dur.base, ease: ease.out }}

@@ -73,9 +73,9 @@ export default function SealCheck({
             key={i}
             className="absolute inset-0 rounded-full"
             style={{ border: `1.5px solid ${color}` }}
-            initial={{ scale: 0.8, opacity: 0.3 }}
-            animate={{ scale: 1.9, opacity: 0 }}
-            transition={{ duration: 0.9, ease: ease.out, delay: delay + 0.35 + i * 0.18 }}
+            initial={{ opacity: 0.3 }}
+            animate={{ opacity: 0 }}
+            transition={{ duration: dur.draw, ease: ease.out, delay: delay + 0.2 + i * 0.12 }}
           />
         ))}
       <motion.svg
@@ -83,9 +83,9 @@ export default function SealCheck({
         width={size}
         height={size}
         fill="none"
-        initial={reduce ? false : { scale: 0.8 }}
-        animate={{ scale: 1 }}
-        transition={{ duration: dur.base, ease: ease.out, delay }}
+        initial={reduce ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: dur.fast, ease: ease.out, delay }}
       >
         {filled && (
           <motion.circle

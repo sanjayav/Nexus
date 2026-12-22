@@ -20,10 +20,10 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
 }
 
 const SIZE: Record<Size, string> = {
-  xs: 'h-6 w-6 rounded-[var(--radius-sm)] [&_svg]:h-3.5 [&_svg]:w-3.5',
-  sm: 'h-7 w-7 rounded-[var(--radius-sm)] [&_svg]:h-3.5 [&_svg]:w-3.5',
-  md: 'h-8 w-8 rounded-[var(--radius-md)] [&_svg]:h-4 [&_svg]:w-4',
-  lg: 'h-9 w-9 rounded-[var(--radius-md)] [&_svg]:h-4 [&_svg]:w-4',
+  xs: 'h-6 w-6 rounded-control [&_svg]:h-3.5 [&_svg]:w-3.5',
+  sm: 'h-7 w-7 rounded-control [&_svg]:h-3.5 [&_svg]:w-3.5',
+  md: 'h-8 w-8 rounded-control [&_svg]:h-4 [&_svg]:w-4',
+  lg: 'h-9 w-9 rounded-control [&_svg]:h-4 [&_svg]:w-4',
 }
 
 const DIM =

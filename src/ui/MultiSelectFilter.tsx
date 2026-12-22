@@ -72,7 +72,7 @@ export default function MultiSelectFilter({ label, options, selected, onChange, 
       >
         {label}
         {active && (
-          <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--btn-primary-bg)] px-1 text-micro font-semibold tabular-nums text-[var(--btn-primary-fg)]">
+          <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--btn-primary-bg)] px-1 text-micro font-medium tabular-nums text-[var(--btn-primary-fg)]">
             {selected.length}
           </span>
         )}
@@ -92,7 +92,7 @@ export default function MultiSelectFilter({ label, options, selected, onChange, 
             animate="visible"
             exit="exit"
             style={{ transformOrigin: 'top left' }}
-            className="absolute left-0 top-[calc(100%+6px)] z-30 w-[280px] overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-[var(--shadow-overlay)]"
+            className="absolute left-0 top-[calc(100%+6px)] z-30 w-[280px] overflow-hidden rounded-float border border-[var(--border-default)] bg-[var(--bg-elevated)] shadow-overlay"
           >
             <ul className="max-h-[320px] overflow-y-auto p-1">
               {options.map((o) => {
@@ -103,7 +103,7 @@ export default function MultiSelectFilter({ label, options, selected, onChange, 
                       <input type="checkbox" checked={on} onChange={() => toggle(o.value)} className="sr-only" />
                       <span
                         aria-hidden
-                        className={`mt-0.5 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-[4px] border ${
+                        className={`mt-0.5 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-[var(--radius-xs)] border ${
                           on
                             ? 'border-[var(--btn-primary-bg)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)]'
                             : 'border-[var(--border-strong)]'

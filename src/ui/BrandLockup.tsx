@@ -64,7 +64,7 @@ export function NexusWordmark({
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <NexusMark size={dims.mark} />
       <span
-        className={`${dims.text} font-[650] leading-none tracking-[-0.03em]`}
+        className={`${dims.text} font-semibold leading-none tracking-[-0.02em]`}
         style={{ color: surface === 'auto' ? 'var(--text-primary)' : dark ? '#F3F5F4' : '#121513' }}
       >
         {t('ui.brand.product')}
