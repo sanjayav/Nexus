@@ -204,11 +204,11 @@ function Body({
     <div>
       <header className="px-5 pt-5 pb-4 border-b border-[var(--border-subtle)]">
         <div className="flex items-center gap-2 text-caption font-semibold text-[var(--text-secondary)]">
-          <BookOpen className="w-3.5 h-3.5 text-[var(--color-brand)]" /> {t('components.history.title')}
+          <BookOpen className="w-3.5 h-3.5 text-[var(--text-tertiary)]" /> {t('components.history.title')}
         </div>
         <h3 className="type-h3 text-[var(--text-primary)] mt-1.5">{itemLabel(ref_.meta, i18n.language)}</h3>
         <div className="text-caption text-[var(--text-tertiary)] mt-1 flex items-center gap-2 flex-wrap">
-          <span className="font-mono font-semibold text-[var(--color-brand-strong)]">{ref_.meta.gri_code}</span>
+          <span className="font-mono text-[var(--text-secondary)]">{ref_.meta.gri_code}</span>
           {unit && <span>· {f.unit(unit)}</span>}
           {ref_.meta.cadence && (
             <span className="nx-pill" data-tone="neutral" data-size="sm">
@@ -219,7 +219,7 @@ function Body({
       </header>
 
       {(ref_.meta.definition || ref_.meta.calc_method) && (
-        <div className="px-5 py-4 border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)] grid gap-4 sm:grid-cols-2">
+        <div className="px-5 py-4 border-b border-[var(--border-subtle)] grid gap-6 sm:grid-cols-2">
           {ref_.meta.definition && (
             <div>
               <div className="flex items-center gap-1.5 text-caption font-semibold text-[var(--text-secondary)]">
@@ -248,7 +248,7 @@ function Body({
               <div className="text-caption text-[var(--text-tertiary)]">
                 {t('components.history.entry', { year: currentYear })}
               </div>
-              <div className="type-figure text-[24px] leading-7 text-[var(--text-primary)]">
+              <div className="type-figure text-h2 text-[var(--text-primary)]">
                 {f.number(currentValue)}
                 {unit && (
                   <span className="ml-1.5 type-small font-normal text-[var(--text-tertiary)]">{f.unit(unit)}</span>
@@ -257,11 +257,10 @@ function Body({
             </div>
             {yoy != null && (
               <span
-                className="nx-pill"
-                data-tone={Math.abs(yoy) >= 0.2 ? 'warning' : 'neutral'}
+                className="inline-flex items-center gap-1 text-caption font-medium tabular-nums text-[var(--text-primary)]"
                 title={t('reviewUi.history.yoyTitle', { year: prior?.year })}
               >
-                <TrendIcon className="w-3.5 h-3.5" /> {pct(yoy)}
+                <TrendIcon className="w-3.5 h-3.5 text-[var(--text-secondary)]" /> {pct(yoy)}
               </span>
             )}
           </div>
@@ -373,11 +372,11 @@ function Body({
         )}
 
         {ref_.meta.target_fy2026 != null && (
-          <div className="flex items-center justify-between gap-3 p-3 rounded-[var(--radius-md)] bg-[var(--color-brand-soft)]">
-            <span className="inline-flex items-center gap-2 text-caption font-semibold text-[var(--color-brand-strong)]">
+          <div className="flex items-center justify-between gap-3 border-y border-[var(--border-subtle)] py-2.5">
+            <span className="inline-flex items-center gap-2 text-caption text-[var(--text-secondary)]">
               <TargetIcon className="w-3.5 h-3.5" /> {t('components.history.fyTarget', { year: currentYear })}
             </span>
-            <span className="type-small font-semibold tabular-nums text-[var(--color-brand-strong)]">
+            <span className="type-small font-medium tabular-nums text-[var(--text-primary)]">
               {f.number(ref_.meta.target_fy2026)}
             </span>
           </div>

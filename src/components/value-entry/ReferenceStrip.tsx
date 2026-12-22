@@ -91,7 +91,7 @@ export default function ReferenceStrip({
 
   const cell = 'bg-[var(--bg-primary)] px-3 py-2.5 min-w-0'
   const label = 'text-caption text-[var(--text-tertiary)] truncate flex items-center gap-1'
-  const fig = 'type-figure text-[15px] leading-6 text-[var(--text-primary)] truncate'
+  const fig = 'type-figure text-lead text-[var(--text-primary)] truncate'
 
   return (
     <div>
@@ -108,7 +108,7 @@ export default function ReferenceStrip({
             <button
               type="button"
               onClick={() => onUse(last.value)}
-              className="mt-0.5 text-caption font-semibold text-[var(--color-brand-strong)] hover:underline underline-offset-2"
+              className="mt-0.5 text-caption font-medium text-[var(--color-accent)] hover:underline underline-offset-2"
             >
               {t('entry.reference.use')}
             </button>
@@ -132,7 +132,7 @@ export default function ReferenceStrip({
             )}
             {t('entry.reference.change')}
           </div>
-          <div className={`${fig} ${unusual ? '!text-[var(--status-warning)]' : ''}`}>
+          <div className={fig}>
             {delta != null ? f.percent(delta, { ratio: true, signed: true, precision: 1 }) : '—'}
           </div>
           {unusual && (

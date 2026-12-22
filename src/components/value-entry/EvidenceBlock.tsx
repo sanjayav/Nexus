@@ -9,10 +9,17 @@ import { FileDropZone, notify } from '../../ui'
 import { EVIDENCE_ACCEPT, recordedEvidenceLabel } from './persist'
 import type { ValueEntryState } from './useValueEntry'
 
+/** A file uploaded in the last minute: AI extraction starts for it without being asked. */
+const justUploaded = (uploadedAt: string) => {
+  const at = Date.parse(uploadedAt)
+  return Number.isFinite(at) && Date.now() - at < 60_000
+}
+
 /**
  * Evidence — required for Manual and Calculator answers before submit.
  * Drop or pick files; each upload anchors the current value (hash-chained
- * snapshot) and offers AI extraction. Errors render inline, next to the zone.
+ * snapshot) and starts AI extraction of the value (numeric answers, when AI
+ * is available). Errors render inline, next to the zone.
  */
 export default function EvidenceBlock({ entry, compact = false }: { entry: ValueEntryState; compact?: boolean }) {
   const { t } = useTranslation()
@@ -133,8 +140,8 @@ export default function EvidenceBlock({ entry, compact = false }: { entry: Value
                     </button>
                   )}
                 </div>
-                {!locked && (
-                  <div className="px-3 pb-2.5">
+                {!locked && !entry.narrative && (
+                  <div className="px-3 pb-2.5 empty:hidden">
                     <AiExtractionPanel
                       evidenceId={e.id}
                       filename={e.filename}
@@ -143,6 +150,7 @@ export default function EvidenceBlock({ entry, compact = false }: { entry: Value
                       lineItemHint={question.line_item}
                       onAccept={(x, meta) => entry.acceptExtraction(e.filename, x, meta)}
                       disabled={entry.submitting}
+                      autoStart={justUploaded(e.uploaded_at)}
                     />
                   </div>
                 )}
