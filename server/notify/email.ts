@@ -1,6 +1,7 @@
 import { log } from '../http/log.js'
 import nodemailer, { type Transporter } from 'nodemailer'
 import { escapeHtml as esc } from '../../shared/escape.js'
+import { graphSettings, sendViaGraph } from './graphMail.js'
 import { t, intlTag, type Locale, type MessageParams } from '../i18n/messages.js'
 
 /**
@@ -9,6 +10,10 @@ import { t, intlTag, type Locale, type MessageParams } from '../i18n/messages.js
  * full-platform requests).
  *
  * Provider, first match wins:
+ *   0. Graph   when MS_GRAPH_TENANT_ID / MS_GRAPH_CLIENT_ID / MS_GRAPH_CLIENT_SECRET and a
+ *              sender (MS_GRAPH_SENDER or EMAIL_FROM) are set — Microsoft 365 through the
+ *              Graph API with an Entra app (Mail.Send). Use this when the tenant blocks
+ *              SMTP AUTH (Security Defaults). See ./graphMail.ts.
  *   1. SMTP    when SMTP_HOST is set — Microsoft 365: smtp.office365.com, port 587,
  *              SMTP_SECURE=false (STARTTLS is then required), SMTP_USER / SMTP_PASS
  *              of a mailbox with SMTP AUTH enabled. One transporter per instance.
@@ -34,10 +39,11 @@ export interface EmailPayload {
   replyTo?: string
 }
 
-export type EmailProviderId = 'smtp' | 'resend' | 'log'
+export type EmailProviderId = 'graph' | 'smtp' | 'resend' | 'log'
 type Env = Record<string, string | undefined>
 
 export function emailProvider(env: Env = process.env): EmailProviderId {
+  if (graphSettings(env)) return 'graph'
   if (env.SMTP_HOST?.trim()) return 'smtp'
   if (env.RESEND_API_KEY?.trim()) return 'resend'
   return 'log'
@@ -51,7 +57,9 @@ export function emailConfigured(env: Env = process.env): boolean {
 export function emailFrom(env: Env = process.env): string {
   const from = env.EMAIL_FROM?.trim()
   if (from) return from
-  if (emailProvider(env) === 'smtp' && env.SMTP_USER?.trim()) return `Nexus <${env.SMTP_USER.trim()}>`
+  const provider = emailProvider(env)
+  if (provider === 'graph') return `Nexus <${graphSettings(env)?.sender ?? ''}>`
+  if (provider === 'smtp' && env.SMTP_USER?.trim()) return `Nexus <${env.SMTP_USER.trim()}>`
   return 'Nexus <notifications@aeiforo.local>'
 }
 
@@ -128,8 +136,15 @@ export async function sendEmail(payload: EmailPayload, env: Env = process.env): 
 
   if (provider === 'log') {
     // eslint-disable-next-line no-console
-    console.log('[email] (no SMTP_HOST / RESEND_API_KEY) would send:', payload.subject, '→', to.join(', '))
+    console.log('[email] (no Graph / SMTP_HOST / RESEND_API_KEY) would send:', payload.subject, '→', to.join(', '))
     return { ok: false, error: 'email_not_configured', provider }
+  }
+
+  if (provider === 'graph') {
+    const s = graphSettings(env)
+    if (!s) return { ok: false, error: 'email_not_configured', provider }
+    const r = await sendViaGraph(s, { to, subject: payload.subject, html: payload.html, replyTo: payload.replyTo })
+    return r.ok ? { ok: true, provider } : { ok: false, error: r.error, provider }
   }
 
   if (provider === 'smtp') {

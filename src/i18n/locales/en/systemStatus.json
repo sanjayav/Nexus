@@ -66,6 +66,7 @@
     "cn": { "name": "Mainland China region", "purpose": "Stores data in mainland China (Alibaba Cloud Shanghai)." }
   },
   "providers": {
+    "graph": "Microsoft 365 (Graph)",
     "smtp": "SMTP",
     "resend": "Resend",
     "supabase": "Supabase Storage",

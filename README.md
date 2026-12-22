@@ -113,9 +113,10 @@ The only template is `.env.local.example` (copy it to `.env.development.local`).
 | Variable | Side | Required | Purpose |
 |---|---|---|---|
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | S | yes in prod | Supabase Storage for evidence files and published PDFs (private buckets `evidence` and `report-artifacts`, created by `npm run storage:setup`). Server-side only: never prefix them with `VITE_`. Must be the same project and region as `DATABASE_URL`. Unset = bytes stay in the database (local, CI, mainland). |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | S | yes in prod | Primary email provider. Microsoft 365: `smtp.office365.com`, port 587, `SMTP_SECURE=false` (STARTTLS). The mailbox needs Authenticated SMTP enabled (otherwise `535 5.7.139`). Used for invitations, sign-up codes, password reset, reminders, trial notices and full-platform requests. |
-| `EMAIL_FROM` | S | recommended | From header. With SMTP it must be `SMTP_USER` or a mailbox it may send as; defaults to `SMTP_USER`. |
-| `RESEND_API_KEY` | S | optional | Alternative provider, used only when `SMTP_HOST` is unset. With no provider, mail is logged and not sent; production sign-up then answers 503 `email_not_configured`. |
+| `MS_GRAPH_TENANT_ID`, `MS_GRAPH_CLIENT_ID`, `MS_GRAPH_CLIENT_SECRET`, `MS_GRAPH_SENDER` | S | yes in prod (or SMTP) | Primary email provider: Microsoft 365 through the Graph API with an Entra app registration (application permission `Mail.Send`, admin consent). Works when the tenant's Security Defaults block SMTP AUTH, and stores no mailbox password. `MS_GRAPH_SENDER` is the mailbox to send as; it defaults to the address in `EMAIL_FROM` (`server/notify/graphMail.ts`). Used for invitations, sign-up codes, password reset, reminders, trial notices and full-platform requests. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | S | optional | Used when Graph is not configured. Microsoft 365: `smtp.office365.com`, port 587, `SMTP_SECURE=false` (STARTTLS). The mailbox needs Authenticated SMTP enabled (otherwise `535 5.7.139`). Tenants with Security Defaults refuse it. |
+| `EMAIL_FROM` | S | recommended | From header. With Graph its address is the sending mailbox unless `MS_GRAPH_SENDER` is set; with SMTP it must be `SMTP_USER` or a mailbox it may send as (defaults to `SMTP_USER`). |
+| `RESEND_API_KEY` | S | optional | Alternative provider, used only when neither Graph nor `SMTP_HOST` is configured. With no provider, mail is logged and not sent; production sign-up then answers 503 `email_not_configured`. |
 | `SALES_NOTIFY_EMAIL` | S | yes in prod | Comma list of Aeiforo sales inboxes told about every "Request full platform". Unset: the request is still saved and listed in `/console`, and production logs an error. |
 | `SIGNUP_REGION` | S | optional | Region of self-serve organisations. Defaults to `PRIMARY_DATA_REGION`; another region is accepted only when its `DATABASE_URL_<REGION>` is the same database, otherwise sign-up answers 503 `region_unavailable`. |
 | `NEXUS_JOBS_TZ` | S | optional | IANA zone that defines "today" for reminders (default `UTC`). |
@@ -301,6 +302,7 @@ The schema lives in `db/migrations/NNNN_name.sql`. `npm run db:migrate` (`db/mig
 | `0504_upload_intents` | `storage_upload_intents`: signed direct uploads until they are confirmed; swept after 24 h. |
 | `0505_token_routing` | `public_token_index` (SHA-256 of every public token → organisation, so public links route to the right region; backfilled for the database it runs on) and `sso_exchange_codes` (one-time SSO codes). |
 | `0506_public_demo` | `organisations.is_public_demo`: at most one organisation (partial unique index), always a tenant with no trial end (check constraint). Marks the Nexus Demo Workspace (`00000000-0000-0000-0000-000000000001`) where it exists; the demo seed marks it too. |
+| `0507_supabase_advisors` | Clears the Supabase advisor warnings: a fixed `search_path` on the four integrity functions (`nexus_hash_field`, `nexus_approval_hash`, `nexus_approvals_guard`, `nexus_guard`) and drops three duplicate indexes left by `0000_baseline`. No data changes. |
 
 **Adding a migration.** Take the next number and never edit a released file. Migrations are forward-only and Vercel rollback reverts code only, so every migration must work with the previous release (expand → deploy → contract). Enable RLS on every new table. No request handler, script or seed runs DDL.
 
@@ -685,11 +687,11 @@ This moves production from the current Neon database and `main` to this release 
    - `JWT_SECRET`; `MFA_ENC_KEY` (if production never had one, set it to the current `JWT_SECRET` value so that existing TOTP secrets still decrypt); optionally `OTP_HMAC_KEY`;
    - `ALLOWED_ORIGINS`, `APP_BASE_URL` (https), `CRON_SECRET`;
    - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`;
-   - `SMTP_HOST=smtp.office365.com`, `SMTP_PORT=587`, `SMTP_SECURE=false`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`, `SALES_NOTIFY_EMAIL`; leave `SIGNUP_REGION` unset (it follows `apac`);
+   - `MS_GRAPH_TENANT_ID`, `MS_GRAPH_CLIENT_ID`, `MS_GRAPH_CLIENT_SECRET`, `EMAIL_FROM`, `SALES_NOTIFY_EMAIL` (or, where the tenant allows SMTP AUTH, `SMTP_HOST=smtp.office365.com`, `SMTP_PORT=587`, `SMTP_SECURE=false`, `SMTP_USER`, `SMTP_PASS`); leave `SIGNUP_REGION` unset (it follows `apac`);
    - as used: `WORKOS_API_KEY`, `WORKOS_CLIENT_ID`, `LIVEBLOCKS_SECRET_KEY`, `ANTHROPIC_API_KEY`, `VITE_SENTRY_DSN` and the connector variables (§2);
    - **remove** `VITE_DEMO_PASSWORD` (the build fails with it), and never set `NEXUS_ALLOW_REMOTE_DB`, `DEMO_PASSWORD`, `CN_DEMO_PASSWORD` or `SMS_PROVIDER`. Do not set `DATABASE_URL_APAC` (apac is the primary) or other regions' URLs.
 7. **GitHub**, `production` environment: the secret `MIGRATE_DATABASE_URL=<SUPA_SESSION_URL>` (the `migrate` job fails without it) and, optionally, `DATABASE_CA_CERT`.
-8. **Microsoft 365**: enable Authenticated SMTP for the sending mailbox (`Set-CASMailbox <mailbox> -SmtpClientAuthenticationDisabled $false`); if the mailbox uses MFA, use an app password or a Conditional Access exclusion; publish SPF and DKIM for the sending domain.
+8. **Microsoft 365**: in Entra, register an app (single tenant), add the Microsoft Graph **application** permission `Mail.Send` and grant admin consent, and create a client secret (note its expiry). Limit the app to the sending mailbox with an Exchange application access policy (`New-ApplicationAccessPolicy -AppId <client id> -PolicyScopeGroupId <mailbox> -AccessRight RestrictAccess`). Publish SPF and DKIM for the sending domain. SMTP AUTH is the fallback only where Security Defaults are off (`Set-CASMailbox <mailbox> -SmtpClientAuthenticationDisabled $false`).
 
 **B. Copy the data (in the window)**
 1. Stop writes to Neon for the window (for example `ALTER DATABASE <db> SET default_transaction_read_only = on;`, then restart the compute) so that the copy and the counts are exact. Keep Neon read-only, not deleted, until sign-off.
@@ -731,7 +733,7 @@ This moves production from the current Neon database and `main` to this release 
 2. The new session format (12-hour tokens carrying `tv`) signs every user out once.
 
 **D. Post-deploy checks**
-- `GET /api/health`: `ok: true`, `db.schemaVersion = 0506_public_demo`, `dataRegions.primary = apac`, `integrations.storage.provider = supabase`, `integrations.email.provider = smtp`, region `sin1`.
+- `GET /api/health`: `ok: true`, `db.schemaVersion = 0507_supabase_advisors`, `dataRegions.primary = apac`, `integrations.storage.provider = supabase`, `integrations.email.provider = graph`, region `sin1`.
 - The responses on `/login` carry the CSP and HSTS headers (§6).
 - **The demo accounts stay, read-only.** The old `/api/setup` created demo users in production with the published password `demo2026` (at least `admin@aeiforo.com`). `0506` marks the organisation `00000000-0000-0000-0000-000000000001` (the Nexus Demo Workspace) as the public demo; confirm with the first query below that it holds those users. From then on every session in it is read-only (§7.10), and visitors explore it from the login page without a password. Still rotate every persona's password to a random value nobody keeps (nobody needs it, because the demo button signs in without one), and deactivate any account that should not appear as a persona:
   ```sql

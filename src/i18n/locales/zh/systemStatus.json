@@ -63,6 +63,7 @@
     "cn": { "name": "中国大陆地域", "purpose": "在中国大陆存储数据（阿里云华东 2 上海）。" }
   },
   "providers": {
+    "graph": "Microsoft 365 邮件（Graph）",
     "smtp": "SMTP 邮件服务",
     "resend": "Resend",
     "supabase": "Supabase 存储",

@@ -25,7 +25,7 @@ export interface IntegrationHealth {
 }
 
 export interface HealthIntegrations {
-  email: IntegrationHealth & { provider: 'smtp' | 'resend' | null }
+  email: IntegrationHealth & { provider: 'graph' | 'smtp' | 'resend' | null }
   sso: IntegrationHealth & { provider: 'workos' | null }
   ai: IntegrationHealth & { provider: 'claude' | null }
   realtime: IntegrationHealth & { provider: 'liveblocks' | null }
