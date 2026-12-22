@@ -13,32 +13,41 @@ const ADMIN_USER = {
 
 export const handlers = [
   http.post('/api/auth/login', async ({ request }) => {
-    const body = await request.json() as { email: string; password: string }
+    const body = (await request.json()) as { email: string; password: string }
     if (body?.email === 'admin@aeiforo.com' && body?.password === 'demo2026') {
       return HttpResponse.json({ token: 'fake-jwt', user: ADMIN_USER })
     }
     return HttpResponse.json({ error: 'Invalid credentials' }, { status: 401 })
   }),
   http.post('/api/auth/register', async ({ request }) => {
-    const body = await request.json() as { email: string }
+    const body = (await request.json()) as { email: string }
     return HttpResponse.json({ token: 'fake-jwt', user: { ...ADMIN_USER, email: body.email } })
   }),
   http.get('/api/auth/sso/discover', () => HttpResponse.json({ ssoAvailable: false })),
+  http.get('/api/auth/providers', () => HttpResponse.json({ phone: true })),
+  // No public demo unless a test turns it on (src/test/component/PublicDemo.test.tsx).
+  http.get('/api/auth/demo', () => HttpResponse.json({ enabled: false, personas: [] })),
   http.get('/api/auth/me', () => HttpResponse.json(ADMIN_USER)),
-  http.get('/api/health', () =>
-    HttpResponse.json({ ok: true, db: { ok: true }, integrations: {} })),
+  http.get('/api/health', () => HttpResponse.json({ ok: true, db: { ok: true }, integrations: {} })),
   http.get('/api/notifications', () =>
     HttpResponse.json({
       notifications: [
         { id: 'n1', kind: 'info', title: 'Welcome', body: 'Hi', read_at: null, created_at: new Date().toISOString() },
         { id: 'n2', kind: 'info', title: 'Reminder', body: 'Due', read_at: null, created_at: new Date().toISOString() },
-        { id: 'n3', kind: 'info', title: 'Done', body: 'Approved', read_at: new Date().toISOString(), created_at: new Date().toISOString() },
+        {
+          id: 'n3',
+          kind: 'info',
+          title: 'Done',
+          body: 'Approved',
+          read_at: new Date().toISOString(),
+          created_at: new Date().toISOString(),
+        },
       ],
       unreadCount: 2,
       total: 3,
-    })),
-  http.get('/api/notifications/unread-count', () =>
-    HttpResponse.json({ unreadCount: 2 })),
+    }),
+  ),
+  http.get('/api/notifications/unread-count', () => HttpResponse.json({ unreadCount: 2 })),
   http.post('/api/notifications/read-all', () => HttpResponse.json({ ok: true })),
   http.post('/api/notifications/:id/read', () => HttpResponse.json({ ok: true })),
   http.get('/api/org', ({ request }) => {
@@ -55,23 +64,30 @@ export const handlers = [
   // component tests don't hit a real DB.
   http.post('/api/org', async ({ request }) => {
     let body: { action?: string; body?: string; assignment_id?: string } = {}
-    try { body = await request.json() as typeof body } catch { /* empty */ }
+    try {
+      body = (await request.json()) as typeof body
+    } catch {
+      /* empty */
+    }
     if (body.action === 'add-comment') {
-      return HttpResponse.json({
-        id: `c-${Date.now()}`,
-        assignment_id: body.assignment_id ?? 'a1',
-        author_user_id: 'u1',
-        author_name: 'Test Admin',
-        author_email: 'admin@aeiforo.com',
-        body: body.body ?? '',
-        kind: 'comment',
-        parent_comment_id: null,
-        mentioned_user_ids: [],
-        is_request_for_review: false,
-        resolved_at: null,
-        resolved_by: null,
-        created_at: new Date().toISOString(),
-      }, { status: 201 })
+      return HttpResponse.json(
+        {
+          id: `c-${Date.now()}`,
+          assignment_id: body.assignment_id ?? 'a1',
+          author_user_id: 'u1',
+          author_name: 'Test Admin',
+          author_email: 'admin@aeiforo.com',
+          body: body.body ?? '',
+          kind: 'comment',
+          parent_comment_id: null,
+          mentioned_user_ids: [],
+          is_request_for_review: false,
+          resolved_at: null,
+          resolved_by: null,
+          created_at: new Date().toISOString(),
+        },
+        { status: 201 },
+      )
     }
     return HttpResponse.json({ ok: true })
   }),
@@ -120,10 +136,10 @@ export const handlers = [
   http.post('/api/workflow', () => HttpResponse.json({ ok: true, value_hash: 'mock' })),
   // The caller org's open reporting year (src/lib/activeReportingYear.ts).
   http.get('/api/reporting-year/active', () =>
-    HttpResponse.json({ id: '11000000-0000-0000-0000-000000000026', year: 2026, status: 'active' })),
+    HttpResponse.json({ id: '11000000-0000-0000-0000-000000000026', year: 2026, status: 'active' }),
+  ),
 
-  http.get('/api/concept-mappings', () =>
-    HttpResponse.json({ concept_key: null, mappings: [] })),
+  http.get('/api/concept-mappings', () => HttpResponse.json({ concept_key: null, mappings: [] })),
   http.get('/api/blockchain', () => HttpResponse.json([])),
 
   // Mock AI evidence extraction — returns a deterministic, schema-correct payload
@@ -141,7 +157,8 @@ export const handlers = [
         additionalNotes: null,
       },
       usage: { tokensIn: 1200, tokensOut: 80, cached: 800 },
-    })),
+    }),
+  ),
   http.post('/api/ai/accept-extraction', () => HttpResponse.json({ ok: true })),
 
   // ── AI: anomaly narration ─────────────────────────────────
@@ -170,9 +187,10 @@ export const handlers = [
           ai_narrative_generated_at: null,
         },
       ],
-    })),
+    }),
+  ),
   http.post('/api/ai/narrate-anomaly', async ({ request }) => {
-    const body = await request.json() as { anomalyId: string; regenerate?: boolean }
+    const body = (await request.json()) as { anomalyId: string; regenerate?: boolean }
     return HttpResponse.json({
       narrative: `Mock narrative for anomaly ${body.anomalyId}. Q1 Scope 2 emissions are 18% above Q1 2025, driven primarily by a 22% increase in purchased electricity. Most likely cause: production volume up 24%.`,
       generatedAt: new Date().toISOString(),
@@ -185,7 +203,7 @@ export const handlers = [
   // Returns a deterministic structured payload so the schema test +
   // component test verify the contract without hitting Claude.
   http.post('/api/ai/analyze-gaps', async ({ request }) => {
-    const body = await request.json() as { frameworkId: string; reportingYear: number; question: string }
+    const body = (await request.json()) as { frameworkId: string; reportingYear: number; question: string }
     return HttpResponse.json({
       id: '00000000-0000-0000-0000-0000000000aa',
       analysis: {
@@ -231,19 +249,21 @@ export const handlers = [
   }),
 
   // ── XBRL footnotes ────────────────────────────────────────
-  http.get('/api/footnotes', () =>
-    HttpResponse.json({ footnotes: [] })),
+  http.get('/api/footnotes', () => HttpResponse.json({ footnotes: [] })),
   http.post('/api/footnotes', async ({ request }) => {
-    const body = await request.json() as { data_value_id: string; footnote_text: string }
-    return HttpResponse.json({
-      footnote: {
-        id: 'fn-mock-1',
-        data_value_id: body.data_value_id,
-        footnote_text: body.footnote_text,
-        created_by: 'u1',
-        created_at: new Date().toISOString(),
+    const body = (await request.json()) as { data_value_id: string; footnote_text: string }
+    return HttpResponse.json(
+      {
+        footnote: {
+          id: 'fn-mock-1',
+          data_value_id: body.data_value_id,
+          footnote_text: body.footnote_text,
+          created_by: 'u1',
+          created_at: new Date().toISOString(),
+        },
       },
-    }, { status: 201 })
+      { status: 201 },
+    )
   }),
   http.delete('/api/footnotes', () => HttpResponse.json({ ok: true, id: 'fn-mock-1' })),
 ]

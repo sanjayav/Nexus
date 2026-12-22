@@ -1,5 +1,5 @@
 /**
- * Report dictionary + framework catalogue (api/_reportI18n.ts).
+ * Report dictionary + framework catalogue (server/reports/i18n.ts).
  * Pure functions — no DB, no PDF renderer.
  */
 import {
@@ -18,10 +18,10 @@ import {
   normalizeReportLocale,
   pickLocalized,
   resolveReportLocale,
-} from '../../../api/_reportI18n'
+} from '../../../server/reports/i18n'
 import { FRAMEWORKS } from '../../lib/frameworks'
 
-const placeholders = (s: string) => Array.from(s.matchAll(/\{(\w+)\}/g), m => m[1]).sort()
+const placeholders = (s: string) => Array.from(s.matchAll(/\{(\w+)\}/g), (m) => m[1]).sort()
 const CJK = /[一-鿿]/
 
 describe('report dictionary parity', () => {
@@ -32,7 +32,7 @@ describe('report dictionary parity', () => {
     expect(zhKeys).toEqual(enKeys)
   })
 
-  it.each(enKeys)('%s uses the same placeholders in en and zh', key => {
+  it.each(enKeys)('%s uses the same placeholders in en and zh', (key) => {
     const en = REPORT_STRINGS_EN[key as keyof typeof REPORT_STRINGS_EN]
     const zh = REPORT_STRINGS_ZH[key as keyof typeof REPORT_STRINGS_ZH]
     expect(zh.trim().length).toBeGreaterThan(0)
@@ -40,7 +40,15 @@ describe('report dictionary parity', () => {
   })
 
   it('zh strings are actually Chinese (except symbols and code-only strings)', () => {
-    const exempt = new Set(['general.notAvailable', 'cover.kicker', 'cover.fiscalYear', 'period.from', 'about.orgBody', 'chrome.page', 'doc.title'])
+    const exempt = new Set([
+      'general.notAvailable',
+      'cover.kicker',
+      'cover.fiscalYear',
+      'period.from',
+      'about.orgBody',
+      'chrome.page',
+      'doc.title',
+    ])
     for (const [key, value] of Object.entries(REPORT_STRINGS_ZH)) {
       if (exempt.has(key)) continue
       expect(CJK.test(value), key).toBe(true)
@@ -52,7 +60,7 @@ describe('report dictionary parity', () => {
       for (const [key, value] of Object.entries(overlay)) {
         const en = REPORT_STRINGS_EN[key as keyof typeof REPORT_STRINGS_EN]
         expect(en, key).toBeDefined()
-        expect(placeholders(value!).filter(p => p !== 'yearBE')).toEqual(placeholders(en))
+        expect(placeholders(value!).filter((p) => p !== 'yearBE')).toEqual(placeholders(en))
       }
     }
   })
@@ -61,7 +69,7 @@ describe('report dictionary parity', () => {
     const t = makeReportT('en')
     expect(t('cover.fiscalYear', { label: 'FY2025', year: 2025, yearBE: 2568 })).toBe('FY2025 · Fiscal Year 2025')
     const zh = makeReportT('zh')
-    expect(zh('cover.fiscalYear', { label: '2025年度', year: 2025, yearBE: 2568 })).toBe('2025年度 · 2025 财年')
+    expect(zh('cover.fiscalYear', { label: '2025年度', year: 2025, yearBE: 2568 })).toBe('2025年度 · 2025 会计年度')
     expect(JSON.stringify(REPORT_STRINGS_EN)).not.toMatch(/[฀-๿]/)
     expect(JSON.stringify(REPORT_STRINGS_ZH)).not.toMatch(/[฀-๿]/)
   })
@@ -72,7 +80,9 @@ describe('report dictionary parity', () => {
     expect(th('cover.scanToVerify')).toContain('สแกนเพื่อตรวจสอบ')
     // Without a Thai font the year stays, in Latin script.
     const thLatin = makeReportT('th', { thaiGlyphs: false })
-    expect(thLatin('cover.fiscalYear', { label: 'FY2025', year: 2025, yearBE: 2568 })).toBe('FY2025 · Fiscal Year 2025 · B.E. 2568')
+    expect(thLatin('cover.fiscalYear', { label: 'FY2025', year: 2025, yearBE: 2568 })).toBe(
+      'FY2025 · Fiscal Year 2025 · B.E. 2568',
+    )
     // Body text is English.
     expect(th('about.title')).toBe('About this report')
   })

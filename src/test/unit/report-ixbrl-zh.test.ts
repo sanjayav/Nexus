@@ -1,8 +1,8 @@
 /**
- * iXBRL language + China units (api/_ixbrl.ts, api/_ixbrlTaxonomy.ts).
+ * iXBRL language + China units (server/reports/ixbrl.ts, server/reports/ixbrlTaxonomy.ts).
  */
-import { generateIxbrl, generateUnits, validateIxbrl } from '../../../api/_ixbrl'
-import { CONCEPT_LABELS_ZH, NAMESPACES, conceptLabel, getConceptById } from '../../../api/_ixbrlTaxonomy'
+import { generateIxbrl, generateUnits, validateIxbrl } from '../../../server/reports/ixbrl'
+import { CONCEPT_LABELS_ZH, NAMESPACES, conceptLabel, getConceptById } from '../../../server/reports/ixbrlTaxonomy'
 
 describe('iXBRL China units', () => {
   it('declares CNY as an ISO 4217 measure and tce in the Nexus unit namespace', () => {

@@ -1,7 +1,4 @@
 {
-  "breadcrumbAdmin": "管理",
-  "breadcrumb": "API 密钥",
-  "eyebrow": "管理 · 集成",
   "title": "API 密钥",
   "subtitle": "为 CI 流水线、BI 工具和 ERP 推送连接器签发程序化访问令牌。作用域沿用与用户角色相同的权限模型。",
   "generateKey": "生成密钥",
@@ -9,10 +6,8 @@
     "load": "加载 API 密钥失败",
     "loadTitle": "API 密钥未能加载",
     "loadBody": "暂时无法连接服务器，列表内容尚未确认。所有密钥均未更改。",
-    "refresh": "密钥列表刷新失败",
     "nameRequired": "请为密钥命名，便于日后识别。",
     "pickScope": "请至少选择一个作用域。",
-    "create": "创建 API 密钥失败",
     "revoke": "吊销失败，该密钥仍然有效。"
   },
   "confirmRevoke": "所有使用该密钥的客户端将立即失去访问权限，且无法撤销。",
@@ -58,14 +53,25 @@
   "modal": {
     "title": "生成 API 密钥",
     "intro": "令牌仅在生成后显示一次。",
-    "close": "关闭",
     "name": "名称",
     "namePlaceholder": "例如：CI 流水线推送",
     "scopes": "作用域",
     "scopesHint": "仅授予该集成所需的权限。",
-    "expiresIn": "有效期（天）",
-    "expiresPlaceholder": "留空表示永不过期",
+    "expiresIn": "有效期",
     "cancel": "取消",
-    "generate": "生成密钥"
+    "generate": "生成密钥",
+    "nameHint": "建议以调用该密钥的系统命名，吊销时便于判断影响范围。",
+    "expiresHint": "有效期越短，密钥泄露时的风险越小。",
+    "expiryDays_other": "{{count}} 天",
+    "noExpiry": "永不过期"
+  },
+  "scopes": {
+    "data_view": "读取已填报数据和佐证材料",
+    "data_upload": "从其他系统推送数据",
+    "data_approve": "审核通过已提交的数据",
+    "reports_view": "读取报告",
+    "reports_create": "创建和编辑报告",
+    "analytics_view": "读取数据分析",
+    "workflow_view": "读取填报任务及其状态"
   }
 }

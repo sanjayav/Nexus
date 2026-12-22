@@ -1,7 +1,27 @@
-import type { User } from '../auth/AuthContext'
+/**
+ * Client RBAC — a thin view over shared/access (the server's catalogue).
+ *
+ * Rules:
+ *   • Permissions come ONLY from the server session payload (`user.permissions`
+ *     from /api/auth/login, /api/auth/me). The client never derives permissions
+ *     from a role slug.
+ *   • Empty permission list = no access (`hasPermission([], x) === false`).
+ *   • Role metadata (name, tier, home route) is read from the shared catalogue;
+ *     the server also sends `primaryRole` / `homeRoute` in the session payload.
+ */
+import type { User } from './session/AuthContext'
+import {
+  SYSTEM_ROLES,
+  canonicalRoleSlug,
+  primaryRole,
+  hasPermission as sharedHasPermission,
+  canAccessRoute as sharedCanAccessRoute,
+  type SystemRoleSlug,
+} from '../../shared/access'
 
 export type Permission = string
 
+/** The seven roles the current UI has screens/navigation for. */
 export type PlatformRole =
   | 'platform_admin'
   | 'group_sustainability_officer'
@@ -11,207 +31,96 @@ export type PlatformRole =
   | 'narrative_owner'
   | 'auditor'
 
+/** Every system role slug in the server catalogue (incl. report_owner, section_author, board_signatory, viewer, platform_operator). */
+export type RoleSlug = SystemRoleSlug
+
 export interface RoleDefinition {
-  slug: PlatformRole
+  slug: RoleSlug
   name: string
+  nameZh: string
   description: string
-  tier: 'group' | 'subsidiary' | 'plant' | 'cross'
+  tier: 'group' | 'subsidiary' | 'plant' | 'cross' | 'platform'
   homeRoute: string
+  /** Catalogue default for the role — display only (e.g. role pickers). Never used for access decisions. */
   permissions: Permission[]
 }
 
-const BASE = ['dashboard.view', 'mytasks.view', 'calculators.view', 'reports.view']
-
-export const ROLE_CATALOG: Record<PlatformRole, RoleDefinition> = {
-  platform_admin: {
-    slug: 'platform_admin',
-    name: 'Platform Admin',
-    description: 'Full access. Manages tenants, users, org tree, assignments.',
-    tier: 'group',
-    // IA-reset: `/` (MyDay) is the canonical post-login home for every role.
-    // The legacy /dashboard URL now redirects here; keeping the home route in
-    // sync prevents post-login navigation from bouncing through a redirect.
-    homeRoute: '/',
-    permissions: [
-      ...BASE,
-      'data.view', 'data.enter', 'data.upload',
-      'workflow.view', 'workflow.review', 'workflow.approve', 'workflow.publish',
-      'reports.create', 'reports.publish',
-      'analytics.view',
-      'admin.users', 'admin.roles', 'admin.org', 'admin.assignments', 'admin.settings',
-      'audit.view',
-      'aggregator.view',
-    ],
-  },
-  group_sustainability_officer: {
-    slug: 'group_sustainability_officer',
-    name: 'Group Sustainability Officer',
-    description: 'Approves consolidated figures, signs off the report.',
-    tier: 'group',
-    homeRoute: '/workflow/approval',
-    permissions: [
-      ...BASE,
-      'data.view',
-      'workflow.view', 'workflow.approve', 'workflow.publish',
-      'reports.create', 'reports.publish',
-      'analytics.view',
-      'audit.view',
-      'aggregator.view',
-      'admin.assignments',
-    ],
-  },
-  subsidiary_lead: {
-    slug: 'subsidiary_lead',
-    name: 'Subsidiary Lead',
-    description: 'Reviews plant submissions, rolls up subsidiary total.',
-    tier: 'subsidiary',
-    homeRoute: '/workflow/review',
-    permissions: [
-      ...BASE,
-      'data.view',
-      'workflow.view', 'workflow.review',
-      'aggregator.view',
-      'admin.assignments',
-    ],
-  },
-  plant_manager: {
-    slug: 'plant_manager',
-    name: 'Plant Manager',
-    description: 'Owns data entry for an individual plant. Assigns contributors.',
-    tier: 'plant',
-    homeRoute: '/my-tasks',
-    permissions: [
-      ...BASE,
-      'data.view', 'data.enter', 'data.upload',
-      'workflow.view', 'workflow.review',
-      'admin.assignments',
-    ],
-  },
-  data_contributor: {
-    slug: 'data_contributor',
-    name: 'Data Contributor',
-    description: 'Answers assigned questionnaires, attaches evidence.',
-    tier: 'plant',
-    homeRoute: '/my-tasks',
-    permissions: [
-      ...BASE,
-      'data.view', 'data.enter', 'data.upload',
-      'workflow.view',
-    ],
-  },
-  narrative_owner: {
-    slug: 'narrative_owner',
-    name: 'Narrative Owner',
-    description: 'Writes governance, strategy and management-approach disclosures (GRI 2 / GRI 3 / CSRD narrative sections).',
-    tier: 'cross',
-    homeRoute: '/my-tasks',
-    permissions: [
-      ...BASE,
-      'data.view', 'data.enter',
-      'workflow.view',
-    ],
-  },
-  auditor: {
-    slug: 'auditor',
-    name: 'Auditor',
-    description: 'Read-only access to published data + blockchain trail.',
-    tier: 'cross',
-    homeRoute: '/reports/auditor',
-    permissions: [
-      'dashboard.view', 'reports.view', 'audit.view', 'analytics.view', 'aggregator.view',
-    ],
-  },
+function def(slug: RoleSlug): RoleDefinition {
+  const r = SYSTEM_ROLES[slug]
+  return {
+    slug,
+    name: r.name,
+    nameZh: r.nameZh,
+    description: r.description,
+    tier: r.tier,
+    homeRoute: r.homeRoute,
+    permissions: [...r.permissions],
+  }
 }
 
-const LEGACY_MAP: Record<string, PlatformRole> = {
-  // Legacy DB slugs from api/setup.ts
-  admin: 'platform_admin',
-  'team-lead': 'subsidiary_lead',
-  analyst: 'plant_manager',
-  viewer: 'data_contributor',
-  // New DB slugs from scripts/patch-roles.ts
+const UI_ROLES: PlatformRole[] = [
+  'platform_admin',
+  'group_sustainability_officer',
+  'subsidiary_lead',
+  'plant_manager',
+  'data_contributor',
+  'narrative_owner',
+  'auditor',
+]
+
+/** Display metadata for the seven UI roles (from shared/access). */
+export const ROLE_CATALOG: Record<PlatformRole, RoleDefinition> = Object.fromEntries(
+  UI_ROLES.map((s) => [s, def(s)]),
+) as Record<PlatformRole, RoleDefinition>
+
+/** Roles without dedicated UI yet are shown with the nearest existing persona. */
+const UI_PERSONA: Record<RoleSlug, PlatformRole> = {
+  platform_operator: 'platform_admin',
   platform_admin: 'platform_admin',
   group_sustainability_officer: 'group_sustainability_officer',
+  report_owner: 'group_sustainability_officer',
+  board_signatory: 'auditor',
   subsidiary_lead: 'subsidiary_lead',
   plant_manager: 'plant_manager',
-  data_contributor: 'data_contributor',
+  section_author: 'narrative_owner',
   narrative_owner: 'narrative_owner',
-  // Legacy short codes (kept for backward compat)
-  PA: 'platform_admin',
-  TL: 'subsidiary_lead',
-  SO: 'group_sustainability_officer',
-  FM: 'plant_manager',
-  'sustainability-officer': 'group_sustainability_officer',
-  'plant-manager': 'plant_manager',
-  'data-contributor': 'data_contributor',
-  'platform-admin': 'platform_admin',
+  data_contributor: 'data_contributor',
   auditor: 'auditor',
-  AUD: 'auditor',
+  viewer: 'auditor',
 }
 
+type SessionLike = User & { primaryRole?: string | null; homeRoute?: string }
+
+/** UI persona for navigation/labels. Prefers the server's `primaryRole`. */
 export function resolveRole(user: User | null | undefined): PlatformRole {
   if (!user) return 'data_contributor'
-  const candidates = [...(user.roles ?? []), user.role].filter(Boolean) as string[]
-  for (const c of candidates) {
-    const resolved = LEGACY_MAP[c] || (c in ROLE_CATALOG ? (c as PlatformRole) : null)
-    if (resolved) return resolved
-  }
+  const u = user as SessionLike
+  const server = canonicalRoleSlug(u.primaryRole ?? null)
+  if (server) return UI_PERSONA[server]
+  const best = primaryRole((u.roles ?? []).filter(Boolean))
+  if (best) return UI_PERSONA[best.slug]
   return 'data_contributor'
 }
 
+/** The user's effective permissions — exactly what the server sent; never inferred. */
 export function resolvePermissions(user: User | null | undefined): Permission[] {
   if (!user) return []
-  if (user.permissions && user.permissions.length > 0) return user.permissions
-  return ROLE_CATALOG[resolveRole(user)].permissions
+  return Array.isArray(user.permissions) ? user.permissions : []
 }
 
+/** Deny-by-default: an empty permission list grants nothing. */
 export function hasPermission(perms: Permission[], key: string): boolean {
-  if (perms.length === 0) return true // demo mode — permissive
-  return perms.includes(key)
+  return sharedHasPermission(perms, key)
 }
 
-export function hasAnyPermission(perms: Permission[], keys: string[]): boolean {
-  return keys.some(k => hasPermission(perms, k))
-}
-
-export const ROUTE_PERMISSIONS: Record<string, string> = {
-  '/dashboard': 'dashboard.view',
-  '/my-tasks': 'mytasks.view',
-  '/calculators': 'calculators.view',
-  '/data': 'data.view',
-  '/data/entry': 'data.enter',
-  '/workflow': 'workflow.view',
-  '/workflow/review': 'workflow.review',
-  '/workflow/approval': 'workflow.approve',
-  '/reports': 'reports.view',
-  '/reports/preview': 'reports.view',
-  '/reports/auditor': 'audit.view',
-  '/analytics': 'analytics.view',
-  '/aggregator': 'aggregator.view',
-  '/admin/org': 'admin.org',
-  '/admin/users': 'admin.users',
-  '/admin/assignments': 'admin.assignments',
-  '/admin/materiality': 'admin.assignments',
-  '/admin/periods': 'admin.assignments',
-  '/reports/index': 'reports.view',
-  '/admin/audit': 'audit.view',
-  '/admin/ef-library': 'admin.settings',
-  '/admin/gwp': 'admin.settings',
-  '/settings': 'admin.settings',
-  '/onboarding': 'admin.org',
-}
-
+/** Deny-by-default route check (empty permissions → false). */
 export function canAccessRoute(perms: Permission[], route: string): boolean {
-  if (perms.length === 0) return true
-  for (const prefix of Object.keys(ROUTE_PERMISSIONS).sort((a, b) => b.length - a.length)) {
-    if (route === prefix || route.startsWith(prefix + '/')) {
-      return hasPermission(perms, ROUTE_PERMISSIONS[prefix])
-    }
-  }
-  return true
+  return sharedCanAccessRoute(perms, route)
 }
 
 export function homeRouteFor(user: User | null | undefined): string {
   if (!user) return '/login'
+  const u = user as SessionLike
+  if (typeof u.homeRoute === 'string' && u.homeRoute) return u.homeRoute
   return ROLE_CATALOG[resolveRole(user)].homeRoute
 }

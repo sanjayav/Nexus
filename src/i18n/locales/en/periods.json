@@ -1,9 +1,7 @@
 {
   "header": {
-    "eyebrow": "Reporting periods",
     "title": "Reporting cycles",
-    "subtitle": "Each cycle moves from setup to active, locked and published. Locking freezes assignment edits; publishing stamps a hash and makes the cycle read-only for good.",
-    "framework": "Framework"
+    "subtitle": "Each cycle moves from setup to active, locked and published. Locking freezes assignment edits; publishing stamps a hash and makes the cycle read-only for good."
   },
   "newPeriod": "New period",
   "empty": {
@@ -16,21 +14,16 @@
     "body": "We couldn't reach the server, so nothing is shown rather than an empty list. Try again."
   },
   "card": {
-    "fy": "FY {{year}}",
     "start": "Start",
     "end": "End",
-    "deadline": "Deadline",
-    "framework": "Framework",
     "lockedAt": "Locked {{date}}",
-    "published": "Published",
     "publishedAt": "Published {{date}}",
     "hash": "Publish hash",
-    "archivedNote": "Archived. Read-only, kept for restatements and audit."
+    "archivedNote": "Archived. Read-only, kept for restatements and audit.",
+    "cutoff": "Data cut-off"
   },
   "lifecycle": {
-    "label": "Lifecycle",
-    "done": "done",
-    "current": "current stage"
+    "label": "Lifecycle"
   },
   "next": {
     "setup": "Start the period to open assignments.",
@@ -45,9 +38,6 @@
     "archive": "Archive"
   },
   "confirm": {
-    "lock": "Lock {{label}}? Assignment edits will be blocked.",
-    "publish": "Publish {{label}}? This stamps a hash and makes the period read-only forever.",
-    "archive": "Archive {{label}}?",
     "lockTitle": "Lock {{label}}?",
     "lockBody": "Assignment edits will be blocked for everyone. Submitted values stay in review and approval.",
     "publishTitle": "Publish {{label}}?",
@@ -77,12 +67,41 @@
   "drawer": {
     "title": "New reporting period",
     "subtitle": "Dates are optional and can be set later, until the period is locked.",
-    "close": "Close",
     "year": "Year",
     "label": "Label",
     "deadline": "Submission deadline",
     "notes": "Notes (optional)",
     "create": "Create period",
-    "creating": "Creating…"
+    "creating": "Creating…",
+    "cutoff": "Data cut-off",
+    "cutoffHint": "New assignments are due on this date unless you set another one. Must be on or before the submission deadline.",
+    "defaultLabel": "FY {{year}}",
+    "errors": {
+      "year": "Enter a year between 1990 and 2100.",
+      "label": "Give the period a name.",
+      "end": "The end date can’t be before the start date.",
+      "cutoff": "The data cut-off must be on or before the submission deadline."
+    }
+  },
+  "lead": {
+    "eyebrow": "Current cycle",
+    "daysLeft": "Days to submission deadline",
+    "daysLate": "Days past the submission deadline",
+    "daysUnit_one": "day",
+    "daysUnit_other": "days",
+    "deadlineOn": "Due {{date}}",
+    "noDeadline": "No submission deadline set",
+    "notSet": "Not set",
+    "window": "Reporting window",
+    "range": "{{from}} – {{to}}",
+    "framework": "Framework and year",
+    "frameworkValue": "{{framework}} · {{year}}"
+  },
+  "list": {
+    "title": "Other cycles",
+    "archivedTitle": "Archived cycles",
+    "description_one": "{{count}} more cycle for this framework.",
+    "description_other": "{{count}} more cycles for this framework.",
+    "readOnly": "Read-only"
   }
 }

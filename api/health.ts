@@ -1,6 +1,20 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { cors } from './_auth.js'
-import { getDb } from './_db.js'
+import { defineRoute, reply } from '../server/http/route.js'
+import { configuredRegions, isRegionConfigured, primaryRegion } from '../server/platform/db.js'
+import { probeDatabase } from '../server/platform/health.js'
+import { smsConfigured } from '../server/notify/sms.js'
+import { emailProvider } from '../server/notify/email.js'
+import { storageMode } from '../server/platform/storage.js'
+import type { HealthDb, HealthResponse, StorageHealth } from '../shared/contracts/system.js'
+
+function storageHealth(): StorageHealth {
+  try {
+    const mode = storageMode()
+    return { configured: true, provider: mode }
+  } catch {
+    // Half-configured (only one of SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY).
+    return { configured: false, provider: null }
+  }
+}
 
 /**
  * Public health probe. No auth — operators and sales need to see at a glance
@@ -10,34 +24,23 @@ import { getDb } from './_db.js'
  * Returns 200 unless BOTH the DB probe fails AND ok=false (in which case 503).
  * Operators want the rest of the data even if Postgres is down.
  */
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  cors(res, req)
-  if (req.method === 'OPTIONS') return res.status(204).end()
-  if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' })
+export default defineRoute({ auth: 'public', methods: ['GET'], handler: () => probe() })
 
+async function probe(): Promise<HealthResponse | ReturnType<typeof reply>> {
   const timestamp = new Date().toISOString()
   const version = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? 'dev'
   const region = process.env.VERCEL_REGION ?? 'local'
 
-  // --- DB probe ---
-  let dbOk = false
-  let dbLatency: number | undefined
-  let dbError: string | undefined
-  const t0 = Date.now()
-  try {
-    const sql = getDb()
-    await sql`SELECT 1 as ping`
-    dbOk = true
-    dbLatency = Date.now() - t0
-  } catch (err) {
-    dbError = (err instanceof Error ? err.message : String(err)).slice(0, 200)
-  }
+  // --- DB probe (latest applied migration = db/migrations, applied in CI before deploy) ---
+  const dbProbe = await probeDatabase()
+  const dbOk = dbProbe.ok
 
   // --- Integration probes (config-only, never secret values) ---
-  const integrations = {
+  const mail = emailProvider()
+  const integrations: HealthResponse['integrations'] = {
     email: {
-      configured: Boolean(process.env.RESEND_API_KEY),
-      provider: process.env.RESEND_API_KEY ? ('resend' as const) : null,
+      configured: mail !== 'log',
+      provider: mail === 'log' ? null : mail,
     },
     sso: {
       configured: Boolean(process.env.WORKOS_API_KEY && process.env.WORKOS_CLIENT_ID),
@@ -55,27 +58,40 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       configured: Boolean(process.env.SENTRY_DSN || process.env.VITE_SENTRY_DSN),
     },
     euRegion: {
-      configured: Boolean(process.env.DATABASE_URL_EU),
+      configured: isRegionConfigured('eu'),
     },
     apacRegion: {
-      configured: Boolean(process.env.DATABASE_URL_APAC),
+      configured: isRegionConfigured('apac'),
     },
+    // Mainland China (Alibaba Cloud Shanghai). Unset → cn orgs fail closed.
+    cnRegion: {
+      configured: isRegionConfigured('cn'),
+    },
+    // Mainland SMS provider for phone sign-in (api/auth/otp.ts).
+    sms: {
+      configured: smsConfigured(),
+    },
+    // Evidence and published PDFs: Supabase Storage, or bytes in the database.
+    storage: storageHealth(),
   }
 
   const ok = dbOk
-  const body = {
+  const db: HealthDb = dbOk
+    ? { ok: true, latencyMs: dbProbe.latencyMs, schemaVersion: dbProbe.schemaVersion }
+    : { ok: false, error: dbProbe.error }
+  const body: HealthResponse = {
     ok,
     timestamp,
     version,
     region,
-    db: dbOk
-      ? { ok: true, latencyMs: dbLatency }
-      : { ok: false, error: dbError ?? 'Unknown DB error' },
+    db,
     integrations,
+    // Data residency: DATABASE_URL holds the primary region (PRIMARY_DATA_REGION).
+    dataRegions: { primary: primaryRegion(), configured: configuredRegions() },
   }
 
   // Only 503 when both ok=false AND DB is down. (Currently those are the same
   // signal, but the spec calls this out so future probes can roll up here.)
-  if (!ok && !dbOk) return res.status(503).json(body)
-  return res.status(200).json(body)
+  if (!ok && !dbOk) return reply(503, body)
+  return body
 }

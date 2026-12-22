@@ -12,12 +12,6 @@
     "G1": "G1 Business Conduct"
   },
   "errors": {
-    "load": "Load failed: {{message}}",
-    "finalize": "Finalize failed: {{message}}",
-    "create": "Create failed: {{message}}",
-    "update": "Update failed: {{message}}",
-    "iroSave": "IRO save failed: {{message}}",
-    "save": "Save failed: {{message}}",
     "loadTitle": "Couldn't load the materiality assessment",
     "updateTitle": "Change not saved",
     "createTitle": "Couldn't add the topic",
@@ -25,12 +19,12 @@
     "iroTitle": "Couldn't save the IRO",
     "saveTitle": "Rating not saved"
   },
-  "finalized": "Materiality verdict finalized.",
+  "finalized": "Materiality verdict finalised",
   "crumbStrategy": "Strategy",
   "crumbSelf": "Materiality",
-  "eyebrow": "Double Materiality Assessment",
+  "eyebrow": "Double materiality assessment",
   "title": "Materiality assessment",
-  "description": "Identify topics, capture stakeholder concern, score financial materiality (likelihood × severity), and finalize the matrix — material topics flow into report scope.",
+  "description": "Identify topics, capture stakeholder concern, score financial materiality (likelihood × severity) and finalise the matrix. Material topics flow into report scope.",
   "tabs": {
     "topics": "Topics",
     "iros": "IROs",
@@ -51,7 +45,6 @@
   },
   "col": {
     "topic": "Topic",
-    "category": "Category",
     "impact": "Impact",
     "financial": "Financial",
     "likelihood": "Likelihood",
@@ -66,7 +59,6 @@
     "likelihood": "Likelihood for {{topic}}",
     "severity": "Severity for {{topic}}",
     "horizon": "Time horizon for {{topic}}",
-    "score": "Score (1 to 5)",
     "cnsse": "CN-SSE topic for {{topic}}",
     "concern": "{{group}} concern for {{topic}}"
   },
@@ -88,8 +80,6 @@
     "typeAria": "IRO type",
     "descAria": "IRO description",
     "description": "Description",
-    "sev": "Sev",
-    "lik": "Lik",
     "horizonAria": "Time horizon",
     "add": "Add"
   },
@@ -99,28 +89,25 @@
     "opportunity": "Opportunity"
   },
   "stakeholders": {
-    "investors": "investors",
-    "employees": "employees",
-    "customers": "customers",
-    "suppliers": "suppliers",
-    "regulators": "regulators",
-    "civil_society": "civil society"
+    "investors": "Investors",
+    "employees": "Employees",
+    "customers": "Customers",
+    "suppliers": "Suppliers",
+    "regulators": "Regulators",
+    "civil_society": "Civil society"
   },
   "noTopicsToRate": "No topics to rate.",
   "matrix": {
     "title": "Double materiality matrix",
-    "thresholdPrefix": "Threshold: ",
-    "thresholdSuffix": " on either axis = material.",
-    "finalize": "Finalize materiality",
-    "financial": "Financial materiality",
+    "finalize": "Finalise assessment",
     "financialAxis": "Financial materiality",
-    "impact": "Impact materiality",
     "impactAxis": "Impact materiality",
     "verdict": "Verdict",
     "material": "Material",
     "notMaterial": "Not material",
-    "pending": "Pending finalize",
-    "aria": "Double materiality matrix with {{count}} topics",
+    "pending": "Not yet finalised",
+    "aria_one": "Double materiality matrix with 1 topic",
+    "aria_other": "Double materiality matrix with {{count}} topics",
     "pointAria": "{{topic}}: financial {{financial}}, impact {{impact}}",
     "tipScores": "Financial {{financial}} · Impact {{impact}}",
     "quadDouble": "Double material",
@@ -135,7 +122,10 @@
     },
     "legendMaterial": "Material",
     "legendPending": "Scored, not finalised",
-    "legendThreshold": "Threshold"
+    "legendThreshold": "Threshold",
+    "threshold": "Threshold {{threshold}} on either axis = material",
+    "verdictHint": "The same topics as the matrix, for reading and screen readers.",
+    "quadNot": "Not material"
   },
   "tabsAria": "Materiality assessment sections",
   "universeTitle": "Add topics to scope",
@@ -178,7 +168,8 @@
       "social": "Social",
       "governance": "Sustainability-related governance"
     },
-    "pillarCount": "{{count}} topics",
+    "pillarCount_one": "1 topic",
+    "pillarCount_other": "{{count}} topics",
     "topics": {
       "CLIM": "Climate change response",
       "POL": "Pollutant emissions",
@@ -209,5 +200,12 @@
     "mapExisting": "Map an existing topic…",
     "mapExistingAria": "Map an existing topic to {{topic}}",
     "unmap": "Remove {{topic}} from this CN-SSE topic"
+  },
+  "scoringHint": "Score each topic from 1 to 5. A topic scoring at or above the threshold on either axis is material.",
+  "addTopic": "Add topic",
+  "stakeholderHint": "Concern from 1 (low) to 5 (high). The latest rating per group is kept.",
+  "lead": {
+    "empty": "No topics in scope yet. Add topics below to start the assessment.",
+    "summary": "{{scored}} of {{total}} topics are scored on both axes; {{material}} are material after the last finalise."
   }
 }

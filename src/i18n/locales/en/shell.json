@@ -12,10 +12,8 @@
       "tasks": "My tasks",
       "inbox": "Inbox",
       "activeReports": "Publish centre",
-      "templates": "Framework questions",
       "disclosuresLibrary": "Disclosure library",
       "values": "Data collection",
-      "dataCollection": "Data collection",
       "assignments": "Assignments",
       "spreadsheet": "Spreadsheet",
       "evidence": "Evidence",
@@ -35,16 +33,18 @@
       "activityHistory": "Audit log",
       "apiKeys": "API keys",
       "scim": "SCIM provisioning",
-      "blockchain": "Hash chain",
+      "auditChain": "Audit chain",
       "systemStatus": "System status",
-      "settings": "Settings",
-      "orgStructure": "Organisation structure"
+      "settings": "Settings"
     }
   },
   "sidebar": {
     "expand": "Expand sidebar",
     "collapse": "Collapse sidebar",
-    "flagship": "Flagship feature"
+    "flagship": "Flagship feature",
+    "accountMenu": "Account menu",
+    "signedInAs": "Signed in as",
+    "organisation": "Organisation"
   },
   "roles": {
     "platform_admin": {
@@ -83,16 +83,15 @@
     "approvalQueue": "Approval queue",
     "workflow": "Workflow",
     "groupRollup": "Group rollup",
-    "onboarding": "Onboarding",
-    "organisation": "Organisation",
     "reportingCycles": "Reporting cycles",
     "materialityAssessment": "Materiality assessment",
     "gwpValues": "GWP values",
     "organisationSetup": "Organisation setup",
     "connectorDetail": "Connector",
-    "guidedSetup": "Guided setup",
     "ixbrlPreview": "iXBRL preview",
-    "performanceReport": "Performance report"
+    "organisation": "Organisation",
+    "setup": "Organisation setup",
+    "assuranceReview": "Assurance review"
   },
   "topbar": {
     "there": "there",

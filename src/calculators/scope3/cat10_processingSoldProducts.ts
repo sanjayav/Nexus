@@ -17,15 +17,28 @@ export const cat10: Scope3Calculator = {
   category: 10,
   name: 'Processing of Sold Products',
   shortName: 'Cat 10 Processing',
-  description: 'Emissions from processing of intermediate products sold by the reporting company by downstream manufacturers.',
+  description:
+    'Emissions from processing of intermediate products sold by the reporting company by downstream manufacturers.',
   methods: [
     {
       id: 'mass_based',
       name: 'Tonnage × processing EF',
       priority: 1,
       inputs: [
-        { key: 'intermediate', label: 'Intermediate product type', type: 'select', options: Object.keys(PROC_EF), required: true },
-        { key: 'tonnes_sold', label: 'Volume sold to downstream processors', unit: 't', type: 'number', required: true },
+        {
+          key: 'intermediate',
+          label: 'Intermediate product type',
+          type: 'select',
+          options: Object.keys(PROC_EF),
+          required: true,
+        },
+        {
+          key: 'tonnes_sold',
+          label: 'Volume sold to downstream processors',
+          unit: 't',
+          type: 'number',
+          required: true,
+        },
       ],
       compute: (inputs) => {
         const ef = PROC_EF[String(inputs.intermediate)] ?? 400
@@ -42,7 +55,14 @@ export const cat10: Scope3Calculator = {
       priority: 2,
       inputs: [
         { key: 'spend', label: 'Estimated downstream processing spend', unit: 'USD', type: 'number', required: true },
-        { key: 'factor', label: 'Sector EEIO factor', unit: 'kgCO2e/USD', type: 'number', required: true, default: 0.6 },
+        {
+          key: 'factor',
+          label: 'Sector EEIO factor',
+          unit: 'kgCO2e/USD',
+          type: 'number',
+          required: true,
+          default: 0.6,
+        },
       ],
       compute: (inputs) => ({
         co2e_tonnes: (toNum(inputs.spend) * toNum(inputs.factor)) / 1000,

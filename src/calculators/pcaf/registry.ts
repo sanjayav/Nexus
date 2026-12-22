@@ -28,5 +28,5 @@ export const PCAF_CALCULATORS: PcafAssetCalculator[] = [
 ]
 
 export function findPcafCalculator(assetClass: PcafAssetClass): PcafAssetCalculator | undefined {
-  return PCAF_CALCULATORS.find(c => c.assetClass === assetClass)
+  return PCAF_CALCULATORS.find((c) => c.assetClass === assetClass)
 }

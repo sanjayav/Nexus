@@ -1,14 +1,29 @@
 {
-  "readOnly": "团队通知渠道由工作区管理员管理。",
+  "readOnly": "团队通知渠道由组织管理员管理。",
   "loadError": "无法加载团队通知渠道",
   "envFallback": {
     "title": "正在使用部署级默认群机器人",
-    "body": "本工作区尚未配置自己的通知渠道，因此通知会发送至 Nexus 运维方为整个部署配置的机器人。在下方接入渠道后，通知将改为发送到您自己的群。"
+    "body": "本组织尚未配置自己的通知渠道，因此通知会发送至 Nexus 运维方为整个部署配置的机器人。在下方接入渠道后，通知将改为发送到您自己的群。"
   },
   "channels": {
-    "dingtalk": { "name": "钉钉", "body": "推送至钉钉群自定义机器人。建议配置加签密钥，以便钉钉校验每条消息。", "urlHint": "在群设置中复制机器人 Webhook：https://oapi.dingtalk.com/robot/send?access_token=…", "secretLabel": "加签密钥" },
-    "feishu": { "name": "飞书", "body": "推送至飞书或 Lark 自定义机器人。建议开启签名校验以提高安全性。", "urlHint": "复制机器人 Webhook：https://open.feishu.cn/open-apis/bot/v2/hook/…", "secretLabel": "签名校验密钥" },
-    "wecom": { "name": "企业微信", "body": "推送至企业微信群机器人。企业微信机器人不支持签名密钥。", "urlHint": "复制机器人 Webhook：https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=…", "secretLabel": "密钥" }
+    "dingtalk": {
+      "name": "钉钉",
+      "body": "推送至钉钉群自定义机器人。建议配置加签密钥，以便钉钉校验每条消息。",
+      "urlHint": "在群设置中复制机器人 Webhook：https://oapi.dingtalk.com/robot/send?access_token=…",
+      "secretLabel": "加签密钥"
+    },
+    "feishu": {
+      "name": "飞书",
+      "body": "推送至飞书或 Lark 自定义机器人。建议开启签名校验以提高安全性。",
+      "urlHint": "复制机器人 Webhook：https://open.feishu.cn/open-apis/bot/v2/hook/…",
+      "secretLabel": "签名校验密钥"
+    },
+    "wecom": {
+      "name": "企业微信",
+      "body": "推送至企业微信群机器人。企业微信机器人不支持签名密钥。",
+      "urlHint": "复制机器人 Webhook：https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=…",
+      "secretLabel": "密钥"
+    }
   },
   "status": { "on": "推送中", "paused": "已暂停", "notConnected": "未接入" },
   "fields": { "endpoint": "Webhook", "signing": "签名", "kinds": "推送内容", "lastTest": "上次测试" },
@@ -18,7 +33,13 @@
     "separator": "、",
     "custom_one": "{{count}} 类通知",
     "custom_other": "{{count}} 类通知",
-    "groups": { "assignments": "指派", "reviews": "审核请求", "approvals": "审批请求", "decisions": "批准与退回修改", "discussion": "评论与提及" }
+    "groups": {
+      "assignments": "指派",
+      "reviews": "审核请求",
+      "approvals": "审批请求",
+      "decisions": "批准与退回修改",
+      "discussion": "评论与提及"
+    }
   },
   "test": {
     "button": "发送测试",

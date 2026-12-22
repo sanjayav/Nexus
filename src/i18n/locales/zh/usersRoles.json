@@ -1,237 +1,67 @@
 {
-  "breadcrumbAdmin": "管理",
   "title": "用户与角色",
-  "eyebrow": "管理",
-  "description": "每位用户对应一个角色，角色汇集了跨应用的一组权限。点击任一角色即可查看其具体权限。",
-  "addUser": "添加用户",
-  "demoBanner": {
-    "strong": "演示模式",
-    "text": "——更改不会保存。连接 Neon Postgres 数据库后即可正式生效。",
-    "connect": "连接数据库"
+  "description": "谁可以使用 Nexus、每位成员可以做什么，以及各自负责组织中的哪一部分。",
+  "tabs": {
+    "label": "用户与角色分区",
+    "people": "成员",
+    "invitations": "邀请",
+    "roles": "角色",
+    "support": "支持访问"
   },
   "kpi": {
-    "teamMembers": "团队成员",
-    "active": "已启用",
-    "ofTotal": "共 {{total}} 名成员",
-    "rolesDefined": "已定义角色",
     "label": "团队概况",
-    "inactive": "已停用"
+    "members": "成员",
+    "active": "已启用",
+    "activeHint": "{{count}} 人已停用",
+    "pending": "待接受邀请",
+    "pendingHint": "等待对方接受",
+    "roles": "角色",
+    "rolesHint": "{{count}} 个自定义角色"
   },
-  "users": {
-    "heading": "团队成员",
-    "searchPlaceholder": "搜索姓名、邮箱、角色…",
-    "colUser": "用户",
+  "people": {
+    "searchLabel": "搜索成员",
+    "searchPlaceholder": "搜索姓名、邮箱或角色",
+    "statusLabel": "状态",
+    "all": "全部",
+    "active": "已启用",
+    "inactive": "已停用",
+    "roleFilter": "角色",
+    "allRoles": "全部角色",
+    "colPerson": "成员",
     "colRole": "角色",
+    "colScope": "负责范围",
+    "colStatus": "状态",
     "colLastSeen": "最近登录",
     "colActions": "操作",
-    "inactive": "已停用",
-    "viewRolePermissions": "查看角色权限",
+    "orgWide": "全组织",
+    "noScope": "尚未指定单位",
     "noRole": "无角色",
-    "never": "从未",
-    "changeRole": "更改角色",
-    "deactivateUser": "停用用户",
-    "reactivateUser": "重新启用用户",
+    "never": "从未登录",
+    "editAccess": "调整权限",
+    "editAccessFor": "调整{{name}}的权限",
+    "more": "{{name}}的更多操作",
     "deactivate": "停用",
     "reactivate": "重新启用",
-    "intro": "可多选成员，批量更改角色或停用。",
-    "searchLabel": "搜索团队成员",
-    "colStatus": "状态",
-    "active": "已启用"
+    "you": "本人",
+    "count_other": "{{count}} 人"
   },
   "empty": {
-    "noMatchTitle": "没有符合搜索条件的用户",
-    "noUsersTitle": "暂无团队成员",
-    "noMatchBody": "请尝试其他关键词，或清除搜索以查看全部成员。",
-    "noUsersBody": "添加第一位团队成员并为其分配角色，对方将收到登录邮件。",
-    "clearSearch": "清除搜索",
-    "addFirst": "添加第一位用户",
-    "noRolesTitle": "暂无角色",
-    "noRolesBody": "创建角色以组合权限，再分配给成员。"
+    "noMatchTitle": "没有符合条件的成员",
+    "noMatchBody": "请尝试其他姓名或角色，或清除筛选以查看全部成员。",
+    "noUsersTitle": "暂无成员",
+    "noUsersBody": "邀请负责填报、审核和审批数据的成员，并为每人指定角色和负责单位。",
+    "addFirst": "邀请成员"
   },
-  "switcher": {
-    "heading": "切换角色（演示）",
-    "intro": "一键以任意角色登录，预览其使用体验，并直接进入该角色的主页。",
-    "footnote": "每次点击都会先退出，再以该用户身份重新登录。便于向客户从不同视角展示同一工作流。"
-  },
-  "roles": {
-    "heading": "角色",
-    "intro": "点击任一角色查看其权限。自定义角色可编辑或删除；系统角色为只读。",
-    "newRole": "新建角色",
-    "userCount_one": "{{count}} 位用户",
-    "userCount_other": "{{count}} 位用户",
-    "permissionCount_one": "{{count}} 项权限",
-    "permissionCount_other": "{{count}} 项权限",
-    "viewDetails": "{{perms}} · 查看详情",
-    "editDescriptionSystem": "编辑描述（系统角色）",
-    "editRole": "编辑角色",
-    "deleteRole": "删除角色",
-    "systemNotEditable": "系统角色 · 不可编辑",
-    "system": "系统角色"
-  },
-  "roleEditor": {
-    "editTitle": "编辑角色",
-    "createTitle": "创建角色",
-    "systemNote": "系统角色——仅描述可编辑。",
-    "displayName": "显示名称",
-    "displayNamePlaceholder": "例如：工厂可持续发展负责人",
-    "slug": "标识符（URL 安全 ID）",
-    "slugPlaceholder": "例如：plant-lead",
-    "description": "描述",
-    "descriptionPlaceholder": "用通俗语言描述此角色可以执行的操作。",
-    "permissions": "权限",
-    "cancel": "取消",
-    "saveChanges": "保存更改",
-    "createRole": "创建角色"
-  },
-  "addUserModal": {
-    "title": "添加团队成员",
-    "subtitle": "对方将收到用于登录的临时密码。",
-    "fullName": "姓名",
-    "fullNamePlaceholder": "例如：陈莎拉",
-    "workEmail": "工作邮箱",
-    "initialPassword": "初始密码",
-    "passwordPlaceholder": "至少 6 个字符",
-    "moreCharsNeeded_one": "还需 {{count}} 个字符",
-    "moreCharsNeeded_other": "还需 {{count}} 个字符",
-    "passwordHint": "首次登录后可自行修改。",
+  "access": {
+    "title": "调整权限",
     "role": "角色",
+    "unit": "负责范围",
+    "unitHint": "可查看该单位及其全部下属单位的数据。",
+    "chooseUnit": "选择单位",
+    "needUnit": "请选择该成员负责的单位。",
+    "save": "保存权限",
     "cancel": "取消",
-    "addUser": "添加用户"
-  },
-  "editRoleModal": {
-    "title": "更改角色",
-    "cancel": "取消",
-    "saveChange": "保存更改"
-  },
-  "roleDetail": {
-    "close": "关闭",
-    "notGranted": "未授予"
-  },
-  "dbSetup": {
-    "title": "连接 Postgres",
-    "subtitle": "持久保存用户、角色和审计日志",
-    "bodySet": "请在 Vercel 项目中设置 ",
-    "bodyAnd": " 和 ",
-    "bodyRest": "，然后点击下方按钮创建数据表并写入演示数据。",
-    "note": "连接后，您在本页的每项更改都会被保存；在此之前，本页仅为沙盒环境。",
-    "cancel": "取消",
-    "settingUp": "正在设置…",
-    "runSetup": "运行设置"
-  },
-  "toast": {
-    "dbConnected": "数据库已连接——数据表已创建并写入初始数据",
-    "setupFailed": "设置失败：{{message}}",
-    "unknownError": "未知错误",
-    "failed": "操作失败：{{message}}",
-    "userAdded": "已添加 {{name}}",
-    "userAddedDemo": "已添加 {{name}}（演示）",
-    "roleUpdated": "角色已更新",
-    "roleUpdatedDemo": "角色已更新（演示）",
-    "quickLoginDisabled": "快速登录已禁用——此构建未设置 VITE_DEMO_PASSWORD",
-    "signInFailed": "无法以 {{email}} 身份登录。该用户是否已初始化？",
-    "roleCreated": "已创建 {{name}}",
-    "roleCreatedDemo": "已创建 {{name}}（演示）",
-    "systemRoleDelete": "系统角色不可删除",
-    "confirmDeleteRole": "确定删除角色“{{name}}”吗？仅拥有此角色的用户将失去访问权限。",
-    "roleRemoved": "已移除 {{name}}",
-    "roleRemovedDemo": "已移除 {{name}}（演示）",
-    "userReactivated": "已重新启用 {{name}}",
-    "userDeactivated": "已停用 {{name}}",
-    "userReactivatedDemo": "已重新启用 {{name}}（演示）",
-    "userDeactivatedDemo": "已停用 {{name}}（演示）"
-  },
-  "relative": {
-    "justNow": "刚刚",
-    "minAgo": "{{count}} 分钟前",
-    "hrAgo": "{{count}} 小时前",
-    "dayAgo_one": "{{count}} 天前",
-    "dayAgo_other": "{{count}} 天前"
-  },
-  "platformRoles": {
-    "platform_admin": "平台管理员",
-    "group_sustainability_officer": "集团可持续发展官",
-    "subsidiary_lead": "子公司负责人",
-    "plant_manager": "工厂经理",
-    "data_contributor": "数据填报人",
-    "narrative_owner": "叙述内容负责人",
-    "auditor": "审计员"
-  },
-  "systemRoles": {
-    "admin": {
-      "name": "平台管理员",
-      "description": "完全访问权限——管理用户、组织及所有模块。"
-    },
-    "team-lead": {
-      "name": "团队负责人",
-      "description": "审核并审批数据提交，管理一家子公司或工厂。"
-    },
-    "analyst": {
-      "name": "分析师",
-      "description": "录入数据、运行计算器、起草报告——无审批权限。"
-    },
-    "auditor": {
-      "name": "审计员",
-      "description": "只读访问已发布数据和审计日志，无法编辑任何内容。"
-    },
-    "viewer": {
-      "name": "查看者",
-      "description": "只读访问仪表板和报告，权限最轻的角色。"
-    }
-  },
-  "permResources": {
-    "dashboard": "仪表板",
-    "data": "数据",
-    "reports": "报告",
-    "workflow": "工作流",
-    "admin": "管理",
-    "audit": "审计"
-  },
-  "permActions": {
-    "view": "查看",
-    "upload": "上传",
-    "approve": "审批",
-    "create": "创建",
-    "publish": "发布",
-    "users": "用户",
-    "roles": "角色"
-  },
-  "permDescriptions": {
-    "dashboard": {
-      "view": "查看仪表板"
-    },
-    "data": {
-      "view": "查看数据",
-      "upload": "上传数据",
-      "approve": "审批数据"
-    },
-    "reports": {
-      "view": "查看报告",
-      "create": "创建报告",
-      "publish": "发布报告"
-    },
-    "workflow": {
-      "view": "查看工作流",
-      "approve": "审批工作流"
-    },
-    "admin": {
-      "users": "管理用户",
-      "roles": "管理角色"
-    },
-    "audit": {
-      "view": "查看审计日志"
-    }
-  },
-  "error": {
-    "title": "团队成员加载失败",
-    "rolesTitle": "角色加载失败",
-    "body": "无法连接服务器，为避免显示不完整的列表，暂不显示。请重试。"
-  },
-  "confirm": {
-    "deleteRoleTitle": "删除「{{name}}」角色？",
-    "deleteRoleBody_one": "当前有 {{count}} 名成员使用此角色。仅拥有此角色的成员将失去访问权限，直至分配新角色。",
-    "deleteRoleBody_other": "当前有 {{count}} 名成员使用此角色。仅拥有此角色的成员将失去访问权限，直至分配新角色。",
-    "deactivateTitle": "停用「{{name}}」？",
-    "deactivateBody": "该成员将被登出且无法再登录。其任务、提交记录和审计历史均保留，可随时重新启用。"
+    "saved": "已更新{{name}}的权限"
   },
   "bulk": {
     "toolbar": "所选成员的批量操作",
@@ -239,13 +69,11 @@
     "selected_other": "已选 {{count}} 人",
     "clear": "清除选择",
     "selectAll": "全选当前列表",
-    "selectUser": "选择 {{name}}",
+    "selectUser": "选择{{name}}",
     "roleSubtitle_one": "将应用于 {{count}} 名成员",
     "roleSubtitle_other": "将应用于 {{count}} 名成员",
     "roleChanged_one": "已更改 {{count}} 名成员的角色",
     "roleChanged_other": "已更改 {{count}} 名成员的角色",
-    "roleChangedDemo_one": "已更改 {{count}} 名成员的角色（演示）",
-    "roleChangedDemo_other": "已更改 {{count}} 名成员的角色（演示）",
     "deactivateTitle_one": "停用 {{count}} 名成员？",
     "deactivateTitle_other": "停用 {{count}} 名成员？",
     "deactivateBody": "这些成员将被登出且无法再登录。任务、提交记录和审计历史均保留，可随时重新启用。",
@@ -253,15 +81,164 @@
     "deactivateConfirm_other": "停用 {{count}} 人",
     "deactivated_one": "已停用 {{count}} 名成员",
     "deactivated_other": "已停用 {{count}} 名成员",
-    "deactivatedDemo_one": "已停用 {{count}} 名成员（演示）",
-    "deactivatedDemo_other": "已停用 {{count}} 名成员（演示）",
     "reactivated_one": "已重新启用 {{count}} 名成员",
     "reactivated_other": "已重新启用 {{count}} 名成员",
-    "reactivatedDemo_one": "已重新启用 {{count}} 名成员（演示）",
-    "reactivatedDemo_other": "已重新启用 {{count}} 名成员（演示）",
-    "partialFailure": "{{count}} 项更新中有 {{failed}} 项失败，列表显示当前实际状态。"
+    "partialFailure_other": "{{count}} 项更新中有 {{failed}} 项失败，列表显示当前实际状态。",
+    "roleTitle": "更改角色",
+    "apply_other": "应用于 {{count}} 人",
+    "changeRole": "更改角色",
+    "deactivate": "停用",
+    "reactivate": "重新启用"
   },
-  "modal": {
-    "close": "关闭"
+  "roles": {
+    "intro": "角色是一组权限的集合。系统角色可满足大多数团队需要；如需不同的权限组合，可创建自定义角色。",
+    "newRole": "新建角色",
+    "system": "系统角色",
+    "custom": "自定义角色",
+    "userCount_other": "{{count}} 人",
+    "permissionCount_other": "{{count}} 项权限",
+    "editRole": "编辑角色",
+    "editDescription": "编辑描述",
+    "deleteRole": "删除角色",
+    "actionsFor": "{{name}}的操作",
+    "scopeOrg": "全组织",
+    "scopeEntity": "仅限所负责单位"
+  },
+  "roleEditor": {
+    "editTitle": "编辑角色",
+    "createTitle": "新建角色",
+    "systemNote": "这是系统角色，仅可修改描述。",
+    "displayName": "名称",
+    "displayNamePlaceholder": "例如：基地可持续发展负责人",
+    "slug": "标识符",
+    "slugHint": "仅限小写字母、数字和连字符，用于系统集成，创建后不可修改。",
+    "slugPlaceholder": "plant-lead",
+    "description": "描述",
+    "descriptionPlaceholder": "用通俗的语言说明该角色的职责。",
+    "permissions": "权限",
+    "permissionsHint": "选择该角色成员可以执行的操作。",
+    "selected": "已选 {{count}} / {{total}} 项",
+    "cancel": "取消",
+    "saveChanges": "保存更改",
+    "createRole": "创建角色",
+    "nameRequired": "请输入名称。",
+    "slugRequired": "请输入标识符。"
+  },
+  "roleDetail": {
+    "can": "可以",
+    "cannot": "不可以",
+    "close": "关闭",
+    "people": "拥有此角色的成员"
+  },
+  "roleDesc": {
+    "platform_admin": "负责组织开通：成员、角色、组织架构、报告期与任务分配。",
+    "report_owner": "统筹报告编制：分配任务、审核并发布报告，不审批数据。",
+    "group_sustainability_officer": "审批集团汇总数据并发布集团报告。",
+    "board_signatory": "签署定稿报告，其余为只读。",
+    "subsidiary_lead": "审核所属二级单位及下属基地提交的数据。",
+    "plant_manager": "负责基地数据并为填报人分配任务。",
+    "data_contributor": "填报分配的指标并上传佐证材料。",
+    "section_author": "撰写分配的报告章节。",
+    "narrative_owner": "撰写治理、战略及管理方针类披露。",
+    "auditor": "只读查看数据、报告和审计记录。",
+    "viewer": "只读查看工作台、数据和报告。"
+  },
+  "perm": {
+    "admin_assignments": "分配指标并管理报告期",
+    "admin_org": "管理组织架构与组织设置",
+    "admin_roles": "管理角色与权限",
+    "admin_settings": "管理系统设置、排放因子库及集成",
+    "admin_users": "邀请成员并调整其权限",
+    "aggregator_view": "查看集团汇总",
+    "analytics_view": "查看分析与异常检测",
+    "audit_view": "查看审计记录",
+    "calculators_edit": "运行计算并保存结果",
+    "calculators_view": "使用温室气体计算器",
+    "dashboard_view": "查看工作台与首页",
+    "data_approve": "审批已提交的活动数据",
+    "data_enter": "填报分配的指标",
+    "data_upload": "上传活动数据与佐证材料",
+    "data_view": "查看已采集的数据",
+    "mytasks_view": "查看本人任务",
+    "reports_author": "撰写分配的报告章节",
+    "reports_create": "创建和编辑报告",
+    "reports_publish": "对外发布报告",
+    "reports_signoff": "签署定稿报告（董事会）",
+    "reports_view": "查看报告与已发布文件",
+    "workflow_approve": "审批已审核的披露（第二道防线）",
+    "workflow_review": "审核已提交的披露（第一道防线）",
+    "workflow_view": "查看审核与审批队列"
+  },
+  "resource": {
+    "admin": "管理",
+    "aggregator": "集团汇总",
+    "analytics": "分析",
+    "audit": "审计记录",
+    "calculators": "计算器",
+    "dashboard": "首页",
+    "data": "数据",
+    "mytasks": "我的任务",
+    "reports": "报告",
+    "workflow": "审核与审批"
+  },
+  "toast": {
+    "failed": "操作失败：{{message}}",
+    "roleUpdated": "角色已更新",
+    "roleCreated": "已创建{{name}}",
+    "roleRemoved": "已删除{{name}}",
+    "userReactivated": "已重新启用{{name}}",
+    "userDeactivated": "已停用{{name}}"
+  },
+  "confirm": {
+    "deleteRoleTitle": "删除“{{name}}”角色？",
+    "deleteRoleBody_one": "当前有 {{count}} 名成员使用此角色。仅拥有此角色的成员将失去访问权限，直至分配新角色。",
+    "deleteRoleBody_other": "当前有 {{count}} 名成员使用此角色。仅拥有此角色的成员将失去访问权限，直至分配新角色。",
+    "deactivateTitle": "停用“{{name}}”？",
+    "deactivateBody": "该成员将被登出且无法再登录。其任务、提交记录和审计历史均保留，可随时重新启用。"
+  },
+  "platformRoles": {
+    "platform_admin": "组织管理员",
+    "group_sustainability_officer": "集团可持续发展官",
+    "subsidiary_lead": "子公司负责人",
+    "plant_manager": "工厂经理",
+    "data_contributor": "数据填报人",
+    "narrative_owner": "叙述内容负责人",
+    "auditor": "审计员"
+  },
+  "invitations": {
+    "intro": "待接受、已过期和已接受的邀请。重新发送将生成新链接，原链接随即失效。"
+  },
+  "invite": "邀请成员",
+  "inviteSheet": {
+    "title": "邀请成员",
+    "description": "为每位成员指定角色和负责单位。"
+  },
+  "error": {
+    "title": "成员加载失败",
+    "rolesTitle": "角色加载失败",
+    "body": "无法连接服务器，为避免显示不完整的列表，暂不显示。"
+  },
+  "support": {
+    "heading": "Nexus 支持访问",
+    "intro": "Nexus 运营人员仅在您批准后，于限定时间内查看本组织的配置（不含 ESG 数据）。每次查看都会记入操作记录。",
+    "empty": "暂无支持访问申请",
+    "active": "生效中",
+    "status": {
+      "pending": "待您批准",
+      "approved": "已批准",
+      "denied": "已拒绝",
+      "revoked": "已结束"
+    },
+    "until": "有效期至 {{time}}",
+    "requested": "申请于 {{time}} · {{minutes}} 分钟",
+    "approve": "批准",
+    "deny": "拒绝",
+    "revoke": "结束访问",
+    "failed": "操作失败，请重试。",
+    "done": {
+      "approve": "已批准支持访问",
+      "deny": "已拒绝申请",
+      "revoke": "已结束支持访问"
+    }
   }
 }

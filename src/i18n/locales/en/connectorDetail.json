@@ -1,24 +1,21 @@
 {
   "errors": {
-    "load": "Failed to load connection",
     "sync": "Sync failed",
     "disconnect": "Disconnect failed",
     "notFound": "Connection not found",
     "loadTitle": "This connection didn't load",
     "loadBody": "We couldn't reach the server. Nothing has changed on the connection.",
-    "notFoundBody": "It may have been removed. Go back to Connectors to set it up again."
+    "notFoundBody": "It may have been removed. Go back to Connectors to set it up again.",
+    "lastSyncFailed": "The last sync failed"
   },
   "toast": {
     "syncResult": "Imported {{imported}} of {{fetched}} rows ({{failed}} failed)",
     "disconnected": "Disconnected. Tokens cleared from storage."
   },
-  "loading": "Loading…",
   "allConnectors": "All connectors",
   "breadcrumbs": {
-    "data": "Data",
     "connectors": "Connectors"
   },
-  "eyebrow": "Live integration",
   "authTypes": {
     "oauth2": "OAuth 2.0",
     "api_key": "API key",
@@ -26,11 +23,17 @@
     "jwt": "JWT"
   },
   "fields": {
-    "status": "Status",
     "lastSync": "Last sync",
     "never": "Never",
     "account": "Account / Instance",
-    "summary": "Connection summary"
+    "summary": "Connection summary",
+    "baseUrl": "API base URL",
+    "auth": "Authentication",
+    "scopes": "Scopes",
+    "connectedOn": "Connected on",
+    "lastTest": "Last connection test",
+    "testOk": "passed",
+    "testFailed": "failed"
   },
   "connectionStatus": {
     "pending": "Pending",
@@ -39,12 +42,13 @@
     "disabled": "Disabled"
   },
   "sync": {
-    "heading": "Sync",
     "fromDate": "From date",
     "toDate": "To date",
     "syncNow": "Sync now",
-    "helpBefore": "Leave dates empty to pull the last 12 months. Rows land in activity_data as ",
-    "helpAfter": " and need approval before they roll up into reports."
+    "help": "Sync now pulls the last 12 months. Rows land in activity data as drafts and need approval before they roll up into reports.",
+    "rangeTitle": "Sync a date range",
+    "rangeBody": "Pull only this window from the source system. Leave a date empty to keep that end open.",
+    "rangeInvalid": "The end date must be on or after the start date."
   },
   "history": {
     "heading": "Sync history",
@@ -56,7 +60,13 @@
     "failed": "Failed",
     "error": "Error",
     "count_one": "{{count}} run",
-    "count_other": "{{count}} runs"
+    "count_other": "{{count}} runs",
+    "emptyTitle": "No syncs yet",
+    "duration": "Duration",
+    "seconds_one": "{{count}} s",
+    "seconds_other": "{{count}} s",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min"
   },
   "runStatus": {
     "running": "Running",
@@ -65,11 +75,29 @@
     "cancelled": "Cancelled"
   },
   "disconnect": {
-    "heading": "Disconnect",
     "body": "Clears the encrypted access & refresh tokens. Sync history is preserved. You can re-connect at any time.",
     "cancel": "Cancel",
-    "confirm": "Confirm",
     "button": "Disconnect",
     "confirmTitle": "Disconnect {{name}}?"
+  },
+  "moreActions": "More connection actions",
+  "disabled": {
+    "title": "Disconnected",
+    "body": "Tokens were cleared and syncing is off. The history below is kept. Connect the system again from Connectors to resume."
+  },
+  "summary": {
+    "lastRun": "Rows imported, last run",
+    "lastRunHint": "{{fetched}} fetched · {{failed}} failed",
+    "noRuns": "No runs yet",
+    "reliability": "Successful runs",
+    "reliabilityHint_one": "{{ok}} of {{count}} recent run",
+    "reliabilityHint_other": "{{ok}} of {{count}} recent runs"
+  },
+  "mapping": {
+    "heading": "Field mapping",
+    "intro": "How fields from this system land in Nexus activity data."
+  },
+  "facts": {
+    "heading": "Connection details"
   }
 }

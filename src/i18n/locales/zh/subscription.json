@@ -1,0 +1,107 @@
+{
+  "nav": {
+    "label": "试用与正式版"
+  },
+  "banner": {
+    "daysLeft_other": "免费试用剩余 {{count}} 天",
+    "calmBody": "准备就绪后，可随时申请开通正式版。",
+    "urgentBody": "试用将于 {{date}} 结束。申请开通正式版，工作不中断。",
+    "requested": "您的正式版开通申请已提交，我们的团队正在跟进。",
+    "expiredTitle": "免费试用已结束",
+    "expiredBody": "本组织当前为只读状态，所有内容仍可查看和导出。",
+    "expiredRequested": "本组织当前为只读状态。您的正式版开通申请已提交，我们的团队正在跟进。",
+    "request": "申请开通正式版",
+    "viewRequest": "查看申请"
+  },
+  "readOnly": {
+    "title": "本组织当前为只读状态",
+    "body": "免费试用已结束，修改无法保存。",
+    "keep": "您仍可打开所有页面、查阅并导出数据。申请开通正式版后，我们的团队将为本组织恢复编辑。",
+    "close": "暂不处理"
+  },
+  "page": {
+    "title": "试用与正式版",
+    "description": "查看免费试用的剩余时间，并申请为本组织开通正式版。",
+    "errorTitle": "无法加载试用信息。"
+  },
+  "status": {
+    "trialLabel": "免费试用剩余",
+    "daysLeftUnit_other": "天",
+    "daysLeftAria_other": "剩余 {{count}} 天",
+    "dayOf": "第 {{day}} 天，共 {{total}} 天",
+    "endsOn": "{{date}}结束",
+    "meterLabel": "试用已用时间",
+    "startedOn": "开始于 {{date}}。试用结束后，数据仍保留在本组织中。",
+    "trialNote": "试用结束后，数据仍保留在本组织中。",
+    "expiredTitle": "免费试用已于 {{date}} 结束",
+    "expiredBody": "本组织当前为只读状态：所有内容可查看和导出，但在开通正式版之前无法保存修改。",
+    "openTrialTitle": "本组织正在使用与 Aeiforo 约定的试用",
+    "openTrialBody": "本次试用没有结束日期。准备就绪后，可在下方申请开通正式版。",
+    "fullTitle": "本组织已开通正式版",
+    "fullBody": "本组织不受试用限制。如需调整配置，请联系您的 Aeiforo 对接人。"
+  },
+  "capabilities": {
+    "title": "正式版为您提供",
+    "description": "试用中的全部功能，不再有时间限制。",
+    "noEnd": {
+      "title": "没有结束日期",
+      "body": "90 天试用期满后，仍可继续填报、审核和发布。"
+    },
+    "team": {
+      "title": "容纳整个团队",
+      "body": "试用最多 10 人。正式版按本组织的规模配置。"
+    },
+    "carryOver": {
+      "title": "数据全部保留",
+      "body": "单位、数据、指派和报告均原样保留。"
+    },
+    "setup": {
+      "title": "专人协助配置",
+      "body": "Aeiforo 团队协助您配置披露框架、报告周期和访问权限。"
+    }
+  },
+  "request": {
+    "title": "申请开通正式版",
+    "description": "简单介绍您的计划。我们的团队会与您联系并完成开通，在此之前一切保持不变。",
+    "sentTitle": "申请已提交",
+    "openTitle": "您的申请正在处理中",
+    "sentBy": "{{name}}于 {{date}} 提交。",
+    "sentOn": "于 {{date}} 提交。",
+    "openBody": "确认邮件已发送。我们的团队将与您联系，商定开通事宜。",
+    "contactedBody": "我们的团队正在与本组织沟通开通事宜。",
+    "status": {
+      "open": "已收到",
+      "contacted": "沟通中"
+    }
+  },
+  "form": {
+    "seats": "预计使用人数",
+    "seatsHint": "选填。预估人数有助于我们提前准备。",
+    "phone": "联系电话",
+    "phoneHint": "选填。便于我们尽快回电。",
+    "message": "留言",
+    "messageHint_other": "选填。还可输入 {{count}} 个字符。",
+    "footnote": "我们会通过邮件向您发送确认。",
+    "errors": {
+      "seats": "请输入 1 至 100,000 之间的整数。",
+      "phone": "仅可使用数字、空格及 + ( ) - 符号。",
+      "message": "留言请控制在 2,000 个字符以内。",
+      "sessionRequired": "请使用您本人的账号登录后再提交申请。"
+    }
+  },
+  "notAllowed": {
+    "title": "仅组织管理员可以申请开通正式版",
+    "ask": "请联系本组织的管理员提交申请。",
+    "askNamed_other": "请联系本组织管理员{{names}}提交申请。",
+    "separator": "、"
+  },
+  "demo": {
+    "bannerTitle": "演示环境——只读。",
+    "bannerCta": "开始 {{days}} 天免费试用",
+    "dialogTitle": "这是只读演示环境",
+    "dialogBody": "开始 {{days}} 天免费试用，即可用您自己的数据使用 Nexus。",
+    "dialogKeep": "您可以继续以当前角色浏览所有页面。您自己的组织从零开始，仅供您的团队使用。",
+    "startTrial": "开始免费试用",
+    "keepExploring": "继续浏览"
+  }
+}

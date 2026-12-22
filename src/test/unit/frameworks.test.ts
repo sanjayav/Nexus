@@ -1,9 +1,4 @@
-import {
-  FRAMEWORKS,
-  getActiveFrameworks,
-  getFramework,
-  DEFAULT_FRAMEWORK_ID,
-} from '../../lib/frameworks'
+import { FRAMEWORKS, getActiveFrameworks, getFramework, DEFAULT_FRAMEWORK_ID } from '../../lib/frameworks'
 
 describe('Framework catalog', () => {
   it('exposes a non-empty catalog', () => {
@@ -15,12 +10,12 @@ describe('Framework catalog', () => {
       expect(f.id).toMatch(/^[a-z0-9][a-z0-9-]*$/)
       expect(f.code.length).toBeGreaterThan(0)
       expect(f.name.length).toBeGreaterThan(0)
-      expect(['active', 'coming_soon', 'disabled']).toContain(f.status)
+      expect(['active', 'disabled']).toContain(f.status)
     }
   })
 
   it('ids are unique', () => {
-    const ids = FRAMEWORKS.map(f => f.id)
+    const ids = FRAMEWORKS.map((f) => f.id)
     expect(new Set(ids).size).toBe(ids.length)
   })
 
@@ -43,7 +38,7 @@ describe('Framework catalog', () => {
     'cass-esg',
   ]
 
-  expectedActive.forEach(id => {
+  expectedActive.forEach((id) => {
     it(`includes active framework: ${id}`, () => {
       const f = getFramework(id)
       expect(f).toBeDefined()

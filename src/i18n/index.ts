@@ -1,49 +1,62 @@
-import i18n from 'i18next'
+import i18n, { type BackendModule } from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
-import en from './en.json'
-import th from './th.json'
-import zh from './zh.json'
+import { zhSpacingPostProcessor } from './zhSpacing'
 
 /**
- * Per-area dictionaries live in `locales/<lang>/<area>.json` and are merged
- * under the top-level key `<area>` (e.g. `locales/zh/mytasks.json` →
- * `t('mytasks.title')`). Splitting by area keeps translation work for
- * different parts of the app in separate files.
+ * UI languages: en (source of truth — every key MUST exist in en) and zh
+ * (Simplified Chinese). Each language is ONE lazily loaded chunk
+ * (src/i18n/bundles/<lng>.ts = `<lng>.json` + every `locales/<lng>/<area>.json`
+ * under the key `<area>`), so a session downloads only the language it shows.
+ * Switching language (`i18n.changeLanguage`) fetches the other chunk first,
+ * then re-renders.
+ *
+ * zh has no runtime fallback to en: src/test/unit/i18n-parity.test.ts gates
+ * that zh translates every en key, so a zh session never needs the en chunk.
+ *
+ * Adding a locale: add `<code>.json`, `locales/<code>/*.json` mirroring en's
+ * keys and `bundles/<code>.ts`, register it in LOADERS and in the TopBar /
+ * settings language lists.
  */
-const areaFiles = import.meta.glob<{ default: Record<string, unknown> }>('./locales/*/*.json', { eager: true })
-
-function withAreas(lang: string, base: Record<string, unknown>) {
-  const out: Record<string, unknown> = { ...base }
-  for (const [path, mod] of Object.entries(areaFiles)) {
-    const m = /\.\/locales\/([^/]+)\/([^/]+)\.json$/.exec(path)
-    if (m && m[1] === lang) out[m[2]] = mod.default
-  }
-  return out
+type Dict = Record<string, unknown>
+const LOADERS: Partial<Record<string, () => Promise<{ default: Dict }>>> = {
+  en: () => import('./bundles/en'),
+  zh: () => import('./bundles/zh'),
 }
 
-/**
- * i18n scaffolding. en is the source of truth — every key MUST exist in en.
- * th is best-effort polite Thai with English fallbacks for jargon where a
- * confirmed Thai term wasn't available (see docs/I18N.md and th.notes.json).
- *
- * Adding a new locale: create `src/i18n/<code>.json` mirroring en's keys,
- * import + register here, add to the language switcher in TopBar.
- */
-void i18n
+const bundleBackend: BackendModule = {
+  type: 'backend',
+  init: () => {},
+  read(language, _namespace, callback) {
+    const load = LOADERS[language]
+    if (!load) {
+      callback(null, {})
+      return
+    }
+    load().then(
+      (m) => callback(null, m.default),
+      (err: unknown) => callback(err instanceof Error ? err : new Error(String(err)), false),
+    )
+  },
+}
+
+const ready = i18n
+  .use(bundleBackend)
+  .use(zhSpacingPostProcessor)
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    resources: {
-      en: { translation: withAreas('en', en) },
-      th: { translation: withAreas('th', th) },
-      zh: { translation: withAreas('zh', zh) },
-    },
-    fallbackLng: 'en',
-    supportedLngs: ['en', 'th', 'zh'],
-    // 'zh-CN' / 'zh-Hans' browsers resolve to 'zh'.
+    fallbackLng: { zh: [], default: ['en'] },
+    supportedLngs: ['en', 'zh'],
+    // 'zh-CN' / 'zh-Hans' browsers resolve to 'zh'; only base-language bundles exist.
     nonExplicitSupportedLngs: true,
+    load: 'languageOnly',
     interpolation: { escapeValue: false },
+    // zh: no stray space between two Han characters after interpolation (zhSpacing.ts).
+    postProcess: ['zhSpacing'],
+    // Resources are loaded before the first render (initI18n) and before a
+    // language switch completes, so components never need to suspend.
+    react: { useSuspense: false },
     detection: {
       // Persist the user's choice so it survives reloads.
       order: ['localStorage', 'navigator', 'htmlTag'],
@@ -53,10 +66,16 @@ void i18n
   })
 
 // Keep <html lang> in sync so the CJK font stack and line-height rules apply.
-const htmlLang = (lng: string) => (lng.startsWith('zh') ? 'zh-CN' : lng.startsWith('th') ? 'th' : 'en')
-document.documentElement.lang = htmlLang(i18n.language ?? 'en')
-i18n.on('languageChanged', lng => {
+const htmlLang = (lng: string) => (lng.startsWith('zh') ? 'zh-CN' : 'en')
+i18n.on('languageChanged', (lng) => {
   document.documentElement.lang = htmlLang(lng)
 })
+
+/** Resolves once the active language's dictionary is loaded. Await before the first render. */
+export function initI18n(): Promise<unknown> {
+  return ready.then(() => {
+    document.documentElement.lang = htmlLang(i18n.language ?? 'en')
+  })
+}
 
 export default i18n

@@ -1,22 +1,14 @@
 import { useState } from 'react'
-import { ChevronDown, Check, Clock, BookMarked } from 'lucide-react'
+import { ChevronDown, Check, BookMarked } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { FRAMEWORKS, useFramework, type Framework } from '../lib/frameworks'
-
-/** Localised framework name — uses the optional `nameZh` when the UI is Chinese. */
-export function frameworkName(fw: { name: string; nameZh?: string }, language: string | undefined): string {
-  return language?.startsWith('zh') && fw.nameZh ? fw.nameZh : fw.name
-}
-
-/** Localised framework description — uses the optional `descriptionZh` when the UI is Chinese. */
-export function frameworkDescription(fw: { description: string; descriptionZh?: string }, language: string | undefined): string {
-  return language?.startsWith('zh') && fw.descriptionZh ? fw.descriptionZh : fw.description
-}
-
-/** Localised framework version — uses the optional `versionZh` when the UI is Chinese. */
-export function frameworkVersion(fw: { version: string; versionZh?: string }, language: string | undefined): string {
-  return language?.startsWith('zh') && fw.versionZh ? fw.versionZh : fw.version
-}
+import {
+  FRAMEWORKS,
+  frameworkDescription,
+  frameworkName,
+  frameworkVersion,
+  useFramework,
+  type Framework,
+} from '../lib/frameworks'
 
 /** Version with a "v" prefix only when it is a plain number ("v2024", but "附录 C2" / "Reg 2020/852" as-is). */
 function versionTag(fw: { version: string; versionZh?: string }, language: string | undefined): string {
@@ -30,7 +22,8 @@ function versionTag(fw: { version: string; versionZh?: string }, language: strin
  * product is multi-framework and other standards are queued.
  */
 export function FrameworkBadge({
-  size = 'sm', tone = 'soft',
+  size = 'sm',
+  tone = 'soft',
 }: {
   size?: 'sm' | 'md'
   tone?: 'soft' | 'solid' | 'outline'
@@ -45,10 +38,17 @@ export function FrameworkBadge({
         : 'bg-[var(--color-brand-soft)] text-[var(--color-brand-strong)]'
   const pad = size === 'md' ? 'px-2.5 py-1 text-caption' : 'px-2 py-0.5 text-caption'
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] font-semibold uppercase tracking-wider ${pad} ${cls}`}>
-      <BookMarked className={size === 'md' ? 'w-3 h-3' : 'w-2.5 h-2.5'} style={{ color: tone === 'solid' ? '#fff' : active.color }} />
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] font-semibold uppercase tracking-wider ${pad} ${cls}`}
+    >
+      <BookMarked
+        className={size === 'md' ? 'w-3 h-3' : 'w-2.5 h-2.5'}
+        style={{ color: tone === 'solid' ? '#fff' : active.color }}
+      />
       {active.code}
-      <span className="font-normal normal-case tracking-normal opacity-70">{frameworkVersion(active, i18n.language)}</span>
+      <span className="font-normal normal-case tracking-normal opacity-70">
+        {frameworkVersion(active, i18n.language)}
+      </span>
     </span>
   )
 }
@@ -67,7 +67,7 @@ export function FrameworkSelector({ size = 'md' }: { size?: 'sm' | 'md' }) {
     <div className="relative inline-block">
       <button
         type="button"
-        onClick={() => setOpen(v => !v)}
+        onClick={() => setOpen((v) => !v)}
         className={`inline-flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-primary)] hover:bg-[var(--bg-secondary)] transition-colors ${
           size === 'md' ? 'px-3 py-1.5 text-[length:var(--text-xs)]' : 'px-2.5 py-1 text-caption'
         }`}
@@ -75,7 +75,9 @@ export function FrameworkSelector({ size = 'md' }: { size?: 'sm' | 'md' }) {
         <BookMarked className="w-3.5 h-3.5" style={{ color: active.color }} />
         <span className="font-semibold text-[var(--text-primary)]">{active.code}</span>
         <span className="text-[var(--text-tertiary)]">·</span>
-        <span className="text-[var(--text-secondary)] font-medium truncate max-w-[160px]">{frameworkName(active, i18n.language).replace(active.code + ': ', '')}</span>
+        <span className="text-[var(--text-secondary)] font-medium truncate max-w-[160px]">
+          {frameworkName(active, i18n.language).replace(active.code + ': ', '')}
+        </span>
         <ChevronDown className="w-3 h-3 text-[var(--text-tertiary)]" />
       </button>
 
@@ -84,11 +86,13 @@ export function FrameworkSelector({ size = 'md' }: { size?: 'sm' | 'md' }) {
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
           <div className="absolute top-full left-0 mt-1.5 w-[380px] rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--bg-primary)] shadow-lg z-50 overflow-hidden">
             <div className="px-4 py-2.5 border-b border-[var(--border-subtle)] flex items-center justify-between">
-              <span className="text-micro uppercase tracking-wider font-semibold text-[var(--text-tertiary)]">{t('components.framework.reportingFramework')}</span>
+              <span className="text-micro uppercase tracking-wider font-semibold text-[var(--text-tertiary)]">
+                {t('components.framework.reportingFramework')}
+              </span>
               <span className="text-caption text-[var(--text-tertiary)]">{t('components.framework.phase1')}</span>
             </div>
             <ul className="max-h-[400px] overflow-y-auto py-1">
-              {FRAMEWORKS.map(f => {
+              {FRAMEWORKS.map((f) => {
                 const isEnabled = enabled.includes(f.id)
                 const canPick = f.status === 'active' && isEnabled
                 return (
@@ -116,7 +120,11 @@ export function FrameworkSelector({ size = 'md' }: { size?: 'sm' | 'md' }) {
 }
 
 function FrameworkRow({
-  framework, active, enabled, canPick, onPick,
+  framework,
+  active,
+  enabled,
+  canPick,
+  onPick,
 }: {
   framework: Framework
   active: boolean
@@ -133,7 +141,11 @@ function FrameworkRow({
         onClick={onPick}
         disabled={locked}
         className={`w-full text-left px-4 py-2.5 flex items-start gap-3 transition-colors ${
-          active ? 'bg-[var(--color-brand-soft)]/70' : locked ? 'opacity-50 cursor-not-allowed' : 'hover:bg-[var(--bg-secondary)]'
+          active
+            ? 'bg-[var(--color-brand-soft)]/70'
+            : locked
+              ? 'opacity-50 cursor-not-allowed'
+              : 'hover:bg-[var(--bg-secondary)]'
         }`}
       >
         <span
@@ -144,25 +156,33 @@ function FrameworkRow({
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <span className="text-[length:var(--text-xs)] font-semibold text-[var(--text-primary)]">{frameworkName(framework, i18n.language)}</span>
+            <span className="text-[length:var(--text-xs)] font-semibold text-[var(--text-primary)]">
+              {frameworkName(framework, i18n.language)}
+            </span>
             {framework.status === 'active' && enabled && (
-              <span className="text-micro font-bold uppercase tracking-wider text-[var(--status-ok)] bg-[var(--accent-green-light)] px-1.5 py-0.5 rounded">{t('components.framework.on')}</span>
+              <span className="text-micro font-bold uppercase tracking-wider text-[var(--status-ok)] bg-[var(--accent-green-light)] px-1.5 py-0.5 rounded">
+                {t('components.framework.on')}
+              </span>
             )}
             {framework.status === 'active' && !enabled && (
-              <span className="text-micro font-bold uppercase tracking-wider text-[var(--text-tertiary)] bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded">{t('components.framework.off')}</span>
-            )}
-            {framework.status === 'coming_soon' && (
-              <span className="text-micro font-bold uppercase tracking-wider text-[var(--status-pending)] bg-[var(--accent-blue-light)] px-1.5 py-0.5 rounded inline-flex items-center gap-0.5">
-                <Clock className="w-2 h-2" /> {t('components.framework.soon')}
+              <span className="text-micro font-bold uppercase tracking-wider text-[var(--text-tertiary)] bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded">
+                {t('components.framework.off')}
               </span>
             )}
           </div>
-          <p className="text-caption text-[var(--text-tertiary)] mt-0.5 line-clamp-2">{frameworkDescription(framework, i18n.language)}</p>
+          <p className="text-caption text-[var(--text-tertiary)] mt-0.5 line-clamp-2">
+            {frameworkDescription(framework, i18n.language)}
+          </p>
           <div className="flex items-center gap-1 mt-1 text-caption text-[var(--text-tertiary)]">
             <span>{framework.body}</span>
             <span>·</span>
             <span>{versionTag(framework, i18n.language)}</span>
-            {framework.questionCount != null && <><span>·</span><span>{t('components.framework.items', { count: framework.questionCount })}</span></>}
+            {framework.questionCount != null && (
+              <>
+                <span>·</span>
+                <span>{t('components.framework.items', { count: framework.questionCount })}</span>
+              </>
+            )}
           </div>
         </div>
         {active && <Check className="w-4 h-4 text-[var(--color-brand)] flex-shrink-0 mt-0.5" />}

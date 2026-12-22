@@ -4,10 +4,11 @@ import { MemoryRouter } from 'react-router-dom'
 import { vi } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { server } from '../server'
-import { AuthProvider } from '../../auth/AuthContext'
-import FactDetailsPanel from '../../components/disclosure-editor/FactDetailsPanel'
-import type { NexusQuestionnaireItem } from '../../lib/api'
-import type { QuestionAssignment } from '../../lib/orgStore'
+import { TestProviders } from '../providers'
+import FactDetailsPanel from '../../features/disclosure/editor/FactDetailsPanel'
+import type { QuestionAssignment } from '../../lib/api/assignments'
+import type { NexusQuestionnaireItem } from '../../lib/api/collection'
+import { setToken } from '../../lib/session'
 
 const navigateMock = vi.fn()
 vi.mock('react-router-dom', async (importOriginal) => {
@@ -57,24 +58,27 @@ const ASSIGNMENT: QuestionAssignment = {
 
 beforeEach(() => {
   navigateMock.mockClear()
-  localStorage.setItem('aeiforo_token', 'fake-jwt')
-  localStorage.setItem('aeiforo_auth_user', JSON.stringify({
-    id: 'u1', email: 'admin@aeiforo.com', name: 'Test Admin', role: 'PA', tenantId: 'o1',
-    roles: ['platform_admin'], permissions: ['data.upload', 'data.approve'],
-  }))
+  setToken('fake-jwt')
+  localStorage.setItem(
+    'aeiforo_auth_user',
+    JSON.stringify({
+      id: 'u1',
+      email: 'admin@aeiforo.com',
+      name: 'Test Admin',
+      role: 'PA',
+      tenantId: 'o1',
+      roles: ['platform_admin'],
+      permissions: ['data.upload', 'data.approve'],
+    }),
+  )
 })
 
 function renderPanel() {
   return render(
     <MemoryRouter>
-      <AuthProvider>
-        <FactDetailsPanel
-          item={ITEM}
-          assignment={ASSIGNMENT}
-          reportingYear={2026}
-          currentFrameworkId="csrd-e1"
-        />
-      </AuthProvider>
+      <TestProviders>
+        <FactDetailsPanel item={ITEM} assignment={ASSIGNMENT} reportingYear={2026} currentFrameworkId="csrd-e1" />
+      </TestProviders>
     </MemoryRouter>,
   )
 }
@@ -104,24 +108,40 @@ describe('<FactDetailsPanel />', () => {
           concept_key: 'ghg.scope1.gross',
           mappings: [
             {
-              id: 'cm-1', concept_key: 'ghg.scope1.gross', framework_id: 'gri',
-              questionnaire_item_id: 'qi-gri-305', unit_conversion: 1,
-              gri_code: 'GRI 305-1', line_item: 'Direct emissions', unit: 'tCO2e', section: 'Emissions',
+              id: 'cm-1',
+              concept_key: 'ghg.scope1.gross',
+              framework_id: 'gri',
+              questionnaire_item_id: 'qi-gri-305',
+              unit_conversion: 1,
+              gri_code: 'GRI 305-1',
+              line_item: 'Direct emissions',
+              unit: 'tCO2e',
+              section: 'Emissions',
             },
             {
-              id: 'cm-2', concept_key: 'ghg.scope1.gross', framework_id: 'issb-s2',
-              questionnaire_item_id: 'qi-issb-29a', unit_conversion: 1,
-              gri_code: 'ISSB S2-29(a)', line_item: 'Scope 1', unit: 'tCO2e', section: 'Metrics',
+              id: 'cm-2',
+              concept_key: 'ghg.scope1.gross',
+              framework_id: 'issb-s2',
+              questionnaire_item_id: 'qi-issb-29a',
+              unit_conversion: 1,
+              gri_code: 'ISSB S2-29(a)',
+              line_item: 'Scope 1',
+              unit: 'tCO2e',
+              section: 'Metrics',
             },
           ],
-        })),
+        }),
+      ),
     )
 
     renderPanel()
-    await waitFor(() => {
-      expect(screen.getByTestId('fact-peer-gri')).toBeInTheDocument()
-      expect(screen.getByTestId('fact-peer-issb-s2')).toBeInTheDocument()
-    }, { timeout: 4000 })
+    await waitFor(
+      () => {
+        expect(screen.getByTestId('fact-peer-gri')).toBeInTheDocument()
+        expect(screen.getByTestId('fact-peer-issb-s2')).toBeInTheDocument()
+      },
+      { timeout: 4000 },
+    )
 
     // Click a peer → navigates to /disclosure-editor/<framework>?cell=<id>
     fireEvent.click(screen.getByTestId('fact-peer-gri'))

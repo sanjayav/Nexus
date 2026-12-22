@@ -29,10 +29,14 @@ describe('useIntegrationStatus', () => {
   })
 
   it('reports missing only when the server says configured=false', async () => {
-    server.use(http.get('/api/health', () => HttpResponse.json({
-      ok: true,
-      integrations: { ai: { configured: false }, email: { configured: true } },
-    })))
+    server.use(
+      http.get('/api/health', () =>
+        HttpResponse.json({
+          ok: true,
+          integrations: { ai: { configured: false }, email: { configured: true } },
+        }),
+      ),
+    )
     const { result } = renderHook(() => useIntegrationStatus())
     await waitFor(() => expect(result.current.loading).toBe(false))
     expect(result.current.error).toBeNull()

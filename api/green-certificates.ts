@@ -1,9 +1,10 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { z } from 'zod'
-import { cors, requirePermission } from './_auth.js'
-import { getDb, type Sql } from './_db.js'
-import { audit, auditIp } from './_audit.js'
-import { loadOrgSettings } from './_orgSettings.js'
+import { route, created } from '../server/http/route.js'
+import { AppError, httpError } from '../server/http/errors.js'
+import { q } from '../server/http/validate.js'
+import type { SessionContext } from '../server/http/context.js'
+import { audit } from '../server/platform/audit.js'
+import { loadOrgSettings } from '../server/tenancy/orgSettings.js'
 import {
   certificateCreateSchema,
   certificateUpdateSchema,
@@ -11,9 +12,26 @@ import {
   creditPatchSchema,
   computeLedgerTotals,
   CN_RESIDUAL_FACTOR_KG_PER_KWH,
-  type CertificateRow,
-  type CreditRow,
-} from './_greenLedger.js'
+} from '../server/ledger/greenLedger.js'
+import {
+  certificateTotalsInput,
+  creditTotalsInput,
+  deactivateLedgerEntry,
+  findCertificate,
+  findCredit,
+  insertCertificate,
+  insertCredit,
+  listCertificates,
+  listCredits,
+  orgResidualFactorKgPerKwh,
+  purchasedElectricityMwh,
+  updateCertificate,
+  updateCredit,
+  type CertRecord,
+  type CertValues,
+  type CreditRecord,
+  type CreditValues,
+} from '../server/ledger/repo.js'
 
 /**
  * Green power (绿证 / 绿电交易 / I-REC / PPA) and carbon-credit ledger.
@@ -32,11 +50,6 @@ import {
  * (market-based tCO2e is then not computed).
  */
 
-const idSchema = z.string().uuid()
-
-type CertRecord = CertificateRow & Record<string, unknown> & { id: string }
-type CreditRecord = CreditRow & Record<string, unknown> & { id: string }
-
 function num(v: unknown): number | null {
   if (v == null) return null
   const n = typeof v === 'number' ? v : Number(v)
@@ -52,209 +65,234 @@ function normaliseCredit(r: CreditRecord) {
   return { ...r, tco2e: num(r.tco2e), retired_on: d(r.retired_on) }
 }
 
-async function purchasedElectricityMwh(sql: Sql, orgId: string, year: number): Promise<number | null> {
-  try {
-    const rows = (await sql`
-      SELECT
-        SUM(CASE WHEN lower(activity_unit) = 'kwh' THEN activity_value / 1000.0
-                 WHEN lower(activity_unit) = 'mwh' THEN activity_value
-                 WHEN lower(activity_unit) = 'gwh' THEN activity_value * 1000.0
-                 ELSE 0 END) AS mwh,
-        COUNT(*) FILTER (WHERE lower(activity_unit) IN ('kwh','mwh','gwh')) AS n
-      FROM activity_data
-      WHERE org_id = ${orgId} AND scope = 2 AND period_year = ${year}
-        AND (category ILIKE '%electric%' OR category ILIKE '%grid%')
-    `) as Array<{ mwh: string | number | null; n: string | number }>
-    if (!rows[0] || Number(rows[0].n) === 0) return null
-    return num(rows[0].mwh)
-  } catch {
-    return null
+/** Create-body → stored certificate columns (absent optionals are NULL). */
+function certValues(b: z.infer<typeof certificateCreateSchema>): CertValues {
+  return {
+    instrument_type: b.instrument_type,
+    mwh: b.mwh,
+    period_start: b.period_start,
+    period_end: b.period_end,
+    certificate_id: b.certificate_id ?? null,
+    facility_id: b.facility_id ?? null,
+    entity_id: b.entity_id ?? null,
+    supplier: b.supplier ?? null,
+    energy_source: b.energy_source ?? null,
+    province: b.province ?? null,
+    evidence_id: b.evidence_id ?? null,
+    notes: b.notes ?? null,
   }
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  cors(res, req)
-  if (req.method === 'OPTIONS') return res.status(204).end()
-  const sql = getDb()
+/** Create-body → stored credit columns (absent optionals are NULL). */
+function creditValues(b: z.infer<typeof creditCreateSchema> & { retired: boolean }): CreditValues {
+  return {
+    standard: b.standard,
+    tco2e: b.tco2e,
+    vintage: b.vintage ?? null,
+    registry_id: b.registry_id ?? null,
+    project_name: b.project_name ?? null,
+    project_type: b.project_type ?? null,
+    retired: b.retired,
+    retired_on: b.retired_on ?? null,
+    reporting_year: b.reporting_year ?? null,
+    purpose: b.purpose ?? null,
+    evidence_id: b.evidence_id ?? null,
+    notes: b.notes ?? null,
+  }
+}
 
-  try {
-    if (req.method === 'GET') {
-      const tok = await requirePermission(req, res, 'data.view')
-      if (!tok) return
-      const yearRaw = Number(req.query.year)
-      const year = Number.isInteger(yearRaw) && yearRaw >= 2000 && yearRaw <= 2100 ? yearRaw : new Date().getUTCFullYear() - 1
-      const kind = String(req.query.kind ?? '')
+const listQuery = z.object({
+  year: z.preprocess((v: unknown) => (Array.isArray(v) ? (v as unknown[])[0] : v), z.unknown()).optional(),
+  kind: q.enum(['eac', 'credit']).optional(),
+  view: q.enum(['totals']).optional(),
+  purchased_mwh: q.string(40).optional(),
+  residual_factor: q.string(40).optional(),
+})
 
-      const certs = kind === 'credit' ? [] : (await sql`
-        SELECT id, instrument_type, mwh, period_start, period_end, certificate_id, facility_id,
-               entity_id, supplier, energy_source, province, evidence_id, notes, created_at, updated_at
-        FROM energy_attribute_certificates
-        WHERE org_id = ${tok.org} AND is_active = true
-          AND period_start <= ${`${year}-12-31`}::date AND period_end >= ${`${year}-01-01`}::date
-        ORDER BY period_start DESC, created_at DESC
-      `) as CertRecord[]
-      const credits = kind === 'eac' ? [] : (await sql`
-        SELECT id, standard, tco2e, vintage, registry_id, project_name, project_type, retired,
-               retired_on, reporting_year, purpose, evidence_id, notes, created_at, updated_at
-        FROM carbon_credits
-        WHERE org_id = ${tok.org} AND is_active = true
-          AND (reporting_year = ${year}
-               OR (reporting_year IS NULL AND retired_on IS NOT NULL AND EXTRACT(YEAR FROM retired_on) = ${year})
-               OR (reporting_year IS NULL AND retired_on IS NULL))
-        ORDER BY COALESCE(retired_on, created_at::date) DESC
-      `) as CreditRecord[]
+const targetQuery = z.object({ kind: q.enum(['eac', 'credit']), id: q.uuid() })
 
-      const settings = await loadOrgSettings(sql, tok.org)
-      const purchasedParam = num(req.query.purchased_mwh)
-      const factorParam = num(req.query.residual_factor)
-      const purchased = purchasedParam ?? await purchasedElectricityMwh(sql, tok.org, year)
-      const factor = factorParam ?? (settings.market === 'cn' ? CN_RESIDUAL_FACTOR_KG_PER_KWH : null)
+/** The reporting year asked for; anything outside 2000–2100 means "last year". */
+function yearOf(raw: unknown): number {
+  const y = Number(raw)
+  return Number.isInteger(y) && y >= 2000 && y <= 2100 ? y : new Date().getUTCFullYear() - 1
+}
+
+function actorOf(ctx: SessionContext) {
+  return { actor: ctx.principal.sub, actorUserId: ctx.principal.userId, ip: ctx.ip }
+}
+
+export default route({ auth: 'session' })
+  .get({
+    permission: 'data.view',
+    query: listQuery,
+    handler: async (ctx) => {
+      const sql = ctx.sql
+      const orgId = ctx.orgId
+      const year = yearOf(ctx.query.year)
+      const kind = ctx.query.kind ?? ''
+
+      const certs = kind === 'credit' ? [] : await listCertificates(sql, orgId, year)
+      const credits = kind === 'eac' ? [] : await listCredits(sql, orgId, year)
+
+      const settings = await loadOrgSettings(sql, orgId)
+      const purchased = num(ctx.query.purchased_mwh) ?? (await purchasedElectricityMwh(sql, orgId, year))
+      // Residual factor: the caller's what-if value, else the organisation's own residual-mix
+      // factor for the year, else the national one for mainland China organisations.
+      const factor =
+        num(ctx.query.residual_factor) ??
+        (await orgResidualFactorKgPerKwh(sql, orgId, year)) ??
+        (settings.market === 'cn' ? CN_RESIDUAL_FACTOR_KG_PER_KWH : null)
       // Totals always use both ledgers, regardless of `kind`.
-      const allCerts = kind === 'credit' ? (await sql`
-        SELECT instrument_type, mwh, period_start, period_end FROM energy_attribute_certificates
-        WHERE org_id = ${tok.org} AND is_active = true
-          AND period_start <= ${`${year}-12-31`}::date AND period_end >= ${`${year}-01-01`}::date
-      `) as CertificateRow[] : certs
-      const allCredits = kind === 'eac' ? (await sql`
-        SELECT standard, tco2e, vintage, retired, retired_on, reporting_year FROM carbon_credits
-        WHERE org_id = ${tok.org} AND is_active = true
-      `) as CreditRow[] : credits
+      const allCerts = kind === 'credit' ? await certificateTotalsInput(sql, orgId, year) : certs
+      const allCredits = kind === 'eac' ? await creditTotalsInput(sql, orgId) : credits
       const totals = computeLedgerTotals({
-        year, certificates: allCerts, credits: allCredits, purchasedMwh: purchased, residualFactorKgPerKwh: factor,
-      })
-
-      if (req.query.view === 'totals') return res.status(200).json(totals)
-      return res.status(200).json({
         year,
-        certificates: certs.map(normaliseCert),
-        credits: credits.map(normaliseCredit),
-        totals,
+        certificates: allCerts,
+        credits: allCredits,
+        purchasedMwh: purchased,
+        residualFactorKgPerKwh: factor,
       })
-    }
 
-    const tok = await requirePermission(req, res, 'data.upload')
-    if (!tok) return
-    const actor = tok.sub
-    const actorUserId = tok.sub.startsWith('apikey:') ? null : tok.sub
-    const ip = auditIp(req)
-
-    if (req.method === 'POST') {
-      const kind = (req.body as { kind?: string } | undefined)?.kind
+      if (ctx.query.view === 'totals') return totals
+      return { year, certificates: certs.map(normaliseCert), credits: credits.map(normaliseCredit), totals }
+    },
+  })
+  .post({
+    permission: 'data.upload',
+    body: z.looseObject({ kind: z.enum(['eac', 'credit']) }),
+    handler: async (ctx) => {
+      const sql = ctx.sql
+      const orgId = ctx.orgId
+      const { actor, actorUserId, ip } = actorOf(ctx)
+      if (ctx.body.kind === 'eac') {
+        const b = certificateCreateSchema.parse(ctx.req.body)
+        const row = await insertCertificate(sql, orgId, actor, certValues(b))
+        if (!row)
+          throw new AppError(500, 'server_error', { log: 'energy_attribute_certificates insert returned no row' })
+        await audit({
+          orgId,
+          userId: actorUserId,
+          action: 'green_certificate.create',
+          resourceType: 'energy_attribute_certificate',
+          resourceId: row.id,
+          details: {
+            instrument_type: b.instrument_type,
+            mwh: b.mwh,
+            period: [b.period_start, b.period_end],
+            certificate_id: b.certificate_id ?? null,
+          },
+          ip,
+        })
+        return created({ certificate: normaliseCert(row) })
+      }
+      const b = creditCreateSchema.parse(ctx.req.body)
+      const row = await insertCredit(sql, orgId, actor, creditValues({ ...b, retired: b.retired ?? true }))
+      if (!row) throw new AppError(500, 'server_error', { log: 'carbon_credits insert returned no row' })
+      await audit({
+        orgId,
+        userId: actorUserId,
+        action: 'carbon_credit.create',
+        resourceType: 'carbon_credit',
+        resourceId: row.id,
+        details: {
+          standard: b.standard,
+          tco2e: b.tco2e,
+          vintage: b.vintage ?? null,
+          registry_id: b.registry_id ?? null,
+        },
+        ip,
+      })
+      return created({ credit: normaliseCredit(row) })
+    },
+  })
+  .on(['PUT', 'PATCH'], {
+    permission: 'data.upload',
+    query: targetQuery,
+    handler: async (ctx) => {
+      const sql = ctx.sql
+      const orgId = ctx.orgId
+      const { id, kind } = ctx.query
+      const { actor, actorUserId, ip } = actorOf(ctx)
       if (kind === 'eac') {
-        const p = certificateCreateSchema.safeParse(req.body)
-        if (!p.success) return res.status(400).json({ error: p.error.issues[0]?.message ?? 'Invalid body' })
-        const b = p.data
-        const rows = (await sql`
-          INSERT INTO energy_attribute_certificates
-            (org_id, instrument_type, mwh, period_start, period_end, certificate_id, facility_id, entity_id,
-             supplier, energy_source, province, evidence_id, notes, created_by, updated_by)
-          VALUES
-            (${tok.org}, ${b.instrument_type}, ${b.mwh}, ${b.period_start}, ${b.period_end}, ${b.certificate_id ?? null},
-             ${b.facility_id ?? null}, ${b.entity_id ?? null}, ${b.supplier ?? null}, ${b.energy_source ?? null},
-             ${b.province ?? null}, ${b.evidence_id ?? null}, ${b.notes ?? null}, ${actor}, ${actor})
-          RETURNING id, instrument_type, mwh, period_start, period_end, certificate_id, facility_id,
-                    entity_id, supplier, energy_source, province, evidence_id, notes, created_at, updated_at
-        `) as CertRecord[]
-        await audit({ orgId: tok.org, userId: actorUserId, action: 'green_certificate.create', resourceType: 'energy_attribute_certificate', resourceId: rows[0].id, details: { instrument_type: b.instrument_type, mwh: b.mwh, period: [b.period_start, b.period_end], certificate_id: b.certificate_id ?? null }, ip })
-        return res.status(201).json({ certificate: normaliseCert(rows[0]) })
+        const patch = certificateUpdateSchema.parse(ctx.req.body ?? {})
+        const cur = await findCertificate(sql, orgId, id)
+        if (!cur) throw httpError.notFound('certificate_not_found')
+        const n = { ...normaliseCert(cur), ...patch } as Record<string, unknown>
+        if (String(n.period_start) > String(n.period_end)) throw httpError.badRequest('invalid_period')
+        const row = await updateCertificate(sql, orgId, id, actor, {
+          instrument_type: n.instrument_type as string,
+          mwh: n.mwh as number,
+          period_start: n.period_start as string,
+          period_end: n.period_end as string,
+          certificate_id: (n.certificate_id as string | null) ?? null,
+          facility_id: (n.facility_id as string | null) ?? null,
+          entity_id: (n.entity_id as string | null) ?? null,
+          supplier: (n.supplier as string | null) ?? null,
+          energy_source: (n.energy_source as string | null) ?? null,
+          province: (n.province as string | null) ?? null,
+          evidence_id: (n.evidence_id as string | null) ?? null,
+          notes: (n.notes as string | null) ?? null,
+        })
+        await audit({
+          orgId,
+          userId: actorUserId,
+          action: 'green_certificate.update',
+          resourceType: 'energy_attribute_certificate',
+          resourceId: id,
+          details: { fields: Object.keys(patch) },
+          ip,
+        })
+        return { certificate: normaliseCert(row as CertRecord) }
       }
-      if (kind === 'credit') {
-        const p = creditCreateSchema.safeParse(req.body)
-        if (!p.success) return res.status(400).json({ error: p.error.issues[0]?.message ?? 'Invalid body' })
-        const b = p.data
-        const rows = (await sql`
-          INSERT INTO carbon_credits
-            (org_id, standard, tco2e, vintage, registry_id, project_name, project_type, retired, retired_on,
-             reporting_year, purpose, evidence_id, notes, created_by, updated_by)
-          VALUES
-            (${tok.org}, ${b.standard}, ${b.tco2e}, ${b.vintage ?? null}, ${b.registry_id ?? null},
-             ${b.project_name ?? null}, ${b.project_type ?? null}, ${b.retired ?? true}, ${b.retired_on ?? null},
-             ${b.reporting_year ?? null}, ${b.purpose ?? null}, ${b.evidence_id ?? null}, ${b.notes ?? null}, ${actor}, ${actor})
-          RETURNING id, standard, tco2e, vintage, registry_id, project_name, project_type, retired,
-                    retired_on, reporting_year, purpose, evidence_id, notes, created_at, updated_at
-        `) as CreditRecord[]
-        await audit({ orgId: tok.org, userId: actorUserId, action: 'carbon_credit.create', resourceType: 'carbon_credit', resourceId: rows[0].id, details: { standard: b.standard, tco2e: b.tco2e, vintage: b.vintage ?? null, registry_id: b.registry_id ?? null }, ip })
-        return res.status(201).json({ credit: normaliseCredit(rows[0]) })
-      }
-      return res.status(400).json({ error: "kind must be 'eac' or 'credit'" })
-    }
-
-    const kind = String(req.query.kind ?? '')
-    const id = String(req.query.id ?? '')
-    if (kind !== 'eac' && kind !== 'credit') return res.status(400).json({ error: "kind must be 'eac' or 'credit'" })
-    if (!idSchema.safeParse(id).success) return res.status(400).json({ error: 'valid id required' })
-
-    if (req.method === 'PUT' || req.method === 'PATCH') {
-      if (kind === 'eac') {
-        const p = certificateUpdateSchema.safeParse(req.body ?? {})
-        if (!p.success) return res.status(400).json({ error: p.error.issues[0]?.message ?? 'Invalid body' })
-        const cur = (await sql`
-          SELECT id, instrument_type, mwh, period_start, period_end, certificate_id, facility_id,
-                 entity_id, supplier, energy_source, province, evidence_id, notes
-          FROM energy_attribute_certificates WHERE id = ${id} AND org_id = ${tok.org} AND is_active = true
-        `) as CertRecord[]
-        if (cur.length === 0) return res.status(404).json({ error: 'Certificate not found' })
-        const n = { ...normaliseCert(cur[0]), ...p.data } as Record<string, unknown>
-        if (String(n.period_start) > String(n.period_end)) return res.status(400).json({ error: 'period_start must be on or before period_end' })
-        const rows = (await sql`
-          UPDATE energy_attribute_certificates SET
-            instrument_type = ${n.instrument_type as string}, mwh = ${n.mwh as number},
-            period_start = ${n.period_start as string}, period_end = ${n.period_end as string},
-            certificate_id = ${(n.certificate_id as string | null) ?? null}, facility_id = ${(n.facility_id as string | null) ?? null},
-            entity_id = ${(n.entity_id as string | null) ?? null}, supplier = ${(n.supplier as string | null) ?? null},
-            energy_source = ${(n.energy_source as string | null) ?? null}, province = ${(n.province as string | null) ?? null},
-            evidence_id = ${(n.evidence_id as string | null) ?? null}, notes = ${(n.notes as string | null) ?? null},
-            updated_at = now(), updated_by = ${actor}
-          WHERE id = ${id} AND org_id = ${tok.org}
-          RETURNING id, instrument_type, mwh, period_start, period_end, certificate_id, facility_id,
-                    entity_id, supplier, energy_source, province, evidence_id, notes, created_at, updated_at
-        `) as CertRecord[]
-        await audit({ orgId: tok.org, userId: actorUserId, action: 'green_certificate.update', resourceType: 'energy_attribute_certificate', resourceId: id, details: { fields: Object.keys(p.data) }, ip })
-        return res.status(200).json({ certificate: normaliseCert(rows[0]) })
-      }
-      const p = creditPatchSchema.safeParse(req.body ?? {})
-      if (!p.success) return res.status(400).json({ error: p.error.issues[0]?.message ?? 'Invalid body' })
-      const cur = (await sql`
-        SELECT id, standard, tco2e, vintage, registry_id, project_name, project_type, retired,
-               retired_on, reporting_year, purpose, evidence_id, notes
-        FROM carbon_credits WHERE id = ${id} AND org_id = ${tok.org} AND is_active = true
-      `) as CreditRecord[]
-      if (cur.length === 0) return res.status(404).json({ error: 'Credit not found' })
-      const n = { ...normaliseCredit(cur[0]), ...p.data } as Record<string, unknown>
-      const rows = (await sql`
-        UPDATE carbon_credits SET
-          standard = ${n.standard as string}, tco2e = ${n.tco2e as number}, vintage = ${(n.vintage as number | null) ?? null},
-          registry_id = ${(n.registry_id as string | null) ?? null}, project_name = ${(n.project_name as string | null) ?? null},
-          project_type = ${(n.project_type as string | null) ?? null}, retired = ${n.retired as boolean},
-          retired_on = ${(n.retired_on as string | null) ?? null}, reporting_year = ${(n.reporting_year as number | null) ?? null},
-          purpose = ${(n.purpose as string | null) ?? null}, evidence_id = ${(n.evidence_id as string | null) ?? null},
-          notes = ${(n.notes as string | null) ?? null}, updated_at = now(), updated_by = ${actor}
-        WHERE id = ${id} AND org_id = ${tok.org}
-        RETURNING id, standard, tco2e, vintage, registry_id, project_name, project_type, retired,
-                  retired_on, reporting_year, purpose, evidence_id, notes, created_at, updated_at
-      `) as CreditRecord[]
-      await audit({ orgId: tok.org, userId: actorUserId, action: 'carbon_credit.update', resourceType: 'carbon_credit', resourceId: id, details: { fields: Object.keys(p.data) }, ip })
-      return res.status(200).json({ credit: normaliseCredit(rows[0]) })
-    }
-
-    if (req.method === 'DELETE') {
-      const rows = kind === 'eac'
-        ? (await sql`
-            UPDATE energy_attribute_certificates SET is_active = false, updated_at = now(), updated_by = ${actor}
-            WHERE id = ${id} AND org_id = ${tok.org} AND is_active = true RETURNING id
-          `) as Array<{ id: string }>
-        : (await sql`
-            UPDATE carbon_credits SET is_active = false, updated_at = now(), updated_by = ${actor}
-            WHERE id = ${id} AND org_id = ${tok.org} AND is_active = true RETURNING id
-          `) as Array<{ id: string }>
-      if (rows.length === 0) return res.status(404).json({ error: 'Not found' })
-      await audit({ orgId: tok.org, userId: actorUserId, action: kind === 'eac' ? 'green_certificate.delete' : 'carbon_credit.delete', resourceType: kind === 'eac' ? 'energy_attribute_certificate' : 'carbon_credit', resourceId: id, details: { soft_delete: true }, ip })
-      return res.status(200).json({ ok: true })
-    }
-
-    return res.status(405).json({ error: 'Method not allowed' })
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Unknown error'
-    return res.status(500).json({ error: message })
-  }
-}
+      const patch = creditPatchSchema.parse(ctx.req.body ?? {})
+      const cur = await findCredit(sql, orgId, id)
+      if (!cur) throw httpError.notFound('credit_not_found')
+      const n = { ...normaliseCredit(cur), ...patch } as Record<string, unknown>
+      const row = await updateCredit(sql, orgId, id, actor, {
+        standard: n.standard as string,
+        tco2e: n.tco2e as number,
+        vintage: (n.vintage as number | null) ?? null,
+        registry_id: (n.registry_id as string | null) ?? null,
+        project_name: (n.project_name as string | null) ?? null,
+        project_type: (n.project_type as string | null) ?? null,
+        retired: n.retired as boolean,
+        retired_on: (n.retired_on as string | null) ?? null,
+        reporting_year: (n.reporting_year as number | null) ?? null,
+        purpose: (n.purpose as string | null) ?? null,
+        evidence_id: (n.evidence_id as string | null) ?? null,
+        notes: (n.notes as string | null) ?? null,
+      })
+      await audit({
+        orgId,
+        userId: actorUserId,
+        action: 'carbon_credit.update',
+        resourceType: 'carbon_credit',
+        resourceId: id,
+        details: { fields: Object.keys(patch) },
+        ip,
+      })
+      return { credit: normaliseCredit(row as CreditRecord) }
+    },
+  })
+  .delete({
+    permission: 'data.upload',
+    query: targetQuery,
+    handler: async (ctx) => {
+      const sql = ctx.sql
+      const orgId = ctx.orgId
+      const { id, kind } = ctx.query
+      const { actor, actorUserId, ip } = actorOf(ctx)
+      if (!(await deactivateLedgerEntry(sql, orgId, kind, id, actor)))
+        throw httpError.notFound(kind === 'eac' ? 'certificate_not_found' : 'credit_not_found')
+      await audit({
+        orgId,
+        userId: actorUserId,
+        action: kind === 'eac' ? 'green_certificate.delete' : 'carbon_credit.delete',
+        resourceType: kind === 'eac' ? 'energy_attribute_certificate' : 'carbon_credit',
+        resourceId: id,
+        details: { soft_delete: true },
+        ip,
+      })
+      return { ok: true }
+    },
+  })

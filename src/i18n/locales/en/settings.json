@@ -12,6 +12,16 @@
     "security": "Security",
     "language": "Language & display"
   },
+  "groups": {
+    "workspace": {
+      "label": "Organisation-wide",
+      "hint": "Applies to everyone"
+    },
+    "personal": {
+      "label": "Personal",
+      "hint": "Only you"
+    }
+  },
   "saveBar": {
     "region": "Unsaved changes",
     "unsaved": "You have unsaved changes",
@@ -87,7 +97,6 @@
     "heading": "Frameworks",
     "intro": "Choose which frameworks this workspace reports against. {{name}} is the active framework; turn on others as you need them.",
     "currentlyActive": "Currently active",
-    "comingSoon": "Coming soon",
     "lineItems_one": "{{count}} line item",
     "lineItems_other": "{{count}} line items",
     "enabledCount": "{{count}} of {{total}} enabled",
@@ -212,9 +221,7 @@
       "none": "Off",
       "daily": "Daily",
       "weekly": "Weekly"
-    },
-    "saved": "Saved {{time}}",
-    "saving": "Saving…"
+    }
   },
   "channels": {
     "title": "Team channels",
@@ -325,19 +332,5 @@
     "densityAria": "Display density",
     "comfortable": "Comfortable",
     "compact": "Compact"
-  },
-  "theme": {
-    "heading": "Theme",
-    "intro": "Switch between the demo flat theme and the legacy Nexus Glass UI."
-  },
-  "themes": {
-    "demoFlat": {
-      "label": "Demo Flat",
-      "description": "Default. Emerald brand, flat paper surfaces, WCAG 2.1 AA."
-    },
-    "glass": {
-      "label": "Glass UI",
-      "description": "Nexus legacy. Soft shadows, blurred surfaces, rounded corners."
-    }
   }
 }

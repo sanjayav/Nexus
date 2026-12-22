@@ -6,10 +6,10 @@ import { toNum } from './constants'
 const WTT_FUEL: Record<string, number> = {
   natural_gas: 0.026,
   diesel: 0.063,
-  petrol: 0.060,
-  lpg: 0.040,
+  petrol: 0.06,
+  lpg: 0.04,
   coal: 0.018,
-  fuel_oil: 0.060,
+  fuel_oil: 0.06,
 }
 
 // Grid T&D losses — fraction of purchased electricity.
@@ -17,7 +17,7 @@ const TND_LOSSES: Record<string, number> = {
   GLOBAL: 0.085,
   UK: 0.075,
   US: 0.063,
-  EU: 0.060,
+  EU: 0.06,
   APAC: 0.092,
 }
 
@@ -26,7 +26,8 @@ export const cat03: Scope3Calculator = {
   category: 3,
   name: 'Fuel- and Energy-Related Activities',
   shortName: 'Cat 3 Fuel & Energy',
-  description: 'Upstream (well-to-tank) emissions of fuels consumed in Scope 1 and 2, plus T&D losses for purchased electricity.',
+  description:
+    'Upstream (well-to-tank) emissions of fuels consumed in Scope 1 and 2, plus T&D losses for purchased electricity.',
   methods: [
     {
       id: 'wtt_fuel',

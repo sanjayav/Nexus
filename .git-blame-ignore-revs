@@ -1,0 +1,4 @@
+# Commits that only reformat code (git blame --ignore-revs-file .git-blame-ignore-revs,
+# or once per clone: git config blame.ignoreRevsFile .git-blame-ignore-revs).
+# One-shot Prettier reformat of the whole repository:
+81a74ea32f9a8236668f1bad90c91cfdbd9f3578

@@ -1,0 +1,277 @@
+{
+  "title": "Set up your organisation",
+  "description": "Seven steps from an empty organisation to data collection. Each step is checked against your data, and you can come back to any of them.",
+  "progress": "{{completed}} of {{total}} done",
+  "stepOf": "Step {{current}} of {{total}}",
+  "stepsNav": "Setup steps",
+  "state": {
+    "done": "Done",
+    "todo": "To do"
+  },
+  "actions": {
+    "back": "Back",
+    "next": "Next",
+    "save": "Save and continue",
+    "saved": "Saved"
+  },
+  "errors": {
+    "load": "We couldn't load your setup progress.",
+    "save": "Couldn't save. Check your connection and try again."
+  },
+  "steps": {
+    "profile": {
+      "title": "Organisation details",
+      "description": "Legal name and identifiers exactly as on the business licence, and how you consolidate. These appear on the report cover and in filings.",
+      "descriptionGlobal": "Your organisation's legal name and how you consolidate. These appear on the report cover."
+    },
+    "entities": {
+      "title": "Organisation structure",
+      "description": "Group, tier-2 units and sites. Data is submitted and consolidated level by level along this structure, and people are scoped to a unit."
+    },
+    "period": {
+      "title": "Reporting period and frameworks",
+      "description": "The year you report on, its submission deadline and the frameworks it reports against. This decides which indicators can be assigned."
+    },
+    "roles": {
+      "title": "Roles and permissions",
+      "description": "What each role may do. Review them before inviting anyone, so every invitation carries the right role."
+    },
+    "invite": {
+      "title": "Invite members",
+      "description": "Invite each person with a role and the unit they are responsible for. They receive a link to set their name and password."
+    },
+    "assign": {
+      "title": "Assign responsibilities",
+      "description": "Give each indicator a reporting unit, a contributor and a due date. This is what puts tasks in people's to-do lists."
+    },
+    "kickoff": {
+      "title": "Start data collection",
+      "description": "Check that everything is in place, then open the period. Contributors get their to-dos and deadlines."
+    }
+  },
+  "missing": {
+    "profile": {
+      "legal_name": "Legal name",
+      "consolidation_method": "Consolidation method",
+      "uscc": "Unified social credit code",
+      "legal_name_zh": "Legal name in Chinese"
+    },
+    "entities": {
+      "group": "The group",
+      "units": "At least one tier-2 unit"
+    },
+    "period": {
+      "frameworks": "At least one framework",
+      "period": "A reporting period",
+      "deadline": "A submission deadline"
+    },
+    "roles": {
+      "confirm": "Confirm the roles"
+    },
+    "invite": {
+      "none": "Invite at least one member"
+    },
+    "assign": {
+      "none": "Assign at least one indicator",
+      "incomplete": "Every assigned indicator needs a due date"
+    },
+    "kickoff": {
+      "not_started": "Not started"
+    }
+  },
+  "profile": {
+    "name": "Short name",
+    "nameZh": "Short name in Chinese",
+    "legalName": "Legal name (as on the business licence)",
+    "legalNameZh": "Legal name in Chinese",
+    "uscc": "Unified social credit code",
+    "usccOptional": "Unified social credit code (optional)",
+    "usccHint": "18 characters, from the business licence.",
+    "usccErrors": {
+      "length": "Enter the 18-character unified social credit code.",
+      "charset": "Credit codes don't use the letters I, O, S, V or Z. Please check the business licence.",
+      "region": "Characters 3 to 8 must be the 6-digit administrative division code.",
+      "check": "The check digit doesn't match. Please check the business licence.",
+      "taken": "Another organisation already uses this credit code."
+    },
+    "exchange": "Listing venue",
+    "exchangePlaceholder": "Choose a listing venue",
+    "venues": {
+      "sse_main": "SSE Main Board",
+      "sse_star": "SSE STAR Market",
+      "szse_main": "SZSE Main Board",
+      "szse_chinext": "SZSE ChiNext",
+      "bse": "Beijing Stock Exchange",
+      "hkex_main": "HKEX Main Board",
+      "unlisted": "Not listed"
+    },
+    "industry": "Industry",
+    "aShare": "A-share stock code",
+    "aShareHint": "6 digits, e.g. 600519.",
+    "hShare": "H-share stock code",
+    "hShareHint": "Shown as {{example}}.",
+    "stockInvalid": "Enter a valid stock code.",
+    "consolidation": "Consolidation method",
+    "methods": {
+      "operational_control": {
+        "label": "Operational control",
+        "hint": "100% of units you operate."
+      },
+      "financial_control": {
+        "label": "Financial control",
+        "hint": "100% of units you financially control."
+      },
+      "equity_share": {
+        "label": "Equity share",
+        "hint": "Each unit by your equity percentage."
+      }
+    },
+    "required": "{{field}} is required.",
+    "fixErrors": "Fix the highlighted fields to continue.",
+    "addChinaDetails": "Add Chinese names and identifiers",
+    "addChinaDetailsHint": "For groups listed or registered in mainland China or Hong Kong: Chinese names, unified social credit code and A/H share codes.",
+    "chinaDetails": "Chinese names and identifiers",
+    "legalNameGlobal": "Legal name"
+  },
+  "entities": {
+    "levels": {
+      "group": "Group",
+      "subsidiary": "Tier-2 unit",
+      "business_unit": "Division",
+      "plant": "Site",
+      "office": "Office"
+    },
+    "addUnit": "Add tier-2 unit",
+    "addSite": "Add site",
+    "groupName": "Group name",
+    "unitName": "Unit name",
+    "siteName": "Site name",
+    "equity": "Equity %",
+    "equityValue": "{{value}}% equity",
+    "equityInvalid": "Enter a percentage from 0 to 100.",
+    "includedFrom": "Included from",
+    "includedFromValue": "included from {{date}}",
+    "save": "Save",
+    "cancel": "Cancel",
+    "nameRequired": "Enter a name.",
+    "rename": "Edit {{name}}",
+    "renameForm": "Edit unit",
+    "remove": "Remove",
+    "removeLabel": "Remove {{name}}",
+    "removeConfirm": "Remove {{name}}?",
+    "removeBody": "Its sites are removed too. Units with assignments can't be removed.",
+    "inUse": "This unit has assignments; reassign them first.",
+    "emptyTitle": "No units configured",
+    "emptyBody": "Add tier-2 units under the group, then sites under each unit.",
+    "needUnit": "Add at least one tier-2 unit under the group to continue.",
+    "count_one": "{{count}} unit",
+    "count_other": "{{count}} units"
+  },
+  "period": {
+    "year": "Reporting year",
+    "start": "Period start",
+    "end": "Period end",
+    "deadline": "Submission deadline",
+    "rangeHint": "The period must match the annual report. Contributors' due dates default to the submission deadline.",
+    "deadlineHintCn": "The SSE requires publication within 4 months of year end and no earlier than the annual report.",
+    "frameworks": "Disclosure frameworks",
+    "frameworksHint": "Choose the frameworks you report against this year.",
+    "frameworksHintCn": "A+H issuers usually select the SSE guideline and the HKEX ESG Code together.",
+    "licensed": "Only frameworks in your plan are shown.",
+    "recommended": "Recommended",
+    "needFramework": "Select at least one framework to continue.",
+    "yearInvalid": "Enter a four-digit year.",
+    "orderError": "The period must end after it starts.",
+    "deadlineInvalid": "The deadline must fall after the period starts.",
+    "started": "Data collection has started. Change periods in Reporting cycles."
+  },
+  "roles": {
+    "scopeOrg": "Whole organisation",
+    "scopeEntity": "Assigned units only",
+    "desc": {
+      "platform_admin": "Sets up the organisation: members, roles, structure, periods and assignments.",
+      "report_owner": "Runs the reporting cycle: assigns work, reviews and publishes. Does not approve data.",
+      "group_sustainability_officer": "Approves consolidated figures and publishes the group report.",
+      "board_signatory": "Signs off the frozen report. Read-only otherwise.",
+      "subsidiary_lead": "Reviews submissions from their tier-2 unit and its sites.",
+      "plant_manager": "Owns data for a site and assigns its contributors.",
+      "data_contributor": "Answers assigned indicators and attaches supporting documents.",
+      "section_author": "Writes assigned narrative sections of the report.",
+      "narrative_owner": "Writes governance, strategy and management-approach disclosures.",
+      "auditor": "Read-only access to data, reports and the audit trail.",
+      "viewer": "Read-only access to dashboards, data and reports."
+    },
+    "fourEyesTitle": "Four-eyes rule",
+    "fourEyesBody": "Whoever prepares or submits a figure can't review or approve it. This is always on.",
+    "custom": "Need a custom role?",
+    "customLink": "Create it in Users and roles.",
+    "confirm": "Confirm roles",
+    "confirmed": "Roles confirmed",
+    "confirmedToast": "Roles confirmed"
+  },
+  "invite": {
+    "needOne": "Invite at least one member to continue."
+  },
+  "assign": {
+    "framework": "Framework",
+    "topics": "Topics",
+    "searchTopics": "Search topics",
+    "unit": "Reporting unit",
+    "chooseUnit": "Choose a unit",
+    "contributor": "Contributor",
+    "choosePerson": "Choose a person",
+    "pendingPerson": "{{name}} (invitation pending)",
+    "due": "Due",
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items",
+    "assign_one": "Assign {{count}} indicator",
+    "assign_other": "Assign {{count}} indicators",
+    "assigned_one": "{{count}} indicator assigned to {{name}}.",
+    "assigned_other": "{{count}} indicators assigned to {{name}}.",
+    "summary": "{{total}} assigned · {{incomplete}} without a due date",
+    "noFramework": "Choose frameworks in step 3 first.",
+    "noPeople": "Invite at least one person first.",
+    "advanced": "Reviewers, approvers and per-item changes:",
+    "advancedLink": "open the assignment manager",
+    "current": "Assigned so far",
+    "noDue_one": "{{count}} without a due date",
+    "noDue_other": "{{count}} without a due date"
+  },
+  "kickoff": {
+    "summary": "{{units}} units · {{indicators}} indicators · {{people}} people",
+    "gates": "Before you start",
+    "fix": "Go to step",
+    "confirm": "Start collection",
+    "confirmTitle": "Start data collection for {{year}}?",
+    "confirmBody": "Contributors will receive their to-dos and deadlines. You can still adjust assignments afterwards.",
+    "blocked": "Finish the steps marked to do first.",
+    "done": "Data collection for {{year}} has started.",
+    "doneBody_one": "{{count}} contributor was notified.",
+    "doneBody_other": "{{count}} contributors were notified.",
+    "doneOn": "Started on {{date}}.",
+    "goHome": "Go to home"
+  },
+  "card": {
+    "title": "Finish setting up",
+    "next": "Next: {{step}}",
+    "hide": "Hide the setup checklist"
+  },
+  "hero": {
+    "continue": "Continue",
+    "readyTitle": "Everything is ready",
+    "readyBody": "All six steps are done. Start data collection to send contributors their to-dos and deadlines.",
+    "review": "Review and start",
+    "tour": "Take the product tour",
+    "doneKicker": "Setup complete",
+    "startedKicker": "Data collection started",
+    "openAssignments": "Open assignments",
+    "progressAria": "Setup progress: {{completed}} of {{total}} steps done",
+    "title_one": "{{count}} step to data collection",
+    "title_other": "{{count}} steps to data collection",
+    "body": "Work through the steps in order or jump to any of them. Everything is saved as you go.",
+    "nextStep": "Next up: {{step}}"
+  },
+  "stepper": {
+    "current": "In progress"
+  }
+}

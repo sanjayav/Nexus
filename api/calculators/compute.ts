@@ -1,131 +1,86 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { z } from 'zod'
-import { cors, requirePermission } from '../_auth.js'
+import { defineRoute } from '../../server/http/route.js'
+import { AppError, httpError } from '../../server/http/errors.js'
+import type { Sql } from '../../server/platform/db.js'
+import {
+  SCOPE3_SHARED_METHODS,
+  findScope3Method,
+  type Scope3EfLookup,
+  type Scope3EfRow,
+} from '../../shared/calc/scope3.js'
+import { sortFactorsByPreference } from '../../server/data/efCnFactors.js'
+import { calculatorFactors } from '../../server/data/repo.js'
+import { loadOrgSettings } from '../../server/tenancy/orgSettings.js'
 
-// POST /api/calculators/compute
-// Body: { calculatorId, methodId, inputs }
-// Returns { co2e_tonnes, ef_used, breakdown }
-//
-// Server-side replication is provided for the 3 most-used Scope 3 categories:
-//   - Cat 1 (Purchased Goods)
-//   - Cat 6 (Business Travel)
-//   - Cat 7 (Employee Commuting)
-// Other categories return 501 with "client-side only" — TODO server-side parity.
-
-const Body = z.object({
+/**
+ * POST /api/calculators/compute — Scope 3 result for one calculator method.
+ * Body: { calculatorId, methodId, inputs } → { co2e_tonnes, ef_used?, breakdown?, notes? }.
+ * Gated `calculators.edit`.
+ *
+ * The arithmetic and factor tables are shared with the browser calculators
+ * (shared/calc/scope3.ts), so the same inputs give the same figure on both
+ * sides. Server computation covers Category 1 (purchased goods), 6 (business
+ * travel) and 7 (employee commuting); the other GHG Protocol categories
+ * answer 501 `calculator_not_server_computable` and are computed in the
+ * calculator UI. Library factors come from the organisation's emission-factor
+ * library with the same preference ranking as /api/emission-factors; when no
+ * factor matches, the request fails with 422 `emission_factor_unavailable`
+ * rather than computing with a placeholder.
+ */
+const body = z.object({
   calculatorId: z.string(),
   methodId: z.string(),
   inputs: z.record(z.string(), z.union([z.string(), z.number()])),
 })
 
-const toNum = (v: unknown, dflt = 0): number => {
-  const n = typeof v === 'number' ? v : parseFloat(String(v ?? ''))
-  return Number.isFinite(n) ? n : dflt
-}
+const SCOPE3_CALCULATOR_ID = /^scope3_cat(0[1-9]|1[0-5])$/
 
-const EEIO_FACTORS: Record<string, number> = {
-  agriculture: 0.62, mining: 0.95, utilities: 1.10, construction: 0.48,
-  food_beverage: 0.55, textiles_apparel: 0.45, wood_paper: 0.62, chemicals: 0.88,
-  pharmaceuticals: 0.34, plastics_rubber: 0.78, cement_concrete: 1.05,
-  iron_steel: 1.20, nonferrous_metals: 0.95, fabricated_metal: 0.60,
-  machinery: 0.42, electronics: 0.40, electrical_equipment: 0.45,
-  motor_vehicles: 0.50, other_transport_equipment: 0.55, furniture: 0.55,
-  wholesale_retail: 0.18, transport_warehousing: 0.85, information_telecom: 0.15,
-  financial_services: 0.10, real_estate: 0.12, professional_services: 0.16,
-  admin_support: 0.22, education_health: 0.18, arts_entertainment: 0.20,
-  food_services: 0.38, other_services: 0.30,
-}
-
-const TRAVEL_EF: Record<string, number> = {
-  flight_short_haul: 0.158, flight_medium_haul: 0.130, flight_long_haul: 0.149,
-  rail_intercity: 0.035, rail_metro: 0.029,
-  car_petrol: 0.171, car_diesel: 0.165, car_hybrid: 0.110, car_ev: 0.045,
-  bus_coach: 0.027, taxi: 0.149,
-}
-const HOTEL_EF: Record<string, number> = { GLOBAL: 22, UK: 25, US: 30, EU: 18, APAC: 28 }
-
-const COMMUTE_EF: Record<string, number> = {
-  car_petrol: 0.171, car_diesel: 0.165, car_hybrid: 0.110, car_ev: 0.045,
-  motorcycle: 0.103, bus: 0.103, rail: 0.035, metro: 0.029,
-  bicycle: 0, walk: 0, work_from_home: 0,
-}
-
-type Result = { co2e_tonnes: number; ef_used?: unknown; breakdown?: Record<string, unknown>; notes?: string }
-
-function computeCat01(methodId: string, inputs: Record<string, string | number>): Result {
-  if (methodId === 'supplier_specific') {
-    return { co2e_tonnes: toNum(inputs.supplier_emissions) }
-  }
-  if (methodId === 'activity_based') {
-    // Simple mass × generic 2.0 kgCO2e/kg for demo. (Real impl: ctx.lookupEF.)
-    return {
-      co2e_tonnes: toNum(inputs.quantity) * 2.0,
-      notes: 'Server fallback factor — use client EF lookup for production.',
+/** Emission-factor lookup against the organisation's library (global + own rows). */
+function efLookup(sql: Sql, orgId: string): Scope3EfLookup {
+  return async (q) => {
+    const category = q.category ?? null
+    const region = q.region ?? null
+    const rows = await calculatorFactors(sql, orgId, { scope: q.scope, category, region })
+    const { market } = await loadOrgSettings(sql, orgId)
+    const ranked = sortFactorsByPreference(rows, market)
+    const row =
+      (q.fuel_or_activity ? ranked.find((r) => r.fuel_or_activity === q.fuel_or_activity) : undefined) ?? ranked[0]
+    const value = row ? Number(row.co2e_per_unit) : Number.NaN
+    if (!row || !Number.isFinite(value)) {
+      throw httpError.unprocessable('emission_factor_unavailable', {
+        details: { category, fuel_or_activity: q.fuel_or_activity ?? null, region },
+      })
     }
-  }
-  if (methodId === 'spend_based') {
-    const f = EEIO_FACTORS[String(inputs.sector)] ?? 0.5
-    return { co2e_tonnes: (toNum(inputs.spend) * f) / 1000, breakdown: { factor_kgCO2e_per_USD: f } }
-  }
-  throw new Error('Unknown method for Cat 1')
-}
-
-function computeCat06(methodId: string, inputs: Record<string, string | number>): Result {
-  if (methodId === 'distance_based') {
-    const ef = TRAVEL_EF[String(inputs.mode)] ?? 0.15
-    return { co2e_tonnes: (toNum(inputs.pax_km) * ef) / 1000, breakdown: { ef_kgCO2e_per_pkm: ef } }
-  }
-  if (methodId === 'hotel_nights') {
-    const ef = HOTEL_EF[String(inputs.region ?? 'GLOBAL')] ?? 22
-    return { co2e_tonnes: (toNum(inputs.nights) * ef) / 1000, breakdown: { ef_kgCO2e_per_night: ef } }
-  }
-  if (methodId === 'spend_based') {
-    return { co2e_tonnes: (toNum(inputs.spend) * 0.42) / 1000, breakdown: { factor_kgCO2e_per_USD: 0.42 } }
-  }
-  throw new Error('Unknown method for Cat 6')
-}
-
-function computeCat07(methodId: string, inputs: Record<string, string | number>): Result {
-  if (methodId === 'distance_based') {
-    const ef = COMMUTE_EF[String(inputs.mode)] ?? 0.15
-    const pkm = toNum(inputs.avg_one_way_km) * 2 * toNum(inputs.fte) * toNum(inputs.workdays, 220)
-    return { co2e_tonnes: (pkm * ef) / 1000, breakdown: { passenger_km: pkm, ef_kgCO2e_per_pkm: ef } }
-  }
-  if (methodId === 'survey_avg') {
-    return { co2e_tonnes: (toNum(inputs.fte) * toNum(inputs.avg_ef_per_fte, 800)) / 1000 }
-  }
-  throw new Error('Unknown method for Cat 7')
-}
-
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  cors(res, req)
-  if (req.method === 'OPTIONS') return res.status(204).end()
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
-
-  const t = await requirePermission(req, res, 'calculators.edit')
-  if (!t) return
-
-  const parsed = Body.safeParse(req.body ?? {})
-  if (!parsed.success) {
-    return res.status(400).json({ error: 'Invalid body', issues: parsed.error.flatten() })
-  }
-  const { calculatorId, methodId, inputs } = parsed.data
-
-  try {
-    let result: Result
-    switch (calculatorId) {
-      case 'scope3_cat01': result = computeCat01(methodId, inputs); break
-      case 'scope3_cat06': result = computeCat06(methodId, inputs); break
-      case 'scope3_cat07': result = computeCat07(methodId, inputs); break
-      default:
-        return res.status(501).json({
-          error: 'Server-side compute not implemented for this calculator',
-          calculatorId,
-          note: 'Run client-side for v1; TODO add server parity for Cat 2–5, 8–15.',
-        })
+    const ef: Scope3EfRow = {
+      scope: q.scope,
+      category: row.category,
+      fuel_or_activity: row.fuel_or_activity,
+      region: row.region,
+      unit: row.unit ?? undefined,
+      co2e_per_unit: value,
+      source: row.source,
+      source_version: row.source_version ?? undefined,
+      notes: row.notes ?? undefined,
     }
-    return res.status(200).json(result)
-  } catch (e) {
-    return res.status(400).json({ error: e instanceof Error ? e.message : 'Compute failed' })
+    return ef
   }
 }
+
+export default defineRoute({
+  auth: 'session',
+  methods: ['POST'],
+  permission: 'calculators.edit',
+  body,
+  handler: async (ctx) => {
+    const { calculatorId, methodId, inputs } = ctx.body
+    const method = findScope3Method(calculatorId, methodId)
+    if (method) return method(inputs, efLookup(ctx.sql, ctx.orgId))
+    if (
+      SCOPE3_CALCULATOR_ID.test(calculatorId) &&
+      !Object.prototype.hasOwnProperty.call(SCOPE3_SHARED_METHODS, calculatorId)
+    ) {
+      throw new AppError(501, 'calculator_not_server_computable', { details: { calculatorId } })
+    }
+    throw httpError.badRequest('unknown_calculator_method', { details: { calculatorId, methodId } })
+  },
+})

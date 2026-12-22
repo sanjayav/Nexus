@@ -1,11 +1,5 @@
-/**
- * api/_ixbrl.ts uses a private `escapeXml`. We pin its behaviour with this
- * test-local copy — if production drifts, this test should be updated to keep
- * the contract documented in one place.
- */
-function escapeXml(s: string): string {
-  return s.replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]!))
-}
+/** shared/escape.ts — the escapeXml used by the server (e-mail / notifications / iXBRL). */
+import { escapeXml } from '../../../shared/escape'
 
 describe('escapeXml', () => {
   it('escapes <, >, &, \', "', () => {

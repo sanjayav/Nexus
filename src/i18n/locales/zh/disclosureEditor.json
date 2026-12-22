@@ -1,32 +1,26 @@
 {
   "page": {
-    "failedToLoad": "加载框架失败",
     "saveFailed": "保存失败",
     "notFound": "未找到框架",
     "noMatch": "没有与“{{id}}”匹配的框架。",
-    "backToTemplates": "返回模板",
+    "backToLibrary": "返回披露项库",
     "unableToLoad": "无法加载披露项",
-    "retry": "重试",
     "emptyTitle": "暂无披露项",
     "emptyBody": "{{code}} 的问卷为空，请运行种子数据脚本进行填充。",
     "unknownUser": "未知",
     "cleared": "已清空 {{code}}",
     "approved": "{{code}} 已批准",
     "rejected": "{{code}} 已退回修改",
-    "actionFailed": "操作未成功"
+    "actionFailed": "操作未成功",
+    "notAssigned": "{{code}} 未分配给您，无法在此编辑。",
+    "reviewed": "{{code}} 已审核，已提交审批"
   },
   "progress": {
     "status": {
       "draft": "草稿",
       "inReview": "审核中",
-      "published": "已发布"
+      "complete": "已全部提交"
     },
-    "noPermission": "您没有发布报告的权限",
-    "remaining_other": "仍有 {{count}} 个单元格需要填写数值",
-    "publishing": "正在发布…",
-    "publishReport": "发布报告",
-    "publish": "发布",
-    "of": "/",
     "cellsComplete": "个单元格已完成",
     "toEdit": "切换到编辑模式",
     "toReading": "切换到阅读模式",
@@ -35,11 +29,15 @@
     "othersAria_other": "此房间内还有 {{count}} 位编辑者",
     "user": "用户",
     "moreInRoom_other": "此房间内另有 {{count}} 人",
-    "noYear": "开放报告年度后才能发布",
     "railAria": "已完成 {{done}} / {{total}} 个单元格",
     "legendApproved": "已批准 {{count}}",
     "legendReview": "审核中 {{count}}",
-    "legendDraft": "已起草 {{count}}"
+    "legendDraft": "已起草 {{count}}",
+    "toReports": "基于已审批数据的报告",
+    "toReportsShort": "报告",
+    "toReportsHint": "报告仅引用已审批的数据。请在“报告”中编制和发布。",
+    "year": "{{year}} 年度",
+    "pct": "{{pct}}%"
   },
   "tree": {
     "search": "搜索披露项…",
@@ -56,68 +54,57 @@
     "saved": "已保存",
     "alsoAppears": "同时出现在 {{list}}",
     "listSep": "、",
-    "isHere": "{{name}} 正在此处",
+    "isHere": "{{name}}正在此处",
     "moreHere_other": "此处另有 {{count}} 人",
     "kbMove": "移动",
     "kbEdit": "编辑",
     "kbCancel": "取消",
     "invalid": "请输入数字，例如 1234.5"
   },
-  "rel": {
-    "seconds_other": "{{count}} 秒前",
-    "minutes_other": "{{count}} 分钟前",
-    "hours_other": "{{count}} 小时前",
-    "days_other": "{{count}} 天前"
-  },
   "scope": {
-    "Scope 1": "范围一",
-    "Scope 2": "范围二",
-    "Scope 3": "范围三"
+    "Scope 1": "范围1",
+    "Scope 2": "范围2",
+    "Scope 3": "范围3"
   },
   "rail": {
     "aria": "单元格详情",
-    "emptyGap": "切换到文档或选择一项披露，以使用差距分析上下文。",
-    "empty": "选择一个单元格以填报数值、上传证据并查看历史。",
+    "empty": "选择一个单元格以填报数值、上传佐证材料并查看历史。",
     "commentsEmpty": "填写数值后即可发起讨论。",
-    "tabCell": "单元格",
     "tabComments": "评论",
     "tabGap": "AI 分析",
-    "uploadFailed": "上传失败",
-    "submitForReview": "提交审核",
     "approve": "批准",
-    "reject": "驳回",
-    "metadata": "元数据",
-    "assignedTo": "指派给",
-    "lastUpdated": "最近更新",
-    "due": "截止日期",
-    "noAssignment": "此单元格尚未指派。",
-    "evidence": "证据",
-    "evidenceEmpty": "填写数值后即可附加证据。",
-    "noFiles": "未附加文件。",
-    "attachEvidence": "附加证据",
-    "aiPipeline": "AI 提取流程",
-    "extract": "从证据中提取",
+    "reject": "退回",
     "audit": "审计记录",
     "noAudit": "暂无审计事件。",
     "system": "系统",
-    "dragDrop": "将文件拖放到此处，或",
-    "uploading": "正在上传…",
-    "chooseFile": "选择文件",
-    "recentFiles": "最近文件",
     "tabEntry": "填报",
     "assignedToName": "填报人：{{name}}",
     "factDetails": "事实详情",
-    "auditFailed": "无法加载审计记录。"
+    "auditFailed": "无法加载审计记录。",
+    "passReview": "审核通过",
+    "returnNoteLabel": "需要修改什么？（必填）",
+    "returnNotePlaceholder": "例如：请补充第三季度电表读数。",
+    "returnNoteRequired": "请填写退回意见，以便填报人修改。",
+    "sendBack": "退回填报人",
+    "approvalHash": "审批哈希",
+    "event": {
+      "edit": "已修改",
+      "routing": "审核人或截止日期已变更",
+      "comment": "评论",
+      "evidence": "佐证材料已变更",
+      "reminder": "已向 {{to}} 发送催办"
+    },
+    "tabsAria": "单元格面板"
   },
   "fact": {
     "addFailed": "添加脚注失败",
     "deleteFailed": "删除失败",
     "overrideFailed": "覆盖失败",
-    "periodFy": "期间 FY{{year}}",
+    "periodFy": "期间 {{year}} 年度",
     "scope": {
-      "scope_1": "范围一",
-      "scope_2": "范围二",
-      "scope_3": "范围三"
+      "scope_1": "范围 1",
+      "scope_2": "范围 2",
+      "scope_3": "范围 3"
     },
     "jv": "合资企业",
     "group": "集团",
@@ -129,13 +116,12 @@
     "footnotesEmpty": "填写数值后即可附加 XBRL 脚注。",
     "noFootnotes": "暂无脚注。",
     "deleteFootnote": "删除脚注",
-    "footnotePlaceholder": "添加新脚注…",
-    "adding": "正在添加…",
-    "applyFootnote": "添加新脚注",
+    "footnotePlaceholder": "撰写脚注…",
+    "applyFootnote": "添加脚注",
     "otherLocations": "其他数据事实位置",
     "notLinked": "未关联任何其他框架。",
     "overridden": "已本地覆盖",
-    "overrideTitle": "将此数值标记为本地覆盖 — 后续传播将跳过该值。",
+    "overrideTitle": "将此数值标记为本地覆盖，后续传播将跳过该值。",
     "overrideLocally": "本地覆盖"
   },
   "gap": {
@@ -145,12 +131,11 @@
       "prioritise": "我应该优先处理哪些披露项？",
       "quality": "我有哪些数据质量问题？"
     },
-    "failed": "差距分析失败",
     "copyMissing": "缺失（{{count}}）：",
     "copyNextSteps": "后续步骤：",
     "intro": "可就框架完整性提出任何问题。回答基于您的问卷和当前数据。",
     "questionLabel": "问题",
-    "placeholder": "FY{{year}} 我还缺少哪些 {{framework}} 数据点？",
+    "placeholder": "{{year}} 年度我还缺少哪些 {{framework}} 数据点？",
     "analyse": "分析",
     "copySummary": "复制摘要",
     "copy": "复制",
@@ -188,16 +173,7 @@
     "progress": "已提交或批准 {{done}} / {{total}}",
     "nextOpen": "前往下一个未填单元格",
     "allFilled": "本小节所有单元格均已填报。",
-    "hint": "选择一个单元格以填报数值、上传证据并查看历史。",
+    "hint": "选择一个单元格以填报数值、上传佐证材料并查看历史。",
     "wholeFramework": "全部披露项"
-  },
-  "publish": {
-    "title": "发布 {{framework}} FY{{year}}？",
-    "body": "发布将生成报告并锚定其哈希值，且无法撤销——如需更正须发布新版本。",
-    "ready": "已提交或批准 {{done}} / {{total}} 个单元格",
-    "approved_other": "{{count}} 个已批准数值",
-    "inReview_other": "{{count}} 个数值仍在审核中",
-    "done": "报告已发布",
-    "failed": "发布失败"
   }
 }

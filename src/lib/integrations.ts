@@ -15,12 +15,14 @@
  * `integrationState()` rather than `!status.ai`.
  */
 import { useEffect, useState } from 'react'
+import { system } from './api/system'
+import { isApiError } from './http/client'
 
 export interface IntegrationStatus {
-  email: boolean       // Resend configured
-  sso: boolean         // WorkOS configured
-  ai: boolean          // Anthropic configured
-  realtime: boolean    // Liveblocks configured
+  email: boolean // Resend configured
+  sso: boolean // WorkOS configured
+  ai: boolean // Anthropic configured
+  realtime: boolean // Liveblocks configured
   sentry: boolean
   euRegion: boolean
   apacRegion: boolean
@@ -45,9 +47,12 @@ export function integrationMissing(s: IntegrationStatus, key: IntegrationKey): b
 }
 
 const CACHE_KEY = 'aeiforo_integration_status_v1'
-const CACHE_TTL_MS = 5 * 60 * 1000  // 5 min
+const CACHE_TTL_MS = 5 * 60 * 1000 // 5 min
 
-interface CacheEntry { status: IntegrationStatus; at: number }
+interface CacheEntry {
+  status: IntegrationStatus
+  at: number
+}
 let cached: CacheEntry | null = null
 
 const defaultStatus: IntegrationStatus = {
@@ -89,18 +94,17 @@ export function useIntegrationStatus(): IntegrationStatus {
   useEffect(() => {
     if (!status.loading) return
     let cancelled = false
-    fetch('/api/health')
-      .then(async r => {
-        // A 5xx (or any non-2xx) means we could not learn the configuration —
-        // that is an error, not "not configured".
-        if (!r.ok) throw new Error(`health_http_${r.status}`)
-        const h = (await r.json()) as { integrations?: Record<string, { configured?: boolean }> }
-        if (!h || typeof h !== 'object' || !h.integrations || typeof h.integrations !== 'object') {
+    // A 503 still carries the integration map (degraded DB); any other
+    // failure means the configuration is unknown — an error, not "not configured".
+    system
+      .health()
+      .then((h) => {
+        if (!h || typeof h !== 'object' || typeof h.integrations !== 'object') {
           throw new Error('health_no_integrations')
         }
         return h
       })
-      .then(h => {
+      .then((h) => {
         if (cancelled) return
         const integ = h.integrations ?? {}
         const next: IntegrationStatus = {
@@ -124,9 +128,19 @@ export function useIntegrationStatus(): IntegrationStatus {
       })
       .catch((e: unknown) => {
         if (cancelled) return
-        setStatus(s => ({ ...s, loading: false, error: e instanceof Error ? e.message : 'unreachable' }))
+        const error =
+          isApiError(e) && e.status > 0
+            ? `health_http_${e.status}`
+            : isApiError(e)
+              ? 'unreachable'
+              : e instanceof Error
+                ? e.message
+                : 'unreachable'
+        setStatus((s) => ({ ...s, loading: false, error }))
       })
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+    }
   }, [status.loading])
 
   return status
@@ -138,5 +152,9 @@ export function useIntegrationStatus(): IntegrationStatus {
  */
 export function __resetIntegrationStatusCache() {
   cached = null
-  try { sessionStorage.removeItem(CACHE_KEY) } catch { /* ignore */ }
+  try {
+    sessionStorage.removeItem(CACHE_KEY)
+  } catch {
+    /* ignore */
+  }
 }

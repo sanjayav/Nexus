@@ -1,11 +1,7 @@
 {
   "page": {
-    "title": "PCAF Portfolio",
-    "titleWithYear": "PCAF Portfolio — Financed Emissions FY{{year}}",
+    "title": "PCAF portfolio",
     "lockedDescription": "Financed-emissions tracking for financial institutions.",
-    "lockedBefore": "You need the ",
-    "lockedAfter": " permission to view or update PCAF assets. Please ask your platform admin to assign the appropriate role.",
-    "breadcrumbData": "Data",
     "breadcrumbCalculators": "Calculators",
     "eyebrow": "PCAF · Scope 3 Category 15",
     "description": "Track Scope 3 Category 15 emissions across your investment portfolio. Per-asset attribution × counterparty emissions, with PCAF data-quality scores 1–5.",
@@ -13,12 +9,12 @@
     "refresh": "Refresh",
     "addAsset": "Add asset",
     "loadFailed": "Failed to load portfolio",
-    "loadingPortfolio": "Loading portfolio…",
     "lockedTitle": "You don't have access to PCAF assets",
     "reportingYear": "Reporting year",
     "emptyTitle": "No PCAF assets for FY{{year}}",
     "emptyBody": "Add a listed equity, loan, bond or other holding to start measuring financed emissions.",
-    "refreshFailed": "Couldn't refresh the portfolio — showing the last loaded figures"
+    "refreshFailed": "Couldn't refresh the portfolio — showing the last loaded figures",
+    "lockedBody": "Viewing and updating PCAF assets needs calculator edit rights. Ask your organisation admin to assign a role that includes them."
   },
   "kpi": {
     "totalFinanced": "Total financed emissions",
@@ -34,10 +30,10 @@
   },
   "charts": {
     "byAssetClass": "Financed emissions by asset class",
-    "contribution": "Asset-class contribution (tCO₂e)",
     "empty": "No assets in this reporting year yet.",
     "unit": "tCO₂e, financed",
-    "financed": "Financed emissions"
+    "financed": "Financed emissions",
+    "unsplit": "Not split by scope"
   },
   "summaryTable": {
     "assetClass": "Asset class",
@@ -49,20 +45,19 @@
   },
   "sync": {
     "title": "Sync to Scope 3",
-    "description": "Writes one draft activity_data row (Cat 15 — Investments) for FY{{year}} to flow into ESRS E1-6 / GRI 305-3 / TCFD / SEC disclosures.",
+    "description": "Adds the portfolio total for FY{{year}} as one draft Scope 3 Category 15 (investments) record. After review it flows into ESRS E1-6, GRI 305-3, TCFD and SEC disclosures.",
     "noFacilities": "No facilities",
     "button": "Sync to Scope 3",
-    "pickFacility": "Pick a facility to attach the Scope 3 row to",
     "failed": "Sync failed",
-    "success": "Synced {{total}} CO₂e (weighted DQ {{dq}}) — activity_data id {{id}}…",
+    "success": "Synced {{total}} CO₂e with weighted data quality {{dq}}. The draft is waiting for review.",
     "facility": "Facility",
     "toast": "Synced {{total}} to Scope 3 Category 15",
-    "disabledHint": "Add an asset before syncing."
+    "disabledHint": "Add an asset before syncing.",
+    "loadingFacilities": "Loading facilities…"
   },
   "drawer": {
     "title": "Add PCAF asset",
     "pickDifferent": "← Pick a different asset class",
-    "close": "Close",
     "saved": "Asset saved",
     "intro": "Choose the PCAF asset class that matches the holding. Each one has its own attribution rule."
   },
@@ -77,11 +72,7 @@
     "attribution": "Attribution",
     "financed": "Financed",
     "dq": "DQ",
-    "emptyBefore": "No assets match your filter. Click ",
     "emptyAction": "Add asset",
-    "emptyAfter": " to add the first one.",
-    "confirm": "Confirm",
-    "cancel": "Cancel",
     "delete": "Delete",
     "title": "Portfolio",
     "deleteTitle": "Delete {{name}}?",
@@ -99,9 +90,7 @@
     "warnings": "Warnings",
     "verifyServer": "Verify server compute",
     "saved": "Saved",
-    "saving": "Saving",
     "saveAsset": "Save asset",
-    "yes": "Yes",
     "serverComputeFailed": "Server compute failed",
     "saveFailed": "Save failed",
     "counterpartyRequired": "Counterparty / borrower name is required",
@@ -112,7 +101,6 @@
       "financedS2": "Financed S2",
       "financedS3": "Financed S3",
       "totalFinanced": "Total financed",
-      "dataQuality": "Data quality",
       "dqValue": "DQ {{score}} / 5",
       "rationale": "Rationale"
     },

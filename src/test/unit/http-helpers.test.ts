@@ -1,11 +1,12 @@
 /**
- * api/_http.ts — Content-Disposition for non-ASCII (Chinese) file names and
+ * server/http/download.ts + shared/csv.ts — Content-Disposition for non-ASCII (Chinese) file names and
  * the server-side CSV writer, plus the audit-log CSV export end to end with a
  * fake sql (no database is touched).
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { validateHeaderValue } from 'node:http'
-import { contentDisposition, csvCell, toCsv, CSV_BOM } from '../../../api/_http'
+import { contentDisposition } from '../../../server/http/download'
+import { csvCell, toCsv, CSV_BOM } from '../../../shared/csv'
 
 /** Pull filename / filename* back out of a header value. */
 function parseDisposition(v: string) {
@@ -34,8 +35,9 @@ describe('contentDisposition', () => {
   })
 
   it('the old interpolated header is exactly what crashed (regression guard)', () => {
-    expect(() => validateHeaderValue('Content-Disposition', 'attachment; filename="国网电费单.pdf"'))
-      .toThrow(/Invalid character/)
+    expect(() => validateHeaderValue('Content-Disposition', 'attachment; filename="国网电费单.pdf"')).toThrow(
+      /Invalid character/,
+    )
   })
 
   it('gives an ASCII fallback that keeps the extension', () => {
@@ -67,7 +69,7 @@ describe('contentDisposition', () => {
     expect(utf8).not.toMatch(/[/\\\r\n]/)
   })
 
-  it('escapes the RFC 5987 reserved characters \' ( ) *', () => {
+  it("escapes the RFC 5987 reserved characters ' ( ) *", () => {
     const v = contentDisposition("it's (draft) *.pdf")
     expect(v).toContain("filename*=UTF-8''it%27s%20%28draft%29%20%2A.pdf")
   })
@@ -80,7 +82,10 @@ describe('contentDisposition', () => {
 
 describe('server CSV writer', () => {
   it('starts with a UTF-8 BOM and uses CRLF', () => {
-    const csv = toCsv([['a', 'b'], ['排放', '1']])
+    const csv = toCsv([
+      ['a', 'b'],
+      ['排放', '1'],
+    ])
     expect(csv.startsWith(CSV_BOM)).toBe(true)
     expect(Buffer.from(csv, 'utf8').subarray(0, 3)).toEqual(Buffer.from([0xef, 0xbb, 0xbf]))
     expect(csv).toBe('﻿a,b\r\n排放,1\r\n')
@@ -100,39 +105,70 @@ describe('server CSV writer', () => {
 
 // ─── /api/audit?format=csv end to end ──────────────────────────────────
 
-vi.mock('../../../api/_auth', () => ({
-  cors: () => {},
-  requirePermission: async () => ({ sub: 'u-1', org: 'org-a', email: 'a@example.com' }),
-}))
+// Kernel routes authenticate through server/auth/principal.
+vi.mock('../../../server/auth/principal', async (orig) => {
+  const { principalModule } = await import('./fake-principal')
+  return principalModule(await orig<object>(), { org: 'org-a', email: 'a@example.com', permissions: ['audit.view'] })
+})
 
-const auditRows = [{
-  id: '1', user_id: 'u-1', user_name: '张伟', user_email: 'zhang@example.cn',
-  action: 'report.published', resource_type: 'report', resource_id: 'r-1',
-  details: { title: '2025年度 ESG 报告, 终稿' }, ip_address: '1.2.3.4', created_at: '2026-10-16T08:00:00.000Z',
-}]
-const sqlCalls: Array<{ text: string; values: unknown[] }> = []
-vi.mock('../../../api/_db', () => ({
-  getDb: () => (strings: TemplateStringsArray, ...values: unknown[]) => {
-    sqlCalls.push({ text: strings.join('?'), values })
-    return Promise.resolve(strings.join('?').includes('FROM audit_log al') ? auditRows : [])
+const auditRows = [
+  {
+    id: '1',
+    user_id: 'u-1',
+    user_name: '张伟',
+    user_email: 'zhang@example.cn',
+    action: 'report.published',
+    resource_type: 'report',
+    resource_id: 'r-1',
+    details: { title: '2025年度 ESG 报告, 终稿' },
+    ip_address: '1.2.3.4',
+    created_at: '2026-10-16T08:00:00.000Z',
   },
+]
+const sqlCalls: Array<{ text: string; values: unknown[] }> = []
+vi.mock('../../../server/platform/db', async (orig) => ({
+  ...(await orig<object>()),
+  getDb:
+    () =>
+    (strings: TemplateStringsArray, ...values: unknown[]) => {
+      sqlCalls.push({ text: strings.join('?'), values })
+      return Promise.resolve(strings.join('?').includes('FROM audit_log al') ? auditRows : [])
+    },
 }))
 
 function fakeRes() {
   const headers: Record<string, string> = {}
   const out = { statusCode: 0, body: undefined as unknown, headers }
   const res = {
-    setHeader(k: string, v: string) { validateHeaderValue(k, v); headers[k.toLowerCase()] = v; return res },
-    status(c: number) { out.statusCode = c; return res },
-    json(b: unknown) { out.body = b; return res },
-    send(b: unknown) { out.body = b; return res },
-    end() { return res },
+    setHeader(k: string, v: string) {
+      validateHeaderValue(k, v)
+      headers[k.toLowerCase()] = v
+      return res
+    },
+    status(c: number) {
+      out.statusCode = c
+      return res
+    },
+    json(b: unknown) {
+      out.body = b
+      return res
+    },
+    send(b: unknown) {
+      out.body = b
+      return res
+    },
+    end(b?: unknown) {
+      if (b !== undefined) out.body = b
+      return res
+    },
   }
   return { res, out }
 }
 
 describe('GET /api/audit?format=csv', () => {
-  beforeEach(() => { sqlCalls.length = 0 })
+  beforeEach(() => {
+    sqlCalls.length = 0
+  })
 
   it('streams a BOM-prefixed, properly quoted CSV with a safe Content-Disposition', async () => {
     const { default: handler } = await import('../../../api/audit')
@@ -145,10 +181,14 @@ describe('GET /api/audit?format=csv', () => {
     const text = buf.toString('utf8').slice(1)
     const [head, line] = text.split('\r\n')
     expect(head).toBe('created_at,actor,actor_email,action,resource_type,resource_id,ip_address,details')
-    expect(line).toBe('2026-10-16T08:00:00.000Z,张伟,zhang@example.cn,report.published,report,r-1,1.2.3.4,"{""title"":""2025年度 ESG 报告, 终稿""}"')
+    expect(line).toBe(
+      '2026-10-16T08:00:00.000Z,张伟,zhang@example.cn,report.published,report,r-1,1.2.3.4,"{""title"":""2025年度 ESG 报告, 终稿""}"',
+    )
     expect(out.headers['content-type']).toBe('text/csv; charset=utf-8')
-    expect(out.headers['content-disposition']).toMatch(/^attachment; filename="audit-log-\d{4}-\d{2}-\d{2}\.csv"; filename\*=UTF-8''/)
+    expect(out.headers['content-disposition']).toMatch(
+      /^attachment; filename="audit-log-\d{4}-\d{2}-\d{2}\.csv"; filename\*=UTF-8''/,
+    )
     // Every audit query stays tenant-scoped.
-    expect(sqlCalls.every(c => c.values.includes('org-a'))).toBe(true)
+    expect(sqlCalls.every((c) => c.values.includes('org-a'))).toBe(true)
   })
 })

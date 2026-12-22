@@ -14,7 +14,6 @@
     "outstanding": "Outstanding"
   },
   "approvedOf": "{{approved}} of {{assigned}} approved",
-  "readyForReport": "Ready for report",
   "pickQuestion": "Choose a disclosure to see its consolidation",
   "pickHint": "Pick a disclosure from the list to see how each entity rolls up into the group total.",
   "fullyApproved": {
@@ -40,9 +39,6 @@
     "noQuestionsBody": "Enable the framework and assign its disclosures to see group totals here."
   },
   "scope": {
-    "s1": "Scope 1",
-    "s2": "Scope 2",
-    "s3": "Scope 3",
     "title": "Consolidated emissions by scope",
     "subtitle": "Group total · {{unit}} · equity-weighted",
     "emptyTitle": "No scope figures submitted yet",

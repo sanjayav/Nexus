@@ -1,8 +1,8 @@
 /**
- * api/_crypto.ts uses Node's `crypto` and reads MFA_ENC_KEY at call time.
+ * server/platform/crypto.ts uses Node's `crypto` and reads MFA_ENC_KEY at call time.
  * setup.ts sets the env var before this file is imported.
  */
-import { encrypt, decrypt } from '../../../api/_crypto'
+import { encrypt, decrypt } from '../../../server/platform/crypto'
 
 describe('AES-256-GCM crypto helpers', () => {
   it('round-trips plaintext through encrypt/decrypt', () => {
@@ -40,5 +40,18 @@ describe('AES-256-GCM crypto helpers', () => {
   it('handles unicode', () => {
     const msg = 'hello สวัสดี 🌍'
     expect(decrypt(encrypt(msg))).toBe(msg)
+  })
+})
+
+describe('encryption key source', () => {
+  it('requires MFA_ENC_KEY in production (no JWT_SECRET fallback)', async () => {
+    const { encryptionKeySource, EncryptionKeyMissingError } = await import('../../../server/platform/crypto')
+    const jwt = 'j'.repeat(40)
+    expect(() => encryptionKeySource({ NODE_ENV: 'production', JWT_SECRET: jwt })).toThrow(EncryptionKeyMissingError)
+    expect(() => encryptionKeySource({ NODE_ENV: 'production', MFA_ENC_KEY: 'short' })).toThrow(/MFA_ENC_KEY/)
+    expect(encryptionKeySource({ NODE_ENV: 'production', MFA_ENC_KEY: 'k'.repeat(40), JWT_SECRET: jwt })).toBe(
+      'k'.repeat(40),
+    )
+    expect(encryptionKeySource({ NODE_ENV: 'development', JWT_SECRET: jwt })).toBe(jwt)
   })
 })

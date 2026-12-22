@@ -1,4 +1,5 @@
-import { orgStore, type OrgEntity, type QuestionAssignment } from './orgStore'
+import type { QuestionAssignment } from './api/assignments'
+import type { OrgEntity } from './api/org'
 
 export interface RollupNode {
   entity: OrgEntity
@@ -28,7 +29,7 @@ export function buildRollup(
     arr.push(e)
     byParent.set(e.parentId, arr)
   }
-  const mine = assignments.filter(a => a.questionId === questionId)
+  const mine = assignments.filter((a) => a.questionId === questionId)
   const byEntity = new Map<string, QuestionAssignment[]>()
   for (const a of mine) {
     const arr = byEntity.get(a.entityId) || []
@@ -40,9 +41,10 @@ export function buildRollup(
     const kids = (byParent.get(entity.id) || []).map(build)
     const own = byEntity.get(entity.id) || []
     const plantAsg = own[0]
-    const plantValue = plantAsg?.status === 'approved' || plantAsg?.status === 'reviewed' || plantAsg?.status === 'submitted'
-      ? (plantAsg.value ?? null)
-      : null
+    const plantValue =
+      plantAsg?.status === 'approved' || plantAsg?.status === 'reviewed' || plantAsg?.status === 'submitted'
+        ? (plantAsg.value ?? null)
+        : null
     let cumulative: number | null = plantValue
     for (const k of kids) {
       if (k.cumulative != null) {
@@ -53,24 +55,33 @@ export function buildRollup(
       cumulative = cumulative * (entity.equity / 100)
     }
 
-    const childCounts = kids.reduce((acc, k) => ({
-      assigned: acc.assigned + k.assigned,
-      approved: acc.approved + k.approved,
-      submitted: acc.submitted + k.submitted,
-      notStarted: acc.notStarted + k.notStarted,
-    }), { assigned: 0, approved: 0, submitted: 0, notStarted: 0 })
+    const childCounts = kids.reduce(
+      (acc, k) => ({
+        assigned: acc.assigned + k.assigned,
+        approved: acc.approved + k.approved,
+        submitted: acc.submitted + k.submitted,
+        notStarted: acc.notStarted + k.notStarted,
+      }),
+      { assigned: 0, approved: 0, submitted: 0, notStarted: 0 },
+    )
 
-    const ownCounts = own.reduce((acc, a) => ({
-      assigned: acc.assigned + 1,
-      approved: acc.approved + (a.status === 'approved' ? 1 : 0),
-      submitted: acc.submitted + (a.status === 'submitted' || a.status === 'reviewed' ? 1 : 0),
-      notStarted: acc.notStarted + (a.status === 'not_started' || a.status === 'in_progress' ? 1 : 0),
-    }), { assigned: 0, approved: 0, submitted: 0, notStarted: 0 })
+    const ownCounts = own.reduce(
+      (acc, a) => ({
+        assigned: acc.assigned + 1,
+        approved: acc.approved + (a.status === 'approved' ? 1 : 0),
+        submitted: acc.submitted + (a.status === 'submitted' || a.status === 'reviewed' ? 1 : 0),
+        notStarted: acc.notStarted + (a.status === 'not_started' || a.status === 'in_progress' ? 1 : 0),
+      }),
+      { assigned: 0, approved: 0, submitted: 0, notStarted: 0 },
+    )
 
-    const unit = plantAsg?.unit ?? kids.find(k => k.unit)?.unit ?? null
+    const unit = plantAsg?.unit ?? kids.find((k) => k.unit)?.unit ?? null
 
     return {
-      entity, children: kids, plantValue, cumulative,
+      entity,
+      children: kids,
+      plantValue,
+      cumulative,
       assigned: childCounts.assigned + ownCounts.assigned,
       approved: childCounts.approved + ownCounts.approved,
       submitted: childCounts.submitted + ownCounts.submitted,
@@ -93,37 +104,3 @@ export function groupCumulativeFor(
   if (!root) return { value: null, unit: null, approved: 0, total: 0 }
   return { value: root.cumulative, unit: root.unit, approved: root.approved, total: root.assigned }
 }
-
-export interface ReportReadyRow {
-  questionId: string
-  gri_code: string
-  line_item: string
-  line_item_zh?: string | null
-  unit: string | null
-  value: number | null
-  approvedRatio: string
-  ready: boolean
-}
-
-export function buildReportRows(
-  questions: { id: string; gri_code: string; line_item: string; line_item_zh?: string | null; unit: string | null }[],
-  entities: OrgEntity[],
-  assignments: QuestionAssignment[],
-): ReportReadyRow[] {
-  return questions.map(q => {
-    const r = groupCumulativeFor(q.id, entities, assignments)
-    return {
-      questionId: q.id,
-      gri_code: q.gri_code,
-      line_item: q.line_item,
-      line_item_zh: q.line_item_zh ?? null,
-      unit: r.unit || q.unit,
-      value: r.value,
-      approvedRatio: r.total === 0 ? '0 / 0' : `${r.approved} / ${r.total}`,
-      ready: r.total > 0 && r.approved === r.total,
-    }
-  })
-}
-
-// kept to avoid breaking old imports that used default export
-export { orgStore }

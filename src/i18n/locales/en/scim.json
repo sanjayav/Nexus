@@ -1,7 +1,4 @@
 {
-  "breadcrumbAdmin": "Admin",
-  "breadcrumb": "SCIM tokens",
-  "eyebrow": "Admin · Identity",
   "title": "SCIM provisioning",
   "subtitle": "Issue a SCIM 2.0 bearer token so your identity provider (Azure AD, Okta, OneLogin) can sync users into this workspace automatically.",
   "errors": {
@@ -9,8 +6,7 @@
     "create": "Failed to create SCIM token",
     "revoke": "Couldn't revoke the token. It is still active.",
     "loadTitle": "SCIM tokens didn't load",
-    "loadBody": "We couldn't reach the server, so this list isn't confirmed. No tokens were changed.",
-    "refresh": "Couldn't refresh the token list"
+    "loadBody": "We couldn't reach the server, so this list isn't confirmed. No tokens were changed."
   },
   "confirmRevoke": "Any identity provider using this token stops provisioning immediately. This can't be undone.",
   "reveal": {

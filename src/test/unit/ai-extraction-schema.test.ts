@@ -10,7 +10,7 @@
  * MSW handler is configured in src/test/server.ts.
  */
 import { z } from 'zod'
-import { ai } from '../../lib/api'
+import { ai } from '../../lib/api/ai'
 
 // `id` is a UUID in production but we don't pin the format here — the panel
 // only uses it as an opaque correlation key for the accept-extraction call.
@@ -55,7 +55,7 @@ describe('ai.extractEvidence response shape', () => {
   it('ai.acceptExtraction returns {ok:true}', async () => {
     const res = await ai.acceptExtraction({
       extractionId: '00000000-0000-0000-0000-000000000099',
-      dataValueId: '22222222-2222-2222-2222-222222222222',
+      assignmentId: '22222222-2222-2222-2222-222222222222',
     })
     expect(res).toEqual({ ok: true })
   })

@@ -6,14 +6,31 @@
  * endpoint, encrypts them at rest, upserts a connector_connections row, then
  * redirects the user back to /data/connectors/:connectionId.
  *
- * Encryption: api/_crypto.ts (AES-256-GCM keyed off MFA_ENC_KEY / JWT_SECRET).
+ * Encryption: server/platform/crypto.ts (AES-256-GCM keyed off MFA_ENC_KEY / JWT_SECRET).
  * Never logs the decrypted tokens — only the connection id and provider.
+ *
+ * Public (the provider redirects the browser here); the one-shot state row
+ * is the credential, and only the browser that started the flow (HttpOnly
+ * binding cookie from /oauth/start, server/connectors/oauthState.ts) may use it. Every outcome is a redirect to the SPA: failures carry a
+ * fixed `?error=<code>` (provider error strings are reduced to their OAuth
+ * error code, never echoed). The connection row is written to the
+ * organisation's own data region.
  */
-import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { cors } from '../../../_auth.js'
-import { getDb } from '../../../_db.js'
-import { encrypt } from '../../../_crypto.js'
-import { getConnector } from '../../../_connectors/registry.js'
+import { route } from '../../../../server/http/route.js'
+import { log, describeError } from '../../../../server/http/log.js'
+import { q, query } from '../../../../server/http/validate.js'
+import { getDb, orgRegion } from '../../../../server/platform/db.js'
+import { encrypt } from '../../../../server/platform/crypto.js'
+import { appBaseUrl } from '../../../../server/platform/appUrl.js'
+import { getConnector } from '../../../../server/connectors/registry.js'
+import { oauthClient } from '../../../../server/connectors/index.js'
+import { oauthStateBound } from '../../../../server/connectors/oauthState.js'
+import {
+  deleteOAuthState,
+  findOAuthState,
+  orgRegionOf,
+  upsertOAuthConnection,
+} from '../../../../server/connectors/repo.js'
 
 interface OAuthTokenResponse {
   access_token?: string
@@ -24,126 +41,94 @@ interface OAuthTokenResponse {
   scope?: string
 }
 
-function redirect(res: VercelResponse, url: string): void {
-  res.setHeader('Location', url)
-  res.status(302).end()
-}
+const callbackQuery = query({
+  provider: q.string(64).optional(),
+  code: q.string(4096).optional(),
+  state: q.string(256).optional(),
+  error: q.string(256).optional(),
+})
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  cors(res, req)
-  if (req.method === 'OPTIONS') return res.status(204).end()
-  if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' })
+/** RFC 6749 §4.1.2.1 error codes are lowercase ASCII; anything else is reported generically. */
+const OAUTH_ERROR_CODE = /^[a-z_]{1,64}$/
 
-  const appBase = process.env.APP_BASE_URL ?? 'http://localhost:5173'
-  const provider = String(req.query.provider ?? '')
-  const code = String(req.query.code ?? '')
-  const state = String(req.query.state ?? '')
-  const errParam = req.query.error
+export default route({ auth: 'public' }).get({
+  query: callbackQuery,
+  handler: async (ctx) => {
+    const appBase = appBaseUrl()
+    const fail = (code: string) => ctx.send.redirect(`${appBase}/data/connectors?error=${encodeURIComponent(code)}`)
+    const { provider = '', code = '', state = '', error: providerError } = ctx.query
 
-  if (errParam) {
-    return redirect(res, `${appBase}/data/connectors?error=${encodeURIComponent(String(errParam))}`)
-  }
-  if (!code || !state || !provider) {
-    return redirect(res, `${appBase}/data/connectors?error=missing_oauth_params`)
-  }
-
-  const adapter = getConnector(provider)
-  if (!adapter || adapter.authType !== 'oauth2' || !adapter.oauth) {
-    return redirect(res, `${appBase}/data/connectors?error=unknown_provider`)
-  }
-
-  const sql = getDb()
-  const rows = (await sql`
-    SELECT state, org_id, user_id, provider, redirect_uri, expires_at
-    FROM oauth_state
-    WHERE state = ${state} AND provider = ${provider}
-    LIMIT 1
-  `) as Array<{ state: string; org_id: string; user_id: string; provider: string; redirect_uri: string; expires_at: string }>
-
-  if (rows.length === 0) {
-    return redirect(res, `${appBase}/data/connectors?error=invalid_state`)
-  }
-  const stateRow = rows[0]
-  if (new Date(stateRow.expires_at) < new Date()) {
-    await sql`DELETE FROM oauth_state WHERE state = ${state}`
-    return redirect(res, `${appBase}/data/connectors?error=state_expired`)
-  }
-  // One-shot — burn the state immediately.
-  await sql`DELETE FROM oauth_state WHERE state = ${state}`
-
-  const clientId = process.env[adapter.oauth.clientIdEnv]
-  const clientSecret = process.env[adapter.oauth.clientSecretEnv]
-  if (!clientId || !clientSecret) {
-    return redirect(res, `${appBase}/data/connectors?error=server_unconfigured`)
-  }
-
-  let tokenJson: OAuthTokenResponse
-  try {
-    const body = new URLSearchParams({
-      grant_type: 'authorization_code',
-      code,
-      redirect_uri: stateRow.redirect_uri,
-      client_id: clientId,
-      client_secret: clientSecret,
-    })
-    const tokenRes = await fetch(adapter.oauth.tokenUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
-      body,
-    })
-    if (!tokenRes.ok) {
-      const txt = await tokenRes.text().catch(() => '')
-      // eslint-disable-next-line no-console
-      console.error('[oauth callback] token exchange failed', provider, tokenRes.status, txt.slice(0, 200))
-      return redirect(res, `${appBase}/data/connectors?error=token_exchange_failed`)
+    if (providerError) {
+      log.warn('connector_oauth_denied', { requestId: ctx.requestId, provider, error: providerError.slice(0, 64) })
+      return fail(OAUTH_ERROR_CODE.test(providerError) ? providerError : 'provider_error')
     }
-    tokenJson = await tokenRes.json() as OAuthTokenResponse
-  } catch (err) {
-    // eslint-disable-next-line no-console
-    console.error('[oauth callback] exchange error', provider, err instanceof Error ? err.message : err)
-    return redirect(res, `${appBase}/data/connectors?error=token_exchange_failed`)
-  }
+    if (!code || !state || !provider) return fail('missing_oauth_params')
+    if (!oauthStateBound(state, ctx.req.headers.cookie)) return fail('invalid_state')
 
-  const accessToken = tokenJson.access_token
-  if (!accessToken) {
-    return redirect(res, `${appBase}/data/connectors?error=no_access_token`)
-  }
+    const adapter = getConnector(provider)
+    const oauth = adapter?.authType === 'oauth2' ? adapter.oauth : undefined
+    if (!adapter || !oauth) return fail('unknown_provider')
 
-  const accessEnc = encrypt(accessToken)
-  const refreshEnc = tokenJson.refresh_token ? encrypt(tokenJson.refresh_token) : null
-  const expiresAt = tokenJson.expires_in
-    ? new Date(Date.now() + tokenJson.expires_in * 1000)
-    : null
-  const credsEnc = encrypt(JSON.stringify({})) // creds are stored on the access/refresh columns
+    const stateRow = await findOAuthState(ctx.db, state, provider)
+    if (!stateRow) return fail('invalid_state')
+    // One-shot: burn the state before anything else.
+    await deleteOAuthState(ctx.db, state)
+    if (new Date(stateRow.expires_at) < new Date()) return fail('state_expired')
 
-  // Upsert one "live" connection per (org, provider). Customers can connect
-  // multiple sandboxes by giving each a distinct display_name; v1 keeps it
-  // simple — one connection per provider per org.
-  const display = adapter.name
-  const result = (await sql`
-    INSERT INTO connector_connections (
-      org_id, provider, display_name, auth_type, credentials_enc,
-      oauth_access_token_enc, oauth_refresh_token_enc, oauth_expires_at,
-      base_url, instance_url, scopes, status, created_by, updated_at
-    ) VALUES (
-      ${stateRow.org_id}, ${provider}, ${display}, 'oauth2', ${credsEnc},
-      ${accessEnc}, ${refreshEnc}, ${expiresAt},
-      ${adapter.defaultBaseUrl ?? null}, ${tokenJson.instance_url ?? null},
-      ${JSON.stringify(adapter.oauth.scopes)}::jsonb, 'active', ${stateRow.user_id}, now()
-    )
-    ON CONFLICT (org_id, provider, display_name) DO UPDATE SET
-      oauth_access_token_enc = EXCLUDED.oauth_access_token_enc,
-      oauth_refresh_token_enc = COALESCE(EXCLUDED.oauth_refresh_token_enc, connector_connections.oauth_refresh_token_enc),
-      oauth_expires_at = EXCLUDED.oauth_expires_at,
-      instance_url = COALESCE(EXCLUDED.instance_url, connector_connections.instance_url),
-      status = 'active', updated_at = now()
-    RETURNING id
-  `) as Array<{ id: string }>
+    const client = oauthClient(oauth)
+    if (!client) return fail('server_unconfigured')
 
-  const connectionId = result[0]?.id
-  if (!connectionId) {
-    return redirect(res, `${appBase}/data/connectors?error=upsert_failed`)
-  }
+    let tokenJson: OAuthTokenResponse
+    try {
+      const form = new URLSearchParams({
+        grant_type: 'authorization_code',
+        code,
+        redirect_uri: stateRow.redirect_uri,
+        client_id: client.clientId,
+        client_secret: client.clientSecret,
+      })
+      const tokenRes = await fetch(client.tokenUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+        body: form,
+      })
+      if (!tokenRes.ok) {
+        await tokenRes.body?.cancel().catch(() => undefined)
+        log.warn('connector_oauth_exchange_failed', { requestId: ctx.requestId, provider, status: tokenRes.status })
+        return fail('token_exchange_failed')
+      }
+      tokenJson = (await tokenRes.json()) as OAuthTokenResponse
+    } catch (err) {
+      log.warn('connector_oauth_exchange_error', { requestId: ctx.requestId, provider, ...describeError(err) })
+      return fail('token_exchange_failed')
+    }
 
-  return redirect(res, `${appBase}/data/connectors/${connectionId}?connected=1`)
-}
+    const accessToken = tokenJson.access_token
+    if (!accessToken) return fail('no_access_token')
+
+    const accessEnc = encrypt(accessToken)
+    const refreshEnc = tokenJson.refresh_token ? encrypt(tokenJson.refresh_token) : null
+    const expiresAt = tokenJson.expires_in ? new Date(Date.now() + tokenJson.expires_in * 1000) : null
+    const credsEnc = encrypt(JSON.stringify({})) // OAuth credentials live on the access/refresh columns
+
+    // The connection belongs in the organisation's data region.
+    const tenant = getDb(orgRegion(await orgRegionOf(ctx.db, stateRow.org_id)))
+
+    // One live connection per (org, provider); a reconnect refreshes its tokens.
+    const connectionId = await upsertOAuthConnection(tenant, {
+      orgId: stateRow.org_id,
+      provider,
+      displayName: adapter.name,
+      credentialsEnc: credsEnc,
+      accessEnc,
+      refreshEnc,
+      expiresAt,
+      baseUrl: adapter.defaultBaseUrl ?? null,
+      instanceUrl: tokenJson.instance_url ?? null,
+      scopes: oauth.scopes,
+      createdBy: stateRow.user_id,
+    })
+    if (!connectionId) return fail('upsert_failed')
+    return ctx.send.redirect(`${appBase}/data/connectors/${connectionId}?connected=1`)
+  },
+})

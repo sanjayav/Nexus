@@ -1,43 +1,29 @@
 {
-  "breadcrumbs": {
-    "reports": "Reports",
-    "library": "Disclosure library"
-  },
   "header": {
-    "eyebrow": "Disclosure library",
     "title": "Disclosure library",
     "description": "Built from your assignments: every disclosure in {{framework}}, its reporting status, where it sits in the report and the material topic it answers. This index opens the published report."
   },
   "actions": {
-    "print": "Print",
-    "savePdf": "Save as PDF"
-  },
-  "summary": {
-    "aria": "Disclosure status — select a figure to filter",
-    "total": "Disclosures",
-    "totalHint": "{{pct}}% fully reported",
-    "fully": "Fully reported",
-    "fullyHint": "All required data approved",
-    "partially": "Partially reported",
-    "partiallyHint": "Some data in or in review",
-    "omitted": "Omitted",
-    "omittedHint": "No data · needs assigning"
+    "savePdf": "Save as PDF",
+    "openEditor": "Open in editor",
+    "openRow": "Open {{code}} in the editor"
   },
   "coverage": {
     "title": "Reporting coverage",
-    "value": "{{pct}} fully reported"
+    "sentence": "{{fully}} of {{total}} disclosures in {{framework}} are fully reported, {{partially}} are in progress and {{omitted}} have no data yet.",
+    "aria": "Fully reported {{fully}}, partially reported {{partially}}, omitted {{omitted}}"
   },
   "filters": {
     "searchAria": "Search disclosures",
     "searchPlaceholder": "Search code, disclosure or section…",
     "statusAria": "Filter by status",
-    "allStatuses": "All statuses",
-    "fully": "Fully reported",
-    "partially": "Partially reported",
-    "omitted": "Omitted",
     "materialOnly": "Material topics only",
     "showing": "Showing {{n}} of {{total}}",
-    "clear": "Clear filters"
+    "clear": "Clear filters",
+    "allCount": "All {{count}}",
+    "fullyCount": "Full {{count}}",
+    "partiallyCount": "Partial {{count}}",
+    "omittedCount": "Omitted {{count}}"
   },
   "print": {
     "title": "{{index}} — {{framework}}",
@@ -51,7 +37,8 @@
     "topic": "Topic",
     "materialTopic": "Material topic",
     "status": "Status",
-    "approved": "Approved"
+    "approved": "Approved",
+    "open": "Open in editor"
   },
   "status": {
     "fully": "Full",
@@ -110,5 +97,13 @@
       "index": "CASS-ESG 5.0 indicator index",
       "code": "Indicator"
     }
+  },
+  "footer": {
+    "count_one": "{{count}} disclosure",
+    "count_other": "{{count}} disclosures"
+  },
+  "progress": {
+    "unassigned": "Not assigned",
+    "aria": "{{approved}} of {{total}} assignments approved"
   }
 }

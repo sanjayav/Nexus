@@ -1,27 +1,17 @@
 {
   "title": "GWP values",
-  "subtitle": "Global Warming Potential reference table. IPCC AR5 & AR6 values for GHG inventory calculations.",
+  "subtitle": "How many tonnes of CO₂ one tonne of each gas is worth, from the IPCC assessment reports. Choose the value set your disclosure uses to read and export it.",
   "actions": {
-    "exportCsv": "Export CSV",
-    "addGas": "Add gas"
+    "exportCsv": "Export CSV"
   },
   "kpi": {
-    "totalGases": "Total gases",
-    "highGwp": "High GWP (>1,000)",
+    "highGwp": "Gases above 1,000",
     "kigali": "Kigali-regulated",
-    "categories": "Categories",
     "highestGwp": "Highest GWP",
     "label": "Reference table summary",
-    "highGwpHint": "GWP-100, AR6",
-    "kigaliHint": "HFCs and HFC blends"
-  },
-  "tabs": {
-    "all": "All gases",
-    "common": "Common GHGs",
-    "hfc": "HFCs",
-    "pfc": "PFCs",
-    "blends": "Blends",
-    "natural": "Natural"
+    "kigaliHint": "HFCs and HFC blends",
+    "methane": "Methane (fossil)",
+    "methaneHint": "× CO₂ in the selected set"
   },
   "categories": {
     "commonGhg": "Common GHG",
@@ -38,7 +28,8 @@
     "formula": "Formula",
     "cas": "CAS No.",
     "category": "Category",
-    "lifetime": "Lifetime"
+    "lifetime": "Lifetime",
+    "logNote": "Bars use a logarithmic scale: values run from 0 to 25,200. Select a gas to compare the three value sets."
   },
   "commonBadge": "Common",
   "copyGwp": "Copy GWP",
@@ -73,38 +64,16 @@
     "kigaliTitle": "Kigali Amendment",
     "kigaliDesc": "HFCs are being phased down under the Kigali Amendment to the Montreal Protocol. Report HFC usage for compliance tracking and transition planning."
   },
-  "modal": {
-    "title": "Add greenhouse gas",
-    "gasName": "Gas name",
-    "gasNamePlaceholder": "e.g. HFC-32",
-    "formula": "Chemical formula",
-    "formulaPlaceholder": "e.g. CH₂F₂",
-    "cas": "CAS number",
-    "casPlaceholder": "e.g. 75-10-5",
-    "category": "Category",
-    "lifetime": "Atmospheric lifetime",
-    "lifetimePlaceholder": "e.g. 11.8 years",
-    "submit": "Add gas",
-    "description": "Adds the gas to this session's table for quick reference. Values are not saved to the shared reference table."
-  },
   "breadcrumbAdmin": "Admin",
   "tableLabel": "GWP reference table",
-  "tabsLabel": "Gas group",
-  "horizonLabel": "Time horizon",
-  "reportLabel": "IPCC assessment report",
   "showing": "Showing {{shown}} of {{total}} gases · {{horizon}}",
   "copied": "Copied {{name}} {{horizon}}: {{value}}",
   "copyFailed": "Couldn't copy to the clipboard",
   "exported_one": "Exported {{count}} gas",
   "exported_other": "Exported {{count}} gases",
-  "sessionBadge": "This session",
   "blend": "Blend",
   "expand": "Show details",
-  "collapse": "Hide details",
   "notesLabel": "Notes",
-  "added": "Added {{name}}",
-  "addedSession": "Available in this session. Ask an admin to add it to the shared reference table.",
-  "customSource": "User-entered",
   "gases": {
     "gwp-001": "Carbon dioxide",
     "gwp-002": "Methane (fossil)",
@@ -130,5 +99,26 @@
     "gwp-022": "R-290 (propane)",
     "gwp-023": "R-744 (CO₂)",
     "gwp-024": "R-717 (ammonia)"
+  },
+  "setLabel": "Value set",
+  "sets": {
+    "ar6_100": {
+      "label": "GWP-100 · AR6",
+      "explain": "IPCC AR6 (2021), 100-year horizon. The current values: CDP 2025+ and CSRD/ESRS require them."
+    },
+    "ar5_100": {
+      "label": "GWP-100 · AR5",
+      "explain": "IPCC AR5 (2013), 100-year horizon. Still accepted by most frameworks; use it to stay comparable with an AR5 base year."
+    },
+    "ar6_20": {
+      "label": "GWP-20 · AR6",
+      "explain": "IPCC AR6 (2021), 20-year horizon. Shows short-term warming; report it alongside GWP-100, not instead of it."
+    }
+  },
+  "clearSearch": "Clear search",
+  "detail": {
+    "timesCo2": "× the warming of the same mass of CO₂",
+    "sets": "Published value sets",
+    "reference": "Reference data"
   }
 }

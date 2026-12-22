@@ -1,9 +1,10 @@
 import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react'
 import { vi } from 'vitest'
-import { orgStore, type AssignmentComment, type OrgMember } from '../../lib/orgStore'
+import { commentsApi, type AssignmentComment } from '../../lib/api/comments'
+import { orgApi, type OrgMember } from '../../lib/api/org'
 
 // AuthContext gives us `user.id` + `user.email` used by the rail.
-vi.mock('../../auth/AuthContext', () => ({
+vi.mock('../../lib/session', () => ({
   useAuth: () => ({
     user: { id: 'u-me', email: 'me@aeiforo.com', name: 'Me' },
   }),
@@ -31,13 +32,29 @@ function makeComment(overrides: Partial<AssignmentComment> = {}): AssignmentComm
 }
 
 const MEMBERS: OrgMember[] = [
-  { id: 'm1', userId: 'u-jane', entityId: 'e1', email: 'jane@aeiforo.com', name: 'Jane Doe', role: 'group_sustainability_officer', createdAt: '' },
-  { id: 'm2', userId: 'u-bob',  entityId: 'e1', email: 'bob@aeiforo.com',  name: 'Bob Stone', role: 'subsidiary_lead',             createdAt: '' },
+  {
+    id: 'm1',
+    userId: 'u-jane',
+    entityId: 'e1',
+    email: 'jane@aeiforo.com',
+    name: 'Jane Doe',
+    role: 'group_sustainability_officer',
+    createdAt: '',
+  },
+  {
+    id: 'm2',
+    userId: 'u-bob',
+    entityId: 'e1',
+    email: 'bob@aeiforo.com',
+    name: 'Bob Stone',
+    role: 'subsidiary_lead',
+    createdAt: '',
+  },
 ]
 
 describe('<CommentThread />', () => {
   beforeEach(() => {
-    vi.spyOn(orgStore, 'listMembers').mockResolvedValue(MEMBERS)
+    vi.spyOn(orgApi, 'listMembers').mockResolvedValue(MEMBERS)
   })
 
   afterEach(() => {
@@ -45,7 +62,7 @@ describe('<CommentThread />', () => {
   })
 
   it('renders a thread with a parent and an indented reply', async () => {
-    vi.spyOn(orgStore, 'listComments').mockResolvedValue([
+    vi.spyOn(commentsApi, 'listComments').mockResolvedValue([
       makeComment({ id: 'p1', body: 'Parent comment' }),
       makeComment({ id: 'r1', parent_comment_id: 'p1', author_name: 'Other', body: 'Threaded reply text' }),
     ])
@@ -59,10 +76,10 @@ describe('<CommentThread />', () => {
   })
 
   it('shows the @mention autocomplete when typing @', async () => {
-    vi.spyOn(orgStore, 'listComments').mockResolvedValue([])
+    vi.spyOn(commentsApi, 'listComments').mockResolvedValue([])
     render(<CommentThread assignmentId="a1" />)
 
-    await waitFor(() => expect(orgStore.listMembers).toHaveBeenCalled())
+    await waitFor(() => expect(orgApi.listMembers).toHaveBeenCalled())
     const textarea = await screen.findByLabelText(/Write a comment/i)
     // Type "@" — the suggestion list should appear.
     fireEvent.change(textarea, { target: { value: 'Hey @' } })
@@ -73,8 +90,8 @@ describe('<CommentThread />', () => {
 
   it('toggles resolve → reopen on a comment', async () => {
     const initial = [makeComment({ id: 'p1', author_email: 'me@aeiforo.com', body: 'Mine' })]
-    const list = vi.spyOn(orgStore, 'listComments').mockResolvedValue(initial)
-    const resolve = vi.spyOn(orgStore, 'resolveComment').mockResolvedValue()
+    const list = vi.spyOn(commentsApi, 'listComments').mockResolvedValue(initial)
+    const resolve = vi.spyOn(commentsApi, 'resolveComment').mockResolvedValue()
 
     render(<CommentThread assignmentId="a1" />)
     await screen.findByText('Mine')

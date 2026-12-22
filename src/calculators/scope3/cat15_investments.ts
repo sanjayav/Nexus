@@ -29,7 +29,13 @@ export const cat15: Scope3Calculator = {
       inputs: [
         { key: 'project_emissions', label: 'Project annual emissions', unit: 'tCO2e', type: 'number', required: true },
         { key: 'outstanding_amount', label: 'Outstanding investment', unit: 'USD', type: 'number', required: true },
-        { key: 'project_total_value', label: 'Project total value (EVIC equiv.)', unit: 'USD', type: 'number', required: true },
+        {
+          key: 'project_total_value',
+          label: 'Project total value (EVIC equiv.)',
+          unit: 'USD',
+          type: 'number',
+          required: true,
+        },
       ],
       compute: (inputs) => {
         const totalValue = toNum(inputs.project_total_value)
@@ -47,7 +53,14 @@ export const cat15: Scope3Calculator = {
       priority: 3,
       inputs: [
         { key: 'outstanding_amount', label: 'Outstanding investment', unit: 'USD', type: 'number', required: true },
-        { key: 'sector_ef', label: 'Sector EF', unit: 'kgCO2e/USD invested', type: 'number', required: true, default: 0.3 },
+        {
+          key: 'sector_ef',
+          label: 'Sector EF',
+          unit: 'kgCO2e/USD invested',
+          type: 'number',
+          required: true,
+          default: 0.3,
+        },
       ],
       compute: (inputs) => ({
         co2e_tonnes: (toNum(inputs.outstanding_amount) * toNum(inputs.sector_ef, 0.3)) / 1000,

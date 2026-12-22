@@ -13,7 +13,6 @@
   },
   "actions": {
     "generating": "Generating…",
-    "generate": "Generate",
     "regenerate": "Regenerate",
     "validate": "Validate",
     "download": "Download .xhtml"
@@ -25,24 +24,13 @@
     "includeUnapproved": "Include unapproved values"
   },
   "stale": {
-    "pill": "Out of date",
-    "body": "The filters changed since this document was generated."
+    "pill": "Out of date"
   },
   "unapprovedNote": "This draft includes values that are not yet approved. Do not file it until every value has passed approval.",
   "stats": {
     "label": "Document summary",
     "facts": "Tagged facts",
-    "mapped": "Concepts mapped",
-    "ofConcepts": "of {{count}} concepts",
-    "gaps": "Concept gaps",
-    "gapsHint": "Required, no value",
-    "noGaps": "Every concept has a value",
-    "contextsUnits": "Contexts / units",
-    "validation": "Validation",
-    "notRun": "Not run",
-    "passed": "Passed",
-    "errorCount_one": "{{count}} error",
-    "errorCount_other": "{{count}} errors"
+    "validation": "Validation"
   },
   "tabs": {
     "label": "iXBRL views",
@@ -63,7 +51,13 @@
     "asAt": "As at {{date}}",
     "range": "{{from}} – {{to}}",
     "none": "No facts are tagged in this document",
-    "noneBody": "Approve values for the selected frameworks, then regenerate."
+    "noneBody": "Approve values for the selected frameworks, then regenerate.",
+    "search": "Search concepts",
+    "filterAll": "All {{count}}",
+    "filterTagged": "Tagged {{count}}",
+    "filterNil": "No value {{count}}",
+    "allFrameworks": "All frameworks",
+    "showing": "Showing {{shown}} of {{total}} facts"
   },
   "units": {
     "CNY": "CNY",
@@ -107,7 +101,9 @@
     "status": "Status",
     "mapped": "Mapped",
     "missing": "Missing (required)",
-    "empty": "No concept mappings yet. Generate first."
+    "empty": "No concept mappings yet. Generate first.",
+    "filterMissing": "Missing {{count}}",
+    "filterMapped": "Mapped {{count}}"
   },
   "validation": {
     "notRunTitle": "Validation hasn’t run",
@@ -125,5 +121,37 @@
     "line": "Line {{line}}",
     "noIssues": "No errors or warnings.",
     "footnote": "Structural validation only. A production filing also needs the full EFRAG ESRS linkbase checked by a certified validator (CoreFiling, ParsePort, IRIS Carbon)."
+  },
+  "generatorWarnings_one": "The generator reported {{count}} warning",
+  "generatorWarnings_other": "The generator reported {{count}} warnings",
+  "readiness": {
+    "coverage": "Concept coverage",
+    "coverageBody": "{{mapped}} of {{total}} required concepts carry a tagged value",
+    "barLabel": "{{mapped}} concepts tagged, {{missing}} missing",
+    "tagged": "Tagged",
+    "missing": "Missing a value",
+    "contexts": "Contexts",
+    "units": "Units",
+    "warnings": "Generator warnings",
+    "issueCount": "Errors: {{errors}} · Warnings: {{warnings}}",
+    "review": "View report",
+    "rerun": "Run again",
+    "state": {
+      "idle": {
+        "title": "Not validated yet",
+        "body": "Run the structural checks before you file: contexts, units, numeric values and dates."
+      },
+      "running": {
+        "title": "Validating…",
+        "body": "Checking contexts, units, numeric values and dates."
+      },
+      "passed": {
+        "title": "Structurally valid"
+      },
+      "failed": {
+        "title_one": "{{count}} error blocks filing",
+        "title_other": "{{count}} errors block filing"
+      }
+    }
   }
 }

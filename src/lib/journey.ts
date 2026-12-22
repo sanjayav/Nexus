@@ -1,6 +1,7 @@
-import type { OrgEntity, OrgMember, QuestionAssignment } from './orgStore'
+import type { QuestionAssignment } from './api/assignments'
+import type { OrgEntity, OrgMember } from './api/org'
 import { resolveRole, resolvePermissions, hasPermission, type PlatformRole } from './rbac'
-import type { User } from '../auth/AuthContext'
+import type { User } from './session/AuthContext'
 import i18n from '../i18n'
 
 export type StageKey = 'onboard' | 'assign' | 'collect' | 'review' | 'approve' | 'publish'
@@ -15,33 +16,54 @@ export interface Stage {
 }
 
 export const PIPELINE: Stage[] = [
-  { key: 'onboard', label: 'Set up org',
+  {
+    key: 'onboard',
+    label: 'Set up org',
     description: 'Build the reporting tree and add members',
-    route: '/onboarding', owners: ['platform_admin'],
-    cta: 'Start with your group' },
-  { key: 'assign', label: 'Assign',
+    route: '/setup',
+    owners: ['platform_admin'],
+    cta: 'Start with your group',
+  },
+  {
+    key: 'assign',
+    label: 'Assign',
     description: 'Pick GRI line items and hand them to people',
     route: '/admin/assignments',
     owners: ['platform_admin', 'group_sustainability_officer', 'subsidiary_lead'],
-    cta: 'Create first assignment' },
-  { key: 'collect', label: 'Collect',
+    cta: 'Create first assignment',
+  },
+  {
+    key: 'collect',
+    label: 'Collect',
     description: 'Plants answer questions and attach evidence',
-    route: '/my-tasks', owners: ['plant_manager', 'data_contributor'],
-    cta: 'Open my tasks' },
-  { key: 'review', label: 'Review',
+    route: '/my-tasks',
+    owners: ['plant_manager', 'data_contributor'],
+    cta: 'Open my tasks',
+  },
+  {
+    key: 'review',
+    label: 'Review',
     description: 'Subsidiary lead checks plant submissions',
-    route: '/work/review', owners: ['subsidiary_lead', 'plant_manager'],
-    cta: 'Review submissions' },
-  { key: 'approve', label: 'Approve',
+    route: '/workflow/review',
+    owners: ['subsidiary_lead', 'plant_manager'],
+    cta: 'Review submissions',
+  },
+  {
+    key: 'approve',
+    label: 'Approve',
     description: 'Sustainability officer signs off the rollup',
-    route: '/work/approval',
+    route: '/workflow/approval',
     owners: ['group_sustainability_officer', 'platform_admin'],
-    cta: 'Approve rollups' },
-  { key: 'publish', label: 'Publish',
+    cta: 'Approve rollups',
+  },
+  {
+    key: 'publish',
+    label: 'Publish',
     description: 'Lock the year and generate the GRI report',
     route: '/reports',
     owners: ['group_sustainability_officer', 'platform_admin'],
-    cta: 'Publish report' },
+    cta: 'Publish report',
+  },
 ]
 
 /** Stage with label/description/cta in the current UI language. */
@@ -84,16 +106,16 @@ export function computePipeline(user: User | null, data: PipelineInput | null): 
   const members = data?.members ?? []
   const assignments = data?.assignments ?? []
 
-  const hasGroup = entities.some(e => e.type === 'group')
-  const hasPlants = entities.some(e => e.type === 'plant' || e.type === 'office')
+  const hasGroup = entities.some((e) => e.type === 'group')
+  const hasPlants = entities.some((e) => e.type === 'plant' || e.type === 'office')
   const hasMembers = members.length > 0
 
   const assigned = assignments.length
-  const inProgress = assignments.filter(a => a.status === 'in_progress').length
-  const submitted = assignments.filter(a => a.status === 'submitted').length
-  const reviewed = assignments.filter(a => a.status === 'reviewed').length
-  const approved = assignments.filter(a => a.status === 'approved').length
-  const notStarted = assignments.filter(a => a.status === 'not_started').length
+  const inProgress = assignments.filter((a) => a.status === 'in_progress').length
+  const submitted = assignments.filter((a) => a.status === 'submitted').length
+  const reviewed = assignments.filter((a) => a.status === 'reviewed').length
+  const approved = assignments.filter((a) => a.status === 'approved').length
+  const notStarted = assignments.filter((a) => a.status === 'not_started').length
 
   const onboardDone = hasGroup && hasPlants && hasMembers
   const assignDone = assigned > 0
@@ -107,30 +129,37 @@ export function computePipeline(user: User | null, data: PipelineInput | null): 
   const stages: Array<Omit<StageStatus, 'state' | 'isMine'> & { _unlocked: boolean; _done: boolean }> = [
     {
       stage: PIPELINE[0],
-      _unlocked: true, _done: onboardDone,
-      total: 0, done: entityCount,
-      headline: entityCount === 0
-        ? t('startGroup')
-        : onboardDone
-          ? t('entitiesMembers', { entities: entityCount, members: members.length })
-          : !hasPlants
-            ? t('addPlants', { entities: entityCount })
-            : t('inviteMembers', { entities: entityCount }),
+      _unlocked: true,
+      _done: onboardDone,
+      total: 0,
+      done: entityCount,
+      headline:
+        entityCount === 0
+          ? t('startGroup')
+          : onboardDone
+            ? t('entitiesMembers', { entities: entityCount, members: members.length })
+            : !hasPlants
+              ? t('addPlants', { entities: entityCount })
+              : t('inviteMembers', { entities: entityCount }),
     },
     {
       stage: PIPELINE[1],
-      _unlocked: onboardDone, _done: assignDone,
-      total: 0, done: assigned,
+      _unlocked: onboardDone,
+      _done: assignDone,
+      total: 0,
+      done: assigned,
       headline: !onboardDone
         ? t('finishOrg')
         : assigned === 0
           ? t('noneAssigned')
-          : t('assignedAcross', { assigned, plants: new Set(assignments.map(a => a.entityId)).size }),
+          : t('assignedAcross', { assigned, plants: new Set(assignments.map((a) => a.entityId)).size }),
     },
     {
       stage: PIPELINE[2],
-      _unlocked: assignDone, _done: collectDone,
-      total: assigned, done: assigned - notStarted - inProgress,
+      _unlocked: assignDone,
+      _done: collectDone,
+      total: assigned,
+      done: assigned - notStarted - inProgress,
       headline: !assignDone
         ? t('nothingToCollect')
         : notStarted + inProgress === 0
@@ -139,24 +168,36 @@ export function computePipeline(user: User | null, data: PipelineInput | null): 
     },
     {
       stage: PIPELINE[3],
-      _unlocked: submitted + reviewed + approved > 0, _done: reviewDone,
-      total: submitted + reviewed + approved, done: reviewed + approved,
-      headline: submitted === 0
-        ? (reviewed + approved > 0 ? t('allReviewed') : t('nothingToReview'))
-        : t('waitingLead', { count: submitted }),
+      _unlocked: submitted + reviewed + approved > 0,
+      _done: reviewDone,
+      total: submitted + reviewed + approved,
+      done: reviewed + approved,
+      headline:
+        submitted === 0
+          ? reviewed + approved > 0
+            ? t('allReviewed')
+            : t('nothingToReview')
+          : t('waitingLead', { count: submitted }),
     },
     {
       stage: PIPELINE[4],
-      _unlocked: reviewed + approved > 0, _done: approveDone,
-      total: reviewed + approved, done: approved,
-      headline: reviewed === 0
-        ? (approved > 0 ? t('approvedCount', { count: approved }) : t('nothingToApprove'))
-        : t('awaitingOfficer', { count: reviewed }),
+      _unlocked: reviewed + approved > 0,
+      _done: approveDone,
+      total: reviewed + approved,
+      done: approved,
+      headline:
+        reviewed === 0
+          ? approved > 0
+            ? t('approvedCount', { count: approved })
+            : t('nothingToApprove')
+          : t('awaitingOfficer', { count: reviewed }),
     },
     {
       stage: PIPELINE[5],
-      _unlocked: approveDone, _done: publishDone,
-      total: assigned, done: approved,
+      _unlocked: approveDone,
+      _done: publishDone,
+      total: assigned,
+      done: approved,
       headline: !approveDone
         ? approved === 0
           ? t('approvalsRequired')
@@ -165,7 +206,7 @@ export function computePipeline(user: User | null, data: PipelineInput | null): 
     },
   ]
 
-  const activeIdx = stages.findIndex(s => s._unlocked && !s._done)
+  const activeIdx = stages.findIndex((s) => s._unlocked && !s._done)
 
   return stages.map((s, i) => {
     let state: StageStatus['state']
@@ -177,16 +218,6 @@ export function computePipeline(user: User | null, data: PipelineInput | null): 
     return { stage: localiseStage(s.stage), state, total: s.total, done: s.done, headline: s.headline, isMine }
   })
 }
-
-export function focusStage(user: User | null, data: PipelineInput | null): StageStatus | null {
-  const stages = computePipeline(user, data)
-  const mineActive = stages.find(s => s.isMine && s.state === 'active')
-  if (mineActive) return mineActive
-  const mineTodo = stages.find(s => s.isMine)
-  if (mineTodo) return mineTodo
-  return stages.find(s => s.state === 'active') ?? stages[0]
-}
-
 
 /* ── Next action: the ONE "what should I do now" model ─────────────────────
  *
@@ -200,7 +231,10 @@ export function focusStage(user: User | null, data: PipelineInput | null): Stage
  * assignments gets 'unassigned' (never "all done").
  */
 
-type AssignmentLike = Pick<QuestionAssignment, 'id' | 'status' | 'due_date'> & { is_overdue?: boolean; last_updated?: string }
+type AssignmentLike = Pick<QuestionAssignment, 'id' | 'status' | 'due_date'> & {
+  is_overdue?: boolean
+  last_updated?: string
+}
 
 const OPEN_STATUSES = new Set(['not_started', 'in_progress', 'rejected'])
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -210,7 +244,10 @@ export function isOpenAssignment(a: { status: string }): boolean {
 }
 
 /** Overdue = past due and not yet through submission. */
-export function isAssignmentOverdue(a: { is_overdue?: boolean; due_date: string | null; status: string }, now = Date.now()): boolean {
+export function isAssignmentOverdue(
+  a: { is_overdue?: boolean; due_date: string | null; status: string },
+  now = Date.now(),
+): boolean {
   if (a.is_overdue) return true
   if (!a.due_date) return false
   if (a.status === 'approved' || a.status === 'reviewed' || a.status === 'submitted') return false
@@ -219,10 +256,37 @@ export function isAssignmentOverdue(a: { is_overdue?: boolean; due_date: string 
   return d != null && d < 0
 }
 
-/** Whole days until the due date (negative when overdue), null when undated. */
-export function daysUntil(due: string | null, now = Date.now()): number | null {
+/**
+ * Calendar date ('YYYY-MM-DD') of an instant in a time zone — the browser's own
+ * zone by default; pass the organisation's ('Asia/Shanghai') to pin it.
+ */
+export function calendarDate(at: number | Date, timeZone?: string): string {
+  // en-CA formats as YYYY-MM-DD.
+  return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(at)
+}
+
+const dayNumber = (ymd: string): number | null => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(ymd)
+  return m ? Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / DAY_MS : null
+}
+
+/**
+ * Whole calendar days from today to a due date: 0 = due today, negative =
+ * overdue, null when undated. Deadlines are calendar days, so this is
+ * date-only arithmetic in one time zone — never an instant difference (which
+ * shifts a day east of Greenwich, e.g. in UTC+8). A full timestamp is first
+ * reduced to its calendar date in the same zone.
+ */
+export function daysUntil(
+  due: string | null | undefined,
+  now: number | Date = Date.now(),
+  timeZone?: string,
+): number | null {
   if (!due) return null
-  return Math.ceil((new Date(due).getTime() - now) / DAY_MS)
+  const dueDay = /^\d{4}-\d{2}-\d{2}$/.test(due.trim()) ? due.trim() : calendarDate(new Date(due), timeZone)
+  const d = dayNumber(dueDay)
+  const today = dayNumber(calendarDate(now, timeZone))
+  return d == null || today == null || Number.isNaN(d) ? null : d - today
 }
 
 /**
@@ -244,15 +308,15 @@ export function rankOpenAssignments<T extends AssignmentLike>(assignments: T[], 
 }
 
 export type NextActionKind =
-  | 'fix'        // a submission was sent back to me
-  | 'answer'     // I have an open disclosure to fill
-  | 'review'     // submissions wait for my review
-  | 'approve'    // reviewed items wait for my approval
-  | 'publish'    // everything approved, I can publish
-  | 'assign'     // org is set up, nothing assigned yet (admin / SO)
-  | 'onboard'    // org tree incomplete (admin)
-  | 'waiting'    // all mine submitted, waiting on others
-  | 'cleared'    // all mine approved
+  | 'fix' // a submission was sent back to me
+  | 'answer' // I have an open disclosure to fill
+  | 'review' // submissions wait for my review
+  | 'approve' // reviewed items wait for my approval
+  | 'publish' // everything approved, I can publish
+  | 'assign' // org is set up, nothing assigned yet (admin / SO)
+  | 'onboard' // org tree incomplete (admin)
+  | 'waiting' // all mine submitted, waiting on others
+  | 'cleared' // all mine approved
   | 'unassigned' // nothing assigned to me (and nothing else for me to do)
 
 export interface NextActionInput {
@@ -303,12 +367,12 @@ export function nextAction(user: User | null, input: NextActionInput): NextActio
   const all = input.all ?? []
 
   const ranked = rankOpenAssignments(mine, now)
-  const returned = mine.filter(a => a.status === 'rejected')
-  const overdue = mine.filter(a => isOpenAssignment(a) && isAssignmentOverdue(a, now))
-  const waiting = mine.filter(a => a.status === 'submitted' || a.status === 'reviewed')
-  const approved = mine.filter(a => a.status === 'approved')
-  const reviewCount = canReview ? all.filter(a => a.status === 'submitted').length : 0
-  const approvalCount = canApprove ? all.filter(a => a.status === 'reviewed').length : 0
+  const returned = mine.filter((a) => a.status === 'rejected')
+  const overdue = mine.filter((a) => isOpenAssignment(a) && isAssignmentOverdue(a, now))
+  const waiting = mine.filter((a) => a.status === 'submitted' || a.status === 'reviewed')
+  const approved = mine.filter((a) => a.status === 'approved')
+  const reviewCount = canReview ? all.filter((a) => a.status === 'submitted').length : 0
+  const approvalCount = canApprove ? all.filter((a) => a.status === 'reviewed').length : 0
 
   const base = {
     openCount: ranked.length,
@@ -321,29 +385,42 @@ export function nextAction(user: User | null, input: NextActionInput): NextActio
     canReview,
     canApprove,
   }
-  const make = (kind: NextActionKind, stage: StageKey, route: string, assignment: QuestionAssignment | null = null): NextAction => {
+  const make = (
+    kind: NextActionKind,
+    stage: StageKey,
+    route: string,
+    assignment: QuestionAssignment | null = null,
+  ): NextAction => {
     const d = assignment ? daysUntil(assignment.due_date, now) : null
-    return { kind, stage, route, assignment, overdueDays: d != null && d < 0 && assignment && isAssignmentOverdue(assignment, now) ? -d : 0, ...base }
+    return {
+      kind,
+      stage,
+      route,
+      assignment,
+      overdueDays: d != null && d < 0 && assignment && isAssignmentOverdue(assignment, now) ? -d : 0,
+      ...base,
+    }
   }
 
-  const top = ranked[0] ?? null
+  const top = ranked.at(0) ?? null
   // 1. Returned work and overdue work of my own come first.
   if (top && (top.status === 'rejected' || isAssignmentOverdue(top, now))) {
     return make(top.status === 'rejected' ? 'fix' : 'answer', 'collect', taskRoute(top), top)
   }
   // 2. Queues that are blocked on me.
-  if (reviewCount > 0) return make('review', 'review', '/work/review')
-  if (approvalCount > 0) return make('approve', 'approve', '/work/approval')
+  if (reviewCount > 0) return make('review', 'review', '/workflow/review')
+  if (approvalCount > 0) return make('approve', 'approve', '/workflow/approval')
   // 3. My remaining open work.
   if (top) return make('answer', 'collect', taskRoute(top), top)
 
   // 4. Set-up stages owned by my role.
   if (input.org) {
     const stages = computePipeline(user, input.org)
-    const mineStage = stages.find(s => s.isMine && s.state === 'active')
+    const mineStage = stages.find((s) => s.isMine && s.state === 'active')
     if (mineStage?.stage.key === 'onboard') return make('onboard', 'onboard', mineStage.stage.route)
     if (mineStage?.stage.key === 'assign') return make('assign', 'assign', mineStage.stage.route)
-    if (mineStage?.stage.key === 'publish' && PIPELINE[5].owners.includes(role)) return make('publish', 'publish', '/reports')
+    if (mineStage?.stage.key === 'publish' && PIPELINE[5].owners.includes(role))
+      return make('publish', 'publish', '/reports')
   }
 
   // 5. Nothing to act on: say exactly why.

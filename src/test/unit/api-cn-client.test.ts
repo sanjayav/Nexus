@@ -1,16 +1,19 @@
 /**
- * Client side of Phase 4: Accept-Language on every request (src/lib/api.ts
- * and src/lib/orgStore.ts), the new namespaces and their wire paths.
+ * Client side of Phase 4: Accept-Language on every request (src/lib/http/client.ts
+ * via the per-domain modules), the new namespaces and their wire paths.
  */
 import { describe, it, expect, afterEach } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import i18n from 'i18next'
 import { server } from '../server'
-import {
-  orgSettings, orgWebhooks, userLocale, regulatoryCalendar, greenLedger,
-  currentLanguageTag, toAppLocale, isAiDisabledError, ApiError, ai,
-} from '../../lib/api'
-import { orgStore } from '../../lib/orgStore'
+import { orgWebhooks } from '../../features/admin/api'
+import { greenLedger } from '../../features/green-ledger/api'
+import { ai, isAiDisabledError } from '../../lib/api/ai'
+import { emissionFactorsApi } from '../../lib/api/emissionFactors'
+import { orgSettings } from '../../lib/api/orgSettings'
+import { regulatoryCalendar } from '../../lib/api/regulatoryCalendar'
+import { toAppLocale, userLocale } from '../../lib/api/users'
+import { ApiError, currentLanguageTag } from '../../lib/http/client'
 
 afterEach(async () => {
   await i18n.changeLanguage('en')
@@ -21,21 +24,25 @@ describe('Accept-Language', () => {
     expect(currentLanguageTag()).toBe('en')
     await i18n.changeLanguage('zh')
     expect(currentLanguageTag()).toBe('zh-CN')
-    await i18n.changeLanguage('th')
-    expect(currentLanguageTag()).toBe('th-TH')
     expect(toAppLocale('zh-CN')).toBe('zh')
     expect(toAppLocale(undefined)).toBe('en')
   })
 
-  it('is sent by api.ts and orgStore requests', async () => {
+  it('is sent by every domain client', async () => {
     const seen: Array<string | null> = []
     server.use(
-      http.get('/api/org-settings', ({ request }) => { seen.push(request.headers.get('accept-language')); return HttpResponse.json({ settings: {}, stored: false, effective: {}, ai: {} }) }),
-      http.get('/api/emission-factors', ({ request }) => { seen.push(request.headers.get('accept-language')); return HttpResponse.json([]) }),
+      http.get('/api/org-settings', ({ request }) => {
+        seen.push(request.headers.get('accept-language'))
+        return HttpResponse.json({ settings: {}, stored: false, effective: {}, ai: {} })
+      }),
+      http.get('/api/emission-factors', ({ request }) => {
+        seen.push(request.headers.get('accept-language'))
+        return HttpResponse.json([])
+      }),
     )
     await i18n.changeLanguage('zh')
     await orgSettings.get()
-    await orgStore.listEmissionFactors({ region: 'CN', preferredOnly: true })
+    await emissionFactorsApi.listEmissionFactors({ region: 'CN', preferredOnly: true })
     expect(seen).toEqual(['zh-CN', 'zh-CN'])
   })
 })
@@ -43,12 +50,14 @@ describe('Accept-Language', () => {
 describe('Phase 4 client methods hit the documented endpoints', () => {
   it('builds paths, methods and bodies', async () => {
     const hits: string[] = []
-    const record = (method: string) => async ({ request }: { request: Request }) => {
-      const u = new URL(request.url)
-      const body = method === 'GET' || method === 'DELETE' ? '' : ` ${await request.text()}`
-      hits.push(`${method} ${u.pathname}${u.search}${body}`)
-      return HttpResponse.json({ ok: true })
-    }
+    const record =
+      (method: string) =>
+      async ({ request }: { request: Request }) => {
+        const u = new URL(request.url)
+        const body = method === 'GET' || method === 'DELETE' ? '' : ` ${await request.text()}`
+        hits.push(`${method} ${u.pathname}${u.search}${body}`)
+        return HttpResponse.json({ ok: true })
+      }
     server.use(
       http.put('/api/org-settings', record('PUT')),
       http.get('/api/org-webhooks', record('GET')),
@@ -88,9 +97,17 @@ describe('Phase 4 client methods hit the documented endpoints', () => {
   })
 
   it('surfaces the AI-disabled 403 as a typed error', async () => {
-    server.use(http.post('/api/ai/draft', () => HttpResponse.json({ error: 'AI disabled', code: 'ai_disabled' }, { status: 403 })))
+    server.use(
+      http.post('/api/ai/draft', () =>
+        HttpResponse.json({ error: 'AI disabled', code: 'ai_disabled' }, { status: 403 }),
+      ),
+    )
     let caught: unknown
-    try { await ai.draft({ framework: 'cn-sse', section: 'x' }) } catch (e) { caught = e }
+    try {
+      await ai.draft({ framework: 'cn-sse', section: 'x' })
+    } catch (e) {
+      caught = e
+    }
     expect(caught).toBeInstanceOf(ApiError)
     expect(isAiDisabledError(caught)).toBe(true)
   })

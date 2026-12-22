@@ -18,7 +18,7 @@ import {
   imChannelConfigForOrg,
   shouldForwardKind,
   sendImNotifications,
-} from '../../../api/_notifyChannels'
+} from '../../../server/notify/channels'
 
 const MSG = {
   title: '新任务：范围一排放数据待填报',
@@ -28,8 +28,7 @@ const MSG = {
 
 describe('DingTalk', () => {
   it('signs timestamp\\nsecret with HMAC-SHA256 keyed by the secret, base64 + URL-encoded', () => {
-    expect(signDingTalk('SECtestsecret123', 1700000000000))
-      .toBe('Y4At%2BTruAh3C4rXZwD748s2rqrapbJWKRagqLANB690%3D')
+    expect(signDingTalk('SECtestsecret123', 1700000000000)).toBe('Y4At%2BTruAh3C4rXZwD748s2rqrapbJWKRagqLANB690%3D')
   })
 
   it('appends timestamp and sign to the webhook URL only when a secret is set', () => {
@@ -162,7 +161,11 @@ describe('sendImNotifications (fetch stubbed)', () => {
       feishu: { webhookUrl: 'https://open.feishu.cn/open-apis/bot/v2/hook/abc' },
       wecom: { webhookUrl: 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=y' },
     })
-    expect(results.map(r => [r.channel, r.ok])).toEqual([['dingtalk', true], ['feishu', true], ['wecom', true]])
+    expect(results.map((r) => [r.channel, r.ok])).toEqual([
+      ['dingtalk', true],
+      ['feishu', true],
+      ['wecom', true],
+    ])
     expect(fetchMock).toHaveBeenCalledTimes(3)
     const [dtUrl, dtInit] = fetchMock.mock.calls[0] as [string, RequestInit]
     expect(dtUrl).toMatch(/&timestamp=\d+&sign=/)
@@ -175,8 +178,18 @@ describe('sendImNotifications (fetch stubbed)', () => {
     expect(r1[0].ok).toBe(false)
     expect(fetchMock).not.toHaveBeenCalled()
 
-    fetchMock.mockRejectedValue(new Error('ECONNRESET'))
-    const r2 = await sendImNotifications(MSG, { wecom: { webhookUrl: 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=y' } })
-    expect(r2).toEqual([{ channel: 'wecom', ok: false, error: 'ECONNRESET' }])
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    fetchMock.mockRejectedValue(Object.assign(new Error('read ECONNRESET at 10.0.0.1:443'), { code: 'ECONNRESET' }))
+    const r2 = await sendImNotifications(MSG, {
+      wecom: { webhookUrl: 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=y' },
+    })
+    // The socket error code reaches the admin; the raw message (hosts, ports) stays in the log.
+    expect(r2).toEqual([{ channel: 'wecom', ok: false, error: 'wecom unreachable (ECONNRESET)' }])
+    fetchMock.mockRejectedValue(new Error('something internal'))
+    const r3 = await sendImNotifications(MSG, {
+      wecom: { webhookUrl: 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=y' },
+    })
+    expect(r3).toEqual([{ channel: 'wecom', ok: false, error: 'wecom send failed' }])
+    warn.mockRestore()
   })
 })

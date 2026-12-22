@@ -61,5 +61,32 @@
   },
   "chart": {
     "noData": "No data for this period yet"
+  },
+  "brand": {
+    "product": "Nexus",
+    "poweredBy": "Powered by",
+    "partnership": "In partnership with",
+    "aeiforoAlt": "Aeiforo",
+    "smartesgAlt": "SmartESG",
+    "lockupLabel": "Nexus, powered by Aeiforo, in partnership with SmartESG"
+  },
+  "search": {
+    "clear": "Clear search"
+  },
+  "copy": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "failed": "Couldn't copy to the clipboard"
+  },
+  "filter": {
+    "clear": "Clear selection"
+  },
+  "stepper": {
+    "done": "done",
+    "current": "current stage",
+    "upcoming": "not reached yet"
+  },
+  "steps": {
+    "progress": "{{done}} of {{total}} steps done"
   }
 }

@@ -1,14 +1,22 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  MessageSquare, Send, Loader2, AtSign, AlertTriangle,
-  Check, RotateCcw, Filter, Reply as ReplyIcon,
+  MessageSquare,
+  Send,
+  Loader2,
+  AtSign,
+  AlertTriangle,
+  Check,
+  RotateCcw,
+  Filter,
+  Reply as ReplyIcon,
 } from 'lucide-react'
-import { orgStore, type AssignmentComment, type OrgMember } from '../lib/orgStore'
-import { useAuth } from '../auth/AuthContext'
+import { type AssignmentComment, commentsApi } from '../lib/api/comments'
+import { orgApi, type OrgMember } from '../lib/api/org'
+import { useAuth } from '../lib/session'
 import { useTranslation } from 'react-i18next'
-import { notify } from './ui/toast'
-import { Skeleton } from './Skeleton'
+import { notify } from '../ui/toast'
+import { Skeleton } from '../ui/Skeleton'
 
 /**
  * Threaded comments on an assignment — Workiva-grade.
@@ -49,7 +57,7 @@ export default function CommentThread({ assignmentId }: CommentThreadProps) {
 
   const load = async () => {
     try {
-      const rows = await orgStore.listComments(assignmentId)
+      const rows = await commentsApi.listComments(assignmentId)
       setComments(rows)
       setLoadError(false)
     } catch {
@@ -58,13 +66,24 @@ export default function CommentThread({ assignmentId }: CommentThreadProps) {
     }
     setLoading(false)
   }
-  useEffect(() => { void load() }, [assignmentId])
+  useEffect(() => {
+    void load()
+  }, [assignmentId])
 
   // Lazily fetch members for the @mention autocomplete — once per thread.
   useEffect(() => {
     let cancelled = false
-    orgStore.listMembers().then(rows => { if (!cancelled) setMembers(rows) }).catch(() => { /* silent */ })
-    return () => { cancelled = true }
+    orgApi
+      .listMembers()
+      .then((rows) => {
+        if (!cancelled) setMembers(rows)
+      })
+      .catch(() => {
+        /* silent */
+      })
+    return () => {
+      cancelled = true
+    }
   }, [assignmentId])
 
   const myEmail = user?.email?.toLowerCase() ?? ''
@@ -73,7 +92,7 @@ export default function CommentThread({ assignmentId }: CommentThreadProps) {
   // Group comments into top-level + replies. Server already flattens deeper
   // nesting, but defensively re-root anything orphaned.
   const tree = useMemo(() => {
-    const byId = new Map(comments.map(c => [c.id, c]))
+    const byId = new Map(comments.map((c) => [c.id, c]))
     const roots: AssignmentComment[] = []
     const repliesByParent = new Map<string, AssignmentComment[]>()
     for (const c of comments) {
@@ -89,16 +108,16 @@ export default function CommentThread({ assignmentId }: CommentThreadProps) {
   }, [comments])
 
   const unresolvedCount = useMemo(
-    () => comments.filter(c => !c.resolved_at && !c.parent_comment_id).length,
+    () => comments.filter((c) => !c.resolved_at && !c.parent_comment_id).length,
     [comments],
   )
 
   const visibleRoots = useMemo(() => {
-    return tree.roots.filter(c => {
+    return tree.roots.filter((c) => {
       if (filter === 'unresolved' && c.resolved_at) return false
       if (filter === 'review' && !c.is_request_for_review) return false
       if (filter === 'mine') {
-        const mentioned = (c.mentioned_user_ids ?? []).some(id => id === myUserId)
+        const mentioned = (c.mentioned_user_ids ?? []).some((id) => id === myUserId)
         if (!mentioned) return false
       }
       return true
@@ -112,12 +131,7 @@ export default function CommentThread({ assignmentId }: CommentThreadProps) {
         <h3 className="flex items-center gap-1.5 text-small font-semibold text-[var(--text-primary)]">
           <MessageSquare className="w-4 h-4 text-[var(--text-tertiary)]" /> {t('components.comments.discussion')}
           {unresolvedCount > 0 && (
-            <span
-              data-testid="comment-unresolved-count"
-              className="ml-1 nx-pill"
-              data-tone="brand"
-              data-size="sm"
-            >
+            <span data-testid="comment-unresolved-count" className="ml-1 nx-pill" data-tone="brand" data-size="sm">
               {t('components.comments.openCount', { count: unresolvedCount })}
             </span>
           )}
@@ -127,7 +141,7 @@ export default function CommentThread({ assignmentId }: CommentThreadProps) {
           <select
             aria-label={t('components.comments.filterAria')}
             value={filter}
-            onChange={e => setFilter(e.target.value as FilterMode)}
+            onChange={(e) => setFilter(e.target.value as FilterMode)}
             className="h-8 text-caption bg-[var(--bg-primary)] border border-[var(--border-default)] rounded-[var(--radius-sm)] px-2 text-[var(--text-secondary)] focus:outline-none focus:border-[var(--border-focus)]"
           >
             <option value="all">{t('common.all')}</option>
@@ -145,9 +159,19 @@ export default function CommentThread({ assignmentId }: CommentThreadProps) {
           <Skeleton height={12} width="75%" className="block" />
         </div>
       ) : loadError ? (
-        <div role="alert" className="py-2 flex items-center justify-between gap-3 text-caption text-[var(--status-danger)]">
+        <div
+          role="alert"
+          className="py-2 flex items-center justify-between gap-3 text-caption text-[var(--status-danger)]"
+        >
           <span>{t('reviewUi.comments.loadFailed')}</span>
-          <button type="button" onClick={() => { setLoading(true); void load() }} className="h-8 px-2.5 rounded-[var(--radius-sm)] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]">
+          <button
+            type="button"
+            onClick={() => {
+              setLoading(true)
+              void load()
+            }}
+            className="h-8 px-2.5 rounded-[var(--radius-sm)] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]"
+          >
             {t('reviewUi.comments.retry')}
           </button>
         </div>
@@ -155,7 +179,7 @@ export default function CommentThread({ assignmentId }: CommentThreadProps) {
         <div className="py-2 text-caption text-[var(--text-tertiary)]">{t('components.comments.noMatch')}</div>
       ) : (
         <ul className="space-y-2 max-h-[320px] overflow-y-auto pr-1">
-          {visibleRoots.map(c => {
+          {visibleRoots.map((c) => {
             const replies = tree.repliesByParent.get(c.id) ?? []
             return (
               <CommentNode
@@ -178,9 +202,9 @@ export default function CommentThread({ assignmentId }: CommentThreadProps) {
       )}
 
       {/* "Show resolved" toggle — surfaces a one-liner per resolved thread. */}
-      {tree.roots.some(c => c.resolved_at) && (
+      {tree.roots.some((c) => c.resolved_at) && (
         <button
-          onClick={() => setShowResolved(s => !s)}
+          onClick={() => setShowResolved((s) => !s)}
           className="mt-2 text-caption text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] inline-flex items-center gap-1"
         >
           {showResolved ? t('components.comments.hideResolved') : t('components.comments.showResolved')}
@@ -191,7 +215,9 @@ export default function CommentThread({ assignmentId }: CommentThreadProps) {
       <ComposerForm
         assignmentId={assignmentId}
         members={members}
-        onPosted={() => { void load() }}
+        onPosted={() => {
+          void load()
+        }}
       />
     </section>
   )
@@ -200,8 +226,17 @@ export default function CommentThread({ assignmentId }: CommentThreadProps) {
 // ─── Individual comment + its reply rail ───────────────────────
 
 function CommentNode({
-  comment, replies, onReply, isReplying, onCancelReply,
-  myEmail, myUserId, members, assignmentId, onChange, showResolvedReplies,
+  comment,
+  replies,
+  onReply,
+  isReplying,
+  onCancelReply,
+  myEmail,
+  myUserId,
+  members,
+  assignmentId,
+  onChange,
+  showResolvedReplies,
 }: {
   comment: AssignmentComment
   replies: AssignmentComment[]
@@ -219,15 +254,15 @@ function CommentNode({
   const [busy, setBusy] = useState(false)
   const isResolved = !!comment.resolved_at
   const isReviewRequest = !!comment.is_request_for_review
-  const mentionsMe = (comment.mentioned_user_ids ?? []).some(id => id === myUserId)
+  const mentionsMe = (comment.mentioned_user_ids ?? []).some((id) => id === myUserId)
   const canResolve = comment.author_email.toLowerCase() === myEmail
   // (Workflow.approve perms are also accepted server-side; client just gates UI hint.)
 
   const handleResolveToggle = async () => {
     setBusy(true)
     try {
-      if (isResolved) await orgStore.reopenComment(comment.id)
-      else await orgStore.resolveComment(comment.id)
+      if (isResolved) await commentsApi.reopenComment(comment.id)
+      else await commentsApi.resolveComment(comment.id)
       onChange()
     } catch (e) {
       notify.error(t('components.comments.couldNotUpdate', { error: e instanceof Error ? e.message : String(e) }))
@@ -256,9 +291,11 @@ function CommentNode({
   return (
     <li
       className={`bg-[var(--bg-primary)] rounded-[var(--radius-md)] p-3 border ${
-        isReviewRequest ? 'border-[var(--status-warning-line)] bg-[var(--status-warning-soft)]' :
-        mentionsMe ? 'border-[var(--status-success-line)]' :
-        'border-[var(--border-subtle)]'
+        isReviewRequest
+          ? 'border-[var(--status-warning-line)] bg-[var(--status-warning-soft)]'
+          : mentionsMe
+            ? 'border-[var(--status-success-line)]'
+            : 'border-[var(--border-subtle)]'
       }`}
     >
       <CommentHeader comment={comment} />
@@ -293,7 +330,7 @@ function CommentNode({
       {/* Replies */}
       {replies.length > 0 && (
         <ul className="mt-2 pl-3 ml-1 border-l border-[var(--border-subtle)] space-y-1.5">
-          {replies.map(r => (
+          {replies.map((r) => (
             <li key={r.id} className="bg-[var(--bg-secondary)] rounded-[var(--radius-md)] p-2.5">
               <CommentHeader comment={r} />
               <CommentBody body={r.body} members={members} />
@@ -317,7 +354,10 @@ function CommentNode({
               members={members}
               parentCommentId={comment.id}
               compact
-              onPosted={() => { onCancelReply(); onChange() }}
+              onPosted={() => {
+                onCancelReply()
+                onChange()
+              }}
             />
           </motion.div>
         )}
@@ -354,9 +394,13 @@ function CommentBody({ body, members }: { body: string; members: OrgMember[] }) 
   return (
     <div className="text-caption text-[var(--text-primary)] whitespace-pre-wrap leading-relaxed">
       {parts.map((p, i) =>
-        p.kind === 'mention'
-          ? <span key={i} className="text-[var(--color-brand-strong)] font-semibold">@{p.display}</span>
-          : <span key={i}>{p.text}</span>,
+        p.kind === 'mention' ? (
+          <span key={i} className="text-[var(--color-brand-strong)] font-semibold">
+            @{p.display}
+          </span>
+        ) : (
+          <span key={i}>{p.text}</span>
+        ),
       )}
     </div>
   )
@@ -386,7 +430,11 @@ function splitMentions(body: string, members: OrgMember[]) {
 // ─── Composer (with @mention autocomplete + review toggle) ────────
 
 function ComposerForm({
-  assignmentId, members, parentCommentId, compact, onPosted,
+  assignmentId,
+  members,
+  parentCommentId,
+  compact,
+  onPosted,
 }: {
   assignmentId: string
   members: OrgMember[]
@@ -439,7 +487,7 @@ function ComposerForm({
       return `${lead}@${handle} `
     })
     setDraft(replaced)
-    setMentionedEmails(prev => {
+    setMentionedEmails((prev) => {
       const next = new Set(prev)
       next.add(c.email.toLowerCase())
       return next
@@ -471,7 +519,7 @@ function ComposerForm({
           if (!finalEmails.includes(member.email)) finalEmails.push(member.email)
         }
       }
-      await orgStore.addComment(assignmentId, {
+      await commentsApi.addComment(assignmentId, {
         body: text,
         parent_comment_id: parentCommentId,
         mentioned_user_emails: finalEmails,
@@ -489,14 +537,26 @@ function ComposerForm({
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (mentionQuery != null && candidates.length > 0) {
-      if (e.key === 'ArrowDown') { e.preventDefault(); setMentionIndex(i => Math.min(i + 1, candidates.length - 1)); return }
-      if (e.key === 'ArrowUp')   { e.preventDefault(); setMentionIndex(i => Math.max(i - 1, 0)); return }
+      if (e.key === 'ArrowDown') {
+        e.preventDefault()
+        setMentionIndex((i) => Math.min(i + 1, candidates.length - 1))
+        return
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault()
+        setMentionIndex((i) => Math.max(i - 1, 0))
+        return
+      }
       if (e.key === 'Enter' || e.key === 'Tab') {
         e.preventDefault()
         insertMention(candidates[mentionIndex])
         return
       }
-      if (e.key === 'Escape') { e.preventDefault(); setMentionQuery(null); return }
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        setMentionQuery(null)
+        return
+      }
     }
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
       e.preventDefault()
@@ -505,13 +565,15 @@ function ComposerForm({
   }
 
   return (
-    <div className={`mt-3 relative ${requestReview ? 'rounded-[var(--radius-md)] p-2 border border-[var(--status-warning-line)] bg-[var(--status-warning-soft)]' : ''}`}>
+    <div
+      className={`mt-3 relative ${requestReview ? 'rounded-[var(--radius-md)] p-2 border border-[var(--status-warning-line)] bg-[var(--status-warning-soft)]' : ''}`}
+    >
       {/* Composer header — request-for-review toggle */}
       {!compact && (
         <div className="flex items-center gap-2 mb-1.5">
           <button
             type="button"
-            onClick={() => setRequestReview(r => !r)}
+            onClick={() => setRequestReview((r) => !r)}
             className={`inline-flex items-center gap-1 h-8 text-caption font-semibold px-2.5 rounded-[var(--radius-sm)] border transition-colors ${
               requestReview
                 ? 'bg-[var(--status-warning-soft)] text-[var(--status-warning)] border-[var(--status-warning-line)]'
@@ -522,7 +584,9 @@ function ComposerForm({
             <AlertTriangle className="w-3 h-3" />
             {requestReview ? t('components.comments.reviewRequested') : t('components.comments.requestReview')}
           </button>
-          <span className="text-caption text-[var(--text-tertiary)] hidden sm:inline">{t('components.comments.submitHint')}</span>
+          <span className="text-caption text-[var(--text-tertiary)] hidden sm:inline">
+            {t('components.comments.submitHint')}
+          </span>
         </div>
       )}
 
@@ -530,7 +594,7 @@ function ComposerForm({
         <textarea
           ref={inputRef}
           value={draft}
-          onChange={e => handleChange(e.target.value)}
+          onChange={(e) => handleChange(e.target.value)}
           onKeyDown={onKeyDown}
           placeholder={compact ? t('components.comments.replyPlaceholder') : t('components.comments.placeholder')}
           disabled={posting}
@@ -561,7 +625,10 @@ function ComposerForm({
                 type="button"
                 role="option"
                 aria-selected={idx === mentionIndex}
-                onMouseDown={e => { e.preventDefault(); insertMention(c) }}
+                onMouseDown={(e) => {
+                  e.preventDefault()
+                  insertMention(c)
+                }}
                 onMouseEnter={() => setMentionIndex(idx)}
                 className={`w-full flex items-center gap-2 px-3 h-9 text-left text-caption ${
                   idx === mentionIndex

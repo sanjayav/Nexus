@@ -1,8 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Loader2, Lock } from 'lucide-react'
-import { spring, transition } from '../../motion/tokens'
+import { Lock } from 'lucide-react'
+import Button from '../../ui/Button'
+import { spring, transition } from '../../ui/motion'
 
 /**
  * Settings building blocks. One vocabulary for every tab:
@@ -10,7 +11,9 @@ import { spring, transition } from '../../motion/tokens'
  *   <SettingsSection title description aside>   a titled group (left column copy, right column card on lg)
  *   <SettingsCard>                               the paper surface rows sit on
  *   <SettingRow label hint control>              one labelled setting with a hairline between rows
- *   <Switch> <Segmented> <FieldSelect> <FieldInput>
+ *   <Switch> <FieldSelect> <FieldInput> <FieldError>
+ *
+ * Segmented choices use <SegmentedControl> and notices use <Banner> from src/ui.
  *   <SaveBar dirty saving onSave onDiscard>      slides up from the bottom when a form is dirty
  *   <ReadOnlyNote>                               "only admins can change this"
  */
@@ -31,10 +34,16 @@ export function SettingsSection({
 }) {
   const headingId = useId()
   return (
-    <section id={id} aria-labelledby={headingId} className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10 py-8 first:pt-2 border-t border-[var(--border-subtle)] first:border-t-0">
+    <section
+      id={id}
+      aria-labelledby={headingId}
+      className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10 py-8 first:pt-2 border-t border-[var(--border-subtle)] first:border-t-0"
+    >
       <header className="min-w-0">
         <div className="flex items-start justify-between gap-3 lg:block">
-          <h2 id={headingId} className="type-h3 text-[var(--text-primary)]">{title}</h2>
+          <h2 id={headingId} className="type-h3 text-[var(--text-primary)]">
+            {title}
+          </h2>
           {aside && <div className="lg:mt-3 flex-shrink-0">{aside}</div>}
         </div>
         {description && <p className="mt-1.5 text-small text-[var(--text-secondary)] max-w-[60ch]">{description}</p>}
@@ -68,7 +77,9 @@ export function SettingRow({
   const Label = htmlFor ? 'label' : 'div'
   return (
     <div className="px-4 sm:px-5 py-4">
-      <div className={`flex gap-3 ${stack ? 'flex-col' : 'flex-col sm:flex-row sm:items-center sm:justify-between sm:gap-6'}`}>
+      <div
+        className={`flex gap-3 ${stack ? 'flex-col' : 'flex-col sm:flex-row sm:items-center sm:justify-between sm:gap-6'}`}
+      >
         <div className="min-w-0 flex-1">
           <Label {...(htmlFor ? { htmlFor } : {})} className="block text-small font-medium text-[var(--text-primary)]">
             {label}
@@ -118,65 +129,6 @@ export function Switch({
         className="ml-[3px] block h-[18px] w-[18px] rounded-full bg-[var(--bg-primary)] shadow-[0_1px_2px_rgba(15,23,42,0.25)]"
       />
     </button>
-  )
-}
-
-export interface SegmentedOption<V extends string> {
-  value: V
-  label: ReactNode
-  disabled?: boolean
-}
-
-export function Segmented<V extends string>({
-  value,
-  options,
-  onChange,
-  disabled,
-  'aria-label': ariaLabel,
-  size = 'md',
-}: {
-  value: V
-  options: SegmentedOption<V>[]
-  onChange: (v: V) => void
-  disabled?: boolean
-  'aria-label': string
-  size?: 'sm' | 'md'
-}) {
-  const group = useId()
-  return (
-    <div
-      role="radiogroup"
-      aria-label={ariaLabel}
-      className="inline-flex max-w-full overflow-x-auto rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-secondary)] p-1 gap-0.5"
-    >
-      {options.map((o) => {
-        const active = o.value === value
-        return (
-          <button
-            key={o.value}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            disabled={disabled || o.disabled}
-            onClick={() => onChange(o.value)}
-            className={`relative ${size === 'sm' ? 'h-8 px-2.5' : 'h-9 px-3'} min-w-[44px] rounded-[var(--radius-sm)] text-small font-medium whitespace-nowrap transition-colors duration-150
-              disabled:cursor-not-allowed disabled:opacity-60
-              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]
-              ${active ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
-          >
-            {active && (
-              <motion.span
-                layoutId={`seg-${group}`}
-                transition={spring.snappy}
-                aria-hidden
-                className="absolute inset-0 rounded-[var(--radius-sm)] bg-[var(--bg-primary)] shadow-[var(--shadow-card)] ring-1 ring-[var(--border-subtle)]"
-              />
-            )}
-            <span className="relative">{o.label}</span>
-          </button>
-        )
-      })}
-    </div>
   )
 }
 
@@ -332,13 +284,25 @@ export function SaveBar({
               {message ?? t('settings.saveBar.unsaved')}
             </div>
             <div className="flex items-center gap-2">
-              <button type="button" onClick={onDiscard} disabled={saving} className="btn-secondary h-10 flex-1 sm:flex-none">
+              <Button
+                variant="secondary"
+                size="lg"
+                onClick={onDiscard}
+                disabled={saving}
+                className="flex-1 sm:flex-none"
+              >
                 {t('settings.saveBar.discard')}
-              </button>
-              <button type="button" onClick={onSave} disabled={saving || !canSave} className="btn-primary h-10 flex-1 sm:flex-none">
-                {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+              </Button>
+              <Button
+                variant="primary"
+                size="lg"
+                onClick={onSave}
+                disabled={!canSave}
+                loading={saving}
+                className="flex-1 sm:flex-none"
+              >
                 {saving ? t('settings.saveBar.saving') : t('settings.saveBar.save')}
-              </button>
+              </Button>
             </div>
           </div>
         </motion.div>
@@ -352,35 +316,6 @@ export function ReadOnlyNote({ children }: { children: ReactNode }) {
     <div className="flex items-start gap-2.5 rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--bg-secondary)] px-4 py-3 text-small text-[var(--text-secondary)]">
       <Lock className="mt-0.5 h-4 w-4 flex-shrink-0 text-[var(--text-tertiary)]" aria-hidden />
       <div>{children}</div>
-    </div>
-  )
-}
-
-/** Inline notice band (info / warning / danger) for env fallbacks and honest "not configured" states. */
-export function Notice({
-  tone = 'info',
-  icon,
-  title,
-  children,
-  action,
-}: {
-  tone?: 'info' | 'warning' | 'danger' | 'success' | 'neutral'
-  icon?: ReactNode
-  title?: ReactNode
-  children?: ReactNode
-  action?: ReactNode
-}) {
-  return (
-    <div
-      data-tone={tone}
-      className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[var(--pill-line)] bg-[var(--pill-bg)] px-4 py-3 sm:flex-row sm:items-start"
-    >
-      {icon && <span className="mt-0.5 flex-shrink-0 text-[var(--pill-fg)] [&>svg]:h-4 [&>svg]:w-4">{icon}</span>}
-      <div className="min-w-0 flex-1 text-small text-[var(--text-secondary)]">
-        {title && <div className="font-semibold text-[var(--text-primary)]">{title}</div>}
-        {children && <div className={title ? 'mt-0.5' : ''}>{children}</div>}
-      </div>
-      {action && <div className="flex-shrink-0">{action}</div>}
     </div>
   )
 }

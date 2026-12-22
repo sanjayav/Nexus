@@ -1,0 +1,11 @@
+{
+  "error": {
+    "unknown": "Something went wrong. Please try again.",
+    "status": "The request failed (HTTP {{status}}).",
+    "network": "Can't reach the server. Check your connection and try again.",
+    "timeout": "The server took longer than {{seconds}} seconds to answer. Please try again.",
+    "sessionExpired": "Your session has expired. Please sign in again.",
+    "invalidResponse": "The server sent a response the app could not read.",
+    "uploadFailed": "The file could not be uploaded. Please try again."
+  }
+}

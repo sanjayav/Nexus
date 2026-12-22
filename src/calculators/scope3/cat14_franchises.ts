@@ -6,7 +6,8 @@ export const cat14: Scope3Calculator = {
   category: 14,
   name: 'Franchises',
   shortName: 'Cat 14 Franchises',
-  description: 'Operation of franchises not included in Scope 1 or 2 — emissions reported by the franchisee (Scope 1 + 2).',
+  description:
+    'Operation of franchises not included in Scope 1 or 2 — emissions reported by the franchisee (Scope 1 + 2).',
   methods: [
     {
       id: 'franchisee_reported',
@@ -26,7 +27,14 @@ export const cat14: Scope3Calculator = {
       priority: 2,
       inputs: [
         { key: 'num_franchises', label: '# of franchises', type: 'number', required: true },
-        { key: 'avg_ef_per_franchise', label: 'Avg EF per franchise', unit: 'tCO2e/yr', type: 'number', required: true, default: 25 },
+        {
+          key: 'avg_ef_per_franchise',
+          label: 'Avg EF per franchise',
+          unit: 'tCO2e/yr',
+          type: 'number',
+          required: true,
+          default: 25,
+        },
       ],
       compute: (inputs) => ({
         co2e_tonnes: toNum(inputs.num_franchises) * toNum(inputs.avg_ef_per_franchise, 25),

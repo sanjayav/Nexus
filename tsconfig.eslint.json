@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.api.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": [
+    "api/**/*.ts",
+    "api/**/*.tsx",
+    "server/**/*.ts",
+    "server/**/*.tsx",
+    "scripts/**/*.ts",
+    "db/**/*.ts",
+    "shared/**/*.ts",
+    "e2e/**/*.ts",
+    "*.config.ts"
+  ]
+}

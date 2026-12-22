@@ -1,0 +1,26 @@
+import { ReactNode } from 'react'
+
+interface SectionHeaderProps {
+  title: string
+  subtitle?: ReactNode
+  actions?: ReactNode
+  kicker?: string
+  className?: string
+}
+
+/**
+ * SectionHeader — consistent header for a section within a page.
+ * Use this between groups of cards to set visual rhythm.
+ */
+export default function SectionHeader({ title, subtitle, actions, kicker, className = '' }: SectionHeaderProps) {
+  return (
+    <div className={`flex items-end justify-between gap-4 mb-4 ${className}`}>
+      <div className="min-w-0">
+        {kicker && <span className="kicker block mb-1.5">{kicker}</span>}
+        <h2 className="type-h2 text-[var(--text-primary)]">{title}</h2>
+        {subtitle && <p className="type-small text-[var(--text-tertiary)] mt-1">{subtitle}</p>}
+      </div>
+      {actions && <div className="flex items-center gap-2 flex-shrink-0">{actions}</div>}
+    </div>
+  )
+}

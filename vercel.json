@@ -1,11 +1,92 @@
 {
+  "regions": ["sin1"],
   "functions": {
     "api/org.ts": {
-      "includeFiles": "api/_fonts/**"
+      "maxDuration": 60
+    },
+    "api/reports/index.ts": {
+      "includeFiles": "api/_fonts/**",
+      "maxDuration": 120
+    },
+    "api/reports/[id]/ixbrl.ts": {
+      "maxDuration": 60
+    },
+    "api/workflow/index.ts": {
+      "maxDuration": 30
+    },
+    "api/ai/*.ts": {
+      "maxDuration": 60
+    },
+    "api/connectors/*.ts": {
+      "maxDuration": 120
+    },
+    "api/admin/export.ts": {
+      "maxDuration": 120
+    },
+    "api/cron/*.ts": {
+      "maxDuration": 300
     }
   },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-9PBnmN11ibH6KWIHe8GpVx1HzbvdwA6txj/hdr9VEBY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.supabase.co https://*.liveblocks.io wss://*.liveblocks.io https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/(about|features|pricing|contact|how-it-works|compare)",
+      "destination": "/login",
+      "permanent": true
+    }
+  ],
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/$1" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/$1"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/escalate",
+      "schedule": "0 1 * * *"
+    },
+    {
+      "path": "/api/cron/trial",
+      "schedule": "0 2 * * *"
+    }
   ]
 }

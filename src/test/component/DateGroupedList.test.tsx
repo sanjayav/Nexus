@@ -2,10 +2,12 @@ import '../../i18n'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { vi } from 'vitest'
-import type { QuestionAssignment, OrgEntity, OrgMember } from '../../lib/orgStore'
-import DateGroupedList from '../../components/mytasks/DateGroupedList'
+import type { QuestionAssignment } from '../../lib/api/assignments'
+import type { OrgEntity, OrgMember } from '../../lib/api/org'
+import DateGroupedList from '../../features/tasks/components/DateGroupedList'
+import { calendarDate } from '../../lib/journey'
 
-vi.mock('../../auth/AuthContext', () => ({
+vi.mock('../../lib/session', () => ({
   useAuth: () => ({ user: { id: 'u-me', email: 'me@aeiforo.com', name: 'Me' } }),
 }))
 
@@ -29,18 +31,16 @@ function mkAssignment(over: Partial<QuestionAssignment>): QuestionAssignment {
   }
 }
 
+/** A due date `daysFromNow` calendar days from today in the runner's time zone (deadlines are local calendar days). */
 function iso(daysFromNow: number): string {
-  const d = new Date(Date.now() + daysFromNow * 86400000)
-  return d.toISOString().slice(0, 10)
+  return calendarDate(new Date(Date.now() + daysFromNow * 86400000))
 }
 
 describe('<DateGroupedList />', () => {
-  const entities: OrgEntity[] = [
-    { id: 'e1', parentId: null, type: 'group', name: 'HQ', createdAt: '' },
-  ]
+  const entities: OrgEntity[] = [{ id: 'e1', parentId: null, type: 'group', name: 'HQ', createdAt: '' }]
   const members: OrgMember[] = []
   const questionById = new Map()
-  const entityById = new Map(entities.map(e => [e.id, e]))
+  const entityById = new Map(entities.map((e) => [e.id, e]))
 
   function renderWith(assignments: QuestionAssignment[]) {
     return render(
@@ -56,18 +56,18 @@ describe('<DateGroupedList />', () => {
           onToggle={() => {}}
           onUpdate={() => {}}
         />
-      </MemoryRouter>
+      </MemoryRouter>,
     )
   }
 
   it('groups tasks into the correct deadline buckets', () => {
     const tasks = [
-      mkAssignment({ id: 'a-overdue',  due_date: iso(-2) }),
-      mkAssignment({ id: 'a-today',    due_date: iso(0)  }),
-      mkAssignment({ id: 'a-week',     due_date: iso(3)  }),
-      mkAssignment({ id: 'a-month',    due_date: iso(15) }),
-      mkAssignment({ id: 'a-later',    due_date: iso(60) }),
-      mkAssignment({ id: 'a-none',     due_date: null    }),
+      mkAssignment({ id: 'a-overdue', due_date: iso(-2) }),
+      mkAssignment({ id: 'a-today', due_date: iso(0) }),
+      mkAssignment({ id: 'a-week', due_date: iso(3) }),
+      mkAssignment({ id: 'a-month', due_date: iso(15) }),
+      mkAssignment({ id: 'a-later', due_date: iso(60) }),
+      mkAssignment({ id: 'a-none', due_date: null }),
     ]
     renderWith(tasks)
     expect(screen.getByRole('heading', { name: 'Overdue' })).toBeInTheDocument()

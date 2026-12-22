@@ -2,14 +2,14 @@ import type { Scope3Calculator } from './types'
 import { EEIO_FACTORS, ILLUSTRATIVE_NOTE, toNum } from './constants'
 
 const MODE_EF: Record<string, number> = {
-  road_lcv: 0.700,
+  road_lcv: 0.7,
   road_hgv: 0.105,
   rail: 0.025,
   sea_container: 0.012,
   sea_bulk: 0.005,
-  air_freight_short: 1.300,
-  air_freight_long: 0.500,
-  inland_waterway: 0.030,
+  air_freight_short: 1.3,
+  air_freight_long: 0.5,
+  inland_waterway: 0.03,
 }
 
 export const cat09: Scope3Calculator = {
@@ -17,7 +17,8 @@ export const cat09: Scope3Calculator = {
   category: 9,
   name: 'Downstream Transportation & Distribution',
   shortName: 'Cat 9 Downstream T&D',
-  description: 'Transport and distribution of sold products in vehicles not owned/operated by the reporting company, including retail and storage, after the point of sale.',
+  description:
+    'Transport and distribution of sold products in vehicles not owned/operated by the reporting company, including retail and storage, after the point of sale.',
   methods: [
     {
       id: 'distance_based',
@@ -41,9 +42,7 @@ export const cat09: Scope3Calculator = {
       id: 'spend_based',
       name: 'Spend-based',
       priority: 2,
-      inputs: [
-        { key: 'spend', label: 'Distribution spend', unit: 'USD', type: 'number', required: true },
-      ],
+      inputs: [{ key: 'spend', label: 'Distribution spend', unit: 'USD', type: 'number', required: true }],
       compute: (inputs) => {
         const factor = EEIO_FACTORS['transport_warehousing'] ?? 0.85
         return {

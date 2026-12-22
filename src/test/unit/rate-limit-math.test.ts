@@ -1,5 +1,5 @@
 /**
- * Window-bucketing math from api/_rateLimit.ts (lines 35–37):
+ * Window-bucketing math from server/platform/rateLimit.ts (lines 35–37):
  *
  *   windowStart = floor(now / (windowSeconds * 1000)) * windowSeconds * 1000
  *

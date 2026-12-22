@@ -10,28 +10,12 @@
  * the bytes are not valid UTF-8.
  */
 import Papa from 'papaparse'
+import { toCsv } from '../../shared/csv'
 
-export const CSV_BOM = '﻿'
+// Export cells and rows: one implementation with the API (shared/csv.ts).
+export { CSV_BOM, csvCell, toCsv } from '../../shared/csv'
 
 // ─── Export ─────────────────────────────────────────────────────────────
-
-/** RFC 4180 cell: quote when the value contains a quote, comma or newline, or
- *  has leading/trailing whitespace; inner quotes are doubled. */
-export function csvCell(v: unknown): string {
-  if (v === null || v === undefined) return ''
-  let s: string
-  if (typeof v === 'string') s = v
-  else if (v instanceof Date) s = v.toISOString()
-  else if (typeof v === 'object') s = JSON.stringify(v)
-  else s = String(v)
-  if (/["\n\r,]/.test(s) || /^\s|\s$/.test(s)) return `"${s.replace(/"/g, '""')}"`
-  return s
-}
-
-/** Rows → CSV text with a leading BOM and CRLF line endings. */
-export function toCsv(rows: ReadonlyArray<ReadonlyArray<unknown>>): string {
-  return CSV_BOM + rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n'
-}
 
 /** CSV blob ready for download. `toCsv` output already carries the BOM. */
 export function csvBlob(rows: ReadonlyArray<ReadonlyArray<unknown>>): Blob {
@@ -93,10 +77,10 @@ export function parseCsvText(text: string): Omit<ParsedCsv, 'encoding'> {
   const result = Papa.parse<Record<string, string>>(text, {
     header: true,
     skipEmptyLines: true,
-    transformHeader: h => h.trim(),
+    transformHeader: (h) => h.trim(),
   })
   const rows = result.data
-  const headers = (result.meta.fields ?? Object.keys(rows[0] ?? {})).filter(h => h !== '')
+  const headers = (result.meta.fields ?? Object.keys(rows[0] ?? {})).filter((h) => h !== '')
   return { headers, rows, error: result.errors.length > 0 ? result.errors[0].message : null }
 }
 

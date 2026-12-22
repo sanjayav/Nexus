@@ -12,12 +12,6 @@
     "G1": "G1 商业行为"
   },
   "errors": {
-    "load": "加载失败：{{message}}",
-    "finalize": "最终确定失败：{{message}}",
-    "create": "创建失败：{{message}}",
-    "update": "更新失败：{{message}}",
-    "iroSave": "IRO 保存失败：{{message}}",
-    "save": "保存失败：{{message}}",
     "loadTitle": "重要性评估加载失败",
     "updateTitle": "修改未保存",
     "createTitle": "议题添加失败",
@@ -25,7 +19,7 @@
     "iroTitle": "影响、风险和机遇保存失败",
     "saveTitle": "评分未保存"
   },
-  "finalized": "重要性结论已最终确定。",
+  "finalized": "重要性评估结论已定稿",
   "crumbStrategy": "战略",
   "crumbSelf": "重要性",
   "eyebrow": "双重重要性评估",
@@ -51,7 +45,6 @@
   },
   "col": {
     "topic": "议题",
-    "category": "类别",
     "impact": "影响",
     "financial": "财务",
     "likelihood": "可能性",
@@ -66,7 +59,6 @@
     "likelihood": "{{topic}} 的可能性",
     "severity": "{{topic}} 的严重程度",
     "horizon": "{{topic}} 的时间范围",
-    "score": "评分（1 至 5）",
     "cnsse": "{{topic}} 对应的交易所议题",
     "concern": "{{group}}对{{topic}}的关注度"
   },
@@ -87,8 +79,6 @@
     "typeAria": "IRO 类型",
     "descAria": "IRO 描述",
     "description": "描述",
-    "sev": "严重",
-    "lik": "可能",
     "horizonAria": "时间范围",
     "add": "添加"
   },
@@ -108,18 +98,14 @@
   "noTopicsToRate": "暂无可评分的议题。",
   "matrix": {
     "title": "双重重要性矩阵",
-    "thresholdPrefix": "阈值：",
-    "thresholdSuffix": "（任一轴达到即为实质性）。",
-    "finalize": "最终确定重要性",
-    "financial": "财务重要性",
+    "finalize": "定稿评估结论",
     "financialAxis": "财务重要性",
-    "impact": "影响重要性",
     "impactAxis": "影响重要性",
     "verdict": "评估结论",
     "material": "具有重要性",
     "notMaterial": "不具有重要性",
     "pending": "待定稿",
-    "aria": "包含 {{count}} 个议题的双重重要性矩阵",
+    "aria_other": "包含 {{count}} 个议题的双重重要性矩阵",
     "pointAria": "{{topic}}：财务 {{financial}}，影响 {{impact}}",
     "tipScores": "财务 {{financial}} · 影响 {{impact}}",
     "quadDouble": "双重重要性",
@@ -134,7 +120,10 @@
     },
     "legendMaterial": "具有重要性",
     "legendPending": "已评分，未定稿",
-    "legendThreshold": "阈值"
+    "legendThreshold": "阈值",
+    "threshold": "阈值 {{threshold}}：任一维度达到即具有重要性",
+    "verdictHint": "与矩阵相同的议题，以表格形式列示，便于阅读与读屏。",
+    "quadNot": "不具重要性"
   },
   "tabsAria": "重要性评估分区",
   "universeTitle": "将议题纳入评估范围",
@@ -177,7 +166,7 @@
       "social": "社会",
       "governance": "可持续发展相关治理"
     },
-    "pillarCount": "{{count}} 个议题",
+    "pillarCount_other": "{{count}} 个议题",
     "topics": {
       "CLIM": "应对气候变化",
       "POL": "污染物排放",
@@ -208,5 +197,12 @@
     "mapExisting": "映射现有议题…",
     "mapExistingAria": "将现有议题映射至{{topic}}",
     "unmap": "取消 {{topic}} 与该交易所议题的映射"
+  },
+  "scoringHint": "按 1 至 5 分为每个议题评分。任一维度得分达到阈值即具有重要性。",
+  "addTopic": "添加议题",
+  "stakeholderHint": "关注程度从 1（低）到 5（高），每个群体保留最新一次评分。",
+  "lead": {
+    "empty": "尚未将议题纳入评估范围。请在下方添加议题以开始评估。",
+    "summary": "{{total}} 个议题中已有 {{scored}} 个完成双维度评分；按最近一次定稿，{{material}} 个议题具有重要性。"
   }
 }

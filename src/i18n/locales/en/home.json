@@ -1,0 +1,336 @@
+{
+  "greeting": {
+    "morning": "Good morning, {{name}}",
+    "afternoon": "Good afternoon, {{name}}",
+    "evening": "Good evening, {{name}}",
+    "morningAnon": "Good morning",
+    "afternoonAnon": "Good afternoon",
+    "eveningAnon": "Good evening"
+  },
+  "persona": {
+    "operator": {
+      "title": "Platform overview",
+      "sub": "Tenants on this deployment, by status and data region."
+    },
+    "admin": {
+      "title": "Organisation setup and access",
+      "sub": "Finish setup, then keep members and roles healthy."
+    },
+    "report_owner": {
+      "title": "Reporting cycle",
+      "sub": "Deadlines, progress by framework and unit, and who is late."
+    },
+    "approver": {
+      "title": "Awaiting my approval",
+      "sub": "Reviewed figures waiting for your sign-off.",
+      "subCount_one": "1 figure is waiting for your approval.",
+      "subCount_other": "{{count}} figures are waiting for your approval."
+    },
+    "reviewer": {
+      "title": "Awaiting my review",
+      "sub": "Submissions from your units.",
+      "subCount_one": "1 submission from your units is waiting for review.",
+      "subCount_other": "{{count}} submissions from your units are waiting for review."
+    },
+    "contributor": {
+      "title": "My to-dos",
+      "sub": "Everything assigned to you.",
+      "subWeek_one": "1 indicator is due this week.",
+      "subWeek_other": "{{count}} indicators are due this week.",
+      "subReturned_one": "1 item was sent back to you. Start with that one.",
+      "subReturned_other": "{{count}} items were sent back to you. Start with those."
+    },
+    "author": {
+      "title": "My chapters",
+      "sub": "The report chapters you write or review."
+    },
+    "board": {
+      "title": "Awaiting my signature",
+      "sub": "The report and its status, in plain language.",
+      "subCount_one": "1 report version is waiting for your signature.",
+      "subCount_other": "{{count}} report versions are waiting for your signature."
+    },
+    "auditor": {
+      "title": "Assurance review",
+      "sub": "Read-only access to approved data and supporting documents."
+    },
+    "viewer": {
+      "title": "Management summary",
+      "sub": "Where the reporting cycle stands."
+    }
+  },
+  "deadline": {
+    "aria": "Deadlines",
+    "internal": "Internal submission deadline",
+    "exchange": "Exchange deadline",
+    "today": "Due today",
+    "daysLeft_one": "1 day left",
+    "daysLeft_other": "{{count}} days left",
+    "overdue_one": "1 day overdue",
+    "overdue_other": "{{count}} days overdue"
+  },
+  "mine": {
+    "title": "My to-dos",
+    "counts": "{{open}} open · {{returned}} returned · {{awaiting}} awaiting review",
+    "viewAll": "All my tasks",
+    "returned": "Returned to me",
+    "overdue": "Overdue",
+    "dueThisWeek": "Due this week",
+    "later": "Later",
+    "due": "Due {{date}}",
+    "noDue": "No due date",
+    "evidence_one": "1 supporting document",
+    "evidence_other": "{{count}} supporting documents",
+    "noEvidence": "No supporting documents",
+    "fill": "Fill in",
+    "fix": "Fix",
+    "emptyTitle": "Nothing to do right now",
+    "emptyBody": "New to-dos appear here when work is assigned to you."
+  },
+  "queue": {
+    "review": {
+      "title": "Awaiting my review",
+      "open": "Open review queue",
+      "empty": "No submissions awaiting review"
+    },
+    "approval": {
+      "title": "Awaiting my approval",
+      "open": "Open approval queue",
+      "empty": "Nothing awaiting approval"
+    },
+    "sub_one": "1 item, oldest first",
+    "sub_other": "{{count}} items, oldest first",
+    "ageingAria": "Waiting time",
+    "under2d": "Under 2 days",
+    "d2to7": "2–7 days",
+    "over7d": "Over 7 days",
+    "excludedOwn_one": "1 item you prepared is excluded (four-eyes).",
+    "excludedOwn_other": "{{count}} items you prepared are excluded (four-eyes)."
+  },
+  "status": {
+    "not_started": "Not started",
+    "in_progress": "In progress",
+    "rejected": "Returned",
+    "submitted": "To review",
+    "reviewed": "To approve",
+    "approved": "Approved",
+    "overdue": "Overdue"
+  },
+  "progress": {
+    "title": "Progress this reporting year",
+    "byFramework": "By framework",
+    "byEntity": "By unit",
+    "framework": "Framework",
+    "entity": "Unit",
+    "total": "Total",
+    "noEntity": "No unit",
+    "scopeNote": "Only the units you are responsible for.",
+    "manage": "Manage assignments",
+    "emptyTitle": "Nothing assigned yet",
+    "emptyBody": "Assign indicators to units and people to see progress here."
+  },
+  "overdue": {
+    "title": "Overdue by owner",
+    "items_one": "1 overdue",
+    "items_other": "{{count}} overdue",
+    "oldest": "oldest due {{date}}",
+    "lastChased": "reminded {{when}}",
+    "chase": "Send reminder",
+    "chasedShort": "Reminded",
+    "chaseAria": "Send a reminder to {{name}}",
+    "chased_one": "Reminder sent to {{name}} for 1 item.",
+    "chased_other": "Reminder sent to {{name}} for {{count}} items.",
+    "limit": "You can send one reminder per item every 24 hours.",
+    "failed": "The reminder could not be sent. Try again.",
+    "emptyTitle": "Nothing is overdue"
+  },
+  "access": {
+    "title": "Members and access",
+    "manage": "Manage people",
+    "members": "Active members",
+    "inactive_one": "1 deactivated",
+    "inactive_other": "{{count}} deactivated",
+    "pendingInvites": "Pending invitations",
+    "expiredInvites_one": "1 expired",
+    "expiredInvites_other": "{{count}} expired",
+    "withoutRole": "Without a role",
+    "admins": "Administrators",
+    "singleAdmin": "There is only one administrator. Add a second so the organisation is never locked out.",
+    "unassigned": "Unassigned indicators",
+    "frameworks_one": "in 1 enabled framework",
+    "frameworks_other": "in {{count}} enabled frameworks",
+    "entities": "Units in the tree"
+  },
+  "setup": {
+    "title": "Setup checklist",
+    "progress": "{{done}} of {{total}} steps done",
+    "done": "Setup is complete. The cycle started on {{date}}.",
+    "startedOpen": "The cycle started on {{date}}. {{done}} of {{total}} setup steps are done.",
+    "continue": "Continue setup",
+    "kickoff": "Start the cycle",
+    "stepDone": "done",
+    "stepOpen": "to do",
+    "steps": {
+      "profile": "Organisation profile",
+      "entities": "Units and entity tree",
+      "period": "Reporting period and frameworks",
+      "roles": "Roles reviewed",
+      "invite": "People invited",
+      "assign": "Indicators assigned",
+      "kickoff": "Cycle started"
+    }
+  },
+  "chapters": {
+    "title": "My chapters",
+    "openReport": "Open the report",
+    "mine": "I write this",
+    "toReview": "I review this",
+    "write": "Write",
+    "review": "Review",
+    "stale": "Cited data changed",
+    "emptyTitle": "No chapters assigned to you",
+    "emptyBody": "When the report owner assigns you a chapter it appears here.",
+    "status": {
+      "not_started": "Not started",
+      "drafting": "Drafting",
+      "in_review": "In review",
+      "returned": "Returned",
+      "final": "Final"
+    }
+  },
+  "signatures": {
+    "title": "Awaiting my signature",
+    "version": "{{report}} · {{version}}",
+    "frozen": "Frozen {{date}}",
+    "progress": "{{signed}} of {{required}} signed",
+    "hash": "Content fingerprint {{hash}}",
+    "sign": "Review and sign",
+    "signedByMe": "You have signed",
+    "emptyTitle": "Nothing needs your signature",
+    "emptyBody": "When a report version is frozen for sign-off it appears here."
+  },
+  "summary": {
+    "title": "Management summary",
+    "open": "Open reports",
+    "approvedShare": "Figures approved",
+    "noPeriod": "No reporting year is open yet.",
+    "onTrack": "The {{year}} report is on schedule.",
+    "atRisk_one": "The {{year}} report is behind schedule: 1 item is overdue.",
+    "atRisk_other": "The {{year}} report is behind schedule: {{count}} items are overdue.",
+    "data": "{{approved}} of {{total}} figures are approved, {{inReview}} are in review and {{open}} are still being collected.",
+    "noData": "No figures have been assigned yet.",
+    "deadline_one": "The {{title}} deadline is {{date}}, in 1 day.",
+    "deadline_other": "The {{title}} deadline is {{date}}, in {{count}} days.",
+    "deadlinePassed": "The {{title}} deadline was {{date}}.",
+    "internalDeadline": "Internal submissions close on {{date}}.",
+    "report": "The report draft has {{final}} of {{total}} chapters final.",
+    "reportNone": "The report draft has not been started yet.",
+    "signing": "{{signed}} of {{required}} signatures collected.",
+    "published": "Version {{version}} was published on {{date}}.",
+    "nothingForYou": "Nothing needs your decision right now."
+  },
+  "auditor": {
+    "title": "Assurance review",
+    "sub": "Read-only access to approved data and supporting documents.",
+    "open": "Open assurance view",
+    "coverage": "Supporting documents",
+    "coverageValue": "{{with}} of {{total}} approved figures",
+    "assurance": "Assurance requests",
+    "assuranceOpen_one": "1 open",
+    "assuranceOpen_other": "{{count}} open",
+    "published": "Published versions",
+    "version": "{{framework}} · version {{version}} · {{date}}",
+    "verify": "Verify",
+    "emptyPublished": "Nothing published yet",
+    "trail": "Open the audit trail"
+  },
+  "operator": {
+    "title": "Tenants",
+    "console": "Open the platform console",
+    "total": "Tenants",
+    "active": "Active",
+    "suspended": "Suspended",
+    "byRegion": "By data region"
+  },
+  "inbox": {
+    "open": "Messages",
+    "unread_one": "1 unread message",
+    "unread_other": "{{count}} unread messages"
+  },
+  "empty": {
+    "title": "Nothing here for you yet",
+    "body": "Your administrator has not given your role any reporting work."
+  },
+  "error": {
+    "title": "Your home page could not load",
+    "body": "Check your connection and try again."
+  },
+  "loading": "Loading your home page",
+  "refresh": "Refresh",
+  "updated": "Updated {{time}}",
+  "next": {
+    "aria": "Next up",
+    "eyebrow": {
+      "next": "Next up",
+      "returned": "Sent back to you",
+      "overdue": "Overdue",
+      "review": "Waiting for your review",
+      "approval": "Waiting for your approval",
+      "sign": "Waiting for your signature",
+      "setup": "Finish setting up",
+      "chapter": "Your next chapter",
+      "assurance": "Assurance",
+      "nothing": "Nothing waiting for you"
+    },
+    "clearTitle": "You are all caught up",
+    "clearBody": "Nothing needs you right now. New work will appear here the moment it is assigned.",
+    "reviewTitle_one": "1 submission is waiting for your review",
+    "reviewTitle_other": "{{count}} submissions are waiting for your review",
+    "approvalTitle_one": "1 figure is waiting for your approval",
+    "approvalTitle_other": "{{count}} figures are waiting for your approval",
+    "oldest": "Oldest first: {{item}} from {{entity}}.",
+    "overWeek_one": "1 has waited over a week",
+    "overWeek_other": "{{count}} have waited over a week",
+    "signBody": "{{signed}} of {{required}} signatures collected. Read the frozen version, then sign its content fingerprint.",
+    "setupTitle": "Setup is {{done}} of {{total}} steps done",
+    "setupBody": "Finish the remaining steps so your team can start collecting data.",
+    "kickoffTitle": "Everything is ready to start the cycle",
+    "kickoffBody": "Starting the cycle notifies everyone with assigned indicators.",
+    "chaseTitle_one": "1 person has overdue items",
+    "chaseTitle_other": "{{count}} people have overdue items",
+    "chaseBody_one": "1 item is past its due date. Send a reminder from the list below.",
+    "chaseBody_other": "{{count}} items are past their due date. Send reminders from the list below.",
+    "chaseCta": "See who is late",
+    "verifyTitle": "{{framework}} version {{version}} is published",
+    "assuranceBody": "{{with}} of {{total}} approved figures have supporting documents.",
+    "alsoWaiting": "Also waiting"
+  },
+  "runway": {
+    "title": "Reporting deadline",
+    "daysLeft_one": "day left",
+    "daysLeft_other": "days left",
+    "daysLate_one": "day overdue",
+    "daysLate_other": "days overdue",
+    "until": "{{title}} · {{date}}",
+    "timeUsed": "Time used",
+    "approved": "Figures approved",
+    "mineApproved": "My figures approved",
+    "onPace": "On pace",
+    "behind_one": "Behind pace by 1 point",
+    "behind_other": "Behind pace by {{count}} points",
+    "paceHint": "Approved share vs time elapsed since 1 January",
+    "inReview": "In review",
+    "open": "Still open",
+    "overdue_one": "1 item is overdue",
+    "overdue_other": "{{count}} items are overdue",
+    "splitAria": "{{approved}} approved, {{inReview}} in review, {{open}} still open"
+  },
+  "exec": {
+    "approved": "Figures approved",
+    "approvedHint": "{{approved}} of {{total}} figures",
+    "daysLeft": "Days to the deadline",
+    "daysLate": "Days past the deadline",
+    "signatures": "Signatures collected",
+    "chapters": "Chapters final"
+  }
+}

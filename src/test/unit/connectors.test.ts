@@ -5,18 +5,20 @@
  *  - Registry shape (10 providers wired)
  *  - Each adapter's metadata (id, scopes, field mappings)
  *  - Graceful failure for adapters when API calls are mocked to reject
- *  - Token encryption round-trip via api/_crypto.ts (used to persist tokens)
+ *  - Token encryption round-trip via server/platform/crypto.ts (used to persist tokens)
  *  - Generic REST field-map plucking
  *
  * Network calls are stubbed via global.fetch — we never reach a real provider.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { encrypt, decrypt } from '../../../api/_crypto'
+import { encrypt, decrypt } from '../../../server/platform/crypto'
+import { CONNECTORS, getConnector, listConnectors } from '../../../server/connectors/registry'
 import {
-  CONNECTORS, getConnector, listConnectors,
-  COMING_SOON_CONNECTORS, listConnectorCatalogue, getCatalogueEntry,
-} from '../../../api/_connectors/registry'
-import type { ConnectorConnection, SyncOptions } from '../../../api/_connectors/index'
+  ConnectorHttpError,
+  safeConnectorMessage,
+  type ConnectorConnection,
+  type SyncOptions,
+} from '../../../server/connectors/index'
 
 const fetchMock = vi.fn()
 const originalFetch = globalThis.fetch
@@ -44,7 +46,9 @@ function makeConnection(provider: string, creds: Record<string, string> = {}): C
 
 describe('connector registry', () => {
   it('registers all 10 expected providers', () => {
-    const ids = listConnectors().map(c => c.id).sort()
+    const ids = listConnectors()
+      .map((c) => c.id)
+      .sort()
     expect(ids).toEqual([
       'aws',
       'azure',
@@ -72,11 +76,12 @@ describe('connector registry', () => {
   })
 
   it('OAuth providers carry an authorizationUrl, tokenUrl, and env vars', () => {
-    const oauthProviders = listConnectors().filter(c => c.authType === 'oauth2')
+    const oauthProviders = listConnectors().filter((c) => c.authType === 'oauth2')
     expect(oauthProviders.length).toBeGreaterThan(0)
     for (const c of oauthProviders) {
-      expect(c.oauth?.authorizationUrl).toMatch(/^https:\/\//)
-      expect(c.oauth?.tokenUrl).toMatch(/^https:\/\//)
+      const https = c.oauth?.baseUrlEnv ? /^\{base\}\// : /^https:\/\//
+      expect(c.oauth?.authorizationUrl).toMatch(https)
+      expect(c.oauth?.tokenUrl).toMatch(https)
       expect(c.oauth?.clientIdEnv).toMatch(/^[A-Z_]+$/)
       expect(c.oauth?.clientSecretEnv).toMatch(/^[A-Z_]+$/)
       expect(c.oauth?.scopes.length).toBeGreaterThan(0)
@@ -84,58 +89,12 @@ describe('connector registry', () => {
   })
 
   it('API-key providers declare apiKeyFields', () => {
-    const keyProviders = listConnectors().filter(c => c.authType === 'api_key')
+    const keyProviders = listConnectors().filter((c) => c.authType === 'api_key')
     expect(keyProviders.length).toBeGreaterThan(0)
     for (const c of keyProviders) {
       expect(c.apiKeyFields).toBeDefined()
       expect((c.apiKeyFields ?? []).length).toBeGreaterThan(0)
     }
-  })
-})
-
-describe('China connector catalogue (coming soon)', () => {
-  const CN_IDS = [
-    'aliyun_iot',
-    'cn_carbon_market_export',
-    'dingtalk_hr',
-    'feishu_people',
-    'kingdee_galaxy',
-    'state_grid_metering',
-    'wecom_directory',
-    'yonyou_bip',
-  ]
-
-  it('registers the 8 China catalogue entries as coming soon', () => {
-    expect(Object.keys(COMING_SOON_CONNECTORS).sort()).toEqual(CN_IDS)
-    for (const c of Object.values(COMING_SOON_CONNECTORS)) {
-      expect(c.status).toBe('coming_soon')
-      expect(c.market).toBe('cn')
-      expect(c.nameZh).toBeTruthy()
-      expect(c.descriptionZh).toBeTruthy()
-      expect(c.fieldMappings.length).toBeGreaterThan(0)
-      expect(c.iconKey).toBeTruthy()
-    }
-  })
-
-  it('keeps coming-soon entries out of the live registry', () => {
-    for (const id of CN_IDS) {
-      expect(getConnector(id)).toBeUndefined()
-      expect(CONNECTORS[id]).toBeUndefined()
-      expect(getCatalogueEntry(id)?.id).toBe(id)
-    }
-    expect(listConnectors().every(c => (c.status ?? 'live') === 'live')).toBe(true)
-    expect(listConnectorCatalogue()).toHaveLength(listConnectors().length + CN_IDS.length)
-  })
-
-  it('never reports a live connection or sync, and never calls the network', async () => {
-    for (const c of Object.values(COMING_SOON_CONNECTORS)) {
-      const conn = makeConnection(c.id)
-      const t = await c.testConnection(conn)
-      expect(t.ok).toBe(false)
-      expect(t.details).toEqual({ status: 'coming_soon' })
-      await expect(c.fetchData({} as never, conn, {})).rejects.toThrow(/coming soon/)
-    }
-    expect(fetchMock).not.toHaveBeenCalled()
   })
 })
 
@@ -150,7 +109,9 @@ describe('crypto round-trip for stored credentials', () => {
   it('JSON credential blob survives encrypt → decrypt', () => {
     const creds = JSON.stringify({ accessKey: 'AKIA…', secretKey: 'shh', region: 'us-east-1' })
     expect(JSON.parse(decrypt(encrypt(creds)))).toEqual({
-      accessKey: 'AKIA…', secretKey: 'shh', region: 'us-east-1',
+      accessKey: 'AKIA…',
+      secretKey: 'shh',
+      region: 'us-east-1',
     })
   })
 })
@@ -158,19 +119,22 @@ describe('crypto round-trip for stored credentials', () => {
 describe('adapter sync — graceful failure on API errors', () => {
   it('SAP: throws on missing access token, swallows non-2xx as error', async () => {
     const sap = getConnector('sap_s4hana')!
-    await expect(sap.fetchData(null as never, makeConnection('sap_s4hana', { accessToken: '' }), {}))
-      .rejects.toThrow(/access token/i)
+    await expect(sap.fetchData(null as never, makeConnection('sap_s4hana', { accessToken: '' }), {})).rejects.toThrow(
+      /access token/i,
+    )
 
     fetchMock.mockResolvedValue(new Response('boom', { status: 500 }))
-    await expect(sap.fetchData(null as never, makeConnection('sap_s4hana'), {}))
-      .rejects.toThrow(/500|HTTP/i)
+    await expect(sap.fetchData(null as never, makeConnection('sap_s4hana'), {})).rejects.toThrow(/500|HTTP/i)
   })
 
   it('Salesforce: handles empty SOQL response without throwing', async () => {
     const sf = getConnector('salesforce')!
-    fetchMock.mockResolvedValue(new Response(JSON.stringify({ records: [] }), {
-      status: 200, headers: { 'Content-Type': 'application/json' },
-    }))
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ records: [] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    )
     const { rows, result } = await sf.fetchData(null as never, makeConnection('salesforce'), {})
     expect(rows).toEqual([])
     expect(result.rowsFetched).toBe(0)
@@ -179,16 +143,23 @@ describe('adapter sync — graceful failure on API errors', () => {
 
   it('Oracle Fusion: parses a single PO row into a Scope-2 activity row', async () => {
     const oracle = getConnector('oracle_fusion')!
-    fetchMock.mockResolvedValue(new Response(JSON.stringify({
-      items: [{
-        POHeaderId: 'po-1',
-        CreationDate: '2026-03-15',
-        ShipToLocationCode: 'HQ',
-        ItemCategory: 'Electricity',
-        Quantity: 1234,
-        UnitOfMeasure: 'kWh',
-      }],
-    }), { status: 200, headers: { 'Content-Type': 'application/json' } }))
+    fetchMock.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          items: [
+            {
+              POHeaderId: 'po-1',
+              CreationDate: '2026-03-15',
+              ShipToLocationCode: 'HQ',
+              ItemCategory: 'Electricity',
+              Quantity: 1234,
+              UnitOfMeasure: 'kWh',
+            },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+    )
     const { rows } = await oracle.fetchData(null as never, makeConnection('oracle_fusion'), {})
     expect(rows.length).toBe(1)
     expect(rows[0].scope).toBe(2)
@@ -198,16 +169,21 @@ describe('adapter sync — graceful failure on API errors', () => {
 
   it('Workday: aggregates headcount per location', async () => {
     const wd = getConnector('workday')!
-    fetchMock.mockResolvedValue(new Response(JSON.stringify({
-      data: [
-        { Location: 'NYC', Count: 42 },
-        { Location: 'LON', Count: 17 },
-      ],
-    }), { status: 200, headers: { 'Content-Type': 'application/json' } }))
+    fetchMock.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          data: [
+            { Location: 'NYC', Count: 42 },
+            { Location: 'LON', Count: 17 },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+    )
     const { rows } = await wd.fetchData(null as never, makeConnection('workday'), { toDate: '2026-01-01' })
     expect(rows.length).toBe(2)
-    expect(rows.find(r => r.facilityCode === 'NYC')?.activityValue).toBe(42)
-    expect(rows.every(r => r.scope === 3)).toBe(true)
+    expect(rows.find((r) => r.facilityCode === 'NYC')?.activityValue).toBe(42)
+    expect(rows.every((r) => r.scope === 3)).toBe(true)
   })
 
   it('Azure: returns config error (not crash) when subscriptionId missing', async () => {
@@ -237,12 +213,17 @@ describe('adapter sync — graceful failure on API errors', () => {
 
   it('Generic REST: maps rows via customer-provided field map', async () => {
     const gr = getConnector('generic_rest')!
-    fetchMock.mockResolvedValue(new Response(JSON.stringify({
-      data: [
-        { y: 2026, m: 1, sc: 1, c: 'Stationary', v: 100, u: 'litres' },
-        { y: 2026, m: 2, sc: 2, c: 'Electricity', v: 200, u: 'kWh' },
-      ],
-    }), { status: 200, headers: { 'Content-Type': 'application/json' } }))
+    fetchMock.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          data: [
+            { y: 2026, m: 1, sc: 1, c: 'Stationary', v: 100, u: 'litres' },
+            { y: 2026, m: 2, sc: 2, c: 'Electricity', v: 200, u: 'kWh' },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+    )
     const conn: ConnectorConnection = {
       ...makeConnection('generic_rest'),
       authType: 'api_key',
@@ -252,8 +233,12 @@ describe('adapter sync — graceful failure on API errors', () => {
       providerOptions: {
         rowsPath: 'data',
         fieldMap: {
-          periodYear: 'y', periodMonth: 'm', scope: 'sc',
-          category: 'c', activityValue: 'v', activityUnit: 'u',
+          periodYear: 'y',
+          periodMonth: 'm',
+          scope: 'sc',
+          category: 'c',
+          activityValue: 'v',
+          activityUnit: 'u',
         },
       },
     }
@@ -325,10 +310,81 @@ describe('adapter test connections — surface failure without crashing', () => 
   })
 })
 
+describe('connector failures never carry raw exception or provider text', () => {
+  it('a network error becomes connector_test_failed with a fixed message', async () => {
+    fetchMock.mockRejectedValue(new Error('connect ECONNREFUSED 10.0.0.5:443 key=sk-live-secret'))
+    const r = await getConnector('salesforce')!.testConnection(makeConnection('salesforce'))
+    expect(r).toMatchObject({ ok: false, code: 'connector_test_failed' })
+    expect(JSON.stringify(r)).not.toMatch(/ECONNREFUSED|sk-live-secret/)
+  })
+
+  it('a non-2xx becomes connector_http_error with the status only', async () => {
+    fetchMock.mockResolvedValue(
+      new Response('{"error":"invalid_token","detail":"tenant 42 internal"}', { status: 401 }),
+    )
+    const r = await getConnector('salesforce')!.testConnection(makeConnection('salesforce'))
+    expect(r).toMatchObject({ ok: false, code: 'connector_http_error', details: { status: 401 } })
+    expect(JSON.stringify(r)).not.toContain('tenant 42')
+  })
+
+  it('missing credentials carry their code', async () => {
+    const r = await getConnector('workday')!.testConnection(makeConnection('workday', { accessToken: '' }))
+    expect(r).toMatchObject({ ok: false, code: 'connector_credentials_missing' })
+  })
+
+  it('a sync HTTP failure surfaces the status, not the provider body', async () => {
+    fetchMock.mockResolvedValue(new Response('internal stack trace at sap.handler', { status: 503 }))
+    const err = await getConnector('sap_s4hana')!
+      .fetchData(null as never, makeConnection('sap_s4hana'), {})
+      .catch((e: unknown) => e)
+    expect(err).toBeInstanceOf(ConnectorHttpError)
+    expect(safeConnectorMessage(err)).toBe('HTTP 503')
+    expect(safeConnectorMessage(new TypeError("Cannot read properties of undefined (reading 'x')"), { row: 3 })).toBe(
+      'Row could not be parsed.',
+    )
+  })
+})
+
 describe('CONNECTORS export shape (smoke)', () => {
   it('exposes adapters keyed by their id', () => {
     expect(CONNECTORS.sap_s4hana?.id).toBe('sap_s4hana')
     expect(CONNECTORS.generic_rest?.id).toBe('generic_rest')
     expect(Object.keys(CONNECTORS).length).toBe(10)
+  })
+})
+
+describe('oauthClient — which adapters this deployment can connect', () => {
+  it('needs the client id and secret', async () => {
+    const { oauthClient } = await import('../../../server/connectors/index')
+    const oauth = getConnector('salesforce')!.oauth
+    expect(oauthClient(oauth, {})).toBeNull()
+    expect(oauthClient(oauth, { SALESFORCE_CLIENT_ID: 'id' })).toBeNull()
+    const c = oauthClient(oauth, { [oauth!.clientIdEnv]: 'id', [oauth!.clientSecretEnv]: 'secret' })
+    expect(c).toEqual({
+      clientId: 'id',
+      clientSecret: 'secret',
+      authorizationUrl: oauth!.authorizationUrl,
+      tokenUrl: oauth!.tokenUrl,
+    })
+  })
+
+  it('tenant-specific providers also need an https identity base URL, and never use a placeholder host', async () => {
+    const { oauthClient } = await import('../../../server/connectors/index')
+    for (const id of ['oracle_fusion', 'workday', 'sap_s4hana']) {
+      const oauth = getConnector(id)!.oauth!
+      expect(oauth.baseUrlEnv).toBeTruthy()
+      const creds = { [oauth.clientIdEnv]: 'id', [oauth.clientSecretEnv]: 'secret' }
+      expect(oauthClient(oauth, creds)).toBeNull()
+      expect(oauthClient(oauth, { ...creds, [oauth.baseUrlEnv!]: 'http://idp.example.com' })).toBeNull()
+      expect(oauthClient(oauth, { ...creds, [oauth.baseUrlEnv!]: 'not a url' })).toBeNull()
+      expect(oauthClient(oauth, { ...creds, [oauth.baseUrlEnv!]: 'https://idp.example.com/x?y=1' })).toBeNull()
+      const c = oauthClient(oauth, { ...creds, [oauth.baseUrlEnv!]: 'https://idp.example.com/tenant/' })!
+      expect(c.authorizationUrl.startsWith('https://idp.example.com/tenant/')).toBe(true)
+      expect(c.tokenUrl.startsWith('https://idp.example.com/tenant/')).toBe(true)
+    }
+    for (const c of listConnectors()) {
+      if (!c.oauth) continue
+      expect(`${c.oauth.authorizationUrl} ${c.oauth.tokenUrl}`).not.toMatch(/XXXX|your-|example/i)
+    }
   })
 })

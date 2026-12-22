@@ -1,43 +1,29 @@
 {
-  "breadcrumbs": {
-    "reports": "报告",
-    "library": "披露库"
-  },
   "header": {
-    "eyebrow": "披露库",
     "title": "披露库",
-    "description": "根据指派自动生成：列示{{framework}}下的每一项披露、其报告状态、在报告中的位置及对应的重要议题。该索引位于正式报告的开篇。"
+    "description": "根据指派自动生成：逐项列示 {{framework}} 的全部披露、其报告状态、在报告中的位置及对应的重要议题。该索引位于正式报告的开篇。"
   },
   "actions": {
-    "print": "打印",
-    "savePdf": "另存为 PDF"
-  },
-  "summary": {
-    "aria": "披露状态，点击数字可筛选",
-    "total": "披露项",
-    "totalHint": "{{pct}}% 已完整披露",
-    "fully": "完整披露",
-    "fullyHint": "所需数据均已批准",
-    "partially": "部分披露",
-    "partiallyHint": "部分数据已填报或审核中",
-    "omitted": "省略",
-    "omittedHint": "暂无数据 · 需指派"
+    "savePdf": "另存为 PDF",
+    "openEditor": "在编辑器中打开",
+    "openRow": "在编辑器中打开 {{code}}"
   },
   "coverage": {
-    "title": "披露覆盖率",
-    "value": "{{pct}} 已完整披露"
+    "title": "报告覆盖率",
+    "sentence": "{{framework}} 的 {{total}} 项披露中，{{fully}} 项已完整报告，{{partially}} 项正在推进，{{omitted}} 项尚无数据。",
+    "aria": "完整报告 {{fully}} 项，部分报告 {{partially}} 项，省略 {{omitted}} 项"
   },
   "filters": {
     "searchAria": "搜索披露项",
     "searchPlaceholder": "按编号、披露项或章节搜索…",
     "statusAria": "按状态筛选",
-    "allStatuses": "全部状态",
-    "fully": "完整披露",
-    "partially": "部分披露",
-    "omitted": "省略",
     "materialOnly": "仅显示重要议题",
     "showing": "显示 {{n}}／{{total}} 项",
-    "clear": "清除筛选"
+    "clear": "清除筛选",
+    "allCount": "全部 {{count}}",
+    "fullyCount": "完整 {{count}}",
+    "partiallyCount": "部分 {{count}}",
+    "omittedCount": "省略 {{count}}"
   },
   "print": {
     "title": "{{index}}——{{framework}}",
@@ -51,7 +37,8 @@
     "topic": "议题",
     "materialTopic": "重要议题",
     "status": "状态",
-    "approved": "已批准"
+    "approved": "已批准",
+    "open": "在编辑器中打开"
   },
   "status": {
     "fully": "完整",
@@ -71,7 +58,7 @@
       "code": "GRI 披露项"
     },
     "cn-sse": {
-      "index": "《可持续发展报告》指标索引",
+      "index": "《可持续发展报告》对标索引表",
       "code": "议题／指标编号"
     },
     "cn-csds": {
@@ -107,8 +94,15 @@
       "code": "问题"
     },
     "cass-esg": {
-      "index": "CASS-ESG 5.0 指标索引",
+      "index": "CASS-ESG 5.0 对标索引表",
       "code": "指标编号"
     }
+  },
+  "footer": {
+    "count_other": "共 {{count}} 项披露"
+  },
+  "progress": {
+    "unassigned": "未指派",
+    "aria": "已批准 {{approved}} / {{total}} 项指派"
   }
 }

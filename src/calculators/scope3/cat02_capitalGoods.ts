@@ -2,13 +2,13 @@ import type { Scope3Calculator } from './types'
 import { EEIO_FACTORS, ILLUSTRATIVE_NOTE, toNum } from './constants'
 
 const ASSET_EF: Record<string, number> = {
-  building_office: 0.42,        // tCO2e per m2 floor area
+  building_office: 0.42, // tCO2e per m2 floor area
   building_industrial: 0.58,
-  vehicle_light: 6.5,           // tCO2e per vehicle
+  vehicle_light: 6.5, // tCO2e per vehicle
   vehicle_heavy: 18.0,
-  machinery_general: 2.1,       // tCO2e per tonne
-  it_equipment_server: 0.35,    // tCO2e per server
-  it_equipment_laptop: 0.30,    // tCO2e per device
+  machinery_general: 2.1, // tCO2e per tonne
+  it_equipment_server: 0.35, // tCO2e per server
+  it_equipment_laptop: 0.3, // tCO2e per device
 }
 
 export const cat02: Scope3Calculator = {
@@ -16,7 +16,8 @@ export const cat02: Scope3Calculator = {
   category: 2,
   name: 'Capital Goods',
   shortName: 'Cat 2 Capital Goods',
-  description: 'Cradle-to-gate emissions of long-lived capital assets purchased by the reporting company in the reporting period.',
+  description:
+    'Cradle-to-gate emissions of long-lived capital assets purchased by the reporting company in the reporting period.',
   methods: [
     {
       id: 'activity_based',
@@ -41,7 +42,13 @@ export const cat02: Scope3Calculator = {
       priority: 2,
       inputs: [
         { key: 'spend', label: 'CAPEX spend', unit: 'USD', type: 'number', required: true },
-        { key: 'sector', label: 'Asset sector', type: 'select', options: ['construction','machinery','electronics','motor_vehicles','iron_steel','other'], required: true },
+        {
+          key: 'sector',
+          label: 'Asset sector',
+          type: 'select',
+          options: ['construction', 'machinery', 'electronics', 'motor_vehicles', 'iron_steel', 'other'],
+          required: true,
+        },
       ],
       compute: (inputs) => {
         const factor = EEIO_FACTORS[String(inputs.sector)] ?? 0.55

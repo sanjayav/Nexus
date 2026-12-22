@@ -10,18 +10,17 @@
     "loadBody": "暂时无法连接服务器，以下事件尚未确认。所有数据均未更改。"
   },
   "filters": {
-    "title": "筛选条件",
     "from": "开始时间",
     "to": "结束时间",
     "actor": "操作人",
     "anyone": "任何人",
-    "results": "结果",
     "loading": "加载中…",
     "events_one": "{{formattedCount}} 条事件",
     "events_other": "{{formattedCount}} 条事件",
     "actionType": "操作类型",
     "resourceType": "资源类型",
-    "clearAll": "清除所有筛选条件"
+    "clearAll": "清除所有筛选条件",
+    "clear": "清除"
   },
   "table": {
     "timestamp": "时间戳",
@@ -37,9 +36,9 @@
   },
   "empty": {
     "title": "没有匹配的审计事件",
-    "body": "请尝试扩大日期范围或清除筛选条件。工作区内的每一项变更都会记录于此，以供鉴证使用。",
+    "body": "请尝试扩大日期范围或清除筛选条件。本组织内的每一项变更都会记录于此，以供鉴证使用。",
     "noneTitle": "暂无审计事件",
-    "noneBody": "工作区内的每一次登录、角色变更和编辑都会记录于此，以供鉴证使用。"
+    "noneBody": "本组织内的每一次登录、角色变更和编辑都会记录于此，以供鉴证使用。"
   },
   "pagination": {
     "pageOf": "第 {{page}} 页，共 {{total}} 页",
@@ -54,12 +53,16 @@
   "actions": {
     "auth": {
       "login": "登录",
-      "logout": "退出登录"
+      "logout": "退出登录",
+      "mfa_disabled": "关闭两步验证",
+      "password_reset": "重置密码",
+      "sessions_revoked": "所有设备退出登录"
     },
     "user": {
       "create": "新增用户",
       "update": "更新用户",
-      "roles_change": "变更角色"
+      "roles_change": "变更角色",
+      "deactivate": "停用用户"
     },
     "role": {
       "update": "更新角色权限"
@@ -70,16 +73,21 @@
       "submitted": "提交审核",
       "reviewed": "已审核",
       "approved": "已批准",
-      "rejected": "退回修改"
+      "rejected": "退回修改",
+      "transition": "变更状态",
+      "evidence_add": "附加佐证材料"
     },
     "period": {
       "activated": "开启报告周期"
     },
     "evidence": {
-      "uploaded": "上传证据"
+      "uploaded": "上传佐证材料"
     },
     "report": {
-      "share_link_created": "创建报告分享链接"
+      "share_link_created": "创建报告分享链接",
+      "created": "创建报告",
+      "section_saved": "保存报告章节",
+      "section_assigned": "分配报告章节"
     },
     "materiality": {
       "finalized": "确定重要性评估"
@@ -88,7 +96,7 @@
       "status_change": "变更异常状态"
     },
     "org_settings": {
-      "update": "更新工作区设置"
+      "update": "更新组织设置"
     },
     "org_webhook": {
       "upsert": "保存 Webhook",
@@ -108,6 +116,28 @@
       "create": "新增绿证",
       "update": "更新绿证",
       "delete": "删除绿证"
+    },
+    "entity": {
+      "update": "更新单位",
+      "delete": "删除单位"
+    },
+    "invitation": {
+      "create": "发送邀请",
+      "resend": "重新发送邀请",
+      "revoke": "撤销邀请"
+    },
+    "setup": {
+      "profile": "设置组织信息",
+      "period": "设置首个报告期",
+      "roles_confirmed": "确认角色",
+      "kickoff": "启动数据收集"
+    },
+    "support": {
+      "request": "申请技术支持访问",
+      "read": "技术支持访问"
+    },
+    "full_platform": {
+      "requested": "申请完整平台"
     }
   },
   "resources": {
@@ -117,7 +147,18 @@
     "organisation": "组织",
     "report": "报告",
     "reporting_period": "报告周期",
-    "evidence": "证据",
-    "period": "报告周期"
+    "evidence": "佐证材料",
+    "period": "报告周期",
+    "energy_attribute_certificate": "绿证",
+    "carbon_credit": "碳信用",
+    "anomaly": "异常",
+    "emission_factor": "排放因子",
+    "invitation": "邀请",
+    "materiality": "重要性评估",
+    "org_entity": "单位",
+    "org_notify_channel": "通知渠道",
+    "org_settings": "组织设置",
+    "support_access": "技术支持访问",
+    "upgrade_request": "完整平台申请"
   }
 }

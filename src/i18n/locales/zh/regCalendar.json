@@ -1,11 +1,7 @@
 {
   "title": "监管日历",
   "subtitle": "您所在市场的披露截止日期",
-  "fullCalendar": "完整日历",
   "appliesToYou": "与您相关",
-  "otherDeadlines": "其他截止日期",
-  "showMore_other": "再显示 {{count}} 项",
-  "showLess": "收起",
   "perMeeNotice": "按生态环境部年度通知",
   "perNotice": "以年度通知为准",
   "dueToday": "今天截止",
@@ -21,7 +17,6 @@
     "mandatory": "强制",
     "voluntary": "自愿"
   },
-  "openFramework": "打开{{name}}",
   "empty": {
     "title": "您所在市场暂无截止日期",
     "body": "在设置中配置市场与框架后，截止日期将显示在此处。"

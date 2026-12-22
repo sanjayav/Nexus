@@ -1,105 +1,181 @@
 {
+  "title": "Audit chain",
+  "description": "Every submission, approval, comment and publish is written to a hash-chained ledger. Changing any past record breaks every link after it, so tampering is detectable.",
   "eventType": {
     "submitted": "Submitted",
     "approved": "Approved",
+    "verified": "Verified",
     "anchored": "Anchored",
-    "reportGenerated": "Report Generated",
-    "corrected": "Corrected"
+    "corrected": "Corrected",
+    "reportGenerated": "Report generated",
+    "reportFrozen": "Report frozen",
+    "reportLocked": "Report locked",
+    "reportSigned": "Report signed",
+    "reportWithdrawn": "Report withdrawn",
+    "recorded": "Recorded"
+  },
+  "recordType": {
+    "activity_data": "Activity data",
+    "calculation": "Calculation",
+    "approval": "Approval",
+    "report": "Report",
+    "anomaly_suppressed": "Anomaly suppressed",
+    "assignment_created": "Assignment created",
+    "assurance_requested": "Assurance requested",
+    "assurance_signed": "Assurance statement signed",
+    "comment_posted": "Comment posted",
+    "period_locked": "Reporting cycle locked",
+    "period_published": "Reporting cycle published",
+    "report_frozen": "Report frozen",
+    "report_locked": "Report locked",
+    "report_published": "Report published",
+    "report_signed": "Report signed",
+    "report_withdrawn": "Report withdrawn",
+    "assignment_not_started": "Assignment reopened",
+    "assignment_in_progress": "Assignment in progress",
+    "assignment_submitted": "Assignment submitted",
+    "assignment_reviewed": "Assignment reviewed",
+    "assignment_approved": "Assignment approved",
+    "assignment_rejected": "Assignment sent back"
   },
   "status": {
-    "verified": "Verified",
-    "pending": "Pending",
-    "inReview": "In Review"
+    "anchored": "Anchored",
+    "confirmed": "Confirmed",
+    "submitted": "Pending"
   },
-  "unknownFacility": "Unknown",
   "system": "System",
-  "chain": {
-    "title": "Chain of Custody Visualization",
-    "tracing": "Tracing <hl>{{dataPoint}}</hl> at <hl>{{facility}}</hl>"
-  },
-  "faqTitle": "Understanding Blockchain Verification",
-  "faq": {
-    "merkleRoot": {
-      "question": "What is a Merkle root?",
-      "answer": "A Merkle root is a single cryptographic hash that summarizes all the data in a Merkle tree. When sustainability data points are collected, each one is hashed individually. These hashes are then paired and hashed again, layer by layer, until a single root hash remains. This root is stored on-chain, allowing anyone to verify that any individual data point was included in the batch without needing access to all the data. If even one data point changes, the Merkle root changes entirely, making tampering immediately detectable."
-    },
-    "txHash": {
-      "question": "What does the transaction hash mean?",
-      "answer": "A transaction hash (Tx Hash) is a unique identifier for a specific blockchain transaction. When sustainability data is anchored on-chain, the anchoring action produces a transaction that is permanently recorded. The Tx Hash acts as a receipt: anyone can look it up on a block explorer to verify when the data was anchored, which smart contract processed it, and that the Merkle root stored matches the original data batch. It provides an immutable, publicly verifiable proof of the action."
-    },
-    "whyBlockchain": {
-      "question": "Why blockchain for sustainability data?",
-      "answer": "Sustainability reporting is under increasing scrutiny from regulators, investors, and civil society. Traditional databases can be silently altered, creating trust gaps. By anchoring data hashes on a blockchain, every submission, approval, and correction is permanently timestamped and tamper-evident. This creates an auditable chain of custody from data entry to published report. Auditors can independently verify data integrity without relying on the reporting company's internal systems, dramatically reducing assurance costs and greenwashing risk."
-    }
-  },
-  "hero": {
-    "title": "Tamper-evident audit trail",
-    "subtitle": "Every assignment submission, approval, comment and publish is hash-chained. Any modification to a past record breaks the chain.",
-    "live": "Live"
-  },
   "actions": {
     "verify": "Verify chain",
+    "verifyAgain": "Verify again",
     "verifying": "Verifying…",
     "anchor": "Anchor to Bitcoin",
     "anchoring": "Anchoring…",
-    "anchorTitle": "Submit the current chain tip to OpenTimestamps for Bitcoin notarization"
+    "anchorHint": "Submit the current chain tip to OpenTimestamps for Bitcoin notarisation"
   },
-  "alerts": {
-    "verifyFailed": "Verify failed: {{error}}",
-    "downloadFailed": "Download failed"
-  },
-  "flash": {
-    "alreadyAnchored": "This tip was already anchored within the last minute.",
-    "submitted": "Submitted {{hash}}… to OpenTimestamps · {{size}} bytes · Bitcoin confirmation 1-6h",
-    "failed": "Anchor failed: {{error}}"
-  },
-  "verifyResult": {
+  "verdict": {
+    "checking": "Checking the chain…",
+    "checkingBody": "Recomputing every hash from the first record.",
     "intact": "Chain intact",
-    "recordsVerified_one": "{{count}} record verified. Tip: <mono>{{tip}}…</mono>",
-    "recordsVerified_other": "{{count}} records verified. Tip: <mono>{{tip}}…</mono>",
-    "broken": "Chain broken",
-    "brokenAt": "At block #{{block}}."
+    "intactBody_one": "{{formattedCount}} record recomputed from the first block. No record has changed since it was written.",
+    "intactBody_other": "{{formattedCount}} records recomputed from the first block. No record has changed since they were written.",
+    "broken": "Chain broken at block #{{block}}",
+    "brokenBody": "A record at or before this block no longer matches its stored hash. Every later link is unverified until this is investigated.",
+    "reason": "Reason: {{reason}}",
+    "openBlock": "Open block #{{block}}",
+    "empty": "Nothing to verify yet",
+    "emptyBody": "The first submission, approval or publish writes the first block.",
+    "failed": "The chain couldn't be verified",
+    "failedBody": "We couldn't reach the server, so the chain's integrity is unconfirmed. Nothing was changed.",
+    "tip": "Tip hash",
+    "checkedAt": "Checked {{time}}"
   },
   "kpi": {
-    "totalRecords": "Total Records",
-    "verified": "Verified",
-    "pending": "Pending",
-    "blockHeight": "Block Height"
+    "records": "Records",
+    "anchored": "Anchored",
+    "pending": "Pending confirmation",
+    "latestBlock": "Latest block",
+    "anchors": "Bitcoin anchors",
+    "anchorsHint": "Last {{time}}",
+    "anchorsNone": "Not anchored yet"
+  },
+  "ledger": {
+    "title": "Ledger",
+    "description": "Newest first. Select a block to see its full hashes and how it links to its neighbours.",
+    "searchPlaceholder": "Search hash, block or record",
+    "searchLabel": "Search the ledger",
+    "allEvents": "All events",
+    "allFacilities": "All facilities",
+    "eventFilter": "Event",
+    "facilityFilter": "Facility",
+    "count_one": "{{shown}} of {{formattedCount}} block",
+    "count_other": "{{shown}} of {{formattedCount}} blocks",
+    "cols": {
+      "block": "Block",
+      "time": "Time",
+      "event": "Event",
+      "record": "Record",
+      "facility": "Facility",
+      "hash": "Data hash",
+      "status": "Status"
+    },
+    "brokenHere": "Chain breaks here",
+    "openBlock": "Open block #{{block}}",
+    "emptyTitle": "The ledger is empty",
+    "emptyBody": "Blocks appear as soon as someone submits, approves or publishes.",
+    "filteredTitle": "No blocks match",
+    "filteredBody": "Try another hash or clear the filters.",
+    "loadTitle": "The ledger didn't load",
+    "loadBody": "We couldn't reach the server, so these records aren't shown. Nothing was changed."
+  },
+  "block": {
+    "title": "Block #{{block}}",
+    "event": "Event",
+    "record": "Record",
+    "facility": "Facility",
+    "time": "Written",
+    "status": "Status",
+    "actor": "Recorded by",
+    "approver": "Approved by",
+    "reference": "Reference",
+    "verifier": "Verifier DID",
+    "hashes": "Hashes",
+    "dataHash": "Data hash",
+    "previousHash": "Previous hash",
+    "txHash": "Transaction hash",
+    "links": "Chain links",
+    "linksBody": "This block stores the previous block's hash. If either changed, the link would no longer match.",
+    "previous": "Previous block",
+    "next": "Next block",
+    "genesis": "First block — no previous link",
+    "tip": "Latest block — no next link yet",
+    "linkOk": "Link matches",
+    "linkBroken": "Link doesn't match",
+    "metadata": "Metadata"
   },
   "anchors": {
-    "title": "Bitcoin anchors · OpenTimestamps",
+    "title": "Bitcoin anchors",
+    "description": "Each anchor notarises the chain tip on the public OpenTimestamps calendars. Bitcoin confirmation follows within 1–6 hours.",
     "refresh": "Refresh",
     "cols": {
       "anchored": "Anchored",
       "tipHash": "Tip hash",
-      "block": "Block",
+      "block": "Tip block",
       "status": "Status",
       "receipt": "Receipt"
     },
-    "btcBlock": "BTC block #{{height}}",
-    "pendingSubmitted": "Pending · submitted",
+    "confirmed": "Bitcoin block #{{height}}",
+    "pending": "Awaiting Bitcoin",
     "failed": "Failed",
-    "footnote": "Every anchor submits the chain tip's SHA-256 to the public OpenTimestamps calendar network. Partial receipts confirm within minutes; Bitcoin block confirmation follows in 1–6 hours. Download the <code>.ots</code> file to verify independently via <link>opentimestamps.org</link>."
+    "receipt": ".ots · {{size}}",
+    "receiptLabel": "Download the OpenTimestamps receipt for block #{{block}}",
+    "noReceipt": "No receipt",
+    "emptyTitle": "Not anchored yet",
+    "emptyBody": "Anchor the chain tip to get an independent Bitcoin timestamp that anyone can verify.",
+    "loadTitle": "Anchors didn't load",
+    "loadBody": "We couldn't reach the server. Try again in a moment.",
+    "footnote": "Download a <code>.ots</code> receipt and verify it independently at <link>opentimestamps.org</link>."
   },
-  "filters": {
-    "label": "Filters",
-    "allFacilities": "All Facilities",
-    "allEventTypes": "All Event Types",
-    "searchPlaceholder": "Search by hash, Merkle root, or data point...",
-    "resultCount_one": "{{shown}} of {{count}} record",
-    "resultCount_other": "{{shown}} of {{count}} records"
+  "toast": {
+    "anchored": "Chain tip anchored",
+    "anchoredBody": "Block #{{block}} sent to OpenTimestamps · {{size}} bytes. Bitcoin confirmation follows within 1–6 hours.",
+    "alreadyAnchored": "This tip was anchored less than a minute ago",
+    "anchorFailed": "Anchoring failed",
+    "verifyFailed": "Verification failed",
+    "downloadFailed": "Download failed"
   },
-  "table": {
-    "timestamp": "Timestamp",
-    "eventType": "Event Type",
-    "facility": "Facility",
-    "dataPoint": "Data Point",
-    "submitter": "Submitter (DID)",
-    "approver": "Approver (DID)",
-    "merkleRoot": "Merkle Root",
-    "txHash": "Tx Hash",
-    "block": "Block #",
-    "status": "Status",
-    "empty": "No records match the current filters."
+  "faq": {
+    "title": "How the audit chain works",
+    "howChain": {
+      "question": "Why can't a past record be changed silently?",
+      "answer": "Each block stores a SHA-256 hash of its own data together with the hash of the block before it. Editing any earlier record changes its hash, so the next block's stored link no longer matches — and neither does any link after it."
+    },
+    "howVerify": {
+      "question": "What does “Verify chain” do?",
+      "answer": "The server recomputes every hash from the first block and compares each with what was stored. If all match, the chain is intact. If one doesn't, you see the first block where it breaks and the reason."
+    },
+    "howAnchor": {
+      "question": "Why anchor to Bitcoin?",
+      "answer": "Anchoring publishes the latest hash to the OpenTimestamps calendars, which commit it into a Bitcoin block. The .ots receipt proves the chain existed in this state at that time — an auditor can check it without trusting Nexus or your organisation."
+    }
   }
 }

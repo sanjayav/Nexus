@@ -1,0 +1,48 @@
+{
+  "title": "Inbox",
+  "summary": "{{unread}} unread · {{total}} in total",
+  "summaryAllRead": "All caught up · {{total}} in total",
+  "markAllRead": "Mark all read",
+  "markRead": "Mark read",
+  "markedAll_one": "Marked {{count}} notification as read",
+  "markedAll_other": "Marked {{count}} notifications as read",
+  "markFailed": "Couldn’t update the notification",
+  "loadMore": "Show more ({{count}} remaining)",
+  "loadMoreFailed": "Couldn’t load more notifications",
+  "unreadSr": "Unread:",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "filterAria": "Filter notifications",
+  "tabs": {
+    "label": "Inbox view",
+    "all": "All",
+    "unread": "Unread"
+  },
+  "kind": {
+    "label": "Notification type",
+    "all": "All types"
+  },
+  "keys": {
+    "move": "to move",
+    "open": "to open",
+    "read": "to mark read"
+  },
+  "empty": {
+    "title": "No notifications yet",
+    "body": "Assignments, reviews and approvals will appear here as they happen.",
+    "cta": "Open My tasks"
+  },
+  "cleared": {
+    "title": "You’re all caught up",
+    "body": "Nothing unread. New notifications will appear here.",
+    "showAll": "Show all"
+  },
+  "filtered": {
+    "title": "No notifications of this type",
+    "body": "Pick another type or clear the filter."
+  },
+  "error": {
+    "title": "Couldn’t load your inbox",
+    "body": "We couldn’t reach the server, so nothing here is confirmed yet."
+  }
+}

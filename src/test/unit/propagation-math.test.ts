@@ -1,7 +1,7 @@
 /**
  * Linked-data propagation — unit-conversion math.
  *
- * The propagator (api/_propagate.ts) computes a peer value as:
+ * The propagator (server/collection/propagate.ts) computes a peer value as:
  *   peer_value = source_value * (peer.unit_conversion / source.unit_conversion)
  *
  * Replicated here as a pure helper so we can lock its behaviour without a

@@ -9,15 +9,6 @@
   "ledgerAria": "FY{{year}} green power and credit totals",
   "records": "Ledger records",
   "kpi": {
-    "certified": "Certified green power",
-    "certifiedHint": "绿证 {{gec}} · 绿电 {{trade}} MWh",
-    "none": "No certificates recorded",
-    "scope2": "Market-based Scope 2",
-    "scope2Hint": "Residual factor {{factor}} kgCO₂/kWh",
-    "needsElectricity": "Needs electricity data",
-    "credits": "Credits retired",
-    "ccerHint": "CCER {{value}} tCO₂e",
-    "share": "Renewable share",
     "notAvailable": "Not available"
   },
   "scope2": {
@@ -26,7 +17,6 @@
     "noElectricityTitle": "No purchased electricity recorded",
     "noElectricityBody": "Market-based Scope 2 needs this year's purchased electricity (activity data). Certificates are kept and applied once it's there.",
     "addElectricity": "Go to data collection",
-    "covered": "{{pct}}% covered by certificates",
     "barAria": "{{certified}} of {{purchased}} MWh covered by certificates",
     "legendCertified": "Certified green power",
     "legendResidual": "Residual grid electricity",
@@ -35,19 +25,21 @@
     "residual": "Residual electricity",
     "factor": "Residual emission factor",
     "result": "Market-based Scope 2",
-    "overClaim": "{{certified}} MWh of certificates are recorded, more than the electricity purchased. Only the purchased amount is applied."
+    "overClaim": "{{certified}} MWh of certificates are recorded, more than the electricity purchased. Only the purchased amount is applied.",
+    "factorMissing": "Not set",
+    "method": "Market-based Scope 2 = (purchased MWh − certified green MWh) × residual factor. Certified green power counts as zero (MEE/NBS 2023 guidance); CO₂ only."
   },
   "exchange": {
     "title": "Exchange climate disclosure",
     "subtitle": "SSE / SZSE / BSE sustainability report, climate change topic",
-    "rows": {
-      "creditsRetired": "Carbon credits retired",
+    "note": "Figures update as records change. Approve them in the disclosure editor before publishing.",
+    "short": {
+      "creditsRetired": "Credits retired",
       "ccerRetired": "of which CCER",
-      "gec": "Green electricity certificates (绿证)",
-      "trade": "Green power trading (绿电交易)",
-      "share": "Renewable electricity share"
-    },
-    "note": "Figures update as records change. Approve them in the disclosure editor before publishing."
+      "gec": "Green certificates (绿证)",
+      "trade": "Green power trades",
+      "share": "Renewable share"
+    }
   },
   "tabs": {
     "eac": "Certificates",
@@ -65,7 +57,8 @@
     "project": "Project",
     "vintage": "Vintage",
     "status": "Status",
-    "tco2e": "tCO₂e"
+    "tco2e": "tCO₂e",
+    "actions": "Actions"
   },
   "instruments": {
     "gec": "Green electricity certificate (绿证)",
@@ -93,7 +86,6 @@
   "retired": "Retired",
   "held": "Held",
   "editRow": "Edit {{label}}",
-  "deleteRow": "Delete {{label}}",
   "empty": {
     "certTitle": "No certificates for this year",
     "certBody": "Record 绿证, green power trades, I-RECs or PPAs to bring market-based Scope 2 below the location-based figure.",
@@ -106,7 +98,8 @@
     "body": "The record is removed from the ledger and totals are recalculated. This can't be undone.",
     "confirm": "Delete record",
     "done": "Record deleted",
-    "failed": "Couldn't delete the record"
+    "failed": "Couldn't delete the record",
+    "action": "Delete record"
   },
   "toast": {
     "certAdded": "Certificate added",
@@ -150,6 +143,50 @@
     "retiredOn": "Retirement date",
     "purpose": "Purpose",
     "purposePlaceholder": "e.g. voluntary Scope 1 offset",
-    "save": "Save changes"
-  }
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "saveFailed": "Couldn't save the record",
+    "notSpecified": "Not specified"
+  },
+  "loadErrorBody": "We couldn't reach the server. Your records are safe; try again in a moment.",
+  "moreActions": "More actions for {{label}}",
+  "periodRange": "{{from}} – {{to}}",
+  "totalRow_one": "{{count}} certificate",
+  "totalRow_other": "{{count}} certificates",
+  "hero": {
+    "label": "Purchased electricity covered by certificates · FY{{year}}",
+    "sentence": "{{certified}} MWh of certified green power covers this share of the {{purchased}} MWh bought in FY{{year}}. The rest is calculated with the residual emission factor.",
+    "certified": "Certified green power",
+    "retired": "Carbon credits retired"
+  },
+  "charts": {
+    "heading": "Where it comes from",
+    "description": "Certified green power by instrument, and retired carbon credits by vintage year.",
+    "instrumentTitle": "Green power by instrument",
+    "instrumentSubtitle": "MWh applied this year",
+    "instrumentEmpty": "No certificates this year",
+    "vintageTitle": "Credits retired by vintage",
+    "vintageSubtitle": "tCO₂e retired this year",
+    "vintageEmpty": "No credits retired this year",
+    "retiredSeries": "Retired",
+    "ccerShare": "CCER makes up {{ccer}} of the {{total}} tCO₂e retired."
+  },
+  "instrumentsShort": {
+    "gec": "Green certificates (绿证)",
+    "green_power_trade": "Green power trades",
+    "irec": "I-REC",
+    "ppa": "PPAs",
+    "other": "Other"
+  },
+  "retire": {
+    "action": "Retire credits",
+    "title": "Retire carbon credits",
+    "description": "Record that this batch has been retired in its registry. Retired credits count toward this year's disclosure.",
+    "confirm": "Mark as retired",
+    "dateRequired": "Enter the retirement date.",
+    "purposeHint": "For example, the emissions or claim these credits offset.",
+    "done": "{{amount}} tCO₂e marked as retired"
+  },
+  "retiredTotalRow_one": "{{count}} batch retired",
+  "retiredTotalRow_other": "{{count}} batches retired"
 }

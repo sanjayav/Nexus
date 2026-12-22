@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { cors } from '../../_auth.js'
-import { authenticateScim, scimJson, scimError } from '../../_scim.js'
+import { cors } from '../../../server/http/cors.js'
+import { authenticateScim, scimJson, scimError } from '../../../server/auth/scim.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   cors(res, req)

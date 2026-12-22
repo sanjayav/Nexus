@@ -1,0 +1,11 @@
+{
+  "error": {
+    "unknown": "出现意外错误，请重试。",
+    "status": "请求失败（HTTP {{status}}）。",
+    "network": "无法连接服务器，请检查网络后重试。",
+    "timeout": "服务器超过 {{seconds}} 秒未响应，请稍后重试。",
+    "sessionExpired": "登录已过期，请重新登录。",
+    "invalidResponse": "服务器返回的内容无法识别。",
+    "uploadFailed": "文件上传失败，请重试。"
+  }
+}

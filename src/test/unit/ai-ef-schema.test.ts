@@ -6,7 +6,8 @@
  */
 import { http, HttpResponse } from 'msw'
 import { server } from '../server'
-import { ai, setToken, clearToken, type AiEfMatchResponse } from '../../lib/api'
+import { ai, type AiEfMatchResponse } from '../../lib/api/ai'
+import { endSession, setToken } from '../../lib/session'
 
 const FIXTURE: AiEfMatchResponse = {
   match: {
@@ -62,12 +63,10 @@ const FIXTURE: AiEfMatchResponse = {
 
 describe('ai.matchEf — response shape', () => {
   beforeAll(() => setToken('test-token'))
-  afterAll(() => clearToken())
+  afterAll(() => endSession('signed_out'))
 
   it('parses the documented payload and exposes top + alternates', async () => {
-    server.use(
-      http.post('/api/ai/match-ef', () => HttpResponse.json(FIXTURE)),
-    )
+    server.use(http.post('/api/ai/match-ef', () => HttpResponse.json(FIXTURE)))
 
     const res = await ai.matchEf({
       vendorName: 'Acme Steel Co.',
@@ -96,15 +95,13 @@ describe('ai.matchEf — response shape', () => {
         HttpResponse.json({ error: 'ANTHROPIC_API_KEY not configured' }, { status: 503 }),
       ),
     )
-    await expect(
-      ai.matchEf({ vendorName: 'Anything' }),
-    ).rejects.toThrow(/ANTHROPIC_API_KEY/)
+    await expect(ai.matchEf({ vendorName: 'Anything' })).rejects.toThrow(/ANTHROPIC_API_KEY/)
   })
 })
 
 describe('ai.acceptEfMatch — audit endpoint shape', () => {
   beforeAll(() => setToken('test-token'))
-  afterAll(() => clearToken())
+  afterAll(() => endSession('signed_out'))
 
   it('returns ok + acceptedAt on a successful accept', async () => {
     server.use(

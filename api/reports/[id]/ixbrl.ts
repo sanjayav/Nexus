@@ -1,14 +1,20 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { getDb } from '../../_db.js'
-import { cors, requirePermission } from '../../_auth.js'
-import { generateIxbrl, type IxbrlTag, type IxbrlMapping } from '../../_ixbrl.js'
-import { generateIxbrlDeep } from '../../_ixbrl.js'
+import { defineRoute } from '../../../server/http/route.js'
+import { q, query } from '../../../server/http/validate.js'
+import { httpError } from '../../../server/http/errors.js'
+import { describeError, log } from '../../../server/http/log.js'
+import { generateIxbrl, generateIxbrlDeep, type IxbrlTag, type IxbrlMapping } from '../../../server/reports/ixbrl.js'
+import { ixbrlRowsFromContent } from '../../../server/reports/render.js'
+import { approvedFrameworkValues, ixbrlArtifact, versionSnapshot } from '../../../server/reports/repo.js'
 
 /**
  * GET /api/reports/[id]/ixbrl — emits an iXBRL XHTML document for the
  * published report. Gated by `reports.publish`.
  *
- * v2: routes through the deep engine (api/_ixbrlTaxonomy.ts, 280+ concepts,
+ * A report published through the lifecycle (report_artifacts.report_version_id)
+ * is tagged from the figures frozen in that version — the same numbers the
+ * signed PDF prints. Older artefacts fall back to approved live values.
+ *
+ * v2: routes through the deep engine (server/reports/ixbrlTaxonomy.ts, 280+ concepts,
  * contexts + units + dimensions + schemaRefs). Falls back to the v1 14-tag
  * skeleton if the deep generation returns 0 facts (rare — happens when an
  * org has no questionnaire data at all).
@@ -24,97 +30,95 @@ const ESRS_E1_MAPPINGS: Record<string, { concept: string; unit: string }> = {
   '305-3': { concept: 'esrs:GrossScope3GreenhouseGasEmissions', unit: 'tCO2e' },
   '305-4': { concept: 'esrs:GHGEmissionsIntensity', unit: 'tCO2ePerEUR' },
   '305-5': { concept: 'esrs:GHGEmissionsReductions', unit: 'tCO2e' },
-  'E1-1':  { concept: 'esrs:TransitionPlanForClimateChangeMitigation', unit: 'pure' },
-  'E1-2':  { concept: 'esrs:PoliciesRelatedToClimateChangeMitigationAndAdaptation', unit: 'pure' },
-  'E1-3':  { concept: 'esrs:ActionsAndResourcesInRelationToClimateChangePolicies', unit: 'pure' },
-  'E1-4':  { concept: 'esrs:TargetsRelatedToClimateChangeMitigationAndAdaptation', unit: 'pure' },
-  'E1-5':  { concept: 'esrs:EnergyConsumptionFromFossilSources', unit: 'MWh' },
-  'E1-6':  { concept: 'esrs:GrossScopesGreenhouseGasEmissions', unit: 'tCO2e' },
-  'E1-7':  { concept: 'esrs:GHGRemovalsAndGHGMitigationProjectsFinancedThroughCarbonCredits', unit: 'tCO2e' },
-  'E1-8':  { concept: 'esrs:InternalCarbonPricing', unit: 'EUR' },
-  'E1-9':  { concept: 'esrs:AnticipatedFinancialEffectsFromMaterialPhysicalAndTransitionRisks', unit: 'EUR' },
+  'E1-1': { concept: 'esrs:TransitionPlanForClimateChangeMitigation', unit: 'pure' },
+  'E1-2': { concept: 'esrs:PoliciesRelatedToClimateChangeMitigationAndAdaptation', unit: 'pure' },
+  'E1-3': { concept: 'esrs:ActionsAndResourcesInRelationToClimateChangePolicies', unit: 'pure' },
+  'E1-4': { concept: 'esrs:TargetsRelatedToClimateChangeMitigationAndAdaptation', unit: 'pure' },
+  'E1-5': { concept: 'esrs:EnergyConsumptionFromFossilSources', unit: 'MWh' },
+  'E1-6': { concept: 'esrs:GrossScopesGreenhouseGasEmissions', unit: 'tCO2e' },
+  'E1-7': { concept: 'esrs:GHGRemovalsAndGHGMitigationProjectsFinancedThroughCarbonCredits', unit: 'tCO2e' },
+  'E1-8': { concept: 'esrs:InternalCarbonPricing', unit: 'EUR' },
+  'E1-9': { concept: 'esrs:AnticipatedFinancialEffectsFromMaterialPhysicalAndTransitionRisks', unit: 'EUR' },
 }
 
 function slugify(s: string): string {
-  return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'org'
+  return (
+    s
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 60) || 'org'
+  )
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  cors(res, req)
-  if (req.method === 'OPTIONS') return res.status(204).end()
-  if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' })
+export default defineRoute({
+  auth: 'session',
+  methods: ['GET'],
+  permission: 'reports.publish',
+  query: query({
+    id: q.uuid(),
+    'include-unapproved': q.string(5).optional(),
+    locale: q.string(16).optional(),
+  }),
+  handler: async (ctx) => {
+    const reportId = ctx.query.id
+    const orgId = ctx.orgId
+    const includeUnapproved = ctx.query['include-unapproved'] === '1'
+    const sql = ctx.sql
 
-  const token = await requirePermission(req, res, 'reports.publish')
-  if (!token) return
-
-  const reportId = String(req.query.id || '')
-  if (!reportId) return res.status(400).json({ error: 'report id required' })
-
-  const includeUnapproved = String(req.query['include-unapproved'] ?? '') === '1'
-
-  const sql = getDb()
-
-  try {
-    // 1. Load report metadata + org slug.
-    const reportRows = await sql`
-      SELECT ra.id, ra.org_id, ra.period_id, ra.framework_id, ra.verification_token,
-             COALESCE(to_jsonb(ra)->>'locale', ra.metadata->>'locale') AS locale,
-             rp.label AS period_label, rp.year AS period_year,
-             o.slug AS org_slug
-      FROM report_artifacts ra
-      LEFT JOIN reporting_period rp ON rp.id = ra.period_id
-      LEFT JOIN organisations o ON o.id = ra.org_id
-      WHERE ra.id = ${reportId} AND ra.org_id = ${token.org}
-    ` as Array<{ id: string; org_id: string; period_id: string; framework_id: string;
-                 verification_token: string; locale: string | null; period_label: string | null;
-                 period_year: number | null; org_slug: string | null }>
-
-    if (reportRows.length === 0) return res.status(404).json({ error: 'Report not found' })
-    const report = reportRows[0]
+    // 1. Report metadata + org slug.
+    const report = await ixbrlArtifact(sql, orgId, reportId)
+    if (!report) throw httpError.notFound()
     const year = report.period_year ?? new Date().getUTCFullYear()
+    // Same language as the published PDF (?locale= overrides).
+    const locale = ctx.query.locale ?? report.locale
 
-    // 2. Deep engine path — try first.
+    // 2. Deep engine first. Frozen figures when the artefact has a version.
+    let frozenRows: ReturnType<typeof ixbrlRowsFromContent> | undefined
+    if (report.report_version_id) {
+      const snapshot = await versionSnapshot(sql, orgId, report.report_version_id)
+      if (snapshot) frozenRows = ixbrlRowsFromContent(snapshot)
+    }
     let deepResult: Awaited<ReturnType<typeof generateIxbrlDeep>> | null = null
     try {
       deepResult = await generateIxbrlDeep({
-        orgId: token.org,
+        rows: frozenRows,
+        orgId,
         reportingYear: year,
         frameworkIds: report.framework_id ? [report.framework_id] : [],
         approvedOnly: !includeUnapproved,
-        // Same language as the published PDF (?locale= overrides).
-        locale: req.query.locale ? String(req.query.locale) : report.locale,
+        locale,
       })
     } catch (err: unknown) {
-      // Deep engine failed (e.g. missing organisations.lei column on a stale
-      // schema) — log and fall through to the v1 skeleton.
-      // eslint-disable-next-line no-console
-      console.warn('[ixbrl] deep engine failed, falling back to v1 skeleton', err)
+      // Deep engine failed (e.g. a stale schema) — fall through to the v1 skeleton.
+      log.warn('ixbrl deep engine failed; using v1 skeleton', {
+        requestId: ctx.requestId,
+        reportId,
+        ...describeError(err),
+      })
     }
 
-    const fname = `${slugify(report.org_slug ?? 'org')}-${year}-esrs.xhtml`
+    const filename = `${slugify(report.org_slug ?? 'org')}-${year}-esrs.xhtml`
 
-    if (deepResult && deepResult.concepts > 0) {
-      res.setHeader('Content-Type', 'application/xhtml+xml')
-      res.setHeader('Content-Disposition', `attachment; filename="${fname}"`)
-      res.setHeader('X-Ixbrl-Engine', 'deep-v2')
-      res.setHeader('X-Ixbrl-Concepts', String(deepResult.concepts))
-      res.setHeader('X-Ixbrl-Contexts', String(deepResult.contexts))
-      res.setHeader('X-Ixbrl-Units', String(deepResult.units))
-      res.setHeader('X-Ixbrl-Warnings', String(deepResult.warnings.length))
-      return res.status(200).send(deepResult.xhtml)
+    // A versioned artefact never falls back to live values.
+    if (deepResult && (deepResult.concepts > 0 || frozenRows)) {
+      return ctx.send.file({
+        bytes: deepResult.xhtml,
+        contentType: 'application/xhtml+xml',
+        filename,
+        headers: {
+          'X-Ixbrl-Engine': 'deep-v2',
+          'X-Ixbrl-Concepts': String(deepResult.concepts),
+          'X-Ixbrl-Contexts': String(deepResult.contexts),
+          'X-Ixbrl-Units': String(deepResult.units),
+          'X-Ixbrl-Warnings': String(deepResult.warnings.length),
+        },
+      })
     }
 
-    // 3. Fallback to v1 skeleton — keeps the endpoint compatible when the deep
-    // path returns no facts (no data, no taxonomy match, schema not migrated).
-    const values = await sql`
-      SELECT qa.questionnaire_item_id, qa.gri_code, qa.line_item, qa.unit,
-             qa.value::float AS value, qa.status
-      FROM question_assignments qa
-      WHERE qa.org_id = ${token.org}
-        AND qa.framework_id = ${report.framework_id}
-        AND qa.status = 'approved'
-    ` as Array<{ questionnaire_item_id: string; gri_code: string; line_item: string;
-                 unit: string | null; value: number | null; status: string }>
+    // 3. v1 skeleton — keeps the endpoint useful when the deep path returns
+    // no facts (no data, no taxonomy match, schema not migrated).
+    const values = await approvedFrameworkValues(sql, orgId, report.framework_id)
 
     const contextRef = `FY${year}`
     const tags: Record<string, IxbrlTag> = {}
@@ -123,10 +127,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     for (const v of values) {
       const mapKey = ESRS_E1_MAPPINGS[v.gri_code]
         ? v.gri_code
-        : Object.keys(ESRS_E1_MAPPINGS).find(k => v.gri_code.startsWith(k))
-      if (!mapKey) continue
-      const m = ESRS_E1_MAPPINGS[mapKey]
-      if (v.value == null) continue
+        : Object.keys(ESRS_E1_MAPPINGS).find((k) => v.gri_code.startsWith(k))
+      const m = mapKey ? ESRS_E1_MAPPINGS[mapKey] : undefined
+      if (!m || v.value == null) continue
       tags[v.questionnaire_item_id] = {
         conceptName: m.concept,
         value: v.value,
@@ -134,21 +137,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         contextRef,
         decimals: 0,
       }
-      mappings.push({
-        questionnaireItemId: v.questionnaire_item_id,
-        conceptName: m.concept,
-        unit: m.unit,
-      })
+      mappings.push({ questionnaireItemId: v.questionnaire_item_id, conceptName: m.concept, unit: m.unit })
     }
 
-    const xhtml = await generateIxbrl(report.id, mappings, tags, req.query.locale ? String(req.query.locale) : report.locale)
-    res.setHeader('Content-Type', 'application/xhtml+xml')
-    res.setHeader('Content-Disposition', `attachment; filename="${fname}"`)
-    res.setHeader('X-Ixbrl-Engine', 'v1-fallback')
-    res.setHeader('X-Ixbrl-Mappings', String(mappings.length))
-    return res.status(200).send(xhtml)
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Unknown error'
-    return res.status(500).json({ error: message })
-  }
-}
+    const xhtml = await generateIxbrl(report.id, mappings, tags, locale)
+    return ctx.send.file({
+      bytes: xhtml,
+      contentType: 'application/xhtml+xml',
+      filename,
+      headers: { 'X-Ixbrl-Engine': 'v1-fallback', 'X-Ixbrl-Mappings': String(mappings.length) },
+    })
+  },
+})

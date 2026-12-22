@@ -1,8 +1,9 @@
 import '../../i18n'
 import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import GapAnalysisPanel from '../../components/disclosure-editor/GapAnalysisPanel'
-import type { NexusQuestionnaireItem } from '../../lib/api'
+import GapAnalysisPanel from '../../features/disclosure/editor/GapAnalysisPanel'
+import { TestProviders } from '../providers'
+import type { NexusQuestionnaireItem } from '../../lib/api/collection'
 
 const ITEMS: NexusQuestionnaireItem[] = [
   {
@@ -24,12 +25,9 @@ const ITEMS: NexusQuestionnaireItem[] = [
 function renderPanel(onOpenCell = () => {}) {
   return render(
     <MemoryRouter>
-      <GapAnalysisPanel
-        frameworkId="csrd-e1"
-        reportingYear={2026}
-        items={ITEMS}
-        onOpenCell={onOpenCell}
-      />
+      <TestProviders>
+        <GapAnalysisPanel frameworkId="csrd-e1" reportingYear={2026} items={ITEMS} onOpenCell={onOpenCell} />
+      </TestProviders>
     </MemoryRouter>,
   )
 }
@@ -46,16 +44,19 @@ describe('<GapAnalysisPanel />', () => {
 
   it('calls the API and renders the structured response', async () => {
     renderPanel()
-    const textarea = screen.getByLabelText('Question') as HTMLTextAreaElement
+    const textarea = screen.getByLabelText<HTMLTextAreaElement>('Question')
     fireEvent.change(textarea, { target: { value: 'what is missing' } })
 
     const submit = screen.getByRole('button', { name: /Analyse/i })
     fireEvent.click(submit)
 
     // Summary appears after API resolves
-    await waitFor(() => {
-      expect(screen.getByText(/your portfolio is 60% complete/i)).toBeInTheDocument()
-    }, { timeout: 4000 })
+    await waitFor(
+      () => {
+        expect(screen.getByText(/your portfolio is 60% complete/i)).toBeInTheDocument()
+      },
+      { timeout: 4000 },
+    )
 
     // Missing items rendered
     expect(screen.getByText(/Biogenic CO₂ emissions/i)).toBeInTheDocument()
@@ -67,14 +68,17 @@ describe('<GapAnalysisPanel />', () => {
     const onOpenCell = vi.fn()
     renderPanel(onOpenCell)
 
-    const textarea = screen.getByLabelText('Question') as HTMLTextAreaElement
+    const textarea = screen.getByLabelText<HTMLTextAreaElement>('Question')
     fireEvent.change(textarea, { target: { value: 'show all gaps' } })
     fireEvent.click(screen.getByRole('button', { name: /Analyse/i }))
 
     // Wait for results — locate the missing item for E1-6 / Biogenic
-    await waitFor(() => {
-      expect(screen.getByText(/Biogenic CO₂ emissions/i)).toBeInTheDocument()
-    }, { timeout: 4000 })
+    await waitFor(
+      () => {
+        expect(screen.getByText(/Biogenic CO₂ emissions/i)).toBeInTheDocument()
+      },
+      { timeout: 4000 },
+    )
 
     // The Open button is rendered when a matching questionnaire item exists.
     const openButtons = screen.getAllByRole('button', { name: /^Open/i })

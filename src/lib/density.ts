@@ -1,11 +1,4 @@
-import {
-  createContext,
-  createElement,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from 'react'
+import { createContext, createElement, useContext, useEffect, useState, type ReactNode } from 'react'
 
 /**
  * Density preference — a user-level toggle that swaps the spacing scale across
@@ -52,11 +45,7 @@ export function DensityProvider({ children }: { children: ReactNode }) {
     }
   }, [density])
 
-  return createElement(
-    Ctx.Provider,
-    { value: { density, setDensity: setDensityState } },
-    children,
-  )
+  return createElement(Ctx.Provider, { value: { density, setDensity: setDensityState } }, children)
 }
 
 export function useDensity(): DensityContextValue {
