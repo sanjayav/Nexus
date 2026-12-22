@@ -14,9 +14,11 @@ import { submitPasswordSignIn } from '../support/signIn'
  * may throw. Every step is screenshotted into UAT_SHOTS (default
  * test-results/uat-shots) for the sign-off record.
  *
- * Then: a new self-serve sign-up in Chinese, a contributor entering a figure
- * with the calculator plus evidence and submitting it, and sign out of all
- * devices (the other session is refused).
+ * Then: a new self-serve sign-up in Chinese; a public-demo visitor working
+ * the calculator as the contributor, whose save is refused with the read-only
+ * demo dialog (contributor submission itself runs in collection-flow, in
+ * 绿源); and sign out of all devices in a trial organisation (the other
+ * session is refused).
  *
  * The business flows themselves (provision → set up → invite → assign →
  * collect with evidence → four-eyes review/approval → report build → freeze →
@@ -397,67 +399,79 @@ test.describe('UAT · personas', () => {
     await page.context().close()
   })
 
-  test('contributor collects a figure with the calculator and evidence, then submits it', async ({ browser }, info) => {
+  test('public demo: a visitor works the calculator as the contributor and is offered a trial instead of saving', async ({
+    browser,
+  }, info) => {
     test.setTimeout(120_000)
     const page = await newPage(browser, 'en')
     const seen = watch(page)
-    await signInPassword(page, 'maya@aeiforo.com')
+    // The demo button: one click, no password (README §7.10).
+    await page.goto('/login')
+    await page.getByTestId('demo-explore-toggle').click()
+    await page
+      .getByTestId('demo-personas')
+      .getByRole('button', { name: /Data Contributor/ })
+      .first()
+      .click()
     await expect(page).toHaveURL(/\/$/, { timeout: 20_000 })
+    await markTourSeen(page)
+    await expect(page.getByTestId('demo-banner')).toContainText('Demo workspace — read-only.')
+    await shot(page, info, '1-demo-home')
+
     const token = await page.evaluate(() => localStorage.getItem('aeiforo_token') ?? '')
     const auth = { authorization: `Bearer ${token}` }
-    type Row = { id: string; question_id: string; gri_code: string; status: string; used_mode?: string | null }
+    type Row = { id: string; question_id: string; gri_code: string; status: string }
     const mine = (await (await page.request.get('/api/org?view=my-assignments', { headers: auth })).json()) as Row[]
     // The seeded Scope 1 item (GRI 305-1, Manual or Calculator), not started.
     const item = mine.find((a) => a.gri_code.startsWith('305-1') && a.status === 'not_started')
-    expect(item, 'an open GRI 305-1 item for maya').toBeTruthy()
+    expect(item, 'an open GRI 305-1 item for the demo contributor').toBeTruthy()
 
     await page.goto(`/data/entry/${item!.question_id}?assignment=${item!.id}`)
     await markTourSeen(page)
+    const dialog = page.getByRole('dialog')
+    const keepExploring = async () => {
+      await expect(dialog).toContainText('This is a read-only demo', { timeout: 10_000 })
+      await page.getByTestId('demo-keep-exploring').click()
+      await expect(dialog).toBeHidden()
+    }
     await main(page).getByRole('radio', { name: 'Calculator' }).click()
     await main(page)
       .getByLabel(/Fuel type/)
       .selectOption('natural-gas')
+    const refused = page.waitForResponse((r) => r.status() === 403 && r.url().includes('/api/'))
     const activity = main(page).getByLabel(/Activity data/)
     await activity.fill('100') // TJ
     await activity.blur()
     // 100 TJ × 56,100 kg CO2e/TJ (IPCC 2006, natural gas) × GWP 1 = 5,610 t CO2e
     await expect(main(page).getByText('5,610').first()).toBeVisible({ timeout: 10_000 })
-    await page
-      .locator('input[type="file"]')
-      .first()
-      .setInputFiles({ name: 'ray-fuel-log.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 uat') })
-    await expect(page.getByText('ray-fuel-log.pdf').first()).toBeVisible({ timeout: 15_000 })
-    await shot(page, info, '1-calculator-with-evidence')
-    await page
-      .getByRole('button', { name: /Submit for review|提交审核/ })
-      .first()
-      .click()
-    await expect
-      .poll(
-        async () => {
-          const rows = (await (
-            await page.request.get('/api/org?view=my-assignments', { headers: auth })
-          ).json()) as Row[]
-          const row = rows.find((a) => a.id === item!.id)
-          return row ? `${row.status}/${row.used_mode ?? ''}` : null
-        },
-        { timeout: 15_000 },
-      )
-      .toBe('submitted/Calculator')
-    await shot(page, info, '2-submitted')
-    expect(seen.denied, seen.denied.join('\n')).toEqual([])
+    // Saving the figure is refused: a read-only demo, with the way to a trial.
+    expect(((await (await refused).json()) as { code: string }).code).toBe('demo_read_only')
+    await shot(page, info, '2-read-only-dialog')
+    await keepExploring()
+
+    // Nothing was saved in the shared organisation.
+    const after = (await (await page.request.get('/api/org?view=my-assignments', { headers: auth })).json()) as Row[]
+    expect(after.find((a) => a.id === item!.id)?.status).toBe('not_started')
+    // Every refusal on the way was the demo's own 403, and nothing threw.
+    const other = seen.denied.filter((d) => !d.startsWith('403 '))
+    expect(other, other.join('\n')).toEqual([])
     expect(seen.errors, seen.errors.join('\n')).toEqual([])
+
+    await page.getByTestId('demo-banner-cta').click()
+    await expect(page).toHaveURL(/\/signup$/, { timeout: 15_000 })
+    await shot(page, info, '3-signup-from-demo')
     await page.context().close()
   })
 
   test('sign out of all devices ends the other sessions too', async ({ browser }, info) => {
     test.setTimeout(120_000)
     const a = await newPage(browser, 'en')
-    await signInPassword(a, 'admin@aeiforo.com')
+    // A writable organisation: the public demo refuses sign out of all devices (README §7.10).
+    await signInPassword(a, 'trial@brightwater.example')
     await expect(a).toHaveURL(/\/$/, { timeout: 20_000 })
     await markTourSeen(a)
     const other = await newPage(browser, 'en')
-    await signInPassword(other, 'admin@aeiforo.com')
+    await signInPassword(other, 'trial@brightwater.example')
     await expect(other).toHaveURL(/\/$/, { timeout: 20_000 })
     const otherToken = await other.evaluate(() => localStorage.getItem('aeiforo_token'))
 

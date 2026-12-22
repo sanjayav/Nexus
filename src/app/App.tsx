@@ -1,4 +1,4 @@
-import { Suspense, createElement, type ReactNode } from 'react'
+import { Suspense, createElement, useEffect, type ReactNode } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import AppToaster from '../ui/Toaster'
 import AppShell from './shell/AppShell'
@@ -9,7 +9,7 @@ import ErrorBoundary from './ErrorBoundary'
 import RouteGuard from './RouteGuard'
 import { APP_ROUTES, CONSOLE_ROUTES, PUBLIC_ROUTES, REDIRECTS, SERVED_PATHS, lazyPage, type RouteDef } from './routes'
 import { RouteTableProvider } from '../lib/RouteTableProvider'
-import { isConsoleOnly, useAuth } from '../lib/session'
+import { isConsoleOnly, isPublicDemo, useAuth } from '../lib/session'
 import { useSsoHandoff } from './useSsoHandoff'
 // Sign-in and the post-login home are eager so neither flashes a loader;
 // every other page is a lazy chunk (see routes.tsx).
@@ -18,6 +18,7 @@ import ForgotPassword from '../features/auth/ForgotPassword'
 import ResetPassword from '../features/auth/ResetPassword'
 import MyDay from '../features/home/MyDay'
 import TrialNotices from '../features/subscription/TrialNotices'
+import DemoNotices from '../features/subscription/DemoNotices'
 
 const NotFound = lazyPage('NotFound')
 const AcceptInvite = lazyPage('AcceptInvite')
@@ -40,6 +41,26 @@ const renderTrialBanner = (banner: ReactNode) => (
   </ShellBanner>
 )
 
+const renderDemoBanner = (banner: ReactNode) => (
+  <ShellBanner id="demo" priority={20}>
+    {banner}
+  </ShellBanner>
+)
+
+/**
+ * Sign-up opened from the read-only public demo ("Start your free trial"): the
+ * visitor leaves the shared demo session, and /signup then renders as for
+ * anyone signed out.
+ */
+function LeaveDemoSession() {
+  const { user, logout } = useAuth()
+  const demo = isPublicDemo(user)
+  useEffect(() => {
+    if (demo) logout()
+  }, [demo, logout])
+  return null
+}
+
 function AppRoutes() {
   const location = useLocation()
   const { isAuthenticated, user, signInWithToken } = useAuth()
@@ -57,14 +78,18 @@ function AppRoutes() {
         <AcceptInvite />
       </Suspense>
     )
-  // Self-serve trial sign-up. A signed-in visitor already has an organisation.
+  // Self-serve trial sign-up. A signed-in visitor already has an organisation;
+  // a public-demo visitor is signed out of the demo and stays here.
   if (path === '/signup')
-    return isAuthenticated ? (
+    return isAuthenticated && !isPublicDemo(user) ? (
       <Navigate to="/" replace />
     ) : (
-      <Suspense fallback={<RouteLoader />}>
-        <Signup />
-      </Suspense>
+      <>
+        <LeaveDemoSession />
+        <Suspense fallback={<RouteLoader />}>
+          <Signup />
+        </Suspense>
+      </>
     )
   if (path === '/signup/verify')
     return (
@@ -108,6 +133,8 @@ function AppRoutes() {
     <AppShell>
       {/* Free-trial banner (shell slot) and the read-only notice for expired trials. */}
       <TrialNotices slot={renderTrialBanner} />
+      {/* The read-only public demo: banner and the "start your own trial" dialog. */}
+      <DemoNotices slot={renderDemoBanner} />
       {/* First-run product tour; per-user, hidden forever once completed or skipped.
           Not over the setup checklist, which is itself the guided first run. */}
       {user && path !== '/setup' && <ProductTour userId={user.id ?? user.email} />}

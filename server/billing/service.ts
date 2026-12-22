@@ -44,6 +44,8 @@ export async function requestFullPlatform(
 ): Promise<FullPlatformRequestedDto> {
   const subscription = await loadSubscription(sql, a.orgId)
   if (!subscription) throw httpError.notFound()
+  // The shared public demo is nobody's organisation: visitors start their own trial instead.
+  if (subscription.publicDemo) throw httpError.forbidden('demo_read_only')
   if (subscription.state === 'active') throw new AppError(409, 'already_full', { messageKey: 'billing.already_full' })
   if (subscription.upgradeRequested) throw requestOpen()
 

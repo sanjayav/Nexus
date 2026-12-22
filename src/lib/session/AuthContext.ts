@@ -26,6 +26,8 @@ export interface User {
   scope?: SessionScope
   /** Free-trial / full-platform state of the organisation. Never display `plan`. */
   subscription?: Subscription
+  /** Signed in to the shared, read-only public demo (banner; writes answer 403 `demo_read_only`). */
+  publicDemo?: boolean
 }
 
 export interface AuthContextValue {
@@ -79,7 +81,13 @@ export function toSessionUser(u: AuthUser): User {
     locale: u.locale ?? null,
     scope: u.scope,
     subscription: u.subscription,
+    publicDemo: u.publicDemo === true,
   }
+}
+
+/** True for a session in the shared, read-only public demo. */
+export function isPublicDemo(user: Pick<User, 'publicDemo'> | null | undefined): boolean {
+  return user?.publicDemo === true
 }
 
 /**

@@ -36,21 +36,4 @@ test.describe('auth', () => {
     await page.getByRole('button', { name: /send|reset/i }).click()
     await expect(page.getByRole('heading', { name: /check your email/i })).toBeVisible({ timeout: 15_000 })
   })
-
-  test('quick demo tile login works (skipped if VITE_DEMO_PASSWORD not set)', async ({ page }) => {
-    test.skip(!process.env.E2E_DEMO_PASSWORD, 'No demo password configured')
-    await page.goto('/login')
-    const tile = page.getByRole('button', { name: /quick sign-in as platform admin/i })
-    if (
-      await tile.waitFor({ state: 'visible', timeout: 5000 }).then(
-        () => true,
-        () => false,
-      )
-    ) {
-      await tile.click()
-      await expect(page).toHaveURL(/\/$/, { timeout: 10_000 })
-    } else {
-      test.skip()
-    }
-  })
 })

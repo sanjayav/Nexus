@@ -5,6 +5,7 @@
  */
 import { defineAction, type Registry } from '../http/registry.js'
 import type { SessionContext } from '../http/context.js'
+import { isPublicDemo } from '../auth/principal.js'
 import { AppError, httpError } from '../http/errors.js'
 import type { Sql } from '../platform/db.js'
 import { readStoredBytes, requireStorage } from '../platform/storage.js'
@@ -75,14 +76,14 @@ export const reportViews = {
   detail: defineAction({
     permission: 'reports.view',
     schema: q.detail,
-    run: (ctx: SessionContext, input) => detailView(ctx.sql, ctx.orgId, actorOf(ctx), input.id),
+    run: (ctx: SessionContext, input) => detailView(ctx.sql, ctx.orgId, actorOf(ctx), input.id, readOpts(ctx)),
   }),
 
   sources: defineAction({
     permission: 'reports.view',
     schema: q.sources,
     run: async (ctx: SessionContext, input) => {
-      const b = await loadBundle(ctx.sql, ctx.orgId, input.id)
+      const b = await loadBundle(ctx.sql, ctx.orgId, input.id, readOpts(ctx))
       assertDraftAccess(actorOf(ctx), b.sections)
       const sources = await loadSources(
         ctx.sql,
@@ -113,7 +114,7 @@ export const reportViews = {
     permission: 'reports.view',
     schema: q.preview,
     run: async (ctx: SessionContext, input) => {
-      const b = await loadBundle(ctx.sql, ctx.orgId, input.id)
+      const b = await loadBundle(ctx.sql, ctx.orgId, input.id, readOpts(ctx))
       assertDraftAccess(actorOf(ctx), b.sections)
       const content = await buildContent(ctx.sql, ctx.orgId, b.report, b.sections, b.citations)
       return {
@@ -257,7 +258,7 @@ export const reportViews = {
     permission: 'reports.view',
     schema: q.history,
     run: async (ctx: SessionContext, input) => {
-      const b = await loadBundle(ctx.sql, ctx.orgId, input.id)
+      const b = await loadBundle(ctx.sql, ctx.orgId, input.id, readOpts(ctx))
       if (!visibleTo(b.report, actorOf(ctx))) throw httpError.notFound()
       return ctx.sql`
         SELECT al.id, al.action, al.details, al.created_at, u.name AS actor_name
@@ -271,8 +272,16 @@ export const reportViews = {
   }),
 } satisfies Registry<SessionContext>
 
+/**
+ * Reading a report reconciles its stale flags (server/reports/lifecycle.ts reconcile),
+ * which writes. The read-only public demo reads the same view without writing.
+ */
+function readOpts(ctx: SessionContext): { persist: boolean } {
+  return { persist: !isPublicDemo(ctx.principal) }
+}
+
 async function visibleVersion(ctx: SessionContext, reportId: string, versionId: string) {
-  const b = await loadBundle(ctx.sql, ctx.orgId, reportId)
+  const b = await loadBundle(ctx.sql, ctx.orgId, reportId, readOpts(ctx))
   if (!visibleTo(b.report, actorOf(ctx))) throw httpError.notFound()
   const v = b.versions.find((x) => x.id === versionId)
   if (!v) throw new AppError(404, 'not_found', { log: `report ${reportId} has no version ${versionId}` })
@@ -359,8 +368,8 @@ async function listView(sql: Sql, orgId: string, a: Actor) {
   }
 }
 
-async function detailView(sql: Sql, orgId: string, a: Actor, id: string) {
-  const b = await loadBundle(sql, orgId, id)
+async function detailView(sql: Sql, orgId: string, a: Actor, id: string, opts: { persist: boolean }) {
+  const b = await loadBundle(sql, orgId, id, opts)
   if (!visibleTo(b.report, a)) throw httpError.notFound()
   const drafts = canSeeDrafts(a) || b.sections.some((s) => s.owner_id === a.id || s.reviewer_id === a.id)
   const people = await orgPeople(sql, orgId)

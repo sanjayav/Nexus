@@ -1,5 +1,6 @@
 import { route, created } from '../server/http/route.js'
 import { httpError } from '../server/http/errors.js'
+import { isPublicDemo } from '../server/auth/principal.js'
 import { loadSubscription } from '../server/tenancy/subscription.js'
 import { openRequestOf } from '../server/tenancy/fullPlatform.js'
 import { publicSubscription, requestFullPlatform } from '../server/billing/service.js'
@@ -30,7 +31,9 @@ export default route({ auth: 'session' })
         openRequestOf(ctx.db, ctx.orgId),
       ])
       if (!subscription) throw httpError.notFound()
-      return { subscription: publicSubscription(subscription), openRequest, canRequest: ctx.can('admin.org') }
+      // Nobody requests the full platform for the shared public demo (403 demo_read_only).
+      const canRequest = ctx.can('admin.org') && !isPublicDemo(ctx.principal)
+      return { subscription: publicSubscription(subscription), openRequest, canRequest }
     },
   })
   .post({

@@ -3,7 +3,7 @@
  * invitation acceptance and password reset. The session token itself is
  * stored by src/lib/session — callers hand the returned token to it.
  */
-import { SSO_EXCHANGE_PATH, type SignInProvidersDto } from '../../../shared/contracts/auth'
+import { SSO_EXCHANGE_PATH, type PublicDemoDto, type SignInProvidersDto } from '../../../shared/contracts/auth'
 import type { Subscription } from '../../../shared/subscription'
 import { request } from '../http/client'
 import type { InvitationLookup } from './tenancy'
@@ -27,6 +27,8 @@ export interface AuthUser {
   scope?: SessionScope
   /** Free-trial / full-platform state of the organisation (never display `plan`). */
   subscription?: Subscription
+  /** The shared, read-only public demo: every write answers 403 `demo_read_only`. */
+  publicDemo?: boolean
 }
 
 export interface SessionScope {
@@ -111,6 +113,17 @@ export const auth = {
     request<LoginResponse & { usedRecoveryCode?: boolean }>('/auth/mfa/verify', {
       method: 'POST',
       json: { tempToken, code },
+    }),
+
+  /** The public demo: whether it is open and its personas (public; api/auth/demo.ts). */
+  publicDemo: () => request<PublicDemoDto>('/auth/demo', { auth: false }),
+
+  /** Explore the demo as one persona: a 2-hour read-only session. No password involved. */
+  demoSignIn: (userId: string) =>
+    request<LoginResponse & { expiresAt?: string }>('/auth/demo', {
+      method: 'POST',
+      json: { userId },
+      auth: false,
     }),
 
   /** Sign-in methods besides e-mail + password this deployment can complete (public). */

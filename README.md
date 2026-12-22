@@ -66,7 +66,7 @@ Trial dates are relative to the seeding day (`db/seeds/demo/trial-orgs.ts`, `db/
 
 - **Phone sign-in.** Every 绿源 user has a mobile number: +86 138 0000 0100 – 0110 (`CN_DEMO_PHONES` in `db/seeds/demo/personas.ts`), 张磊 +86 138 0000 0120, 何芸 +86 138 0000 0122 and 钱慧 +852 5123 0202. In local development and CI, with no SMS provider, the code is always `000000`, and the login page shows the phone tab because `GET /api/auth/providers` answers `{ phone: true }`.
 - **Rate limits.** Login allows 10 attempts per minute per IP and 20 per 5 minutes per account; the other limits are in §6. The counters live in `rate_limit_buckets`. Reset them locally with `npm run db:reset:local -- --rate-limits` (empties that table only; no migrations, no seeds).
-- **Demo tiles.** The login page shows one-click demo tiles only in builds with `VITE_DEMO_PASSWORD`; Users & Roles shows a role switcher in such builds and in `npm run dev`. A production deploy build refuses the variable (§2).
+- **Public demo.** The Nexus Demo Workspace is the public demo organisation (`organisations.is_public_demo`, migration 0506): the login page offers "Explore the demo workspace", which signs in as any of its nine personas without a password (§7.10). Every session in it is read-only, password sign-ins included, so `admin@aeiforo.com` and the other demo accounts above can look but not change anything. Use 绿源 or the trial organisations to try writes locally.
 
 **Commands**
 
@@ -90,7 +90,7 @@ Trial dates are relative to the seeding day (`db/seeds/demo/trial-orgs.ts`, `db/
 
 The only template is `.env.local.example` (copy it to `.env.development.local`). Production sets the values in the Vercel project, never from files. **F** = frontend (baked into the bundle at build time by Vite); **S** = server functions, scripts and seeds; **T** = tooling and tests only.
 
-**Never set in production.** `VITE_DEMO_PASSWORD` (it ships the demo password to every browser; a Vercel production build that has it fails in `vite.config.ts` `assertDeployEnvSafe`), `NEXUS_ALLOW_REMOTE_DB`, `DEMO_PASSWORD`, `CN_DEMO_PASSWORD`, `VITE_QUERY_DEVTOOLS`, and `SMS_PROVIDER` until an adapter exists (an unknown provider is refused). The demo seed also refuses `NODE_ENV=production`, and the demo OTP and sign-up code `000000` exist only in local development and CI: never on a deployment (`NODE_ENV=production` or any Vercel environment, previews included).
+**Never set in production.** `VITE_DEMO_PASSWORD` (retired: nothing reads it any more, but a Vercel production build that has it still fails in `vite.config.ts` `assertDeployEnvSafe`, so a leftover value can never ship a password to browsers), `NEXUS_ALLOW_REMOTE_DB`, `DEMO_PASSWORD`, `CN_DEMO_PASSWORD`, `VITE_QUERY_DEVTOOLS`, and `SMS_PROVIDER` until an adapter exists (an unknown provider is refused). The demo seed also refuses `NODE_ENV=production`, and the demo OTP and sign-up code `000000` exist only in local development and CI: never on a deployment (`NODE_ENV=production` or any Vercel environment, previews included).
 
 **Core**
 
@@ -124,6 +124,7 @@ The only template is `.env.local.example` (copy it to `.env.development.local`).
 
 | Variable | Side | Required | Purpose |
 |---|---|---|---|
+| `PUBLIC_DEMO` | S | optional | `off` hides "Explore the demo workspace" on that deployment: `GET /api/auth/demo` answers `{ enabled: false }` and `POST` answers 404 `demo_unavailable`. The demo organisation stays read-only either way. Default: on whenever an organisation has `is_public_demo` (§7.10). |
 | `SMS_PROVIDER`, `OTP_HMAC_KEY` | S | optional | Phone sign-in. No adapter ships (§14), so leave `SMS_PROVIDER` unset. In local development and CI the demo sender is used (code `000000`); on any deployment, previews included, phone sign-in is off and the login page hides it. `OTP_HMAC_KEY` (≥ 32 chars) keys the stored code HMAC and falls back to `JWT_SECRET`. |
 | `WORKOS_API_KEY`, `WORKOS_CLIENT_ID`, `WORKOS_REDIRECT_URI` | S | optional | SAML SSO and SCIM through WorkOS. The redirect URI defaults to `${APP_BASE_URL}/api/auth/sso/callback`. Without them SSO is unavailable and password login still works. |
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | S | optional | Anthropic provider for AI drafting, extraction and matching (default model `claude-sonnet-4-6`). |
@@ -154,7 +155,7 @@ The three base-URL variables are https URLs of one customer's identity service, 
 |---|---|---|---|
 | `VITE_SENTRY_DSN` | F | optional | Browser error tracking; no-op when unset. |
 | `VITE_CN_ICP`, `VITE_CN_PSB` | F | mainland build | ICP 备案号 and 公安备案号 shown in the login and public-page footer. Empty = no footer. |
-| `VITE_DEMO_PASSWORD` | F | local / preview only | Shows the demo tiles and role switcher. **Never in production** (the build fails). |
+| `VITE_DEMO_PASSWORD` | F | never | Retired (the public demo needs no password, §7.10). Nothing reads it; a production build that has it fails. |
 | `VITE_QUERY_DEVTOOLS` | F | dev only | `1` loads the TanStack Query devtools in `npm run dev`. |
 | `VERCEL_API_URL` | F (dev) | optional | Target of the Vite `/api` proxy (`dev` and `preview`). Default `http://localhost:3000`. |
 
@@ -200,7 +201,7 @@ public/              brand/ (logo files), fonts/, illustrations/, favicon.svg
 vercel.json          region sin1, function limits, security headers, redirects, SPA fallback, crons
 ```
 
-**Request lifecycle.** The SPA calls `request()` in `src/lib/http/client.ts`, the only `fetch` in the app. It sends `Authorization: Bearer <session>` and `Accept-Language`, retries idempotent GETs on network errors and 502/503/504, refreshes once on 401 (`POST /api/auth/refresh`) and replays the call, and emits a `trial_expired` event on 402. Every route file exports `defineRoute({...})` or `route({ auth }).get(...).post(...)` from `server/http/route.ts`, which runs, in order:
+**Request lifecycle.** The SPA calls `request()` in `src/lib/http/client.ts`, the only `fetch` in the app. It sends `Authorization: Bearer <session>` and `Accept-Language`, retries idempotent GETs on network errors and 502/503/504, refreshes once on 401 (`POST /api/auth/refresh`) and replays the call, and emits a `trial_expired` event on 402 and a `demo_read_only` event on 403 `demo_read_only`. Every route file exports `defineRoute({...})` or `route({ auth }).get(...).post(...)` from `server/http/route.ts`, which runs, in order:
 
 1. `X-Request-Id` and CORS; `OPTIONS` → 204; an unknown method → 405.
 2. The endpoint's rate limits (before authentication, so they also protect sign-in).
@@ -210,7 +211,7 @@ vercel.json          region sin1, function limits, security headers, redirects, 
    - `operator`: a session with `platform.tenants` in the platform organisation, plus TOTP in production.
    - `cron`: `Authorization: Bearer $CRON_SECRET`, compared in constant time.
 4. Every listed permission (otherwise 403 `forbidden` with `required`).
-5. The expired-trial gate: a mutation outside the read-only allow-list → 402 `trial_expired` (§7.9).
+5. The read-only gate (`server/http/readOnly.ts`): in an expired trial a mutation outside the read-only allow-list → 402 `trial_expired` (§7.9); in the public demo a mutation outside the demo allow-list → 403 `demo_read_only` (§7.10).
 6. Query and body parsed with the endpoint's zod schemas → 400 `invalid_query` / `invalid_body`.
 7. The handler. `ctx.sql` is the organisation's region database and `ctx.db` the primary (control plane). Its return value is the response.
 8. Anything thrown goes through `server/http/errors.ts`: `{ error (localised), code, …details }`, Postgres SQLSTATEs mapped, and anything unexpected logged with the request id and answered 500 `server_error` with the `requestId`. No raw error text reaches a client.
@@ -221,7 +222,7 @@ One URL with many operations (`/api/org`, `/api/workflow`, `/api/reports`, `/api
 
 | Area | Routes | Server |
 |---|---|---|
-| Sign-in, session | `api/auth/{login,me,refresh,sessions,providers,otp,register,signup,forgot-password,reset-password}.ts`, `api/auth/mfa/*`, `api/auth/sso/*` | `server/auth/`, `server/platform/rateLimit.ts` |
+| Sign-in, session | `api/auth/{login,me,refresh,sessions,providers,otp,register,signup,forgot-password,reset-password,demo}.ts`, `api/auth/mfa/*`, `api/auth/sso/*` | `server/auth/`, `server/platform/rateLimit.ts` |
 | Operator console | `api/platform/tenants.ts`, `api/platform/upgrade-requests.ts`, `api/support-access.ts` | `server/platform/tenants/`, `server/tenancy/` |
 | Trial and full platform | `api/billing.ts`, `api/cron/trial.ts` | `server/billing/`, `server/tenancy/fullPlatform.ts`, `server/tenancy/trialNotices.ts` |
 | Invitations, setup, users, roles | `api/invitations.ts`, `api/setup-checklist.ts`, `api/users/`, `api/roles/` | `server/invitations/`, `server/setup/`, `server/users/`, `server/roles/`, `server/access/` |
@@ -299,6 +300,7 @@ The schema lives in `db/migrations/NNNN_name.sql`. `npm run db:migrate` (`db/mig
 | `0503_server_hardening` | `users.token_version` (session revocation); `assurance_requests.statement_storage_path`. |
 | `0504_upload_intents` | `storage_upload_intents`: signed direct uploads until they are confirmed; swept after 24 h. |
 | `0505_token_routing` | `public_token_index` (SHA-256 of every public token → organisation, so public links route to the right region; backfilled for the database it runs on) and `sso_exchange_codes` (one-time SSO codes). |
+| `0506_public_demo` | `organisations.is_public_demo`: at most one organisation (partial unique index), always a tenant with no trial end (check constraint). Marks the Nexus Demo Workspace (`00000000-0000-0000-0000-000000000001`) where it exists; the demo seed marks it too. |
 
 **Adding a migration.** Take the next number and never edit a released file. Migrations are forward-only and Vercel rollback reverts code only, so every migration must work with the previous release (expand → deploy → contract). Enable RLS on every new table. No request handler, script or seed runs DDL.
 
@@ -339,7 +341,7 @@ The schema lives in `db/migrations/NNNN_name.sql`. `npm run db:migrate` (`db/mig
 ## 6. Security model
 
 **Sessions and sign-in**
-- **Tokens.** Sessions are typed JWTs (`typ: session`, issuer `nexus`, audience `nexus:session`) that live 12 hours. `POST /api/auth/refresh` swaps a valid token for a new one that keeps the original sign-in time; 30 days after the last real sign-in it answers 401 `reauth_required`. The client refreshes in the background before expiry. MFA challenges, SSO state and other one-off tokens are separate purpose tokens, never accepted as sessions.
+- **Tokens.** Sessions are typed JWTs (`typ: session`, issuer `nexus`, audience `nexus:session`) that live 12 hours. `POST /api/auth/refresh` swaps a valid token for a new one that keeps the original sign-in time; 30 days after the last real sign-in it answers 401 `reauth_required`. Public demo sessions carry `demo: true`, live 2 hours and stop refreshing 12 hours after they were issued (§7.10). The client refreshes in the background before expiry. MFA challenges, SSO state and other one-off tokens are separate purpose tokens, never accepted as sessions.
 - **Revocation.** Every token carries `tv`, which is checked against `users.token_version` on every request. Sign out of all devices (`DELETE /api/auth/sessions`, in Settings → Security) increments it and so revokes every session of the user, this one included. A password reset or change does the same.
 - **Active users only.** Every request checks that the user is still active and still in the token's organisation, and that the tenant is not suspended (401 `tenant_suspended`). API keys of suspended organisations are refused too.
 - **Login** (`api/auth/login.ts`). An unknown email, an SSO-only account (no password) and a wrong password all answer 401 `invalid_credentials`. An unknown email still runs a bcrypt comparison against a dummy hash, so timing does not reveal whether an account exists. `account_deactivated` and `tenant_suspended` are reported only after the correct password.
@@ -366,6 +368,7 @@ The schema lives in `db/migrations/NNNN_name.sql`. `npm run db:migrate` (`db/mig
 | User creation | 30 / h per organisation |
 | Share-link password | 20 / min per IP per link and 60 / 10 min per link, fail closed |
 | Public verify / public report | 60 / min per IP |
+| Public demo | persona list 60 / min per IP; demo sign-in 20 / 10 min per IP, fail closed |
 | SSO | initiate 5 / 10 min, callback 20 / 10 min, exchange 30 / 10 min, discover 30 / min, per IP |
 | MFA | verify 10 / 5 min per user; disable 5 / 5 min |
 | AI, CSV import | per organisation (AI 10–30 / min by endpoint; import 10 / 5 min, 5,000 rows each) |
@@ -375,6 +378,7 @@ The schema lives in `db/migrations/NNNN_name.sql`. `npm run db:migrate` (`db/mig
 - **Four-eyes.** Whoever prepared or submitted a figure cannot review, approve or reject it, admins included. Anyone who edited or submitted a report section cannot finalise it. Whoever froze a report candidate cannot sign it. Publishing needs at least two people across freeze, sign-off and publish.
 - **Platform operators.** Nexus staff use a separate surface. An operator reads tenant configuration only through a time-limited support grant (15–240 minutes) that the tenant's admin approved; the grant never includes reported values, and both sides are audited.
 - **Expired trials** are read-only: every mutation answers 402 `trial_expired` except the allow-list in `server/auth/principal.ts` (`/api/auth/*`, `/api/billing`, `/api/notifications`, `/api/user-locale`, `/api/support-access`). Reads and the GDPR export keep working. Suspension wins over the trial.
+- **The public demo** is read-only for every session in it, however it was created (the demo button, a password, phone, SSO, an API key or SCIM), and for any token carrying the `demo` claim. Every mutation answers 403 `demo_read_only` except `DEMO_READ_ONLY_ALLOWLIST` in `server/auth/principal.ts`, which holds only `POST /api/auth/refresh`; signing out of this device needs no server call. So sign out of all devices, password, MFA, profile and preferences, invitations, API keys, SSO, share links, uploads, email and SMS sends, AI and the full-platform request are all refused. The same gate runs in the kernel, in `orgSession` (`/api/org`, `/api/reports`, `/api/workflow`), in SCIM and in the AI gate. Reads write nothing: report views skip their stale-section reconcile for demo callers (`loadBundle(..., { persist: false })`). `src/test/node/public-demo.integration.test.ts` walks every route file and proves each mutation refuses a demo session except the allow-list, and that the GET routes write no row.
 - **Data residency.** The region is fixed when the organisation is created (`organisations.region`); a tenant cannot change it (`PUT /api/org-settings` → 409 `residency_fixed`). A region whose database is not configured fails closed (503 `region_unavailable`). Tenant data in session routes goes through `ctx.sql`, routed by the organisation's region; the control plane (users, organisations, roles, sessions, rate limits, the public token index, SSO codes) lives on the primary. Public tokens (verify QR codes, share links, assurance upload links) are looked up by hash in `public_token_index` and read from their organisation's region only (`server/platform/publicTokens.ts`). The remaining control-plane debts are listed in §14.
 - **Files.** Evidence and published PDFs live in private Supabase Storage buckets: `evidence` (5 MB, MIME allow-list) and `report-artifacts` (PDF, 50 MB). Browsers get 60-second signed download URLs, issued only after the API's own permission checks, and upload directly to a signed upload URL. Confirming an evidence upload requires the caller to own the upload intent (`ownsUploadIntent` in `server/platform/uploadSweep.ts`); the object is read back, size- and type-checked and hashed before it is recorded, and unconfirmed uploads are deleted by the daily sweep after 24 hours. Assurance statements are checked for the PDF signature (`%PDF-`) and a 10 MB limit.
 - **AI.** Evidence extraction (`api/ai/extract-evidence.ts`) reads a file only after checking that the caller may read that evidence (the same scope as a download). AI-generated HTML is sanitised with DOMPurify.
@@ -478,6 +482,17 @@ Anyone can create an organisation for their company and use the full platform fr
 5. **Convert** (operator, `/console` → requests): mark a request contacted, declined or converted. Converting sets the internal plan and the seat limit, clears the trial end (read-only lifts at once), closes the request, audits both sides and emails the client that the full platform is active. The operator can also convert a trial organisation directly (`convert-to-full`) or extend a trial by 1–180 days (`extend-trial`; the reminders re-arm).
 6. **Expiry.** When the trial ends without conversion, the organisation becomes read-only (§6). Every change answers 402 `trial_expired`; the banner and a read-only notice explain why and point to "Request full platform"; reads, sign-in, the request itself, notifications, language and support access keep working.
 
+### 7.10 Public demo
+One organisation, the Nexus Demo Workspace, is open to everyone to look around, read-only. Anyone who wants to work with their own data starts a free trial (§7.9) and gets their own organisation.
+
+1. **Pick a persona** (`/login` → "Explore the demo workspace"). `GET /api/auth/demo` answers `{ enabled, personas: [{ id, name, role, roleLabel }] }`: the demo organisation's active users that have a role, never Nexus staff, most senior role first, labelled in the request language. No email or password is sent to the browser. Locally the nine personas are the Nexus Demo Workspace accounts in §1.
+2. **Sign in.** `POST /api/auth/demo { userId }` returns a session for that persona (`{ token, expiresAt, user }`, the same session user as a login, with `publicDemo: true`). The token carries `demo: true` and lives 2 hours; refresh keeps it alive for at most 12. A user outside the demo organisation, an inactive user or an operator answers 404 `demo_persona_not_found`; with `PUBLIC_DEMO=off`, 404 `demo_unavailable`. Issuing a session writes nothing to the shared organisation (no last-login, no audit row); the server log records the persona's user id only. Contract: `shared/contracts/auth.ts`.
+3. **Explore.** The persona lands on their home (§7.7) and can open every page their role allows. The shell shows "Demo workspace — read-only. Start your free 90-day trial" instead of the trial banner, and the button goes to `/signup`. Settings hides sign out of all devices; changing the language changes the screen only.
+4. **Try to change something.** The server answers 403 `demo_read_only` (§6), and the app opens a dialog: "Start free trial" (`/signup`) or "Keep exploring".
+5. **Start a trial.** Opening `/signup` from a demo session signs the demo session out first, then the self-serve sign-up runs as in §7.9.
+
+The demo organisation never expires and never gets trial notices: 0506 clears its trial end and forbids setting one, the trial-notice cron skips it, and it cannot request the full platform. `e2e/public-demo.spec.ts` drives the visitor's path in a browser.
+
 ## 8. Modules
 
 ### 8.1 Disclosure editor and realtime
@@ -576,13 +591,13 @@ Anyone can create an organisation for their company and use the full platform fr
 | `npm run e2e:stack` | Full local reset (`scripts/db-reset-local.ts`), then Playwright with `E2E_STACK=1`, which starts the local API and `vite preview` of `dist/` itself; one worker. Needs a prior `npm run build`. |
 | `npm run uat:stack` | The user-acceptance run (below). |
 
-**Postgres suites.** Each `src/test/node/*.integration.test.ts` creates a throwaway database `nexus_it_<suite>_<random>` next to `NEXUS_TEST_PG_URL`, migrates and seeds it, and drops it afterwards; the demo seed is not needed. Locally the suites skip without the variable; on CI (`CI=true`) they fail instead.
+**Postgres suites.** Each `src/test/node/*.integration.test.ts` creates a throwaway database `nexus_it_<suite>_<random>` next to `NEXUS_TEST_PG_URL`, migrates and seeds it, and drops it afterwards; the demo seed is not needed. Suites that seed the demo organisation themselves call `demoAsOrdinaryTenant` (`src/test/node/pgHarness.ts`) so it stays writable for them; `createTestDb(prefix, { publicDemo: true })` keeps it the public demo. Locally the suites skip without the variable; on CI (`CI=true`) they fail instead.
 
 ```bash
 NEXUS_TEST_PG_URL=postgresql://<you>@localhost:5432/postgres npm run test:pg
 ```
 
-The suites: `admin-export`, `api-security` (auth, tenancy, grants, four-eyes, frozen copies), `assurance-submit`, `auth-sessions` (refresh, revocation), `collection-workflow` (scope, conflicts, routing, approvals and hashes, escalation), `e4-home-otp` (persona homes, phone sign-in), `evidence-storage`, `primary-region`, `report-lifecycle`, `seed-and-dates`, `self-serve-trial`, `server-security`, `supabase-platform` (RLS gate, privileges), `tenancy-onboarding` (provisioning, invitations, setup, support access, suspension), `tenant-convert-to-full` and `upload-sweep`.
+The suites: `admin-export`, `api-security` (auth, tenancy, grants, four-eyes, frozen copies), `assurance-submit`, `auth-sessions` (refresh, revocation), `collection-workflow` (scope, conflicts, routing, approvals and hashes, escalation), `e4-home-otp` (persona homes, phone sign-in), `evidence-storage`, `public-demo` (the demo endpoint, the read-only route walk, GET routes write nothing), `primary-region`, `report-lifecycle`, `seed-and-dates`, `self-serve-trial`, `server-security`, `supabase-platform` (RLS gate, privileges), `tenancy-onboarding` (provisioning, invitations, setup, support access, suspension), `tenant-convert-to-full` and `upload-sweep`.
 
 **Gate tests** (part of `npm test` and `test:unit`)
 - `src/test/unit/routes.test.tsx`: one URL per page, no redirect chains, every nav link routed, the route guard;
@@ -592,7 +607,7 @@ The suites: `admin-export`, `api-security` (auth, tenancy, grants, four-eyes, fr
 - `src/test/node/registry-contract.org.test.ts` and `src/test/node/registry-contract.lifecycle.test.ts` (every view and action has a permission and a schema; the reviewed public lists);
 - `src/test/node/auth-hardening.test.ts` (purpose vs session tokens, 12-hour sessions, no DDL outside migrations, demo guards, proxy headers);
 - `src/test/node/trial-readonly.test.ts`, `src/test/node/auth-providers.test.ts` and `src/test/node/connector-oauth-binding.test.ts`;
-- `src/test/node/vite-env.test.ts` (`.env` is never read locally; the production build guard for `VITE_DEMO_PASSWORD`);
+- `src/test/node/vite-env.test.ts` (`.env` is never read locally; the production build guard for the retired `VITE_DEMO_PASSWORD`);
 - `src/test/unit/security-headers.test.ts` (`vercel.json`: region, headers, CSP script hashes, font include);
 - `src/test/unit/assignment-fsm.test.ts`, `src/test/unit/report-lifecycle.test.ts` and `src/test/unit/cutover-tools.test.ts`.
 
@@ -601,7 +616,8 @@ The suites: `admin-export`, `api-security` (auth, tenancy, grants, four-eyes, fr
 - `navigation`: every sidebar and admin route in en and zh, plus every legacy URL;
 - `homes`: every demo persona of both demo orgs, in en and zh; 绿源 users sign in by phone;
 - `route-guard`: a contributor gets the 403 page on an admin URL, and the admin does not;
-- `onboarding-flow`, `collection-flow`, `report-lifecycle` (zh, 绿源) and `self-serve-trial`.
+- `onboarding-flow`, `collection-flow`, `report-lifecycle` (zh, 绿源) and `self-serve-trial`;
+- `public-demo`: a visitor explores as a contributor, is refused a save and starts a trial.
 
 Running them:
 - **Against a running stack** (`npm run db:reset:local && npm run dev:all`): `E2E_BASE_URL=http://localhost:5173 E2E_DEMO_PASSWORD=demo2026 npx playwright test --workers=1`. Use one worker, because sign-in is rate-limited per IP. Without `E2E_DEMO_PASSWORD` the live specs skip. `E2E_LOCAL=1` lets Playwright start Vite itself (UI-only specs). `PW_CHANNEL=chrome` uses the installed Google Chrome.
@@ -614,7 +630,7 @@ npm run build && npm run uat:stack
 ```
 
 `uat:stack` resets the local database and runs Playwright with `UAT=1` against the production build (`E2E_STACK=1`, one worker). `playwright.config.ts` then defines two projects:
-1. `uat-personas` runs `e2e/uat/personas.spec.ts`: 13 personas — operator, org admin, group sustainability officer, report owner, board signatory, subsidiary lead, plant manager, section author, data contributor, auditor, 绿源 contributor signing in by phone (zh), trial admin and expired-trial admin. Each signs in, sees their home in en and then in zh (with no banned zh terms), opens the page of their core job, is refused a forbidden route (the 403 page; the operator bounced to `/console`; a tenant admin gets the 404 page for `/console`, which does not exist in the tenant app) and signs out. No API call may answer 401/403 on the way and no page may throw. The trial admin sees "12 days left" and no pricing; the expired-trial admin's write gets 402 `trial_expired`. Three more journeys: a new self-serve sign-up in zh (sign up → code → setup checklist with the trial banner); a contributor entering a Scope 1 figure with the calculator, attaching evidence and submitting it; and sign out of all devices, which ends a second session and opens sign-in with its explanation.
+1. `uat-personas` runs `e2e/uat/personas.spec.ts`: 13 personas — operator, org admin, group sustainability officer, report owner, board signatory, subsidiary lead, plant manager, section author, data contributor, auditor, 绿源 contributor signing in by phone (zh), trial admin and expired-trial admin. Each signs in, sees their home in en and then in zh (with no banned zh terms), opens the page of their core job, is refused a forbidden route (the 403 page; the operator bounced to `/console`; a tenant admin gets the 404 page for `/console`, which does not exist in the tenant app) and signs out. No API call may answer 401/403 on the way and no page may throw. The trial admin sees "12 days left" and no pricing; the expired-trial admin's write gets 402 `trial_expired`. The Nexus Demo Workspace personas sign in with a password and are read-only there (§7.10), so their journeys only read. Three more journeys: a new self-serve sign-up in zh (sign up → code → setup checklist with the trial banner); a public-demo visitor who opens the contributor persona from the demo button, works a Scope 1 figure with the calculator, has the save refused with the read-only dialog (nothing saved) and goes on to sign-up; and sign out of all devices in the Brightwater trial organisation, which ends a second session and opens sign-in with its explanation. A contributor's real submission with evidence runs in `collection-flow` (绿源).
 2. `uat-flows` (after the personas) runs the business flows: `onboarding-flow`, `collection-flow`, `report-lifecycle`, `self-serve-trial` and `route-guard`.
 
 Every step is screenshotted. Results are written as JSON to `UAT_REPORT` (default `test-results/uat.json`) and the persona screenshots to `UAT_SHOTS` (default `test-results/uat-shots`), for the sign-off record.
@@ -638,7 +654,7 @@ The UAT projects are not part of CI; run them before every release (§11).
 **`migrate`** runs on pushes to `main` only, after all seven gates, in the `production` environment, with `NODE_ENV=production`. It requires the `MIGRATE_DATABASE_URL` secret and refuses a transaction-pooler URL (port 6543), then runs `db:migrate:status` → `db:migrate` → `db:seed:reference`. The optional `DATABASE_CA_CERT` secret makes TLS verify the server. An opt-in deploy step follows when the repository variable `NEXUS_DEPLOY_FROM_CI` is `true` (secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`, with Vercel's automatic production deploys for `main` turned off).
 
 **Hosting** (`vercel.json`)
-- **Vercel** serves the SPA and the 88 `api/` functions. Functions run in `sin1` (Singapore), next to the Supabase project in `ap-southeast-1`. `maxDuration`: 60 s for `api/org.ts`, AI and iXBRL; 120 s for reports, connectors and the export; 30 s for workflow; 300 s for the crons. The CJK fonts ship only with `api/reports/index.ts`.
+- **Vercel** serves the SPA and the 89 `api/` functions. Functions run in `sin1` (Singapore), next to the Supabase project in `ap-southeast-1`. `maxDuration`: 60 s for `api/org.ts`, AI and iXBRL; 120 s for reports, connectors and the export; 30 s for workflow; 300 s for the crons. The CJK fonts ship only with `api/reports/index.ts`.
 - **Rewrites and redirects**: `/api/*` goes to the functions and everything else to the SPA; the old marketing-site paths redirect (301) to `/login`.
 - **Headers**: the security headers in §6, on every path.
 - **Crons**: `/api/cron/escalate` daily at 01:00 UTC (reminders, escalation, upload sweep) and `/api/cron/trial` daily at 02:00 UTC (trial notices, sign-up housekeeping); both need `CRON_SECRET`.
@@ -693,7 +709,7 @@ This moves production from the current Neon database and `main` to this release 
    export NODE_ENV=production MIGRATE_DATABASE_URL="<SUPA_SESSION_URL>" DATABASE_CA_CERT="$(cat <CA_PEM>)"
    npm run db:migrate:status && npm run db:migrate && npm run db:seed:reference
    ```
-   Current production predates the migration runner, so this applies `0000` (idempotent on the existing schema) through `0505`. Some migrations change data as well as schema (`0002` maps roles, `0101` adds the platform organisation, `0301` renames the old `reports` table to `reports_legacy`), so a second `db:verify-cutover` run now also reports those differences, beside the expected new tables and `schema_migrations` rows. The copy itself was proven in step 3.
+   Current production predates the migration runner, so this applies `0000` (idempotent on the existing schema) through `0506`. Some migrations change data as well as schema (`0002` maps roles, `0101` adds the platform organisation, `0301` renames the old `reports` table to `reports_legacy`), so a second `db:verify-cutover` run now also reports those differences, beside the expected new tables and `schema_migrations` rows. The copy itself was proven in step 3.
 5. Relabel the organisations, which Neon stores as region `us`, to the new primary `apac`; otherwise they answer 503 `region_unavailable`. Dry run first, then apply; the apply writes one `platform_audit_log` row per organisation:
    ```bash
    RELABEL_DATABASE_URL="<SUPA_SESSION_URL>" PRIMARY_DATA_REGION=apac DATABASE_CA_CERT="$(cat <CA_PEM>)" npm run db:relabel-region -- --operator <you>@aeiforo.com --reason "moved to Supabase Singapore"
@@ -715,13 +731,14 @@ This moves production from the current Neon database and `main` to this release 
 2. The new session format (12-hour tokens carrying `tv`) signs every user out once.
 
 **D. Post-deploy checks**
-- `GET /api/health`: `ok: true`, `db.schemaVersion = 0505_token_routing`, `dataRegions.primary = apac`, `integrations.storage.provider = supabase`, `integrations.email.provider = smtp`, region `sin1`.
+- `GET /api/health`: `ok: true`, `db.schemaVersion = 0506_public_demo`, `dataRegions.primary = apac`, `integrations.storage.provider = supabase`, `integrations.email.provider = smtp`, region `sin1`.
 - The responses on `/login` carry the CSP and HSTS headers (§6).
-- **Rotate the demo accounts already in production.** The old `/api/setup` created demo users with the published password `demo2026` (at least `admin@aeiforo.com`). Deactivate them, or reset their passwords and enable MFA:
+- **The demo accounts stay, read-only.** The old `/api/setup` created demo users in production with the published password `demo2026` (at least `admin@aeiforo.com`). `0506` marks the organisation `00000000-0000-0000-0000-000000000001` (the Nexus Demo Workspace) as the public demo; confirm with the first query below that it holds those users. From then on every session in it is read-only (§7.10), and visitors explore it from the login page without a password. Still rotate every persona's password to a random value nobody keeps (nobody needs it, because the demo button signs in without one), and deactivate any account that should not appear as a persona:
   ```sql
-  SELECT id, email, org_id, is_active FROM users WHERE email LIKE '%@aeiforo.com' OR email LIKE '%@lvyuan.example';
+  SELECT u.id, u.email, u.is_active FROM users u JOIN organisations o ON o.id = u.org_id WHERE o.is_public_demo;
+  SELECT id, email, org_id, is_active FROM users WHERE email LIKE '%@lvyuan.example';
   ```
-  `db:seed:demo` refuses production, so the demo data is never re-created there.
+  Then check that `GET /api/auth/demo` lists the expected personas and that a write from one of them answers 403 `demo_read_only`. Any 绿源 accounts found in production should be deactivated or have their passwords reset. `db:seed:demo` refuses production, so the demo data is never re-created there; set `PUBLIC_DEMO=off` to hide the entry.
 - **Grant the first platform operator** (Nexus staff only) with SQL run by an engineer, then enrol TOTP; the console refuses the session until then (403 `operator_mfa_required`):
   ```sql
   INSERT INTO users (id, org_id, email, name, password_hash, locale)

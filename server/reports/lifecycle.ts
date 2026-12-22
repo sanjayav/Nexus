@@ -408,7 +408,9 @@ const sectionCiteStatuses = (s: SectionRow, views: CitationView[]) => {
  * Persist the stale flag of every section and demote a 已定稿 section whose
  * citation went stale back to 待审阅 (only while the report is still being
  * written or read through; a frozen candidate is protected by gate L4 instead).
- * Returns the sections as they are after the reconcile.
+ * Returns the sections as they are after the reconcile. With `persist: false`
+ * (a read in the read-only public demo) the same view is computed and nothing
+ * is written.
  */
 export async function reconcile(
   sql: Sql,
@@ -416,6 +418,7 @@ export async function reconcile(
   r: ReportRow,
   sections: SectionRow[],
   views: CitationView[],
+  persist = true,
 ): Promise<SectionRow[]> {
   const writes: unknown[] = []
   const next = sections.map((s) => {
@@ -444,7 +447,7 @@ export async function reconcile(
       finalised_at: demote ? null : s.finalised_at,
     }
   })
-  if (writes.length > 0) await tx(sql, writes)
+  if (persist && writes.length > 0) await tx(sql, writes)
   return next
 }
 
@@ -633,7 +636,13 @@ export interface Bundle {
   receipts: Array<{ user_id: string; content_hash: string; read_at: string }>
 }
 
-export async function loadBundle(sql: Sql, orgId: string, reportId: string): Promise<Bundle> {
+/** `persist: false` reads without writing the reconciled stale flags (the read-only public demo). */
+export async function loadBundle(
+  sql: Sql,
+  orgId: string,
+  reportId: string,
+  opts: { persist?: boolean } = {},
+): Promise<Bundle> {
   const report = await loadReport(sql, orgId, reportId)
   if (!report) return fail(404, 'not_found', 'Report not found')
   const [rawSections, cites, versions, signatures, receipts] = await Promise.all([
@@ -646,7 +655,7 @@ export async function loadBundle(sql: Sql, orgId: string, reportId: string): Pro
     >,
   ])
   const citations = await citationViews(sql, orgId, report, cites)
-  const sections = await reconcile(sql, orgId, report, rawSections, citations)
+  const sections = await reconcile(sql, orgId, report, rawSections, citations, opts.persist ?? true)
   return { report, sections, citations, versions, signatures, receipts }
 }
 

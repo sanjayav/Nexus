@@ -12,7 +12,7 @@
  * statement_upload_id) that keeps the PDF out of the API request body.
  */
 import { it, expect, beforeAll, afterAll, vi } from 'vitest'
-import { pgDescribe } from './pgHarness'
+import { pgDescribe, demoAsOrdinaryTenant } from './pgHarness'
 import { createHash, randomUUID } from 'node:crypto'
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 
@@ -163,6 +163,7 @@ run('Assurance statement upload (real Postgres)', () => {
     try {
       await seedReference(sql)
       await seedDemo(sql, { cn: true })
+      await demoAsOrdinaryTenant(sql)
     } finally {
       quiet.mockRestore()
     }

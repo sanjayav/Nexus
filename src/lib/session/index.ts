@@ -4,5 +4,5 @@
  * touches the stored token.
  */
 export { AuthProvider } from './AuthProvider'
-export { isConsoleOnly, useAuth, type User } from './AuthContext'
-export { endSession, getToken, setToken } from './session'
+export { isConsoleOnly, isPublicDemo, useAuth, type User } from './AuthContext'
+export { endSession, getToken, isPublicDemoSession, setToken } from './session'

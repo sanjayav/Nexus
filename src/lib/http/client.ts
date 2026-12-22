@@ -25,6 +25,8 @@
  *   • 402 `trial_expired`: the workspace is read-only. The ApiError is thrown
  *     as usual AND a `trial_expired` event is emitted — subscribe with
  *     `onHttpEvent('trial_expired', …)` to show the read-only notice.
+ *   • 403 `demo_read_only`: the shared public demo refused a write. Thrown as
+ *     usual AND a `demo_read_only` event is emitted (the "start your trial" dialog).
  *   • 5xx is reported to Sentry with the requestId (no-op without a DSN).
  *
  * Raw `fetch` is allowed only in this folder. The single exception outside
@@ -155,12 +157,15 @@ async function errorFromResponse(res: Response): Promise<ApiError> {
 export interface HttpEventMap {
   /** A write was refused because the workspace's free trial has ended (402). */
   trial_expired: { trialEndsAt: string | null; requestId: string | null }
+  /** A write was refused because this is the shared, read-only public demo (403). */
+  demo_read_only: { requestId: string | null }
 }
 type HttpEventName = keyof HttpEventMap
 type Listener<K extends HttpEventName> = (payload: HttpEventMap[K]) => void
 
 const eventListeners: { [K in HttpEventName]: Set<Listener<K>> } = {
   trial_expired: new Set(),
+  demo_read_only: new Set(),
 }
 
 /** Subscribe to a client-wide HTTP event. Returns the unsubscribe function. */
@@ -402,6 +407,7 @@ async function send(path: string, opts: RequestOptions): Promise<Response> {
         requestId: err.requestId,
       })
     }
+    if (err.status === 403 && err.code === 'demo_read_only') emit('demo_read_only', { requestId: err.requestId })
     if (err.status >= 500)
       captureError(err, { path, method, status: err.status, code: err.code, requestId: err.requestId })
     throw err

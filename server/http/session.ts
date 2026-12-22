@@ -7,11 +7,13 @@
  *   - session JWT only (no API keys — these routes act as a person);
  *   - active user, same org, org not suspended, token_version matches
  *     (server/auth/principal.ts);
- *   - expired-trial read-only gate on mutations → 402 trial_expired.
+ *   - read-only gate on mutations (server/http/readOnly.ts): expired trial →
+ *     402 trial_expired, public demo → 403 demo_read_only.
  * Permissions are checked per registry entry by dispatch().
  */
 import { getDb } from '../platform/db.js'
-import { authenticate, allowedWhenReadOnly, type AuthFailure } from '../auth/principal.js'
+import { authenticate, type AuthFailure } from '../auth/principal.js'
+import { readOnlyRefusal } from './readOnly.js'
 import { AppError, httpError, isPgError, pgToAppError, type ExposableError } from './errors.js'
 import { resolveLocale, t as translate, type MessageParams } from '../i18n/messages.js'
 import type { PublicContext, SessionContext } from './context.js'
@@ -40,8 +42,9 @@ export async function orgSession(ctx: PublicContext): Promise<SessionContext> {
     acceptLanguage: ctx.req.headers['accept-language'],
     market: p.market,
   })
-  if (p.readOnly && ctx.method !== 'GET' && ctx.method !== 'HEAD' && !allowedWhenReadOnly(ctx.req)) {
-    throw httpError.paymentRequired('trial_expired', { locale, details: { trialEndsAt: p.readOnly.trialEndsAt } })
+  if (ctx.method !== 'GET' && ctx.method !== 'HEAD') {
+    const refused = readOnlyRefusal(p, ctx.req, locale)
+    if (refused) throw refused
   }
   let regionSql: ReturnType<typeof getDb> | undefined
   const session: SessionContext = {

@@ -46,10 +46,11 @@ export function loadViteEnv(
 }
 
 /**
- * Keys that must never reach a production bundle. VITE_DEMO_PASSWORD turns on
- * the one-click demo sign-in tiles and ships the shared demo password to every
- * browser, so a production deploy that carries it fails the build instead of
- * publishing it. Preview deploys and local builds may set it.
+ * Keys that must never be set for a production build. VITE_DEMO_PASSWORD is
+ * retired: the demo is explored without a password (GET/POST /api/auth/demo)
+ * and no code reads the variable any more. A production deploy that still
+ * carries it fails the build, so a stale copy of the shared demo password is
+ * removed from Vercel instead of lingering next to the bundle.
  */
 export const FORBIDDEN_IN_PRODUCTION = ['VITE_DEMO_PASSWORD'] as const
 

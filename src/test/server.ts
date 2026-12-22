@@ -25,6 +25,8 @@ export const handlers = [
   }),
   http.get('/api/auth/sso/discover', () => HttpResponse.json({ ssoAvailable: false })),
   http.get('/api/auth/providers', () => HttpResponse.json({ phone: true })),
+  // No public demo unless a test turns it on (src/test/component/PublicDemo.test.tsx).
+  http.get('/api/auth/demo', () => HttpResponse.json({ enabled: false, personas: [] })),
   http.get('/api/auth/me', () => HttpResponse.json(ADMIN_USER)),
   http.get('/api/health', () => HttpResponse.json({ ok: true, db: { ok: true }, integrations: {} })),
   http.get('/api/notifications', () =>

@@ -36,6 +36,11 @@ export interface SessionUser {
    * means read-only: mutations answer 402 `trial_expired` (server/auth/principal.ts).
    */
   subscription: Subscription
+  /**
+   * The organisation is the shared, read-only public demo (organisations.is_public_demo):
+   * every write answers 403 `demo_read_only`. The SPA shows the demo banner.
+   */
+  publicDemo: boolean
   createdAt?: string | null
   lastLogin?: string | null
 }
@@ -44,6 +49,8 @@ export async function loadSessionUser(sql: Sql, userId: string): Promise<Session
   const rows = (await sql`
     SELECT u.id, u.org_id, u.email, u.name, u.avatar_url, u.is_active, u.created_at, u.last_login,
            u.preferred_framework_id, to_jsonb(u)->>'locale' AS locale,
+           (SELECT COALESCE((to_jsonb(o)->>'is_public_demo')::boolean, false)
+              FROM organisations o WHERE o.id = u.org_id) AS public_demo,
            array_agg(DISTINCT r.slug) AS role_slugs,
            array_agg(DISTINCT r.name) AS role_names,
            array_agg(DISTINCT p.resource || '.' || p.action) AS permissions
@@ -65,6 +72,7 @@ export async function loadSessionUser(sql: Sql, userId: string): Promise<Session
     last_login: string | null
     preferred_framework_id: string | null
     locale: string | null
+    public_demo: boolean | null
     role_slugs: (string | null)[] | null
     role_names: (string | null)[] | null
     permissions: (string | null)[] | null
@@ -103,6 +111,7 @@ export async function loadSessionUser(sql: Sql, userId: string): Promise<Session
           upgradeRequested: sub.upgradeRequested,
         }
       : subscriptionOf({ plan: 'standard', trialEndsAt: null }),
+    publicDemo: u.public_demo === true,
     createdAt: u.created_at,
     lastLogin: u.last_login,
   }

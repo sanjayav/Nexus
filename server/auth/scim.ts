@@ -26,7 +26,8 @@ export async function authenticateScim(req: VercelRequest, res: VercelResponse):
   const hash = crypto.createHash('sha256').update(raw).digest('hex')
   const sql = getDb()
   const rows = (await sql`
-    SELECT t.id, t.org_id, t.default_role_slug, o.plan, to_jsonb(o)->>'trial_ends_at' AS trial_ends_at
+    SELECT t.id, t.org_id, t.default_role_slug, o.plan, to_jsonb(o)->>'trial_ends_at' AS trial_ends_at,
+           COALESCE((to_jsonb(o)->>'is_public_demo')::boolean, false) AS public_demo
     FROM scim_tokens t LEFT JOIN organisations o ON o.id = t.org_id
     WHERE t.token_hash = ${hash} AND t.is_active = true
   `) as Array<{
@@ -35,6 +36,7 @@ export async function authenticateScim(req: VercelRequest, res: VercelResponse):
     default_role_slug: string
     plan: string | null
     trial_ends_at: string | null
+    public_demo: boolean | null
   }>
   const token = rows[0]
   if (!token) {
@@ -44,6 +46,11 @@ export async function authenticateScim(req: VercelRequest, res: VercelResponse):
       detail: 'Invalid SCIM token',
       status: '401',
     })
+    return null
+  }
+  // The shared public demo is read-only for directory sync too (server/auth/principal.ts).
+  if (token.public_demo === true && !allowedWhenReadOnly(req, 'public_demo')) {
+    scimError(res, 403, 'This is the read-only Nexus demo organisation; the directory cannot be changed.')
     return null
   }
   // An expired trial is read-only for directory sync too (server/auth/principal.ts).

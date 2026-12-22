@@ -12,7 +12,7 @@
  * Skipped locally when NEXUS_TEST_PG_URL is unset; fails on CI (pgHarness.ts).
  */
 import { it, expect, beforeAll, afterAll } from 'vitest'
-import { pgDescribe } from './pgHarness'
+import { pgDescribe, demoAsOrdinaryTenant } from './pgHarness'
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 
 const ADMIN_URL = process.env.NEXUS_TEST_PG_URL
@@ -141,6 +141,7 @@ run('report lifecycle (real Postgres)', () => {
     try {
       await seedReference(sql)
       await seedDemo(sql, { cn: true })
+      await demoAsOrdinaryTenant(sql)
     } finally {
       console.log = quiet
     }

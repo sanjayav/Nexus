@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { useAuth } from '../../lib/session'
+import { isPublicDemo, useAuth } from '../../lib/session'
 import { onHttpEvent } from '../../lib/http/client'
 import TrialBanner from './TrialBanner'
 import ReadOnlyDialog from './ReadOnlyDialog'
@@ -18,7 +18,8 @@ import { trialBannerState } from './trial'
  */
 export default function TrialNotices({ slot }: { slot: (banner: ReactNode) => ReactNode }) {
   const { user } = useAuth()
-  const state = trialBannerState(user?.subscription)
+  // The public demo has its own banner and dialog (DemoNotices); it is never on a trial.
+  const state = isPublicDemo(user) ? null : trialBannerState(user?.subscription)
   const [dismissedAt, setDismissedAt] = useState(() => readFlag('bannerDismissed'))
   const [readOnlyOpen, setReadOnlyOpen] = useState(false)
 

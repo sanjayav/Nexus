@@ -6,6 +6,10 @@
  * deliberate one-off, e.g. a Supabase branch). Moved out of POST /api/setup, which used to create these
  * accounts — with a published password — on the production database.
  *
+ * The organisation is the public demo (organisations.is_public_demo, migration 0506):
+ * anyone may explore it read-only from the sign-in page (api/auth/demo.ts), and every
+ * session in it — demo button or password — is read-only.
+ *
  * Demo password: DEMO_PASSWORD env var, default "demo2026".
  * Accounts (role = shared/access slug, identical in user_roles and org_members):
  *   admin@aeiforo.com  platform_admin            so@aeiforo.com   group_sustainability_officer
@@ -46,6 +50,8 @@ const DEMO_USERS: Array<{ id: string; email: string; name: string; role: string 
 
 export async function seedNexusDemoOrg(sql: Sql): Promise<{ users: number }> {
   await sql`INSERT INTO organisations (id, name, slug, industry, country) VALUES (${DEMO_ORG}, 'Nexus Demo Workspace', 'nexus-demo', 'Sustainability', 'GB') ON CONFLICT DO NOTHING`
+  // The shared, read-only public demo (migration 0506 sets the same flag where the org already exists).
+  await sql`UPDATE organisations SET is_public_demo = true, trial_ends_at = NULL WHERE id = ${DEMO_ORG}`
   // A UK-headquartered demo: deadlines count days on the London calendar, as the client's own team
   // would (without a stored zone a global org falls back to UTC). A zone chosen later in Settings is kept.
   await sql`

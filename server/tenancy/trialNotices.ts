@@ -45,6 +45,7 @@ export async function runTrialNotices(
            EXISTS (SELECT 1 FROM upgrade_requests r WHERE r.org_id = o.id AND r.status IN ('open', 'contacted')) AS requested
     FROM organisations o
     WHERE o.kind = 'tenant' AND o.status = 'active' AND o.plan = 'trial' AND o.trial_ends_at IS NOT NULL
+      AND NOT COALESCE((to_jsonb(o)->>'is_public_demo')::boolean, false)
     ORDER BY o.trial_ends_at
   `) as Array<{
     id: string

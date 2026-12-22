@@ -25,7 +25,9 @@
  *                  token_version matches)
  *        operator  session + platform.tenants + platform organisation (+ TOTP in production)
  *   5. Permissions (all listed are required) → 403 forbidden { required }.
- *   6. Expired-trial read-only gate: a mutation outside READ_ONLY_ALLOWLIST → 402 trial_expired.
+ *   6. Read-only gate (server/http/readOnly.ts): an expired trial's mutation outside
+ *      READ_ONLY_ALLOWLIST → 402 trial_expired; a public-demo mutation outside
+ *      DEMO_READ_ONLY_ALLOWLIST → 403 demo_read_only.
  *   7. Query and body parsed with the endpoint's zod schemas → 400 invalid_query / invalid_body.
  *   8. Handler. Its return value is the response:
  *        plain value → 200 JSON · reply(status, body) / created(body) · undefined → 204 ·
@@ -37,7 +39,8 @@ import type { VercelRequest, VercelResponse } from '@vercel/node'
 import type { z, ZodType } from 'zod'
 import { getDb } from '../platform/db.js'
 import { consumeRateLimit, type RateLimit } from '../platform/rateLimit.js'
-import { authenticate, allowedWhenReadOnly, type AuthFailure, type Principal } from '../auth/principal.js'
+import { authenticate, type AuthFailure, type Principal } from '../auth/principal.js'
+import { readOnlyRefusal } from './readOnly.js'
 import { resolveLocale, t as translate, type Locale, type MessageParams } from '../i18n/messages.js'
 import { AppError, httpError, toResponse } from './errors.js'
 import { cors } from './cors.js'
@@ -316,9 +319,11 @@ async function run<A extends AuthMode>(
       if (opts.auth === 'operator') await checkOperator(p)
       const missing = required.filter((x) => !p.permissions.has(x))
       if (missing.length > 0) throw httpError.forbidden('forbidden', { details: { required } })
-      // Expired trial: reads keep working, mutations answer 402 (allow-list in principal.ts).
-      if (p.readOnly && !READ_METHODS.has(m) && !allowedWhenReadOnly(req)) {
-        throw httpError.paymentRequired('trial_expired', { details: { trialEndsAt: p.readOnly.trialEndsAt } })
+      // Read-only organisations (expired trial → 402, public demo → 403): reads keep
+      // working, mutations only on the reason's allow-list (server/auth/principal.ts).
+      if (!READ_METHODS.has(m)) {
+        const refused = readOnlyRefusal(p, req)
+        if (refused) throw refused
       }
       ctx = Object.assign(base, {
         principal: p,

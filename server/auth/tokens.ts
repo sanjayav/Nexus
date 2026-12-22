@@ -11,6 +11,11 @@
  *     12 h one (same auth_at). After SESSION_MAX_AGE_SECONDS since auth_at the
  *     refresh is refused and the user signs in again.
  *
+ * Demo sessions (the public demo, api/auth/demo.ts) carry `demo: true`, live
+ * DEMO_SESSION_TTL_SECONDS and refresh only up to DEMO_SESSION_MAX_AGE_SECONDS
+ * after the click. The claim keeps a session read-only even if the
+ * organisation stops being the public demo (server/auth/principal.ts).
+ *
  * Purpose tokens: `typ: 'purpose'` + a purpose-specific audience (MFA
  * challenge, file tickets, …). verifySessionJwt accepts ONLY session tokens,
  * so a pre-MFA token can never act as a session.
@@ -28,6 +33,10 @@ export const SESSION_AUD = 'nexus:session'
 export const SESSION_TTL_SECONDS = 12 * 60 * 60
 /** Longest a session may be kept alive by refreshing before a fresh sign-in is required. */
 export const SESSION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60
+/** Lifetime of a public-demo session token (api/auth/demo.ts). */
+export const DEMO_SESSION_TTL_SECONDS = 2 * 60 * 60
+/** A demo session may be refreshed for this long after the visitor chose a persona. */
+export const DEMO_SESSION_MAX_AGE_SECONDS = 12 * 60 * 60
 
 const purposeAud = (purpose: string) => `nexus:purpose:${purpose}`
 
@@ -62,6 +71,8 @@ export interface SessionClaims extends TokenPayload {
   authAt: number
   /** Epoch seconds when this token expires. */
   exp: number
+  /** Issued by the public-demo button (api/auth/demo.ts): read-only, short-lived. */
+  demo: boolean
 }
 
 export interface SignedSession {
@@ -70,14 +81,16 @@ export interface SignedSession {
   expiresAt: string
 }
 
+type SessionPayload = TokenPayload & { tv?: number; authAt?: number; demo?: boolean }
+
 /** Sign a session token. Prefer issueSession(), which stamps the user's current token_version. */
-export async function signToken(payload: TokenPayload & { tv?: number; authAt?: number }): Promise<string> {
+export async function signToken(payload: SessionPayload): Promise<string> {
   return (await signSession(payload)).token
 }
 
-export async function signSession(payload: TokenPayload & { tv?: number; authAt?: number }): Promise<SignedSession> {
+export async function signSession(payload: SessionPayload): Promise<SignedSession> {
   const now = Math.floor(Date.now() / 1000)
-  const exp = now + SESSION_TTL_SECONDS
+  const exp = now + (payload.demo ? DEMO_SESSION_TTL_SECONDS : SESSION_TTL_SECONDS)
   const { sub, org, email, org_region } = payload
   const token = await new SignJWT({
     sub,
@@ -87,6 +100,7 @@ export async function signSession(payload: TokenPayload & { tv?: number; authAt?
     typ: 'session',
     tv: payload.tv ?? 0,
     auth_at: payload.authAt ?? now,
+    ...(payload.demo ? { demo: true } : {}),
   })
     .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
     .setIssuer(TOKEN_ISSUER)
@@ -102,11 +116,21 @@ export async function signSession(payload: TokenPayload & { tv?: number; authAt?
  * OTP, SSO, sign-up, invitation). Reads users.token_version so the token
  * survives the revocation check.
  */
-export async function issueSession(sql: Sql, payload: TokenPayload, authAt?: number): Promise<SignedSession> {
+export async function issueSession(
+  sql: Sql,
+  payload: TokenPayload,
+  authAt?: number,
+  opts: { demo?: boolean } = {},
+): Promise<SignedSession> {
   const rows = (await sql`SELECT token_version FROM users WHERE id = ${payload.sub} LIMIT 1`) as Array<{
     token_version: number | null
   }>
-  return signSession({ ...payload, tv: rows.at(0)?.token_version ?? 0, authAt })
+  return signSession({ ...payload, tv: rows.at(0)?.token_version ?? 0, authAt, demo: opts.demo })
+}
+
+/** Longest a session may be refreshed after its sign-in (demo sessions are shorter). */
+export function sessionMaxAgeSeconds(claims: Pick<SessionClaims, 'demo'>): number {
+  return claims.demo ? DEMO_SESSION_MAX_AGE_SECONDS : SESSION_MAX_AGE_SECONDS
 }
 
 /** Revoke every session of a user (sign out everywhere, password reset / change). */
@@ -143,6 +167,7 @@ export async function verifySessionJwt(raw: string): Promise<SessionClaims | nul
       tv: typeof p.tv === 'number' && Number.isInteger(p.tv) ? p.tv : 0,
       authAt: typeof p.auth_at === 'number' ? p.auth_at : iat,
       exp: typeof p.exp === 'number' ? p.exp : 0,
+      demo: p.demo === true,
     }
   } catch {
     return null

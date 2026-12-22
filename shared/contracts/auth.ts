@@ -63,3 +63,38 @@ export const SSO_EXCHANGE_PATH = '/api/auth/sso/exchange'
 export const SSO_CODE_TTL_SECONDS = 60
 export const ssoExchangeBody = z.object({ code: z.string().regex(/^[A-Za-z0-9_-]{43}$/) })
 export type SsoExchangeBody = z.infer<typeof ssoExchangeBody>
+
+/**
+ * The public demo (api/auth/demo.ts): one shared, read-only organisation
+ * (organisations.is_public_demo) that anyone may explore from the sign-in page.
+ *
+ *   GET  /api/auth/demo            → PublicDemoDto. `enabled` is false when no
+ *                                    organisation is the public demo or the
+ *                                    deployment sets PUBLIC_DEMO=off; personas are
+ *                                    the demo's active users (never Nexus staff),
+ *                                    most senior role first, labelled in the
+ *                                    caller's language.
+ *   POST /api/auth/demo {userId}   → { token, expiresAt, user }: a normal session for
+ *                                    that persona, marked as demo, living
+ *                                    DEMO_SESSION_HOURS (refreshable for 12 hours).
+ *                                    404 demo_unavailable · 404 demo_persona_not_found
+ *                                    · 429 rate_limited (20 / 10 min per IP).
+ *
+ * Every demo session is read-only: a write answers 403 `demo_read_only`.
+ */
+export const DEMO_SESSION_HOURS = 2
+
+export const demoPersonaDto = z.object({
+  id: z.string(),
+  name: z.string(),
+  /** Most senior system role slug (shared/access), or null for custom roles only. */
+  role: z.string().nullable(),
+  roleLabel: z.string(),
+})
+export type DemoPersonaDto = z.infer<typeof demoPersonaDto>
+
+export const publicDemoDto = z.object({ enabled: z.boolean(), personas: z.array(demoPersonaDto) })
+export type PublicDemoDto = z.infer<typeof publicDemoDto>
+
+export const demoSignInBody = z.object({ userId: z.guid() })
+export type DemoSignInBody = z.infer<typeof demoSignInBody>

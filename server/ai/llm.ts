@@ -107,7 +107,7 @@ export interface AiGateContext {
   sql: Sql
   orgId: string
   req: Pick<VercelRequest, 'headers'>
-  principal: { locale: string | null }
+  principal: { locale: string | null; readOnly?: { reason: string } | null }
 }
 
 /**
@@ -115,9 +115,11 @@ export interface AiGateContext {
  * (user setting → Accept-Language → organisation market → en), enforces the
  * kill switches and checks the chosen provider is configured. Throws
  * 403 `ai_disabled` or 503 `ai_not_configured` (the missing variable is
- * logged, never sent).
+ * logged, never sent). The shared public demo never calls a provider
+ * (403 `demo_read_only`), whatever the HTTP method.
  */
 export async function aiGate(ctx: AiGateContext): Promise<AiGate> {
+  if (ctx.principal.readOnly?.reason === 'public_demo') throw new AppError(403, 'demo_read_only')
   const settings = await loadOrgSettings(ctx.sql, ctx.orgId)
   const locale = resolveLocale({
     userLocale: ctx.principal.locale,

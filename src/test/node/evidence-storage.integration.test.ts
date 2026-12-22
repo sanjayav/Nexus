@@ -10,7 +10,7 @@
  * with its download tickets.
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
-import { pgDescribe } from './pgHarness'
+import { pgDescribe, demoAsOrdinaryTenant } from './pgHarness'
 import { createHash } from 'node:crypto'
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 
@@ -182,6 +182,7 @@ run('Evidence storage (real Postgres, fake Supabase Storage)', () => {
     try {
       await seedReference(sql)
       await seedDemo(sql, { cn: true })
+      await demoAsOrdinaryTenant(sql)
     } finally {
       console.log = quiet
     }

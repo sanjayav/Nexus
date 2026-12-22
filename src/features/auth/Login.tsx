@@ -17,10 +17,9 @@ import MfaStep from './components/MfaStep'
 import MethodTabs from './components/MethodTabs'
 import { methodPanelId, type SignInMethod } from './signInMethod'
 import NewHere from './components/NewHere'
-import DemoRoleTiles from './components/DemoRoleTiles'
-import { DEMO_PASSWORD, DEMO_TILES_ENABLED } from './demoAccounts'
+import DemoExplore from './components/DemoExplore'
 import PhoneSignIn from './components/PhoneSignIn'
-import { useSignInProviders } from './queries'
+import { usePublicDemo, useSignInProviders } from './queries'
 
 const panel = {
   initial: { opacity: 0, y: 6 },
@@ -34,8 +33,9 @@ const panel = {
  * and password (with SSO discovery by domain), mobile + SMS code when the
  * deployment can send codes (a tab in Chinese, a secondary action otherwise;
  * GET /api/auth/providers) and the two-factor step-up. Newcomers start a free
- * trial; invited colleagues use their invitation e-mail. Demo role tiles
- * appear only in builds with VITE_DEMO_PASSWORD.
+ * trial; invited colleagues use their invitation e-mail. When the deployment
+ * has a public demo (GET /api/auth/demo), anyone may explore it read-only as
+ * one of its personas, with one click and no password.
  */
 const SSO_REASONS = ['invalid', 'deactivated', 'suspended', 'failed'] as const
 
@@ -52,6 +52,7 @@ export default function Login() {
   const [params] = useSearchParams()
   const isZh = i18n.language.startsWith('zh')
   const providers = useSignInProviders()
+  const demo = usePublicDemo()
   const [method, setMethod] = useState<SignInMethod>('email')
   const [mfaToken, setMfaToken] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -65,7 +66,7 @@ export default function Login() {
         : ssoNotice(params.get(SSO_FAILURE_PARAM), t),
   )
   const [busy, setBusy] = useState(false)
-  const [demoEmail, setDemoEmail] = useState<string | null>(null)
+  const [demoId, setDemoId] = useState<string | null>(null)
   const phone = method === 'phone' && providers.phone
   const tabs = isZh && providers.phone
 
@@ -96,10 +97,19 @@ export default function Login() {
     }
   }
 
-  async function demoSignIn(email: string) {
-    setDemoEmail(email)
-    await passwordSignIn(email, DEMO_PASSWORD)
-    setDemoEmail(null)
+  /** One click: a read-only demo session for this persona (POST /api/auth/demo). */
+  async function demoSignIn(userId: string) {
+    setError(null)
+    setNotice(null)
+    setDemoId(userId)
+    try {
+      const res = await authApi.demoSignIn(userId)
+      await finish(res.token, res.user)
+    } catch (e) {
+      setError(errorMessage(e) || t('auth.demo.failed'))
+    } finally {
+      setDemoId(null)
+    }
   }
 
   if (mfaToken) {
@@ -199,8 +209,13 @@ export default function Login() {
 
         <NewHere />
 
-        {DEMO_TILES_ENABLED && (
-          <DemoRoleTiles activeEmail={demoEmail} disabled={busy} onPick={(e) => void demoSignIn(e)} />
+        {demo.enabled && (
+          <DemoExplore
+            personas={demo.personas}
+            busyId={demoId}
+            disabled={busy || demoId !== null}
+            onPick={(p) => void demoSignIn(p.id)}
+          />
         )}
       </div>
     </AuthShell>

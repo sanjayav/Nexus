@@ -61,6 +61,9 @@ const PUBLIC_ENDPOINTS = new Set([
   'POST api/auth/otp.ts',
   'POST api/auth/mfa/verify.ts',
   'GET api/auth/providers.ts',
+  // The read-only public demo: persona list and one-click demo session (server/auth/demo.ts).
+  'GET api/auth/demo.ts',
+  'POST api/auth/demo.ts',
   'GET api/auth/sso/discover.ts',
   'POST api/auth/sso/initiate.ts',
   'GET api/auth/sso/callback.ts',

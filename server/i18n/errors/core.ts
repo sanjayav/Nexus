@@ -45,6 +45,7 @@ export const CORE_EN = {
   'error.gone': 'This link or code has expired.',
   'error.trial_expired':
     'Your trial has ended, so this organisation is read-only. Request the full platform to make changes.',
+  'error.demo_read_only': 'This is a read-only demo. Start your free 90-day trial to use Nexus with your own data.',
   'error.tenant_suspended': 'This organisation has been suspended. Contact Nexus support.',
   'error.not_operator': 'Operator accounts live in the platform organisation.',
   'error.operator_mfa_required': 'Turn on two-factor authentication to use the platform console.',
@@ -96,6 +97,7 @@ export const CORE_ZH: Record<keyof typeof CORE_EN, string> = {
   'error.unsupported_type': '不支持该文件类型。',
   'error.gone': '链接或验证码已过期。',
   'error.trial_expired': '试用期已结束，组织当前为只读状态。如需继续编辑，请申请开通正式版。',
+  'error.demo_read_only': '这是只读演示环境。开始 90 天免费试用，即可用您自己的数据使用 Nexus。',
   'error.tenant_suspended': '该组织已被暂停使用，请联系 Nexus 技术支持。',
   'error.not_operator': '运营人员账号须属于平台组织。',
   'error.operator_mfa_required': '使用平台控制台前，请先开启双因素认证。',

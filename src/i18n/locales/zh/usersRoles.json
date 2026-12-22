@@ -187,8 +187,7 @@
     "roleCreated": "已创建{{name}}",
     "roleRemoved": "已删除{{name}}",
     "userReactivated": "已重新启用{{name}}",
-    "userDeactivated": "已停用{{name}}",
-    "signInFailed": "无法以 {{email}} 身份登录。该用户是否已初始化？"
+    "userDeactivated": "已停用{{name}}"
   },
   "confirm": {
     "deleteRoleTitle": "删除“{{name}}”角色？",
@@ -196,11 +195,6 @@
     "deleteRoleBody_other": "当前有 {{count}} 名成员使用此角色。仅拥有此角色的成员将失去访问权限，直至分配新角色。",
     "deactivateTitle": "停用“{{name}}”？",
     "deactivateBody": "该成员将被登出且无法再登录。其任务、提交记录和审计历史均保留，可随时重新启用。"
-  },
-  "switcher": {
-    "heading": "切换角色（演示）",
-    "intro": "一键以任意角色登录，预览其使用体验，并直接进入该角色的主页。",
-    "footnote": "每次点击都会先退出，再以该用户身份重新登录。便于向客户从不同视角展示同一工作流。"
   },
   "platformRoles": {
     "platform_admin": "组织管理员",

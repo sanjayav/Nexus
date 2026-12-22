@@ -4,6 +4,7 @@ import { Download } from 'lucide-react'
 import MfaSection, { MfaPill } from '../../../components/MfaSection'
 import SignOutEverywhere from '../../../components/settings/SignOutEverywhere'
 import { useFmt } from '../../../lib/fmt'
+import { isPublicDemo, useAuth } from '../../../lib/session'
 import { errorMessage } from '../../../lib/http/client'
 import { Button, notify } from '../../../ui'
 import { SettingsSection } from '../../../components/settings/primitives'
@@ -21,11 +22,14 @@ function readLastExport(): string | null {
 
 /**
  * Two-step sign-in, signing out of every device, and the personal data export
- * (GDPR Art. 20 / PIPL Art. 45).
+ * (GDPR Art. 20 / PIPL Art. 45). In the shared public demo "sign out
+ * everywhere" is hidden: the server refuses it (it would sign every visitor
+ * of that persona out).
  */
 export default function SecuritySettings({ mfaEnabled }: { mfaEnabled: boolean | null }) {
   const { t } = useTranslation()
   const f = useFmt()
+  const { user } = useAuth()
   const setMfaStatus = useSetMfaStatus()
   const exportData = useDataExport()
   const [exportedAt, setExportedAt] = useState<string | null>(readLastExport)
@@ -56,9 +60,11 @@ export default function SecuritySettings({ mfaEnabled }: { mfaEnabled: boolean |
         <MfaSection headless onStatusChange={setMfaStatus} />
       </SettingsSection>
 
-      <SettingsSection id="sessions" title={t('auth.sessions.title')}>
-        <SignOutEverywhere />
-      </SettingsSection>
+      {!isPublicDemo(user) && (
+        <SettingsSection id="sessions" title={t('auth.sessions.title')}>
+          <SignOutEverywhere />
+        </SettingsSection>
+      )}
 
       <SettingsSection title={t('settings.export.heading')} description={t('settings.export.body')}>
         <div className="surface-paper flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">

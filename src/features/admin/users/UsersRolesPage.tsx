@@ -39,8 +39,6 @@ import { useRoleText } from '../roles/roleText'
 import PeopleTable, { type PersonRow } from './PeopleTable'
 import AccessSheet from './AccessSheet'
 import BulkRoleDialog from './BulkRoleDialog'
-import DemoRoleSwitcher from './DemoRoleSwitcher'
-import { DEMO_PASSWORD } from './demoPassword'
 import usePeopleFilters, { filterPeople } from './usePeopleFilters'
 import usePeopleActions from './usePeopleActions'
 
@@ -244,12 +242,7 @@ export default function UsersRolesPage() {
         ]}
       />
 
-      {tab === 'people' && (
-        <div className="space-y-10">
-          {people}
-          {DEMO_PASSWORD && <DemoRoleSwitcher />}
-        </div>
-      )}
+      {tab === 'people' && <div className="space-y-10">{people}</div>}
 
       {tab === 'invitations' && (
         <StateBoundary

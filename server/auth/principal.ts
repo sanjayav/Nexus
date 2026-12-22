@@ -8,7 +8,8 @@
  *     the token's organisation, the organisation is not suspended, and the
  *     token's `tv` equals users.token_version (revocation). The same query
  *     returns the user's permissions, operator flag, locale, market and
- *     whether the organisation's trial has ended (read-only); or
+ *     whether the organisation is read-only (its trial has ended, or it is
+ *     the shared public demo); or
  *   - an API key (`aei_…`, table api_keys), whose permissions are its scopes.
  *     Keys of suspended organisations, inactive or expired keys do not
  *     authenticate.
@@ -23,7 +24,19 @@ import { getSecret, verifySessionJwt, type SessionClaims, type TokenPayload } fr
 
 export const API_KEY_PREFIX = 'aei_'
 
+/**
+ * Why an organisation is read-only:
+ *   trial_expired  its free trial ended → mutations answer 402 `trial_expired`
+ *                  outside READ_ONLY_ALLOWLIST;
+ *   public_demo    it is the shared public demo (organisations.is_public_demo,
+ *                  or a session issued by the demo button) → mutations answer
+ *                  403 `demo_read_only` outside the much narrower
+ *                  DEMO_READ_ONLY_ALLOWLIST. The demo wins over the trial.
+ */
+export type ReadOnlyReason = 'trial_expired' | 'public_demo'
+
 export interface ReadOnlyState {
+  reason: ReadOnlyReason
   trialEndsAt: string | null
 }
 
@@ -43,7 +56,7 @@ export interface Principal extends TokenPayload {
   locale: string | null
   /** org_settings.market. */
   market: 'global' | 'cn' | null
-  /** Set when the organisation's trial has ended: mutations are refused (402). */
+  /** Set when the organisation is read-only (trial ended → 402, public demo → 403). */
   readOnly: ReadOnlyState | null
   /** Session claims (people only). */
   session: SessionClaims | null
@@ -61,9 +74,19 @@ export function bearerOf(req: Pick<VercelRequest, 'headers'>): string | null {
   return raw || null
 }
 
-export function readOnlyState(plan: unknown, trialEndsAt: string | Date | null | undefined): ReadOnlyState | null {
+export function readOnlyState(
+  plan: unknown,
+  trialEndsAt: string | Date | null | undefined,
+  publicDemo = false,
+): ReadOnlyState | null {
+  if (publicDemo) return { reason: 'public_demo', trialEndsAt: null }
   const sub = subscriptionOf({ plan, trialEndsAt })
-  return isReadOnly(sub) ? { trialEndsAt: sub.trialEndsAt } : null
+  return isReadOnly(sub) ? { reason: 'trial_expired', trialEndsAt: sub.trialEndsAt } : null
+}
+
+/** True for a caller in the shared public demo (organisation flag or demo-button session). */
+export function isPublicDemo(p: Pick<Principal, 'readOnly'>): boolean {
+  return p.readOnly?.reason === 'public_demo'
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -76,6 +99,7 @@ interface SessionRow {
   org_status: string | null
   plan: string | null
   trial_ends_at: string | null
+  public_demo: boolean | null
   market: string | null
   is_operator: boolean
   perms: Array<string | null> | null
@@ -98,6 +122,7 @@ async function authenticateSession(raw: string): Promise<AuthResult> {
     const rows = (await getDb()`
       SELECT u.is_active, u.org_id, u.token_version, to_jsonb(u)->>'locale' AS locale,
              o.status AS org_status, o.plan, to_jsonb(o)->>'trial_ends_at' AS trial_ends_at,
+             COALESCE((to_jsonb(o)->>'is_public_demo')::boolean, false) AS public_demo,
              s.market,
              EXISTS (SELECT 1 FROM platform_operators po WHERE po.user_id = u.id) AS is_operator,
              ARRAY(SELECT DISTINCT p.resource || '.' || p.action
@@ -146,7 +171,8 @@ async function authenticateSession(raw: string): Promise<AuthResult> {
       isOperator: row.is_operator,
       locale: row.locale,
       market: row.market === 'cn' ? 'cn' : row.market === 'global' ? 'global' : null,
-      readOnly: readOnlyState(row.plan, row.trial_ends_at),
+      // A demo-button token stays read-only even if the organisation stops being the demo.
+      readOnly: readOnlyState(row.plan, row.trial_ends_at, row.public_demo === true || claims.demo),
       session: claims,
     },
   }
@@ -159,6 +185,7 @@ interface ApiKeyRow {
   expires_at: string | Date | null
   plan: string | null
   trial_ends_at: string | null
+  public_demo: boolean | null
   org_status: string | null
   region: string | null
   market: string | null
@@ -171,6 +198,7 @@ async function authenticateApiKey(raw: string): Promise<AuthResult> {
     const sql = getDb()
     const rows = (await sql`
       SELECT k.id, k.org_id, k.scopes, k.expires_at, o.plan, to_jsonb(o)->>'trial_ends_at' AS trial_ends_at,
+             COALESCE((to_jsonb(o)->>'is_public_demo')::boolean, false) AS public_demo,
              o.status AS org_status, o.region, s.market
         FROM api_keys k
         JOIN organisations o ON o.id = k.org_id
@@ -205,7 +233,7 @@ async function authenticateApiKey(raw: string): Promise<AuthResult> {
       isOperator: false,
       locale: null,
       market: row.market === 'cn' ? 'cn' : row.market === 'global' ? 'global' : null,
-      readOnly: readOnlyState(row.plan, row.trial_ends_at),
+      readOnly: readOnlyState(row.plan, row.trial_ends_at, row.public_demo === true),
       session: null,
     },
   }
@@ -225,15 +253,23 @@ export async function authenticate(
   return authenticateSession(raw)
 }
 
-// ─── Read-only gate for expired trials ────────────────────────────────────
+// ─── Read-only gates: expired trials and the public demo ──────────────────
 
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
+
+export interface AllowEntry {
+  path: string
+  prefix?: boolean
+  /** Only these methods (default: every mutation on the path). */
+  methods?: readonly string[]
+  why: string
+}
 
 /**
  * Mutations an expired-trial organisation may still make. Everything else
  * that writes answers 402 `trial_expired`; every read keeps working.
  */
-export const READ_ONLY_ALLOWLIST: ReadonlyArray<{ path: string; prefix?: boolean; why: string }> = [
+export const READ_ONLY_ALLOWLIST: ReadonlyArray<AllowEntry> = [
   {
     path: '/api/auth/',
     prefix: true,
@@ -251,6 +287,25 @@ export const READ_ONLY_ALLOWLIST: ReadonlyArray<{ path: string; prefix?: boolean
   },
 ]
 
+/**
+ * Mutations a public-demo session may make: far narrower than the trial list,
+ * because every visitor shares the same personas. Signing out of this device
+ * needs no request at all (the browser drops its token), so the only entry is
+ * the token refresh. Refused on purpose, among everything else: signing out
+ * everywhere (it would bump the shared persona's token_version and sign every
+ * visitor out), password change and reset, MFA, profile and preferences,
+ * invitations, API keys, SSO, share links, uploads, e-mail / SMS and the AI.
+ * Public sign-in endpoints (login, the demo button itself) carry no session
+ * and never reach this gate.
+ */
+export const DEMO_READ_ONLY_ALLOWLIST: ReadonlyArray<AllowEntry> = [
+  {
+    path: '/api/auth/refresh',
+    methods: ['POST'],
+    why: 'Keeps the 2-hour demo session alive while the visitor explores (capped at 12 hours).',
+  },
+]
+
 function requestPath(req: { url?: string }): string {
   if (!req.url) return ''
   try {
@@ -260,12 +315,23 @@ function requestPath(req: { url?: string }): string {
   }
 }
 
-/** True when this request may run against a read-only (expired-trial) organisation. */
-export function allowedWhenReadOnly(req: { method?: string; url?: string }): boolean {
-  if (READ_METHODS.has((req.method ?? 'GET').toUpperCase())) return true
+/**
+ * True when this request may run against a read-only organisation: every
+ * read, and the mutations on the allow-list for the reason (an expired trial
+ * by default, or the public demo).
+ */
+export function allowedWhenReadOnly(
+  req: { method?: string; url?: string },
+  reason: ReadOnlyReason = 'trial_expired',
+): boolean {
+  const method = (req.method ?? 'GET').toUpperCase()
+  if (READ_METHODS.has(method)) return true
   const path = requestPath(req)
   if (!path) return false
-  return READ_ONLY_ALLOWLIST.some((a) => (a.prefix ? (path + '/').startsWith(a.path) : path === a.path))
+  const list = reason === 'public_demo' ? DEMO_READ_ONLY_ALLOWLIST : READ_ONLY_ALLOWLIST
+  return list.some(
+    (a) => (a.prefix ? (path + '/').startsWith(a.path) : path === a.path) && (!a.methods || a.methods.includes(method)),
+  )
 }
 
 /** Rows in platform_operators (Nexus staff) get the platform.* permissions. Never via a tenant role. */

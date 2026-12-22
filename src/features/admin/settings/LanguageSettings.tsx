@@ -7,6 +7,7 @@ import { errorMessage } from '../../../lib/http/client'
 import { SettingsSection } from '../../../components/settings/primitives'
 import { useClearUserLocale, useUserLocale } from '../queries'
 import { setUiLanguage, UI_LANGUAGES } from './languagePreference'
+import { isPublicDemoSession } from '../../../lib/session'
 import DisplaySection from './DisplaySection'
 
 /** Interface language (saved on the server so emails follow it) and display options. */
@@ -22,7 +23,9 @@ export default function LanguageSettings() {
     setBusy(code)
     const saved = await setUiLanguage(code)
     setBusy(null)
-    if (!saved) notify.error(t('settings.language.saveFailed'), { description: t('settings.language.saveFailedHint') })
+    // The public demo never saves a preference (languagePreference.ts): nothing failed.
+    if (!saved && !isPublicDemoSession())
+      notify.error(t('settings.language.saveFailed'), { description: t('settings.language.saveFailedHint') })
   }
 
   const useDefault = () =>

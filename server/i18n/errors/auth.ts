@@ -48,6 +48,8 @@ export const AUTH_EN = {
     'This sign-in came from a different identity provider. Start single sign-on again from the sign-in page.',
   'error.sso_provisioning_disabled':
     'Your organisation has not given you access yet. Ask your administrator for an invitation.',
+  'error.demo_unavailable': 'The demo workspace is not available right now.',
+  'error.demo_persona_not_found': 'This demo role is not available. Choose another one.',
 } as const
 
 export const AUTH_ZH: Record<keyof typeof AUTH_EN, string> = {
@@ -94,4 +96,6 @@ export const AUTH_ZH: Record<keyof typeof AUTH_EN, string> = {
   'error.sso_connection_taken': '该连接或邮箱域名已被其他组织使用，请联系 Aeiforo 支持团队。',
   'error.sso_connection_mismatch': '本次登录来自其他身份提供方，请返回登录页重新发起单点登录。',
   'error.sso_provisioning_disabled': '您尚未获得本组织的访问权限，请联系管理员发送邀请。',
+  'error.demo_unavailable': '演示环境暂不可用。',
+  'error.demo_persona_not_found': '该演示角色不可用，请选择其他角色。',
 }

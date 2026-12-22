@@ -99,5 +99,14 @@
     "askNamed_one": "Ask {{names}}, your organisation administrator, to send the request.",
     "askNamed_other": "Ask one of your organisation administrators — {{names}} — to send the request.",
     "separator": ", "
+  },
+  "demo": {
+    "bannerTitle": "Demo workspace — read-only.",
+    "bannerCta": "Start your free {{days}}-day trial",
+    "dialogTitle": "This is a read-only demo",
+    "dialogBody": "Start your free {{days}}-day trial to use Nexus with your own data.",
+    "dialogKeep": "You can keep exploring every page as this role. Your own organisation starts empty and is yours alone.",
+    "startTrial": "Start free trial",
+    "keepExploring": "Keep exploring"
   }
 }

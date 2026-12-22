@@ -192,8 +192,7 @@
     "roleCreated": "{{name}} created",
     "roleRemoved": "{{name}} deleted",
     "userReactivated": "{{name}} reactivated",
-    "userDeactivated": "{{name}} deactivated",
-    "signInFailed": "Could not sign in as {{email}}. Has the user been seeded?"
+    "userDeactivated": "{{name}} deactivated"
   },
   "confirm": {
     "deleteRoleTitle": "Delete the {{name}} role?",
@@ -201,11 +200,6 @@
     "deleteRoleBody_other": "{{count}} people have this role. People with only this role lose access until they are given another one.",
     "deactivateTitle": "Deactivate {{name}}?",
     "deactivateBody": "They are signed out and can no longer sign in. Their assignments, submissions and audit history are kept, and you can reactivate them at any time."
-  },
-  "switcher": {
-    "heading": "Switch role (demo)",
-    "intro": "One-click sign-in as any role to preview their experience. Lands you on that role's home page.",
-    "footnote": "Each click signs you out and back in as that user. Useful for showing a customer the same workflow from different perspectives."
   },
   "platformRoles": {
     "platform_admin": "Platform Admin",

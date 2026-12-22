@@ -8,7 +8,7 @@
  * NEXUS_TEST_PG_URL is unset (CI sets it with a postgres service).
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
-import { pgDescribe } from './pgHarness'
+import { pgDescribe, demoAsOrdinaryTenant } from './pgHarness'
 import * as OTPAuth from 'otpauth'
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 
@@ -147,6 +147,7 @@ run('API security (real Postgres)', () => {
     try {
       await seedReference(sql)
       await seedDemo(sql, { cn: true })
+      await demoAsOrdinaryTenant(sql)
     } finally {
       console.log = quiet
     }

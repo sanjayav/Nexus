@@ -31,6 +31,15 @@ export const pgDescribe: SuiteFn = PG_ADMIN_URL
 
 export type Query = (text: string, params?: unknown[]) => Promise<Array<Record<string, unknown>>>
 
+/**
+ * The demo seed makes the Nexus Demo Workspace the read-only public demo
+ * (migration 0506). Suites that use it as an ordinary, writable tenant call
+ * this right after seeding; public-demo.integration.test.ts keeps the flag.
+ */
+export async function demoAsOrdinaryTenant(sql: (s: TemplateStringsArray) => Promise<unknown>): Promise<void> {
+  await sql`UPDATE organisations SET is_public_demo = false WHERE is_public_demo`
+}
+
 export interface TestDb {
   name: string
   q: Query
@@ -41,8 +50,12 @@ export interface TestDb {
  * Create, migrate and seed a throwaway database and point DATABASE_URL at it.
  * Sets the test secrets (JWT_SECRET, MFA_ENC_KEY) and clears proxy / SMS /
  * regional overrides so every suite starts from the same environment.
+ *
+ * The demo seed makes the Nexus Demo Workspace the read-only public demo
+ * (migration 0506). Suites that use it as an ordinary writable tenant get it
+ * writable unless they pass `publicDemo: true` (public-demo.integration.test.ts).
  */
-export async function createTestDb(prefix: string, opts: { cn?: boolean } = {}): Promise<TestDb> {
+export async function createTestDb(prefix: string, opts: { cn?: boolean; publicDemo?: boolean } = {}): Promise<TestDb> {
   if (!PG_ADMIN_URL) throw new Error('NEXUS_TEST_PG_URL is not set')
   const pg = (await import('pg')).default
   const name = `nexus_it_${prefix}_${Math.random().toString(36).slice(2, 10)}`
@@ -73,6 +86,7 @@ export async function createTestDb(prefix: string, opts: { cn?: boolean } = {}):
   try {
     await seedReference(sql)
     await seedDemo(sql, { cn: opts.cn ?? false })
+    if (!opts.publicDemo) await demoAsOrdinaryTenant(sql)
   } finally {
     quiet.mockRestore()
   }
@@ -106,6 +120,8 @@ export interface CallInit {
   body?: unknown
   ip?: string
   lang?: string
+  /** Request URL (path + query); the read-only allow-lists match on its path. Default '/'. */
+  url?: string
   /** Extra request headers (e.g. cookie). */
   headers?: Record<string, string>
 }
@@ -119,7 +135,7 @@ export async function invoke(handler: Handler, init: CallInit = {}): Promise<Tes
   if (init.lang) headers['accept-language'] = init.lang
   const req = {
     method: init.method ?? 'GET',
-    url: '/',
+    url: init.url ?? '/',
     query: init.query ?? {},
     body: init.body,
     headers,

@@ -94,5 +94,14 @@
     "ask": "请联系本组织的管理员提交申请。",
     "askNamed_other": "请联系本组织管理员{{names}}提交申请。",
     "separator": "、"
+  },
+  "demo": {
+    "bannerTitle": "演示环境——只读。",
+    "bannerCta": "开始 {{days}} 天免费试用",
+    "dialogTitle": "这是只读演示环境",
+    "dialogBody": "开始 {{days}} 天免费试用，即可用您自己的数据使用 Nexus。",
+    "dialogKeep": "您可以继续以当前角色浏览所有页面。您自己的组织从零开始，仅供您的团队使用。",
+    "startTrial": "开始免费试用",
+    "keepExploring": "继续浏览"
   }
 }

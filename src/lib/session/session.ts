@@ -75,6 +75,15 @@ export function readStoredUser(): unknown {
   }
 }
 
+/**
+ * True when the stored session is in the shared, read-only public demo — for
+ * code outside React that must not even try a write (the language preference).
+ */
+export function isPublicDemoSession(): boolean {
+  const u = readStoredUser()
+  return typeof u === 'object' && u !== null && (u as { publicDemo?: unknown }).publicDemo === true
+}
+
 export function writeStoredUser(user: unknown): void {
   try {
     storage()?.setItem(USER_KEY, JSON.stringify(user))
