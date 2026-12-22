@@ -7,6 +7,7 @@ import ProductTour from './shell/ProductTour'
 import RouteLoader from './RouteLoader'
 import ErrorBoundary from './ErrorBoundary'
 import RouteGuard from './RouteGuard'
+import RedirectTo from './RedirectTo'
 import { APP_ROUTES, CONSOLE_ROUTES, PUBLIC_ROUTES, REDIRECTS, SERVED_PATHS, lazyPage, type RouteDef } from './routes'
 import { RouteTableProvider } from '../lib/RouteTableProvider'
 import { isConsoleOnly, isPublicDemo, useAuth } from '../lib/session'
@@ -32,7 +33,7 @@ function elementFor(r: RouteDef) {
 }
 
 const redirectRoutes = Object.entries(REDIRECTS).map(([from, to]) => (
-  <Route key={from} path={from} element={<Navigate to={to} replace />} />
+  <Route key={from} path={from} element={<RedirectTo to={to} />} />
 ))
 
 const renderTrialBanner = (banner: ReactNode) => (

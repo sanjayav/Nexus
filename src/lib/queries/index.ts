@@ -17,8 +17,9 @@
  *     feature's queries.ts), shaped `[domain, …specifics]`. No inline arrays.
  *  3. Org-wide data is shared: useEntities, useMembers, useAssignments,
  *     useMyAssignments, usePeriods, useEnabledFrameworks, useOrgSettings,
- *     useOrgMarket, useOrgBrand, useActiveReportingYear (./org) and the
- *     session payload via useAuth(). Never refetch these per page.
+ *     useOrgMarket, useOrgBrand, useActiveReportingYear (./org), the
+ *     persona-home payload useHome (./home) and the session payload via
+ *     useAuth(). Never refetch these per page.
  *  4. After a write, invalidate exactly the keys it changed
  *     (`qc.invalidateQueries({ queryKey: … })`) — or `setQueryData` with the
  *     server's response when it returns the new row.
@@ -62,3 +63,4 @@ export { queryKeys } from './keys'
 export * from './org'
 export * from './directory'
 export * from './notifications'
+export * from './home'

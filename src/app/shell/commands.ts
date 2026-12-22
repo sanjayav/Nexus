@@ -1,308 +1,135 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import {
-  Search,
-  LayoutDashboard,
-  Inbox,
-  CheckSquare,
-  Shield,
-  Network,
   FileText,
-  BookMarked,
-  BarChart3,
-  AlertTriangle,
-  Calculator as CalcIcon,
-  BookOpen,
-  Atom,
-  Sparkles,
-  Calendar,
-  Scale,
-  UserCog,
-  Users,
-  ShieldCheck,
-  Settings,
+  KeyRound,
+  ListChecks,
   LogOut,
-  Moon,
   Plus,
-  Library,
-  Leaf,
+  ShieldCheck,
+  SunMoon,
+  UserCog,
+  type LucideIcon,
 } from 'lucide-react'
-import type { PlatformRole } from '../../lib/rbac'
+import { canAccessRoute, hasPermission, type Permission } from '../../../shared/access'
+import { routeTitleFor, visibleDestinations, visibleSettings, type DestinationKey } from './navigation'
 
 /**
  * The command palette's catalogue, its recent-navigation memory and the two
  * hooks AppShell mounts. CommandPalette.tsx renders; this module holds state.
+ *
+ * "Go to" is not a second list: it is the navigation (navigation.ts) for the
+ * session's permissions, so the palette and the sidebar can never disagree.
+ * Actions are deep links, each shown only when the route guard opens it.
  */
-export interface Command {
-  id: string
-  label: string
-  hint?: string
-  icon: typeof Search
-  group: 'Go to' | 'Actions' | 'Frameworks' | 'Recent' | 'System'
-  roles?: PlatformRole[]
-  run: (ctx: { navigate: (p: string) => void; toggleTheme: () => void; logout: () => void }) => void
-  keywords?: string
-  kbd?: string
-}
+export type CommandGroup = 'ask' | 'recent' | 'goTo' | 'frameworks' | 'actions' | 'system'
 
-export const COMMANDS: Command[] = [
-  // Navigation
-  { id: 'nav-dash', label: 'Overview', icon: LayoutDashboard, group: 'Go to', run: (c) => c.navigate('/') },
-  {
-    id: 'nav-tasks',
-    label: 'My tasks',
-    icon: Inbox,
-    group: 'Go to',
-    roles: ['data_contributor', 'plant_manager', 'narrative_owner', 'platform_admin'],
-    run: (c) => c.navigate('/my-tasks'),
-  },
-  {
-    id: 'nav-review',
-    label: 'Review queue',
-    icon: CheckSquare,
-    group: 'Go to',
-    roles: ['subsidiary_lead', 'plant_manager', 'platform_admin'],
-    run: (c) => c.navigate('/workflow/review'),
-  },
-  {
-    id: 'nav-approval',
-    label: 'Approval queue',
-    icon: Shield,
-    group: 'Go to',
-    roles: ['group_sustainability_officer', 'platform_admin'],
-    run: (c) => c.navigate('/workflow/approval'),
-  },
-  {
-    id: 'nav-rollup',
-    label: 'Group rollup',
-    icon: Network,
-    group: 'Go to',
-    roles: ['platform_admin', 'group_sustainability_officer', 'subsidiary_lead', 'auditor'],
-    run: (c) => c.navigate('/aggregator'),
-  },
-  { id: 'nav-reports', label: 'Publish centre', icon: FileText, group: 'Go to', run: (c) => c.navigate('/reports') },
-  { id: 'nav-gri', label: 'GRI index', icon: BookMarked, group: 'Go to', run: (c) => c.navigate('/reports/library') },
-  { id: 'nav-analytics', label: 'Analytics', icon: BarChart3, group: 'Go to', run: (c) => c.navigate('/analytics') },
-  {
-    id: 'nav-anomalies',
-    label: 'Anomalies',
-    icon: AlertTriangle,
-    group: 'Go to',
-    run: (c) => c.navigate('/data/anomalies'),
-  },
-  {
-    id: 'nav-standard',
-    label: 'Data standard',
-    icon: BookOpen,
-    group: 'Go to',
-    run: (c) => c.navigate('/admin/data-standard'),
-  },
-  { id: 'nav-calc', label: 'Calculators', icon: CalcIcon, group: 'Go to', run: (c) => c.navigate('/calculators') },
-  {
-    id: 'nav-scope3',
-    label: 'Scope 3 calculators',
-    icon: CalcIcon,
-    group: 'Go to',
-    run: (c) => c.navigate('/calculators/scope3'),
-  },
-  {
-    id: 'nav-ef',
-    label: 'EF library',
-    icon: Library,
-    group: 'Go to',
-    roles: ['platform_admin', 'group_sustainability_officer'],
-    run: (c) => c.navigate('/data/ef-library'),
-  },
-  {
-    id: 'nav-gwp',
-    label: 'GWP values',
-    icon: Atom,
-    group: 'Go to',
-    roles: ['platform_admin', 'group_sustainability_officer'],
-    run: (c) => c.navigate('/admin/gwp'),
-  },
-  {
-    id: 'nav-setup',
-    label: 'Setup checklist',
-    icon: Sparkles,
-    group: 'Go to',
-    roles: ['platform_admin'],
-    run: (c) => c.navigate('/setup'),
-    keywords: 'checklist onboarding setup 组织开通 设置 清单',
-  },
-  {
-    id: 'nav-periods',
-    label: 'Reporting cycles',
-    icon: Calendar,
-    group: 'Go to',
-    roles: ['platform_admin', 'group_sustainability_officer'],
-    run: (c) => c.navigate('/admin/periods'),
-  },
-  {
-    id: 'nav-mat',
-    label: 'Materiality',
-    icon: Scale,
-    group: 'Go to',
-    roles: ['platform_admin', 'group_sustainability_officer', 'subsidiary_lead', 'narrative_owner'],
-    run: (c) => c.navigate('/admin/materiality'),
-  },
-  {
-    id: 'nav-assign',
-    label: 'Assignments',
-    icon: UserCog,
-    group: 'Go to',
-    roles: ['platform_admin', 'group_sustainability_officer', 'subsidiary_lead'],
-    run: (c) => c.navigate('/admin/assignments'),
-  },
-  {
-    id: 'nav-users',
-    label: 'Users & roles',
-    icon: Users,
-    group: 'Go to',
-    roles: ['platform_admin'],
-    run: (c) => c.navigate('/admin/users'),
-  },
-  {
-    id: 'nav-audit',
-    label: 'Audit trail',
-    icon: ShieldCheck,
-    group: 'Go to',
-    roles: ['platform_admin', 'group_sustainability_officer', 'auditor'],
-    run: (c) => c.navigate('/admin/audit'),
-  },
-  {
-    id: 'nav-green',
-    label: 'Green power & credits',
-    icon: Leaf,
-    group: 'Go to',
-    roles: ['platform_admin', 'group_sustainability_officer', 'subsidiary_lead', 'plant_manager'],
-    run: (c) => c.navigate('/data/green-ledger'),
-    keywords: 'renewable certificates gec i-rec ccer carbon credits 绿证 绿电 碳信用',
-  },
-  {
-    id: 'nav-connectors',
-    label: 'Connectors',
-    icon: Network,
-    group: 'Go to',
-    roles: ['platform_admin', 'group_sustainability_officer'],
-    run: (c) => c.navigate('/data/connectors'),
-  },
-  { id: 'nav-inbox', label: 'Inbox', icon: Inbox, group: 'Go to', run: (c) => c.navigate('/inbox') },
-  {
-    id: 'nav-scim',
-    label: 'SCIM tokens',
-    icon: Shield,
-    group: 'Go to',
-    roles: ['platform_admin'],
-    run: (c) => c.navigate('/admin/scim'),
-    keywords: 'identity provisioning',
-  },
-  {
-    id: 'nav-apikeys',
-    label: 'API keys',
-    icon: Shield,
-    group: 'Go to',
-    roles: ['platform_admin'],
-    run: (c) => c.navigate('/admin/api-keys'),
-  },
-  {
-    id: 'nav-system',
-    label: 'System status',
-    icon: ShieldCheck,
-    group: 'Go to',
-    roles: ['platform_admin'],
-    run: (c) => c.navigate('/admin/system-status'),
-  },
-  {
-    id: 'nav-settings',
-    label: 'Settings',
-    icon: Settings,
-    group: 'Go to',
-    roles: ['platform_admin'],
-    run: (c) => c.navigate('/settings'),
-  },
-
-  // Actions
-  {
-    id: 'act-new-assign',
-    label: 'New assignment',
-    icon: Plus,
-    group: 'Actions',
-    roles: ['platform_admin', 'group_sustainability_officer', 'subsidiary_lead'],
-    run: (c) => c.navigate('/admin/assignments?new=1'),
-  },
-  {
-    id: 'act-bulk-assign',
-    label: 'Bulk assign',
-    icon: UserCog,
-    group: 'Actions',
-    roles: ['platform_admin', 'group_sustainability_officer', 'subsidiary_lead'],
-    run: (c) => c.navigate('/admin/assignments?bulk=1'),
-  },
-  {
-    id: 'act-run-setup',
-    label: 'Run setup',
-    icon: Sparkles,
-    group: 'Actions',
-    roles: ['platform_admin'],
-    run: (c) => c.navigate('/setup'),
-  },
-  {
-    id: 'act-publish',
-    label: 'Publish report',
-    icon: FileText,
-    group: 'Actions',
-    roles: ['platform_admin', 'group_sustainability_officer'],
-    run: (c) => c.navigate('/reports'),
-  },
-  {
-    id: 'act-new-apikey',
-    label: 'Generate API key',
-    icon: Plus,
-    group: 'Actions',
-    roles: ['platform_admin'],
-    run: (c) => c.navigate('/admin/api-keys?new=1'),
-  },
-  {
-    id: 'act-export',
-    label: 'Download data export',
-    icon: FileText,
-    group: 'Actions',
-    roles: ['platform_admin', 'group_sustainability_officer', 'auditor'],
-    run: (c) => c.navigate('/reports?export=1'),
-  },
-  {
-    id: 'act-toggle-mfa',
-    label: 'Toggle MFA',
-    icon: Shield,
-    group: 'Actions',
-    run: (c) => c.navigate('/settings?mfa=1'),
-  },
-
-  // System
-  {
-    id: 'sys-theme',
-    label: 'Toggle theme',
-    hint: 'Light / dark',
-    icon: Moon,
-    group: 'System',
-    run: (c) => c.toggleTheme(),
-  },
-  { id: 'sys-logout', label: 'Sign out', icon: LogOut, group: 'System', run: (c) => c.logout() },
+/** Groups in display order, with their i18n keys. */
+export const GROUPS: ReadonlyArray<{ id: CommandGroup; label: string }> = [
+  { id: 'recent', label: 'shell.palette.groups.recent' },
+  { id: 'goTo', label: 'shell.palette.groups.goTo' },
+  { id: 'frameworks', label: 'shell.palette.groups.frameworks' },
+  { id: 'actions', label: 'shell.palette.groups.actions' },
+  { id: 'system', label: 'shell.palette.groups.system' },
+  { id: 'ask', label: 'shell.palette.groups.ask' },
 ]
 
-/** i18n keys for the command groups (the `group` value stays English as an id). */
-export const GROUP_KEYS: Record<Command['group'], string> = {
-  'Go to': 'shell.palette.groups.goTo',
-  Actions: 'shell.palette.groups.actions',
-  Frameworks: 'shell.palette.groups.frameworks',
-  Recent: 'shell.palette.groups.recent',
-  System: 'shell.palette.groups.system',
+export interface CommandContext {
+  navigate: (to: string, hub?: DestinationKey) => void
+  toggleTheme: () => void
+  logout: () => void
 }
+
+export interface Command {
+  id: string
+  /** i18n key, or literal text when `literal` is set (framework names, the typed question). */
+  label: string
+  literal?: boolean
+  /** Second column, quiet: i18n key unless `literal`. */
+  hint?: string
+  icon: LucideIcon
+  group: CommandGroup
+  /** Extra text the search matches (codes, paths, synonyms in both languages). */
+  keywords?: string
+  run: (ctx: CommandContext) => void
+}
+
+type Perms = readonly string[]
+
+/** One "Go to" command per page the session's navigation holds (a page in two hubs is listed once). */
+export function navigationCommands(perms: Perms): Command[] {
+  const settings = visibleSettings(perms)
+  const seen = new Set<string>()
+  const out: Command[] = []
+  for (const d of [...visibleDestinations(perms), ...(settings ? [settings] : [])]) {
+    for (const tab of d.tabs) {
+      for (const l of tab.links.length ? tab.links : [tab]) {
+        if (seen.has(l.path)) continue
+        seen.add(l.path)
+        out.push({
+          id: `nav:${l.path}`,
+          label: l.label,
+          hint: d.label,
+          icon: d.icon,
+          group: 'goTo',
+          keywords: l.path,
+          run: (c) => c.navigate(l.path, d.key),
+        })
+      }
+    }
+  }
+  return out
+}
+
+interface ActionDef {
+  id: string
+  icon: LucideIcon
+  to: string
+  /** At least one of these, on top of the route's own permission. */
+  anyOf?: readonly Permission[]
+  keywords?: string
+}
+
+const ACTIONS: readonly ActionDef[] = [
+  { id: 'act-new-assign', icon: Plus, to: '/admin/assignments?new=1' },
+  { id: 'act-bulk-assign', icon: UserCog, to: '/admin/assignments?action=bulk-assign' },
+  { id: 'act-run-setup', icon: ListChecks, to: '/setup', keywords: 'checklist onboarding 组织开通 清单' },
+  { id: 'act-publish', icon: FileText, to: '/reports', anyOf: ['reports.publish'] },
+  { id: 'act-new-apikey', icon: KeyRound, to: '/admin/api-keys?new=1' },
+  { id: 'act-export', icon: FileText, to: '/reports?export=1', anyOf: ['reports.publish', 'audit.view'] },
+  { id: 'act-toggle-mfa', icon: ShieldCheck, to: '/settings?mfa=1', keywords: 'mfa 2fa 两步验证' },
+]
+
+/** Deep-link actions the session may run. Labels: `shell.palette.cmd.<id>`. */
+export function actionCommands(perms: Perms): Command[] {
+  return ACTIONS.filter(
+    (a) => canAccessRoute(perms, a.to.split('?')[0]) && (!a.anyOf || a.anyOf.some((p) => hasPermission(perms, p))),
+  ).map((a) => ({
+    id: a.id,
+    label: `shell.palette.cmd.${a.id}`,
+    icon: a.icon,
+    group: 'actions',
+    keywords: a.keywords,
+    run: (c) => c.navigate(a.to),
+  }))
+}
+
+export const SYSTEM_COMMANDS: readonly Command[] = [
+  {
+    id: 'sys-theme',
+    label: 'shell.palette.cmd.sys-theme',
+    hint: 'shell.palette.hint.sys-theme',
+    icon: SunMoon,
+    group: 'system',
+    run: (c) => c.toggleTheme(),
+  },
+  { id: 'sys-logout', label: 'shell.palette.cmd.sys-logout', icon: LogOut, group: 'system', run: (c) => c.logout() },
+]
 
 // ── Recent navigation persistence ─────────────────────────────
 export interface RecentEntry {
   path: string
+  /** i18n key of the page's name (navigation.ts), or the bare path for a page outside the navigation. */
   label: string
   timestamp: number
 }
@@ -313,13 +140,13 @@ export function readRecent(): RecentEntry[] {
   try {
     const raw = localStorage.getItem(RECENT_KEY)
     if (!raw) return []
-    const parsed = JSON.parse(raw)
+    const parsed: unknown = JSON.parse(raw)
     if (!Array.isArray(parsed)) return []
     return parsed
-      .filter(
-        (e): e is RecentEntry =>
-          e && typeof e.path === 'string' && typeof e.label === 'string' && typeof e.timestamp === 'number',
-      )
+      .filter((e): e is RecentEntry => {
+        const r = e as Partial<RecentEntry> | null
+        return !!r && typeof r.path === 'string' && typeof r.label === 'string' && typeof r.timestamp === 'number'
+      })
       .slice(0, RECENT_MAX)
   } catch {
     return []
@@ -330,28 +157,18 @@ function writeRecent(entries: RecentEntry[]) {
   try {
     localStorage.setItem(RECENT_KEY, JSON.stringify(entries.slice(0, RECENT_MAX)))
   } catch {
-    /* ignore */
+    /* storage unavailable */
   }
 }
 
 /** Push the current location into the recent-nav stack. Mounted once in AppShell. */
 export function useTrackRecentNav() {
-  const location = useLocation()
+  const { pathname } = useLocation()
   useEffect(() => {
-    if (typeof window === 'undefined') return
-    const path = location.pathname
-    if (path === '/login' || path === '/' || path.startsWith('/verify/') || path.startsWith('/assure/')) return
-    // Look up a friendly label from the command catalog if available.
-    const match = COMMANDS.find((c) => {
-      // Match by reading the run fn's target path — best-effort, falls back to path.
-      const fn = c.run.toString()
-      return c.group === 'Go to' && (fn.includes(`'${path}'`) || fn.includes(`"${path}"`))
-    })
-    const label = match?.label ?? path.replace(/^\//, '').replace(/\//g, ' › ')
-    const now = Date.now()
-    const existing = readRecent().filter((r) => r.path !== path)
-    writeRecent([{ path, label, timestamp: now }, ...existing])
-  }, [location.pathname])
+    if (pathname === '/') return
+    const label = routeTitleFor(pathname)?.title ?? pathname.replace(/^\//, '').replace(/\//g, ' › ')
+    writeRecent([{ path: pathname, label, timestamp: Date.now() }, ...readRecent().filter((r) => r.path !== pathname)])
+  }, [pathname])
 }
 
 /** Hook that opens the command palette on Cmd/Ctrl+K globally. */

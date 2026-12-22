@@ -1,9 +1,48 @@
 /**
- * AI assistance (api/ai/*): report drafting, evidence extraction,
- * emission-factor matching, anomaly narratives and gap analysis. Every
- * response carries the mandatory AI-content label (AiGeneratedLabel).
+ * AI assistance (api/ai/*): the assistant, report drafting and insertion,
+ * value explanations, review summaries, evidence extraction, emission-factor
+ * matching, anomaly narratives and gap analysis. Every response carries the
+ * mandatory AI-content label (AiGeneratedLabel). Request and response shapes
+ * of the newer endpoints are the server's own contracts (shared/contracts/ai).
+ * The assistant's event stream is read by ./aiStream.
  */
+import type {
+  AiAvailability,
+  AiDraftRequest,
+  AiDraftResponse,
+  AiExplainValueResponse,
+  AiInsertDraftRequest,
+  AiInsertDraftResponse,
+  AiReviewSummaryResponse,
+  AiSectionProvenance,
+} from '../../../shared/contracts/ai'
 import { ApiError, request } from '../http/client'
+
+export type {
+  AiAction,
+  AiAssistantMessage,
+  AiAssistantResult,
+  AiAvailability,
+  AiCitation,
+  AiDraftAction,
+  AiDraftRequest,
+  AiDraftResponse,
+  AiDraftSegment,
+  AiErrorCode,
+  AiExplainValueResponse,
+  AiInsertDraftRequest,
+  AiInsertDraftResponse,
+  AiLabelFields,
+  AiNumeralCheck,
+  AiPageContext,
+  AiReviewSummaryResponse,
+  AiSectionProvenance,
+  AiToolStep,
+  AiUnverifiedNumeral,
+} from '../../../shared/contracts/ai'
+
+/** A model call can take longer than the client's default 30 s. */
+const MODEL_TIMEOUT_MS = 120_000
 
 export interface AiDraftUsage {
   tokensIn?: number
@@ -26,14 +65,6 @@ export interface AiGeneratedLabel {
 /** Error codes returned by AI endpoints: 403 `ai_disabled`, 503 `ai_not_configured`. */
 export function isAiDisabledError(err: unknown): err is ApiError {
   return err instanceof ApiError && err.status === 403 && err.code === 'ai_disabled'
-}
-
-/** Framework ids accepted by POST /api/ai/draft. */
-export type AiDraftFramework = 'gri' | 'csrd' | 'tcfd' | 'cdp' | 'issb' | 'cn-sse' | 'cn-csds' | 'hkex-esg' | 'cass-esg'
-
-export interface AiDraftResponse extends AiGeneratedLabel {
-  text: string
-  usage: AiDraftUsage
 }
 
 export interface AiExtractionResult {
@@ -112,10 +143,33 @@ export interface AiEfMatchRequest {
 }
 
 export const ai = {
-  draft: (data: { framework: AiDraftFramework | string; section: string; tone?: string }) =>
+  /** Whether the caller can use the assistant right now, and the label to show. No model call. */
+  availability: (signal?: AbortSignal) => request<AiAvailability>('/ai/assistant', { signal }),
+  draft: (data: AiDraftRequest, signal?: AbortSignal) =>
     request<AiDraftResponse>('/ai/draft', {
       method: 'POST',
       json: data,
+      signal,
+      timeoutMs: MODEL_TIMEOUT_MS,
+    }),
+  /** Put a stored draft into a report section; the server records which blocks are AI-generated. */
+  insertDraft: (data: AiInsertDraftRequest) =>
+    request<AiInsertDraftResponse>('/ai/insert-draft', { method: 'POST', json: data }),
+  sectionProvenance: (sectionId: string, signal?: AbortSignal) =>
+    request<AiSectionProvenance>('/ai/insert-draft', { query: { section_id: sectionId }, signal }),
+  explainValue: (assignmentId: string, signal?: AbortSignal) =>
+    request<AiExplainValueResponse>('/ai/explain-value', {
+      method: 'POST',
+      json: { assignmentId },
+      signal,
+      timeoutMs: MODEL_TIMEOUT_MS,
+    }),
+  reviewSummary: (assignmentId: string, opts: { regenerate?: boolean; signal?: AbortSignal } = {}) =>
+    request<AiReviewSummaryResponse>('/ai/review-summary', {
+      method: 'POST',
+      json: { assignmentId, regenerate: opts.regenerate ?? false },
+      signal: opts.signal,
+      timeoutMs: MODEL_TIMEOUT_MS,
     }),
   extractEvidence: (data: AiExtractRequest) =>
     request<AiExtractionResponse>('/ai/extract-evidence', {

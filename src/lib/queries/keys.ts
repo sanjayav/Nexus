@@ -53,6 +53,11 @@ export const queryKeys = {
     inbox: () => ['notifications', 'inbox'] as const,
     inboxList: (kind: string) => ['notifications', 'inbox', kind] as const,
   },
+  /** The persona-home payload (GET /api/dashboard/home): one request shared by every reader. */
+  home: {
+    all: ['home'] as const,
+    payload: () => ['home', 'payload'] as const,
+  },
   /** Assurance engagements — the publish centre and the auditor view read the same list. */
   assurance: {
     all: ['assurance-requests'] as const,

@@ -1,229 +1,189 @@
 import type { QuestionAssignment } from './api/assignments'
 import type { OrgEntity, OrgMember } from './api/org'
-import { resolveRole, resolvePermissions, hasPermission, type PlatformRole } from './rbac'
+import type { HomeResponse } from '../../shared/home'
+import { resolvePermissions, hasPermission } from './rbac'
 import type { User } from './session/AuthContext'
-import i18n from '../i18n'
 
-export type StageKey = 'onboard' | 'assign' | 'collect' | 'review' | 'approve' | 'publish'
+/* ── The cycle spine: the ONE model of where the reporting cycle stands ────
+ *
+ *   Plan → Collect → Review → Write → Sign → Publish
+ *
+ * Built from the persona-home payload (GET /api/dashboard/home), which the
+ * server scopes to the session, so the shell's spine and the home's
+ * next-action card (features/home/model.ts, whose actions name their stage
+ * with `SpineStageKey`) read the same facts. Pure: no React, no requests.
+ */
 
-export interface Stage {
-  key: StageKey
-  label: string
-  description: string
-  route: string
-  owners: PlatformRole[]
-  cta: string
+export type SpineStageKey = 'plan' | 'collect' | 'review' | 'write' | 'sign' | 'publish'
+
+export const SPINE_STAGES: readonly SpineStageKey[] = ['plan', 'collect', 'review', 'write', 'sign', 'publish']
+
+/** Where a stage opens, most specific first; the shell links to the first the session may open. */
+export const SPINE_ROUTES: Record<SpineStageKey, readonly string[]> = {
+  plan: ['/setup', '/admin/assignments', '/admin/periods'],
+  collect: ['/my-tasks', '/data/spreadsheet'],
+  review: ['/workflow/review', '/workflow/approval', '/workflow'],
+  write: ['/reports', '/reports/library'],
+  sign: ['/workflow/signatures', '/reports'],
+  publish: ['/reports'],
 }
 
-export const PIPELINE: Stage[] = [
-  {
-    key: 'onboard',
-    label: 'Set up org',
-    description: 'Build the reporting tree and add members',
-    route: '/setup',
-    owners: ['platform_admin'],
-    cta: 'Start with your group',
-  },
-  {
-    key: 'assign',
-    label: 'Assign',
-    description: 'Pick GRI line items and hand them to people',
-    route: '/admin/assignments',
-    owners: ['platform_admin', 'group_sustainability_officer', 'subsidiary_lead'],
-    cta: 'Create first assignment',
-  },
-  {
-    key: 'collect',
-    label: 'Collect',
-    description: 'Plants answer questions and attach evidence',
-    route: '/my-tasks',
-    owners: ['plant_manager', 'data_contributor'],
-    cta: 'Open my tasks',
-  },
-  {
-    key: 'review',
-    label: 'Review',
-    description: 'Subsidiary lead checks plant submissions',
-    route: '/workflow/review',
-    owners: ['subsidiary_lead', 'plant_manager'],
-    cta: 'Review submissions',
-  },
-  {
-    key: 'approve',
-    label: 'Approve',
-    description: 'Sustainability officer signs off the rollup',
-    route: '/workflow/approval',
-    owners: ['group_sustainability_officer', 'platform_admin'],
-    cta: 'Approve rollups',
-  },
-  {
-    key: 'publish',
-    label: 'Publish',
-    description: 'Lock the year and generate the GRI report',
-    route: '/reports',
-    owners: ['group_sustainability_officer', 'platform_admin'],
-    cta: 'Publish report',
-  },
-]
+export interface Completion {
+  total: number
+  approved: number
+  inReview: number
+  open: number
+  overdue: number
+  mineOnly: boolean
+}
 
-/** Stage with label/description/cta in the current UI language. */
-function localiseStage(stage: Stage): Stage {
-  const k = `components.journey.stages.${stage.key}`
+/**
+ * Where the year's figures stand, from the widest view this session has:
+ * the organisation summary, else the progress heat-map (the caller's units),
+ * else the caller's own items.
+ */
+export function completion(data: HomeResponse): Completion | null {
+  const s = data.summary?.assignments
+  if (s && s.total > 0)
+    return {
+      total: s.total,
+      approved: s.approved,
+      inReview: s.inReview,
+      open: s.open,
+      overdue: s.overdue,
+      mineOnly: false,
+    }
+  const rows = data.progress?.byFramework ?? []
+  if (rows.length > 0) {
+    const sum = (k: keyof (typeof rows)[number]['counts']) => rows.reduce((n, r) => n + r.counts[k], 0)
+    const total = rows.reduce((n, r) => n + r.total, 0)
+    if (total > 0) {
+      const approved = sum('approved')
+      const inReview = sum('submitted') + sum('reviewed')
+      return {
+        total,
+        approved,
+        inReview,
+        open: total - approved - inReview,
+        overdue: rows.reduce((n, r) => n + r.overdue, 0),
+        mineOnly: false,
+      }
+    }
+  }
+  const m = data.mine?.counts
+  if (m && m.total > 0)
+    return {
+      total: m.total,
+      approved: m.approved,
+      inReview: m.awaitingReview,
+      open: m.open,
+      overdue: m.overdue,
+      mineOnly: true,
+    }
+  return null
+}
+
+export interface SpineStage {
+  key: SpineStageKey
+  /** `current` is the first stage not finished; everything after it is `upcoming`. */
+  state: 'done' | 'current' | 'upcoming'
+  /** Progress inside the stage, when the payload has figures for it. */
+  done: number | null
+  total: number | null
+  /** The stage of this user's own next action ("your turn"). */
+  yours: boolean
+}
+
+export interface Spine {
+  stages: SpineStage[]
+  /** The stage the cycle is in; null once the report is published. */
+  current: SpineStageKey | null
+  /** Whose figures the stages count: the organisation's, or only this user's items. */
+  scope: 'org' | 'mine'
+  /** Label and year of the open reporting period, when there is one. */
+  period: { label: string; year: number } | null
+}
+
+const SIGNED_OFF = new Set(['locked', 'published'])
+const WRITTEN = new Set(['pending_signoff', 'locked', 'published'])
+
+/**
+ * The spine for a session. `yours` is the stage of the user's next action
+ * (features/home/model.ts `nextAction().stage`), or null when nothing waits.
+ * A stage counts as done only on evidence in the payload; later stages can
+ * never be "done" while an earlier one is open.
+ */
+export function cycleSpine(data: HomeResponse | undefined, yours: SpineStageKey | null = null): Spine {
+  const c = data ? completion(data) : null
+  const report = data?.summary?.report ?? null
+  const setup = data?.setup
+  const sections = report?.sections
+  const signatures = report?.signatures
+
+  const facts: Record<SpineStageKey, { done: boolean; n: number | null; of: number | null }> = {
+    plan: {
+      done: setup ? !!setup.kickoffAt : !!c,
+      n: setup ? setup.completed : null,
+      of: setup ? setup.total : null,
+    },
+    collect: { done: !!c && c.open === 0, n: c ? c.total - c.open : null, of: c ? c.total : null },
+    review: { done: !!c && c.approved === c.total, n: c ? c.approved : null, of: c ? c.total : null },
+    write: {
+      done:
+        !!report &&
+        (WRITTEN.has(report.state) || (!!sections && sections.total > 0 && sections.final === sections.total)),
+      n: sections && sections.total > 0 ? sections.final : null,
+      of: sections && sections.total > 0 ? sections.total : null,
+    },
+    sign: {
+      done:
+        !!report &&
+        (SIGNED_OFF.has(report.state) ||
+          (!!signatures && signatures.required > 0 && signatures.signed >= signatures.required)),
+      n: signatures && signatures.required > 0 ? signatures.signed : null,
+      of: signatures && signatures.required > 0 ? signatures.required : null,
+    },
+    publish: { done: report?.state === 'published', n: null, of: null },
+  }
+
+  // A published report closes every stage before it, whatever the counts say.
+  const published = facts.publish.done
+  const stages: SpineStage[] = []
+  let current: SpineStageKey | null = null
+  for (const key of SPINE_STAGES) {
+    const f = facts[key]
+    const done = published || (current === null && f.done)
+    if (!done && current === null) current = key
+    stages.push({
+      key,
+      state: done ? 'done' : current === key ? 'current' : 'upcoming',
+      done: f.n,
+      total: f.of,
+      yours: !published && yours === key,
+    })
+  }
+
   return {
-    ...stage,
-    label: i18n.t(`${k}.label`, { defaultValue: stage.label }),
-    description: i18n.t(`${k}.description`, { defaultValue: stage.description }),
-    cta: i18n.t(`${k}.cta`, { defaultValue: stage.cta }),
+    stages,
+    current,
+    scope: c?.mineOnly ? 'mine' : 'org',
+    period: data?.period ? { label: data.period.label, year: data.period.year } : null,
   }
 }
 
-export interface StageStatus {
-  stage: Stage
-  state: 'locked' | 'todo' | 'active' | 'done'
-  total: number
-  done: number
-  headline: string
-  isMine: boolean
-}
-
+/** Organisation data the My Tasks lead reads for set-up suggestions. */
 export interface PipelineInput {
   entities: OrgEntity[]
   members: OrgMember[]
   assignments: QuestionAssignment[]
 }
 
-/**
- * Compute the live status of each pipeline stage. Caller passes in the
- * current entities/members/assignments — we don't hit the network here.
- * `null` data = still loading; return an empty-ish pipeline so the bar
- * renders without flashing.
- */
-export function computePipeline(user: User | null, data: PipelineInput | null): StageStatus[] {
-  const role = resolveRole(user)
-  const t = (key: string, vars?: Record<string, unknown>) => i18n.t(`components.journey.headline.${key}`, vars)
-
-  const entities = data?.entities ?? []
-  const members = data?.members ?? []
-  const assignments = data?.assignments ?? []
-
-  const hasGroup = entities.some((e) => e.type === 'group')
-  const hasPlants = entities.some((e) => e.type === 'plant' || e.type === 'office')
-  const hasMembers = members.length > 0
-
-  const assigned = assignments.length
-  const inProgress = assignments.filter((a) => a.status === 'in_progress').length
-  const submitted = assignments.filter((a) => a.status === 'submitted').length
-  const reviewed = assignments.filter((a) => a.status === 'reviewed').length
-  const approved = assignments.filter((a) => a.status === 'approved').length
-  const notStarted = assignments.filter((a) => a.status === 'not_started').length
-
-  const onboardDone = hasGroup && hasPlants && hasMembers
-  const assignDone = assigned > 0
-  const collectDone = assigned > 0 && notStarted + inProgress === 0
-  const reviewDone = assigned > 0 && submitted === 0 && collectDone
-  const approveDone = assigned > 0 && approved === assigned
-  const publishDone = false
-
-  const entityCount = entities.length
-
-  const stages: Array<Omit<StageStatus, 'state' | 'isMine'> & { _unlocked: boolean; _done: boolean }> = [
-    {
-      stage: PIPELINE[0],
-      _unlocked: true,
-      _done: onboardDone,
-      total: 0,
-      done: entityCount,
-      headline:
-        entityCount === 0
-          ? t('startGroup')
-          : onboardDone
-            ? t('entitiesMembers', { entities: entityCount, members: members.length })
-            : !hasPlants
-              ? t('addPlants', { entities: entityCount })
-              : t('inviteMembers', { entities: entityCount }),
-    },
-    {
-      stage: PIPELINE[1],
-      _unlocked: onboardDone,
-      _done: assignDone,
-      total: 0,
-      done: assigned,
-      headline: !onboardDone
-        ? t('finishOrg')
-        : assigned === 0
-          ? t('noneAssigned')
-          : t('assignedAcross', { assigned, plants: new Set(assignments.map((a) => a.entityId)).size }),
-    },
-    {
-      stage: PIPELINE[2],
-      _unlocked: assignDone,
-      _done: collectDone,
-      total: assigned,
-      done: assigned - notStarted - inProgress,
-      headline: !assignDone
-        ? t('nothingToCollect')
-        : notStarted + inProgress === 0
-          ? t('allSubmitted')
-          : t('outstanding', { outstanding: notStarted + inProgress, submitted: submitted + reviewed + approved }),
-    },
-    {
-      stage: PIPELINE[3],
-      _unlocked: submitted + reviewed + approved > 0,
-      _done: reviewDone,
-      total: submitted + reviewed + approved,
-      done: reviewed + approved,
-      headline:
-        submitted === 0
-          ? reviewed + approved > 0
-            ? t('allReviewed')
-            : t('nothingToReview')
-          : t('waitingLead', { count: submitted }),
-    },
-    {
-      stage: PIPELINE[4],
-      _unlocked: reviewed + approved > 0,
-      _done: approveDone,
-      total: reviewed + approved,
-      done: approved,
-      headline:
-        reviewed === 0
-          ? approved > 0
-            ? t('approvedCount', { count: approved })
-            : t('nothingToApprove')
-          : t('awaitingOfficer', { count: reviewed }),
-    },
-    {
-      stage: PIPELINE[5],
-      _unlocked: approveDone,
-      _done: publishDone,
-      total: assigned,
-      done: approved,
-      headline: !approveDone
-        ? approved === 0
-          ? t('approvalsRequired')
-          : t('partialApproved', { approved, assigned })
-        : t('readyToPublish'),
-    },
-  ]
-
-  const activeIdx = stages.findIndex((s) => s._unlocked && !s._done)
-
-  return stages.map((s, i) => {
-    let state: StageStatus['state']
-    if (!s._unlocked) state = 'locked'
-    else if (s._done) state = 'done'
-    else if (i === activeIdx) state = 'active'
-    else state = 'todo'
-    const isMine = s.stage.owners.includes(role) && (state === 'active' || state === 'todo')
-    return { stage: localiseStage(s.stage), state, total: s.total, done: s.done, headline: s.headline, isMine }
-  })
-}
-
-/* ── Next action: the ONE "what should I do now" model ─────────────────────
+/* ── My Tasks lead: what to do next in the user's own task list ────────────
  *
- * Every "next" surface (My Day hero card, My Tasks header) derives from
- * `nextAction()`. Nothing else in the app should invent its own ranking, so
- * the counts and the suggestion can never disagree between screens.
+ * Ranks the caller's assignments (returned, then overdue, then by deadline),
+ * the same order the server uses for the home payload's `mine` block, and
+ * falls back to the queues and cycle steps the caller's permissions own.
+ * Every action names its stage on the cycle spine above.
  *
  * Truthfulness: callers pass `null` for data that is still loading and must
  * render loading/error themselves. `nextAction` only ever says "cleared" when
@@ -326,6 +286,8 @@ export interface NextActionInput {
   all?: QuestionAssignment[] | null
   /** Org data for set-up stages. Optional. */
   org?: PipelineInput | null
+  /** The cycle's report is already published (home payload `summary.report.state`): nothing left to publish. */
+  published?: boolean
   now?: number
 }
 
@@ -333,7 +295,7 @@ export interface NextAction {
   kind: NextActionKind
   /** The single assignment to work on (fix / answer). */
   assignment: QuestionAssignment | null
-  stage: StageKey
+  stage: SpineStageKey
   /** Where the primary action goes. Answer/fix open the task inline in My Tasks. */
   route: string
   /** Open = not started + in progress + sent back (mine). */
@@ -360,7 +322,6 @@ export function taskRoute(a: { id: string }): string {
 export function nextAction(user: User | null, input: NextActionInput): NextAction {
   const now = input.now ?? Date.now()
   const perms = resolvePermissions(user)
-  const role = resolveRole(user)
   const canReview = hasPermission(perms, 'workflow.review')
   const canApprove = hasPermission(perms, 'workflow.approve')
   const mine = input.mine
@@ -387,7 +348,7 @@ export function nextAction(user: User | null, input: NextActionInput): NextActio
   }
   const make = (
     kind: NextActionKind,
-    stage: StageKey,
+    stage: SpineStageKey,
     route: string,
     assignment: QuestionAssignment | null = null,
   ): NextAction => {
@@ -409,18 +370,28 @@ export function nextAction(user: User | null, input: NextActionInput): NextActio
   }
   // 2. Queues that are blocked on me.
   if (reviewCount > 0) return make('review', 'review', '/workflow/review')
-  if (approvalCount > 0) return make('approve', 'approve', '/workflow/approval')
+  if (approvalCount > 0) return make('approve', 'review', '/workflow/approval')
   // 3. My remaining open work.
   if (top) return make('answer', 'collect', taskRoute(top), top)
 
-  // 4. Set-up stages owned by my role.
+  // 4. Cycle steps this user owns: finish the organisation, hand out work, publish.
   if (input.org) {
-    const stages = computePipeline(user, input.org)
-    const mineStage = stages.find((s) => s.isMine && s.state === 'active')
-    if (mineStage?.stage.key === 'onboard') return make('onboard', 'onboard', mineStage.stage.route)
-    if (mineStage?.stage.key === 'assign') return make('assign', 'assign', mineStage.stage.route)
-    if (mineStage?.stage.key === 'publish' && PIPELINE[5].owners.includes(role))
+    const { entities, members, assignments } = input.org
+    const onboarded =
+      entities.some((e) => e.type === 'group') &&
+      entities.some((e) => e.type === 'plant' || e.type === 'office') &&
+      members.length > 0
+    if (!onboarded) {
+      if (hasPermission(perms, 'admin.org')) return make('onboard', 'plan', '/setup')
+    } else if (assignments.length === 0) {
+      if (hasPermission(perms, 'admin.assignments')) return make('assign', 'plan', '/admin/assignments')
+    } else if (
+      !input.published &&
+      hasPermission(perms, 'reports.publish') &&
+      assignments.every((a) => a.status === 'approved')
+    ) {
       return make('publish', 'publish', '/reports')
+    }
   }
 
   // 5. Nothing to act on: say exactly why.

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef, type ReactNode } from 'react'
+import { Suspense, useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -10,7 +10,19 @@ import CommandPalette from './CommandPalette'
 import { useCommandPalette, useTrackRecentNav } from './commands'
 import { ShellBannerProvider, ShellBannerOutlet } from './ShellBanner'
 import { useIsBelowLg } from '../../lib/breakpoints'
-import { MobileNavContext, PaletteCtx } from './shellContext'
+import { HubContext, MobileNavContext, PaletteCtx } from './shellContext'
+import { FeatureAssistantPanel } from './assistantHost'
+import HubTabs from '../hubs/HubTabs'
+import { useHub } from '../hubs/useHub'
+import {
+  ASSISTANT_WIDTH,
+  AssistantContext,
+  type AssistantControls,
+  type AssistantPanelComponent,
+  type AssistantPrompt,
+  type AssistantScope,
+} from '../../lib/assistantSlot'
+import { Skeleton } from '../../ui'
 import { overlayVariants, sheetVariants } from '../../ui/motion'
 
 const SIDEBAR_COLLAPSED_KEY = 'nexus_sidebar_collapsed'
@@ -18,18 +30,31 @@ const SIDEBAR_COLLAPSED_KEY = 'nexus_sidebar_collapsed'
 /**
  * AppShell — canvas + inset panel.
  *
- *   ┌ canvas (--bg-app) ───────────────────────────────────────────┐
- *   │ Sidebar │ ┌ panel (--bg-panel, radius-panel, shadow-panel) ┐ │
- *   │         │ │ ShellBannerOutlet  (full-width banner slot)     │ │
- *   │         │ │ TopBar             (sticky, translucent)        │ │
- *   │         │ │ main#main-content  (scrolls; max-w 1440 page)   │ │
- *   │         │ └─────────────────────────────────────────────────┘ │
- *   └──────────────────────────────────────────────────────────────┘
+ *   ┌ canvas (--bg-app) ─────────────────────────────────────────────────────┐
+ *   │ Sidebar │ ┌ panel (--bg-panel) ──────────────────────┬──────────────┐ │
+ *   │         │ │ ShellBannerOutlet  (full-width banner)    │ assistant    │ │
+ *   │         │ │ TopBar             (breadcrumb, spine, …) │ column       │ │
+ *   │         │ │ HubTabs            (destination tab bar)  │ (380 px,     │ │
+ *   │         │ │ main#main-content  (scrolls; max-w 1440)  │  when open)  │ │
+ *   │         │ └───────────────────────────────────────────┴──────────────┘ │
+ *   └────────────────────────────────────────────────────────────────────────┘
  *
- * Below lg the panel goes edge-to-edge and the sidebar moves into a drawer.
+ * Below lg the panel goes edge-to-edge, the sidebar moves into a drawer and
+ * the assistant opens as a full-height sheet over the page.
+ *
  * `banner` renders into the same slot as `<ShellBanner>` (see ShellBanner.tsx).
+ * `assistantPanel` is the assistant slot (contract: lib/assistantSlot.ts); it
+ * defaults to the assistant feature's panel when the build contains one.
  */
-export default function AppShell({ children, banner }: { children: ReactNode; banner?: ReactNode }) {
+export default function AppShell({
+  children,
+  banner,
+  assistantPanel = FeatureAssistantPanel,
+}: {
+  children: ReactNode
+  banner?: ReactNode
+  assistantPanel?: AssistantPanelComponent | null
+}) {
   const { t } = useTranslation()
   const [collapsed, setCollapsed] = useState<boolean>(() => {
     try {
@@ -53,7 +78,27 @@ export default function AppShell({ children, banner }: { children: ReactNode; ba
   const [open, openPalette, closePalette] = useCommandPalette()
   const isBelowLg = useIsBelowLg()
   const location = useLocation()
+  const hub = useHub()
   useTrackRecentNav()
+
+  // Assistant slot: open state and the question handed over from the palette or a page.
+  const AssistantPanel = assistantPanel
+  const [assistantOpen, setAssistantOpen] = useState(false)
+  const [prompt, setPrompt] = useState<AssistantPrompt | null>(null)
+  const closeAssistant = useCallback(() => setAssistantOpen(false), [])
+  const assistant = useMemo<AssistantControls>(
+    () => ({
+      available: !!AssistantPanel,
+      open: !!AssistantPanel && assistantOpen,
+      toggle: () => setAssistantOpen((o) => !o),
+      close: closeAssistant,
+      ask: (text: string, scope: AssistantScope = 'page') => {
+        setPrompt((p) => ({ text, scope, nonce: (p?.nonce ?? 0) + 1 }))
+        setAssistantOpen(true)
+      },
+    }),
+    [AssistantPanel, assistantOpen, closeAssistant],
+  )
 
   // Close the drawer on any route change so tapping a nav link feels natural.
   useEffect(() => {
@@ -90,47 +135,84 @@ export default function AppShell({ children, banner }: { children: ReactNode; ba
   return (
     <PaletteCtx.Provider value={openPalette}>
       <MobileNavContext.Provider value={{ isMobile: isBelowLg, open: mobileOpen, setOpen: setMobileOpen }}>
-        <ShellBannerProvider>
-          {/* WCAG 2.4.1 — bypass blocks. Visible only when focused via keyboard. */}
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-[var(--radius-md)] focus:bg-[var(--btn-primary-bg)] focus:px-3 focus:py-2 focus:text-small focus:font-medium focus:text-[var(--btn-primary-fg)] focus:shadow-[var(--shadow-raised)]"
-          >
-            {t('shell.skipToContent')}
-          </a>
-          <div className="flex h-[100dvh] overflow-hidden bg-[var(--bg-app)]">
-            {/* Desktop sidebar — sits on the canvas at lg+. */}
-            {!isBelowLg && <Sidebar collapsed={collapsed} onToggle={toggleCollapsed} />}
-
-            {/* Mobile drawer — overlay sidebar at < lg. */}
-            <MobileDrawer open={mobileOpen} onClose={() => setMobileOpen(false)} />
-
-            {/* The panel — the one inset work surface. */}
-            <div
-              className="nx-shell-panel relative flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--bg-panel)]
-                lg:my-2 lg:mr-2 lg:rounded-[var(--radius-panel)] lg:shadow-[var(--shadow-panel)]"
-            >
-              <ShellBannerOutlet extra={banner} />
-              <TopBar />
-              <main
-                id="main-content"
-                tabIndex={-1}
-                className="relative flex-1 overflow-y-auto overscroll-contain focus:outline-none"
+        <HubContext.Provider value={hub}>
+          <AssistantContext.Provider value={assistant}>
+            <ShellBannerProvider>
+              {/* WCAG 2.4.1 — bypass blocks. Visible only when focused via keyboard. */}
+              <a
+                href="#main-content"
+                className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-[var(--radius-md)] focus:bg-[var(--btn-primary-bg)] focus:px-3 focus:py-2 focus:text-small focus:font-medium focus:text-[var(--btn-primary-fg)] focus:shadow-[var(--shadow-raised)]"
               >
-                <div className="mx-auto w-full max-w-[1440px] px-4 pb-16 pt-6 sm:px-6 lg:px-10 lg:pt-8">
-                  {/* Route-level boundary: a page crash keeps the sidebar and top
-                      bar; navigating elsewhere (resetKey) recovers automatically. */}
-                  <ErrorBoundary variant="route" resetKey={location.pathname}>
-                    <PageTransition>{children}</PageTransition>
-                  </ErrorBoundary>
+                {t('shell.skipToContent')}
+              </a>
+              <div className="flex h-[100dvh] overflow-hidden bg-[var(--bg-app)]">
+                {/* Desktop sidebar — sits on the canvas at lg+. */}
+                {!isBelowLg && <Sidebar collapsed={collapsed} onToggle={toggleCollapsed} />}
+
+                {/* Mobile drawer — overlay sidebar at < lg. */}
+                <MobileDrawer open={mobileOpen} onClose={() => setMobileOpen(false)} />
+
+                {/* The panel — the one inset work surface: the page column and, when open, the assistant column. */}
+                <div
+                  className="nx-shell-panel relative flex min-w-0 flex-1 overflow-hidden bg-[var(--bg-panel)]
+                    lg:my-2 lg:mr-2 lg:rounded-[var(--radius-panel)] lg:shadow-[var(--shadow-panel)]"
+                >
+                  <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
+                    <ShellBannerOutlet extra={banner} />
+                    <TopBar />
+                    <HubTabs />
+                    <main
+                      id="main-content"
+                      tabIndex={-1}
+                      className="relative flex-1 overflow-y-auto overscroll-contain focus:outline-none"
+                    >
+                      <div className="mx-auto w-full max-w-[1440px] px-4 pb-16 pt-6 sm:px-6 lg:px-10 lg:pt-8">
+                        {/* Route-level boundary: a page crash keeps the sidebar and top
+                            bar; navigating elsewhere (resetKey) recovers automatically. */}
+                        <ErrorBoundary variant="route" resetKey={location.pathname}>
+                          <PageTransition>{children}</PageTransition>
+                        </ErrorBoundary>
+                      </div>
+                    </main>
+                  </div>
+
+                  {/* Assistant slot — a column that pushes the page on lg+, a sheet over it below. */}
+                  {AssistantPanel && assistant.open && (
+                    <aside
+                      aria-label={t('shell.topbar.assistant')}
+                      data-shell-region="assistant"
+                      style={isBelowLg ? undefined : { width: ASSISTANT_WIDTH }}
+                      className={
+                        isBelowLg
+                          ? 'fixed inset-0 z-[60] flex flex-col bg-[var(--bg-panel)]'
+                          : 'flex flex-shrink-0 flex-col border-l border-[var(--border-subtle)]'
+                      }
+                    >
+                      <ErrorBoundary variant="route" resetKey="assistant">
+                        <Suspense fallback={<AssistantLoading />}>
+                          <AssistantPanel prompt={prompt} onClose={closeAssistant} />
+                        </Suspense>
+                      </ErrorBoundary>
+                    </aside>
+                  )}
                 </div>
-              </main>
-            </div>
-            <CommandPalette open={open} onClose={closePalette} />
-          </div>
-        </ShellBannerProvider>
+                <CommandPalette open={open} onClose={closePalette} />
+              </div>
+            </ShellBannerProvider>
+          </AssistantContext.Provider>
+        </HubContext.Provider>
       </MobileNavContext.Provider>
     </PaletteCtx.Provider>
+  )
+}
+
+function AssistantLoading() {
+  return (
+    <div aria-busy="true" className="space-y-3 p-5">
+      <Skeleton height={16} width="40%" />
+      <Skeleton height={12} width="85%" />
+      <Skeleton height={12} width="70%" />
+    </div>
   )
 }
 
@@ -212,7 +294,7 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
             animate="visible"
             exit="exit"
             onKeyDown={onKeyDown}
-            className="fixed bottom-0 left-0 top-0 z-50 w-[288px] max-w-[85vw] bg-[var(--bg-app)] shadow-[var(--shadow-overlay)] lg:hidden"
+            className="fixed bottom-0 left-0 top-0 z-50 w-[288px] max-w-[85vw] bg-[var(--bg-app)] shadow-[var(--shadow-overlay)] lg:hidden [&>aside]:w-full"
           >
             {/* Reuse the existing Sidebar component — same nav, same RBAC, same
                 badges. Force the expanded variant since the drawer always has

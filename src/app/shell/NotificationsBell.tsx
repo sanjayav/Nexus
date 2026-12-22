@@ -7,16 +7,19 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowRight, Bell, CheckCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { type Notification, notificationsApi } from '../../lib/api/notifications'
-import { spring, popoverVariants } from '../../ui/motion'
+import { spring, overlayVariants, sheetVariants } from '../../ui/motion'
 import { Button, Illustration, Skeleton } from '../../ui'
 import KindIcon from '../../components/notifications/KindIcon'
 import { notificationKindLabel, relativeTime as shortTime } from '../../lib/notificationText'
 
+const SHEET = sheetVariants('right')
+
 /**
- * Notification center. The unread count is the shared query
- * (lib/queries/notifications — /inbox updates it too), drops a panel on click
- * showing up to 50 recent notifications with read/unread state. Marking all
- * read is one click; individual notifications mark-read on navigate.
+ * Messages from the bell. The unread count is the shared query
+ * (lib/queries/notifications — /inbox updates it too). Clicking the bell
+ * opens Messages as a side sheet over the page: the latest 20 with their
+ * read state, mark-read per row or all at once, and a link to the full
+ * /inbox page. Esc, the scrim or picking a message closes it.
  */
 export default function NotificationsBell() {
   const { t } = useTranslation()
@@ -163,22 +166,35 @@ export default function NotificationsBell() {
       <AnimatePresence>
         {open && (
           <motion.div
+            key="scrim"
+            aria-hidden
+            variants={overlayVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 z-[69]"
+            style={{ background: 'var(--bg-overlay)' }}
+          />
+        )}
+        {open && (
+          <motion.div
             key="panel"
             role="dialog"
             aria-modal="false"
             aria-labelledby="notifications-heading"
-            variants={popoverVariants}
+            data-messages-sheet
+            variants={SHEET}
             initial="hidden"
             animate="visible"
             exit="exit"
-            style={{ transformOrigin: 'top right' }}
-            className="fixed left-3 right-3 top-14 z-[70] overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--bg-elevated)] shadow-[var(--shadow-overlay)] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[400px]"
+            className="fixed inset-x-0 bottom-0 top-12 z-[70] flex flex-col overflow-hidden rounded-t-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--bg-elevated)] shadow-[var(--shadow-overlay)] sm:inset-x-auto sm:bottom-2 sm:right-2 sm:top-2 sm:w-[420px] sm:rounded-[var(--radius-panel)]"
           >
             <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3">
               <div>
-                <h3 id="notifications-heading" className="type-h3 text-[var(--text-primary)]">
-                  {t('components.notifications.title')}
-                </h3>
+                <h2 id="notifications-heading" className="type-h3 text-[var(--text-primary)]">
+                  {t('shell.nav.tabs.messages')}
+                </h2>
                 <p className="text-caption text-[var(--text-tertiary)]">
                   {t('components.notifications.unread', { count: unread })}
                 </p>
@@ -194,40 +210,40 @@ export default function NotificationsBell() {
               )}
             </div>
 
-            {loading ? (
-              <div className="divide-y divide-[var(--border-subtle)]" role="status" aria-busy="true">
-                <span className="sr-only">{t('common.loading')}</span>
-                {Array.from({ length: 3 }).map((_, i) => (
-                  <div key={i} className="flex items-start gap-3 px-4 py-3">
-                    <Skeleton className="w-7 h-7 flex-shrink-0" rounded="full" />
-                    <div className="flex-1 space-y-2">
-                      <Skeleton className="h-3 w-20" />
-                      <Skeleton className="h-3.5 w-4/5" />
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              {loading ? (
+                <div className="divide-y divide-[var(--border-subtle)]" role="status" aria-busy="true">
+                  <span className="sr-only">{t('common.loading')}</span>
+                  {Array.from({ length: 3 }).map((_, i) => (
+                    <div key={i} className="flex items-start gap-3 px-4 py-3">
+                      <Skeleton className="w-7 h-7 flex-shrink-0" rounded="full" />
+                      <div className="flex-1 space-y-2">
+                        <Skeleton className="h-3 w-20" />
+                        <Skeleton className="h-3.5 w-4/5" />
+                      </div>
                     </div>
+                  ))}
+                </div>
+              ) : loadError ? (
+                <div className="py-8 px-6 text-center" role="alert">
+                  <Illustration name="error" size={88} className="mx-auto mb-2" />
+                  <div className="type-small font-semibold text-[var(--text-primary)]">{t('ui.empty.error.title')}</div>
+                  <Button variant="secondary" size="sm" onClick={openPanel} className="mt-3">
+                    {t('ui.state.retry')}
+                  </Button>
+                </div>
+              ) : notes.length === 0 ? (
+                <div className="py-8 px-6 text-center">
+                  <Illustration name="inbox" size={88} className="mx-auto mb-2" />
+                  <div className="type-small font-semibold text-[var(--text-primary)]">
+                    {t('components.notifications.emptyTitle')}
                   </div>
-                ))}
-              </div>
-            ) : loadError ? (
-              <div className="py-8 px-6 text-center" role="alert">
-                <Illustration name="error" size={88} className="mx-auto mb-2" />
-                <div className="type-small font-semibold text-[var(--text-primary)]">{t('ui.empty.error.title')}</div>
-                <Button variant="secondary" size="sm" onClick={openPanel} className="mt-3">
-                  {t('ui.state.retry')}
-                </Button>
-              </div>
-            ) : notes.length === 0 ? (
-              <div className="py-8 px-6 text-center">
-                <Illustration name="inbox" size={88} className="mx-auto mb-2" />
-                <div className="type-small font-semibold text-[var(--text-primary)]">
-                  {t('components.notifications.emptyTitle')}
+                  <div className="text-caption text-[var(--text-tertiary)] mt-0.5">
+                    {t('components.notifications.emptyBody')}
+                  </div>
                 </div>
-                <div className="text-caption text-[var(--text-tertiary)] mt-0.5">
-                  {t('components.notifications.emptyBody')}
-                </div>
-              </div>
-            ) : (
-              <>
-                <ul className="max-h-[min(420px,60vh)] overflow-y-auto divide-y divide-[var(--border-subtle)]">
+              ) : (
+                <ul className="divide-y divide-[var(--border-subtle)]">
                   {notes.map((n, idx) => (
                     <li key={n.id} className="group relative">
                       <button
@@ -279,20 +295,20 @@ export default function NotificationsBell() {
                     </li>
                   ))}
                 </ul>
-                <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setOpen(false)
-                      navigate('/inbox')
-                    }}
-                    className="inline-flex h-10 w-full items-center justify-center gap-1.5 text-caption font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-                  >
-                    {t('components.notifications.viewAll')} <ArrowRight className="w-3 h-3" aria-hidden />
-                  </button>
-                </div>
-              </>
-            )}
+              )}
+            </div>
+            <div className="flex-shrink-0 border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false)
+                  navigate('/inbox')
+                }}
+                className="inline-flex h-10 w-full items-center justify-center gap-1.5 text-caption font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+              >
+                {t('components.notifications.viewAll')} <ArrowRight className="w-3 h-3" aria-hidden />
+              </button>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
