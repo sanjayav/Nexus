@@ -44,7 +44,11 @@ export const labelClass = 'block text-small font-medium text-[var(--text-seconda
  * moves to the first field (or `initialFocus`) on open and returns to the
  * trigger on close.
  */
-export function useDialogA11y(open: boolean, onClose: () => void, initialFocusSelector = 'input, select, textarea, button') {
+export function useDialogA11y(
+  open: boolean,
+  onClose: () => void,
+  initialFocusSelector = 'input, select, textarea, button',
+) {
   const ref = useRef<HTMLDivElement>(null)
   const closeRef = useRef(onClose)
   closeRef.current = onClose

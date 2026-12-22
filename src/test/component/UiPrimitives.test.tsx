@@ -9,7 +9,13 @@ import StatLedger from '../../ui/StatLedger'
 describe('<StateBoundary />', () => {
   it('never claims "empty" while an error is present', () => {
     render(
-      <StateBoundary loading={false} error={new Error('500')} empty onRetry={() => {}} emptyState={{ variant: 'cleared' }}>
+      <StateBoundary
+        loading={false}
+        error={new Error('500')}
+        empty
+        onRetry={() => {}}
+        emptyState={{ variant: 'cleared' }}
+      >
         <div>rows</div>
       </StateBoundary>,
     )
@@ -47,10 +53,19 @@ describe('<ConfirmSheet />', () => {
     const onConfirm = vi.fn()
     const onOpenChange = vi.fn()
     render(
-      <ConfirmSheet open onOpenChange={onOpenChange} onConfirm={onConfirm} title="Delete period?" tone="destructive" confirmLabel="Delete" />,
+      <ConfirmSheet
+        open
+        onOpenChange={onOpenChange}
+        onConfirm={onConfirm}
+        title="Delete period?"
+        tone="destructive"
+        confirmLabel="Delete"
+      />,
     )
     expect(screen.getByRole('alertdialog', { name: 'Delete period?' })).toBeInTheDocument()
-    await act(async () => { await new Promise((r) => requestAnimationFrame(() => r(null))) })
+    await act(async () => {
+      await new Promise((r) => requestAnimationFrame(() => r(null)))
+    })
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Cancel' }))
     fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape' })
     expect(onOpenChange).toHaveBeenCalledWith(false)
@@ -59,7 +74,17 @@ describe('<ConfirmSheet />', () => {
   })
 
   it('requires the typed text before enabling a destructive confirm', () => {
-    render(<ConfirmSheet open onOpenChange={() => {}} onConfirm={() => {}} title="Remove entity" tone="destructive" confirmLabel="Remove" requireText="Shanghai Plant" />)
+    render(
+      <ConfirmSheet
+        open
+        onOpenChange={() => {}}
+        onConfirm={() => {}}
+        title="Remove entity"
+        tone="destructive"
+        confirmLabel="Remove"
+        requireText="Shanghai Plant"
+      />,
+    )
     const btn = screen.getByRole('button', { name: 'Remove' })
     expect(btn).toBeDisabled()
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Shanghai Plant' } })
@@ -71,7 +96,12 @@ describe('<StatLedger />', () => {
   it('renders labels, string values and links', () => {
     render(
       <MemoryRouter>
-        <StatLedger items={[{ id: 'a', label: 'Open', value: 17, to: '/my-tasks' }, { id: 'b', label: 'Hash chain', value: 'Verified', tone: 'success' }]} />
+        <StatLedger
+          items={[
+            { id: 'a', label: 'Open', value: 17, to: '/my-tasks' },
+            { id: 'b', label: 'Hash chain', value: 'Verified', tone: 'success' },
+          ]}
+        />
       </MemoryRouter>,
     )
     expect(screen.getByText('Open')).toBeInTheDocument()

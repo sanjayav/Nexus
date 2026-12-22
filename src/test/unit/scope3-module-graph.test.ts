@@ -7,7 +7,9 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 const DIR = join(__dirname, '../../calculators/scope3')
-const CATEGORY_FILES = readdirSync(DIR).filter(f => /^cat\d\d_.*\.ts$/.test(f)).sort()
+const CATEGORY_FILES = readdirSync(DIR)
+  .filter((f) => /^cat\d\d_.*\.ts$/.test(f))
+  .sort()
 
 describe('scope3 module graph', () => {
   beforeEach(() => {
@@ -52,7 +54,7 @@ describe('scope3 module graph', () => {
       for (const input of m.inputs) {
         if (input.options) {
           expect(Array.isArray(input.options)).toBe(true)
-          expect(input.options.every(o => o !== undefined)).toBe(true)
+          expect(input.options.every((o) => o !== undefined)).toBe(true)
         }
       }
     }
@@ -64,8 +66,8 @@ describe('scope3 module graph', () => {
   it('cat01 spend-based exposes region + sector options', async () => {
     const { cat01 } = await import('../../calculators/scope3/cat01_purchasedGoods')
     const { REGION_OPTIONS, EEIO_SECTOR_OPTIONS } = await import('../../calculators/scope3/constants')
-    const inputs = cat01.methods.flatMap(m => m.inputs)
-    const opts = inputs.filter(i => i.options).map(i => i.options)
+    const inputs = cat01.methods.flatMap((m) => m.inputs)
+    const opts = inputs.filter((i) => i.options).map((i) => i.options)
     expect(opts).toContainEqual(REGION_OPTIONS)
     expect(opts).toContainEqual(EEIO_SECTOR_OPTIONS)
   })

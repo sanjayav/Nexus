@@ -49,14 +49,21 @@ export function cnSseCodeOf(linked: string[] | null | undefined): string | null 
   for (const c of linked ?? []) {
     if (!c.startsWith(PREFIX)) continue
     const code = c.slice(PREFIX.length).split('-')[0]
-    if (CN_SSE_TOPICS.some(t => t.code === code)) return code
+    if (CN_SSE_TOPICS.some((t) => t.code === code)) return code
   }
   return null
 }
 
 /** Replace (or clear) the CN-SSE mapping while keeping every other linked code. */
 export function withCnSseCode(linked: string[] | null | undefined, code: string | null): string[] {
-  const rest = (linked ?? []).filter(c => !(c.startsWith(PREFIX) && CN_SSE_TOPICS.some(t => c.slice(PREFIX.length).split('-')[0] === t.code) && !/-\d+$/.test(c)))
+  const rest = (linked ?? []).filter(
+    (c) =>
+      !(
+        c.startsWith(PREFIX) &&
+        CN_SSE_TOPICS.some((t) => c.slice(PREFIX.length).split('-')[0] === t.code) &&
+        !/-\d+$/.test(c)
+      ),
+  )
   return code ? [...rest, `${PREFIX}${code}`] : rest
 }
 

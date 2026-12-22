@@ -6,7 +6,8 @@ export const cat13: Scope3Calculator = {
   category: 13,
   name: 'Downstream Leased Assets',
   shortName: 'Cat 13 Downstream Leased',
-  description: 'Operation of assets owned by the reporting company and leased to other entities, not already in Scope 1 or 2.',
+  description:
+    'Operation of assets owned by the reporting company and leased to other entities, not already in Scope 1 or 2.',
   methods: [
     {
       id: 'asset_based',

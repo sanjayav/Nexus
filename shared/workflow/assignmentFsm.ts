@@ -24,13 +24,28 @@
  * step cannot be skipped (approve straight from submitted is refused).
  */
 
-export const ASSIGNMENT_STATUSES = ['not_started', 'in_progress', 'submitted', 'reviewed', 'approved', 'rejected'] as const
+export const ASSIGNMENT_STATUSES = [
+  'not_started',
+  'in_progress',
+  'submitted',
+  'reviewed',
+  'approved',
+  'rejected',
+] as const
 export type AssignmentStatus = (typeof ASSIGNMENT_STATUSES)[number]
 
 export const UNDO_WINDOW_MS = 10 * 60 * 1000
 
 /** Fields that only the preparer may change, and only while the item is editable. */
-export const DATA_FIELDS = ['value', 'unit', 'narrative_body', 'evidence_ids', 'used_mode', 'entry_modes', 'formula'] as const
+export const DATA_FIELDS = [
+  'value',
+  'unit',
+  'narrative_body',
+  'evidence_ids',
+  'used_mode',
+  'entry_modes',
+  'formula',
+] as const
 
 export const EDITABLE_STATUSES: readonly AssignmentStatus[] = ['not_started', 'in_progress', 'rejected']
 
@@ -62,11 +77,24 @@ export interface Actor {
   inScope?: boolean
 }
 
-export type TransitionKind = 'start' | 'submit' | 'withdraw' | 'review' | 'approve' | 'reject' | 'reopen' | 'undo' | 'noop'
+export type TransitionKind =
+  'start' | 'submit' | 'withdraw' | 'review' | 'approve' | 'reject' | 'reopen' | 'undo' | 'noop'
 
 export type Decision =
   | { ok: true; kind: TransitionKind }
-  | { ok: false; status: 403 | 409 | 422; code: 'illegal_transition' | 'forbidden' | 'sod_violation' | 'reason_required' | 'unknown_status' | 'not_assigned' | 'out_of_scope'; message: string }
+  | {
+      ok: false
+      status: 403 | 409 | 422
+      code:
+        | 'illegal_transition'
+        | 'forbidden'
+        | 'sod_violation'
+        | 'reason_required'
+        | 'unknown_status'
+        | 'not_assigned'
+        | 'out_of_scope'
+      message: string
+    }
 
 function has(perms: Actor['permissions'], key: string): boolean {
   return perms instanceof Set ? perms.has(key) : (perms as readonly string[]).includes(key)
@@ -86,8 +114,12 @@ export function isPreparer(a: AssignmentFacts, actor: Actor): boolean {
   return false
 }
 
-const fail = (status: 403 | 409 | 422, code: Exclude<Decision, { ok: true }>['code'], message: string): Decision =>
-  ({ ok: false, status, code, message })
+const fail = (status: 403 | 409 | 422, code: Exclude<Decision, { ok: true }>['code'], message: string): Decision => ({
+  ok: false,
+  status,
+  code,
+  message,
+})
 
 export type WorkflowStep = 'review' | 'approve'
 
@@ -96,9 +128,13 @@ export function routingCheck(a: AssignmentFacts, actor: Actor, step: WorkflowSte
   const named = step === 'review' ? a.reviewerUserId : a.approverUserId
   if (named) {
     if (named === actor.userId) return null
-    return fail(403, 'not_assigned', step === 'review'
-      ? 'This item has a named reviewer; only they can review it'
-      : 'This item has a named approver; only they can approve it')
+    return fail(
+      403,
+      'not_assigned',
+      step === 'review'
+        ? 'This item has a named reviewer; only they can review it'
+        : 'This item has a named approver; only they can approve it',
+    )
   }
   if (actor.inScope === false) return fail(403, 'out_of_scope', 'This item belongs to an entity outside your scope')
   return null
@@ -121,9 +157,14 @@ export function decideTransition(
 
   // Undo of the caller's own last decision (restores the exact prior state).
   const lt = a.lastTransition
-  if (lt && lt.to === from && lt.from === next && lt.by === actor.userId
-      && now - Date.parse(lt.at) <= UNDO_WINDOW_MS
-      && ['reviewed', 'approved', 'rejected'].includes(from)) {
+  if (
+    lt &&
+    lt.to === from &&
+    lt.from === next &&
+    lt.by === actor.userId &&
+    now - Date.parse(lt.at) <= UNDO_WINDOW_MS &&
+    ['reviewed', 'approved', 'rejected'].includes(from)
+  ) {
     return { ok: true, kind: 'undo' }
   }
 
@@ -141,8 +182,10 @@ export function decideTransition(
         return { ok: true, kind: 'withdraw' }
       }
       if (from === 'approved') {
-        if (!has(actor.permissions, 'workflow.approve')) return fail(403, 'forbidden', 'Reopening an approved item requires workflow.approve')
-        if (actor.inScope === false) return fail(403, 'out_of_scope', 'This item belongs to an entity outside your scope')
+        if (!has(actor.permissions, 'workflow.approve'))
+          return fail(403, 'forbidden', 'Reopening an approved item requires workflow.approve')
+        if (actor.inScope === false)
+          return fail(403, 'out_of_scope', 'This item belongs to an entity outside your scope')
         if (!reason) return fail(422, 'reason_required', 'A reason is required to reopen an approved item')
         return { ok: true, kind: 'reopen' }
       }
@@ -151,35 +194,45 @@ export function decideTransition(
     case 'submitted': {
       if (from === 'reviewed') {
         // Approver sends a reviewed item back to the review queue.
-        if (!has(actor.permissions, 'workflow.approve')) return fail(403, 'forbidden', 'Returning a reviewed item requires workflow.approve')
-        if (isPreparer(a, actor)) return fail(403, 'sod_violation', 'You prepared or submitted this item and cannot decide on it')
-        const r = routingCheck(a, actor, 'approve'); if (r) return r
+        if (!has(actor.permissions, 'workflow.approve'))
+          return fail(403, 'forbidden', 'Returning a reviewed item requires workflow.approve')
+        if (isPreparer(a, actor))
+          return fail(403, 'sod_violation', 'You prepared or submitted this item and cannot decide on it')
+        const r = routingCheck(a, actor, 'approve')
+        if (r) return r
         if (!reason) return fail(422, 'reason_required', 'A note is required when returning an item for review')
         return { ok: true, kind: 'reject' }
       }
-      if (!EDITABLE_STATUSES.includes(from)) return fail(409, 'illegal_transition', `Cannot submit an item that is '${from}'`)
+      if (!EDITABLE_STATUSES.includes(from))
+        return fail(409, 'illegal_transition', `Cannot submit an item that is '${from}'`)
       if (!canEnter) return fail(403, 'forbidden', 'Only the assignee can submit this item')
       return { ok: true, kind: 'submit' }
     }
     case 'reviewed': {
-      if (from !== 'submitted') return fail(409, 'illegal_transition', `Only submitted items can be reviewed (is '${from}')`)
+      if (from !== 'submitted')
+        return fail(409, 'illegal_transition', `Only submitted items can be reviewed (is '${from}')`)
       if (!has(actor.permissions, 'workflow.review') && !has(actor.permissions, 'workflow.approve')) {
         return fail(403, 'forbidden', 'Reviewing requires workflow.review')
       }
-      if (isPreparer(a, actor)) return fail(403, 'sod_violation', 'You prepared or submitted this item and cannot review it')
-      const r = routingCheck(a, actor, 'review'); if (r) return r
+      if (isPreparer(a, actor))
+        return fail(403, 'sod_violation', 'You prepared or submitted this item and cannot review it')
+      const r = routingCheck(a, actor, 'review')
+      if (r) return r
       return { ok: true, kind: 'review' }
     }
     case 'approved': {
       if (from !== 'reviewed' && from !== 'submitted') {
         return fail(409, 'illegal_transition', `Only submitted or reviewed items can be approved (is '${from}')`)
       }
-      if (!has(actor.permissions, 'workflow.approve')) return fail(403, 'forbidden', 'Approving requires workflow.approve')
-      if (isPreparer(a, actor)) return fail(403, 'sod_violation', 'You prepared or submitted this item and cannot approve it')
+      if (!has(actor.permissions, 'workflow.approve'))
+        return fail(403, 'forbidden', 'Approving requires workflow.approve')
+      if (isPreparer(a, actor))
+        return fail(403, 'sod_violation', 'You prepared or submitted this item and cannot approve it')
       if (from === 'submitted' && a.reviewerUserId && a.reviewerUserId !== a.approverUserId) {
         return fail(409, 'illegal_transition', 'This item has a named reviewer; it must be reviewed before approval')
       }
-      const r = routingCheck(a, actor, 'approve'); if (r) return r
+      const r = routingCheck(a, actor, 'approve')
+      if (r) return r
       return { ok: true, kind: 'approve' }
     }
     case 'rejected': {
@@ -191,8 +244,10 @@ export function decideTransition(
         ? has(actor.permissions, needs)
         : has(actor.permissions, 'workflow.review') || has(actor.permissions, 'workflow.approve')
       if (!allowed) return fail(403, 'forbidden', `Rejecting a ${from} item requires ${needs ?? 'workflow.review'}`)
-      if (isPreparer(a, actor)) return fail(403, 'sod_violation', 'You prepared or submitted this item and cannot reject it')
-      const r = routingCheck(a, actor, from === 'reviewed' ? 'approve' : 'review'); if (r) return r
+      if (isPreparer(a, actor))
+        return fail(403, 'sod_violation', 'You prepared or submitted this item and cannot reject it')
+      const r = routingCheck(a, actor, from === 'reviewed' ? 'approve' : 'review')
+      if (r) return r
       if (!reason) return fail(422, 'reason_required', 'A note is required when rejecting')
       return { ok: true, kind: 'reject' }
     }
@@ -205,7 +260,11 @@ export function decideTransition(
 /** Whether the actor may change data fields on this item right now. */
 export function canEditData(a: AssignmentFacts, actor: Actor): Decision {
   if (!EDITABLE_STATUSES.includes(a.status)) {
-    return fail(409, 'illegal_transition', `Assignment is '${a.status}'. Data fields are frozen; it must be rejected or reopened to edit.`)
+    return fail(
+      409,
+      'illegal_transition',
+      `Assignment is '${a.status}'. Data fields are frozen; it must be rejected or reopened to edit.`,
+    )
   }
   const assignee = isAssignee(a, actor)
   const enter = has(actor.permissions, 'data.enter') || has(actor.permissions, 'data.upload')

@@ -19,7 +19,15 @@ export interface SparklineProps {
   'aria-label'?: string
 }
 
-export default function Sparkline({ data, width = 48, height = 16, color = 'var(--chart-s2)', area = true, className = '', 'aria-label': label }: SparklineProps) {
+export default function Sparkline({
+  data,
+  width = 48,
+  height = 16,
+  color = 'var(--chart-s2)',
+  area = true,
+  className = '',
+  'aria-label': label,
+}: SparklineProps) {
   const reduce = useReducedMotion()
   const gid = useId().replace(/:/g, '')
   const geo = useMemo(() => {

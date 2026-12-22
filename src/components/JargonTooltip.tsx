@@ -35,10 +35,9 @@ export default function JargonTooltip({ term, children, iconOnly = false }: Prop
 
   // Pull definition from the shared glossary when caller didn't pass one.
   const entry = GLOSSARY[term]
-  const tooltipBody: React.ReactNode =
-    children ?? entry?.definition ?? (
-      <span className="text-white/50 italic">{t('components.jargon.noDefinition')}</span>
-    )
+  const tooltipBody: React.ReactNode = children ?? entry?.definition ?? (
+    <span className="text-white/50 italic">{t('components.jargon.noDefinition')}</span>
+  )
   const headline = entry?.term ?? term
 
   useEffect(() => {
@@ -46,7 +45,9 @@ export default function JargonTooltip({ term, children, iconOnly = false }: Prop
     const onClick = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
     }
-    const onEsc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
     document.addEventListener('mousedown', onClick)
     document.addEventListener('keydown', onEsc)
     return () => {
@@ -57,16 +58,14 @@ export default function JargonTooltip({ term, children, iconOnly = false }: Prop
 
   return (
     <span ref={ref} className="relative inline-flex items-center gap-0.5">
-      {!iconOnly && (
-        <span className="border-b border-dotted border-[var(--text-tertiary)] cursor-help">{term}</span>
-      )}
+      {!iconOnly && <span className="border-b border-dotted border-[var(--text-tertiary)] cursor-help">{term}</span>}
       <button
         type="button"
         onMouseEnter={() => setOpen(true)}
         onMouseLeave={() => setOpen(false)}
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
-        onClick={() => setOpen(o => !o)}
+        onClick={() => setOpen((o) => !o)}
         aria-label={t('components.jargon.whatIs', { term })}
         className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full text-[var(--text-tertiary)] hover:text-[var(--color-brand)] cursor-help transition-colors"
       >

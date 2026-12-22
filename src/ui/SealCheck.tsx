@@ -52,7 +52,10 @@ export default function SealCheck({
       : {
           initial: { pathLength: 0, opacity: 0 },
           animate: { pathLength: 1, opacity: 1 },
-          transition: { pathLength: { duration: dur.slow, ease: ease.out, delay: delay + d }, opacity: { duration: 0.05, delay: delay + d } },
+          transition: {
+            pathLength: { duration: dur.slow, ease: ease.out, delay: delay + d },
+            opacity: { duration: 0.05, delay: delay + d },
+          },
         }
 
   return (
@@ -63,7 +66,8 @@ export default function SealCheck({
       aria-label={label}
       aria-hidden={label ? undefined : true}
     >
-      {ripple && !reduce &&
+      {ripple &&
+        !reduce &&
         [0, 1].map((i) => (
           <motion.span
             key={i}
@@ -85,7 +89,9 @@ export default function SealCheck({
       >
         {filled && (
           <motion.circle
-            cx="12" cy="12" r="10.5"
+            cx="12"
+            cy="12"
+            r="10.5"
             fill={tone === 'brand' ? 'var(--status-success-soft)' : 'transparent'}
             initial={reduce ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}

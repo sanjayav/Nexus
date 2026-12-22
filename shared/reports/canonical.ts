@@ -26,10 +26,12 @@ export function canonicalJson(value: unknown): string {
       if (!Number.isFinite(value)) throw new Error('canonicalJson: non-finite number')
       return JSON.stringify(value)
     case 'object': {
-      if (Array.isArray(value)) return `[${value.map(v => (v === undefined ? 'null' : canonicalJson(v))).join(',')}]`
+      if (Array.isArray(value)) return `[${value.map((v) => (v === undefined ? 'null' : canonicalJson(v))).join(',')}]`
       const obj = value as Record<string, unknown>
-      const keys = Object.keys(obj).filter(k => obj[k] !== undefined).sort()
-      return `{${keys.map(k => `${JSON.stringify(k)}:${canonicalJson(obj[k])}`).join(',')}}`
+      const keys = Object.keys(obj)
+        .filter((k) => obj[k] !== undefined)
+        .sort()
+      return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(obj[k])}`).join(',')}}`
     }
     default:
       throw new Error(`canonicalJson: unsupported type ${typeof value}`)
@@ -39,5 +41,7 @@ export function canonicalJson(value: unknown): string {
 /** Lower-case hex SHA-256 of a UTF-8 string, in the browser (SubtleCrypto). */
 export async function sha256HexBrowser(text: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
-  return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('')
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
 }

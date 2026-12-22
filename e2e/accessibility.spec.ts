@@ -9,13 +9,17 @@ for (const path of PUBLIC_PAGES) {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(path)
     await page.waitForLoadState('networkidle')
-    const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-      .analyze()
-    const blocking = results.violations.filter(v => v.impact === 'critical' || v.impact === 'serious')
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+    const blocking = results.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious')
     if (blocking.length > 0) {
-      console.log(JSON.stringify(blocking.map(v => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length })), null, 2))
+      console.log(
+        JSON.stringify(
+          blocking.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length })),
+          null,
+          2,
+        ),
+      )
     }
-    expect(blocking, blocking.map(v => `${v.id} (${v.impact})`).join(', ')).toEqual([])
+    expect(blocking, blocking.map((v) => `${v.id} (${v.impact})`).join(', ')).toEqual([])
   })
 }

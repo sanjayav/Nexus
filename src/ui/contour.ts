@@ -70,7 +70,16 @@ function profile(seed: number) {
     0.08 * Math.sin(7 * theta + p[3])
 }
 
-export function contourRing({ cx, cy, r, squash = 1, wobble = 0.08, seed = 1, points = 40, rotate = 0 }: RingOptions): string {
+export function contourRing({
+  cx,
+  cy,
+  r,
+  squash = 1,
+  wobble = 0.08,
+  seed = 1,
+  points = 40,
+  rotate = 0,
+}: RingOptions): string {
   const f = profile(seed)
   const pts: Array<[number, number]> = []
   for (let i = 0; i < points; i++) {
@@ -99,7 +108,16 @@ export interface HillOptions {
 
 /** Nested contour rings around one summit, innermost first. */
 export function contourHill({
-  cx, cy, r0, step, count, squash = 1, wobble = 0.1, seed = 7, points = 44, drift = [0, 0],
+  cx,
+  cy,
+  r0,
+  step,
+  count,
+  squash = 1,
+  wobble = 0.1,
+  seed = 7,
+  points = 44,
+  drift = [0, 0],
 }: HillOptions): string[] {
   const out: string[] = []
   for (let k = 0; k < count; k++) {

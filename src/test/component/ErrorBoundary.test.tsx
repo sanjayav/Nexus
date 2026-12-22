@@ -12,7 +12,7 @@ describe('<ErrorBoundary />', () => {
     render(
       <ErrorBoundary>
         <BoomComponent shouldThrow={false} />
-      </ErrorBoundary>
+      </ErrorBoundary>,
     )
     expect(screen.getByText('safe-child')).toBeInTheDocument()
   })
@@ -23,7 +23,7 @@ describe('<ErrorBoundary />', () => {
     render(
       <ErrorBoundary>
         <BoomComponent />
-      </ErrorBoundary>
+      </ErrorBoundary>,
     )
     expect(screen.getByRole('alert')).toBeInTheDocument()
     expect(screen.getByText(/something went wrong/i)).toBeInTheDocument()
@@ -42,7 +42,7 @@ describe('<ErrorBoundary />', () => {
     const { rerender } = render(
       <ErrorBoundary>
         <Conditional />
-      </ErrorBoundary>
+      </ErrorBoundary>,
     )
     expect(screen.getByText(/something went wrong/i)).toBeInTheDocument()
     throws = false
@@ -50,7 +50,7 @@ describe('<ErrorBoundary />', () => {
     rerender(
       <ErrorBoundary>
         <Conditional />
-      </ErrorBoundary>
+      </ErrorBoundary>,
     )
     expect(screen.getByText('recovered')).toBeInTheDocument()
     spy.mockRestore()

@@ -48,7 +48,15 @@ export const chartColors = {
 } as const
 
 /** Ordered categorical series (scope scale first, then extras). */
-export const seriesPalette = [chartColors.s1, chartColors.s2, chartColors.s3, chartColors.c4, chartColors.c5, chartColors.c6, chartColors.c7]
+export const seriesPalette = [
+  chartColors.s1,
+  chartColors.s2,
+  chartColors.s3,
+  chartColors.c4,
+  chartColors.c5,
+  chartColors.c6,
+  chartColors.c7,
+]
 
 export interface LegendKey {
   label: ReactNode
@@ -112,7 +120,16 @@ export default function ChartFrame({
           {legend.map((k, i) => (
             <li key={i} className="inline-flex items-center gap-1.5 whitespace-nowrap">
               <svg width="14" height="6" aria-hidden>
-                <line x1="0" y1="3" x2="14" y2="3" stroke={k.color} strokeWidth="2" strokeDasharray={k.dashed ? '3 2' : undefined} strokeLinecap="round" />
+                <line
+                  x1="0"
+                  y1="3"
+                  x2="14"
+                  y2="3"
+                  stroke={k.color}
+                  strokeWidth="2"
+                  strokeDasharray={k.dashed ? '3 2' : undefined}
+                  strokeLinecap="round"
+                />
               </svg>
               {k.label}
             </li>
@@ -167,8 +184,20 @@ export function useChartTheme() {
         width: 48,
         tickFormatter: (v: number) => f.compact(v),
       },
-      series: { isAnimationActive: true, animationDuration: 600, animationEasing: 'ease-out' as const, strokeWidth: 2, dot: false, activeDot: { r: 4, strokeWidth: 2, stroke: 'var(--bg-primary)' } },
-      bar: { radius: [4, 4, 0, 0] as [number, number, number, number], isAnimationActive: true, animationDuration: 500, animationEasing: 'ease-out' as const },
+      series: {
+        isAnimationActive: true,
+        animationDuration: 600,
+        animationEasing: 'ease-out' as const,
+        strokeWidth: 2,
+        dot: false,
+        activeDot: { r: 4, strokeWidth: 2, stroke: 'var(--bg-primary)' },
+      },
+      bar: {
+        radius: [4, 4, 0, 0] as [number, number, number, number],
+        isAnimationActive: true,
+        animationDuration: 500,
+        animationEasing: 'ease-out' as const,
+      },
       tooltip: (o: TooltipOpts = {}) => ({
         cursor: { stroke: 'var(--border-strong)', strokeDasharray: '3 3', fill: 'var(--bg-hover)' },
         content: (p: TooltipContentProps) => <ChartTooltip {...p} {...o} />,
@@ -181,7 +210,14 @@ export function useChartTheme() {
 interface TooltipContentProps {
   active?: boolean
   label?: unknown
-  payload?: Array<{ name?: ReactNode; value?: number | string; color?: string; stroke?: string; fill?: string; dataKey?: unknown }>
+  payload?: Array<{
+    name?: ReactNode
+    value?: number | string
+    color?: string
+    stroke?: string
+    fill?: string
+    dataKey?: unknown
+  }>
 }
 
 export function ChartTooltip({ active, label, payload, unit, format, labelFormat }: TooltipContentProps & TooltipOpts) {
@@ -190,12 +226,15 @@ export function ChartTooltip({ active, label, payload, unit, format, labelFormat
   return (
     <div className="rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--bg-elevated)] shadow-[var(--shadow-overlay)] px-3 py-2.5 min-w-[140px]">
       {label != null && label !== '' && (
-        <div className="text-caption text-[var(--text-tertiary)] mb-1.5">{labelFormat ? labelFormat(label) : String(label)}</div>
+        <div className="text-caption text-[var(--text-tertiary)] mb-1.5">
+          {labelFormat ? labelFormat(label) : String(label)}
+        </div>
       )}
       <ul className="space-y-1">
         {payload.map((p, i) => {
           const n = typeof p.value === 'number' ? p.value : f.toNumber(p.value)
-          const color = p.color ?? p.stroke ?? (typeof p.fill === 'string' && !p.fill.startsWith('url(') ? p.fill : chartColors.s2)
+          const color =
+            p.color ?? p.stroke ?? (typeof p.fill === 'string' && !p.fill.startsWith('url(') ? p.fill : chartColors.s2)
           return (
             <li key={i} className="flex items-center justify-between gap-4">
               <span className="inline-flex items-center gap-1.5 text-caption text-[var(--text-secondary)] min-w-0">
@@ -204,7 +243,9 @@ export function ChartTooltip({ active, label, payload, unit, format, labelFormat
               </span>
               <span className="text-[16px] leading-5 font-semibold tabular-nums text-[var(--text-primary)] whitespace-nowrap">
                 {n == null ? '—' : format ? format(n) : f.number(n)}
-                {unit && <span className="text-caption text-[var(--text-tertiary)] font-medium ml-1">{f.unit(unit)}</span>}
+                {unit && (
+                  <span className="text-caption text-[var(--text-tertiary)] font-medium ml-1">{f.unit(unit)}</span>
+                )}
               </span>
             </li>
           )
@@ -225,14 +266,22 @@ export function AreaGradient({ id, color, from = 0.12 }: { id: string; color: st
 }
 
 /** Props Recharts passes to a Line/Area `label` render function. */
-export interface EndLabelProps { x?: number | string; y?: number | string; index?: number }
+export interface EndLabelProps {
+  x?: number | string
+  y?: number | string
+  index?: number
+}
 
 /**
  * Direct end-of-series label for a Line/Area `label` prop: renders `name`
  * beside the last point only. Typed to Recharts' `ImplicitLabelType` function
  * form (must return an SVG element, never null) so callers need no casts.
  */
-export function endLabel(name: string, color: string, lastIndex: number): (props: EndLabelProps) => ReactElement<SVGElement> {
+export function endLabel(
+  name: string,
+  color: string,
+  lastIndex: number,
+): (props: EndLabelProps) => ReactElement<SVGElement> {
   return function EndLabel(props: EndLabelProps) {
     if (props.index !== lastIndex || props.x == null || props.y == null) return <g />
     return (

@@ -24,11 +24,13 @@ export function initSentry() {
   const integrations: unknown[] = []
   if (typeof sentryAny.replayIntegration === 'function') {
     try {
-      integrations.push(sentryAny.replayIntegration({
-        // Mask all text + media by default — sustainability data is sensitive.
-        maskAllText: true,
-        blockAllMedia: true,
-      }))
+      integrations.push(
+        sentryAny.replayIntegration({
+          // Mask all text + media by default — sustainability data is sensitive.
+          maskAllText: true,
+          blockAllMedia: true,
+        }),
+      )
     } catch (err) {
       // eslint-disable-next-line no-console
       console.warn('[sentry] replayIntegration() threw — replay disabled:', err)

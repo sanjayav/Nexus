@@ -2,7 +2,14 @@
  * Section editor model: blocks ↔ contentEditable DOM. A figure is an atomic
  * chip that round-trips as a citation id, never as typed text.
  */
-import { blocksToText, chipNode, citedIds, domToBlocks, insertChipAtCaret, renderBlocks } from '../../features/reports/editorModel'
+import {
+  blocksToText,
+  chipNode,
+  citedIds,
+  domToBlocks,
+  insertChipAtCaret,
+  renderBlocks,
+} from '../../features/reports/editorModel'
 
 const view = () => ({ text: '273,744 吨二氧化碳当量', tone: 'ok' as const, title: '范围二' })
 
@@ -10,7 +17,15 @@ describe('editor model', () => {
   it('round-trips text and citations through the DOM', () => {
     const root = document.createElement('div')
     const blocks = [
-      { id: 'b1', type: 'p' as const, runs: [{ t: 'text' as const, text: '范围二排放为 ' }, { t: 'cite' as const, id: 'c1' }, { t: 'text' as const, text: '。' }] },
+      {
+        id: 'b1',
+        type: 'p' as const,
+        runs: [
+          { t: 'text' as const, text: '范围二排放为 ' },
+          { t: 'cite' as const, id: 'c1' },
+          { t: 'text' as const, text: '。' },
+        ],
+      },
       { id: 'b2', type: 'h' as const, runs: [{ t: 'text' as const, text: '目标' }] },
     ]
     renderBlocks(root, blocks, view, true)
@@ -33,7 +48,7 @@ describe('editor model', () => {
     div.textContent = '第二段'
     root.append(div)
     const out = domToBlocks(root)
-    expect(out.map(b => b.runs)).toEqual([[{ t: 'text', text: '第一段 文字' }], [{ t: 'text', text: '第二段' }]])
+    expect(out.map((b) => b.runs)).toEqual([[{ t: 'text', text: '第一段 文字' }], [{ t: 'text', text: '第二段' }]])
   })
 
   it('inserts a chip at the end when there is no caret, then keeps typing possible', () => {
@@ -41,7 +56,7 @@ describe('editor model', () => {
     renderBlocks(root, [{ id: 'b1', type: 'p', runs: [{ t: 'text', text: '排放为' }] }], view, true)
     insertChipAtCaret(root, chipNode('c2', view(), true), null)
     const out = domToBlocks(root)
-    expect(out[0].runs.map(r => r.t)).toEqual(['text', 'cite', 'text'])
+    expect(out[0].runs.map((r) => r.t)).toEqual(['text', 'cite', 'text'])
     expect(blocksToText(out, () => '[X]')).toBe('排放为[X] ')
   })
 })

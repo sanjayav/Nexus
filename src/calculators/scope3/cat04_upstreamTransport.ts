@@ -3,14 +3,14 @@ import { EEIO_FACTORS, ILLUSTRATIVE_NOTE, toNum } from './constants'
 
 // kgCO2e per tonne-km — illustrative GLEC-style values.
 const MODE_EF: Record<string, number> = {
-  road_lcv: 0.700,
+  road_lcv: 0.7,
   road_hgv: 0.105,
   rail: 0.025,
   sea_container: 0.012,
   sea_bulk: 0.005,
-  air_freight_short: 1.300,
-  air_freight_long: 0.500,
-  inland_waterway: 0.030,
+  air_freight_short: 1.3,
+  air_freight_long: 0.5,
+  inland_waterway: 0.03,
 }
 
 export const cat04: Scope3Calculator = {
@@ -18,7 +18,8 @@ export const cat04: Scope3Calculator = {
   category: 4,
   name: 'Upstream Transportation & Distribution',
   shortName: 'Cat 4 Upstream T&D',
-  description: 'Transport of purchased products from tier-1 suppliers and between facilities, paid for by the reporting company.',
+  description:
+    'Transport of purchased products from tier-1 suppliers and between facilities, paid for by the reporting company.',
   methods: [
     {
       id: 'distance_based',
@@ -55,9 +56,7 @@ export const cat04: Scope3Calculator = {
       id: 'spend_based',
       name: 'Spend-based',
       priority: 3,
-      inputs: [
-        { key: 'spend', label: 'Logistics spend', unit: 'USD', type: 'number', required: true },
-      ],
+      inputs: [{ key: 'spend', label: 'Logistics spend', unit: 'USD', type: 'number', required: true }],
       compute: (inputs) => {
         const factor = EEIO_FACTORS['transport_warehousing'] ?? 0.85
         return {

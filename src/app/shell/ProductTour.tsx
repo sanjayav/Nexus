@@ -92,13 +92,20 @@ export default function ProductTour({ userId, steps = STEPS }: ProductTourProps)
 
   // Replay from the guided setup.
   useEffect(() => {
-    const start = () => { setStepIdx(0); setActive(true) }
+    const start = () => {
+      setStepIdx(0)
+      setActive(true)
+    }
     window.addEventListener(TOUR_EVENT, start)
     return () => window.removeEventListener(TOUR_EVENT, start)
   }, [])
 
   const complete = useCallback(() => {
-    try { localStorage.setItem(storageKey, '1') } catch { /* ignore */ }
+    try {
+      localStorage.setItem(storageKey, '1')
+    } catch {
+      /* ignore */
+    }
     setActive(false)
   }, [storageKey])
 
@@ -107,21 +114,29 @@ export default function ProductTour({ userId, steps = STEPS }: ProductTourProps)
     if (!active) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') complete()
-      else if (e.key === 'ArrowRight') setStepIdx(i => Math.min(i + 1, steps.length - 1))
-      else if (e.key === 'ArrowLeft') setStepIdx(i => Math.max(i - 1, 0))
+      else if (e.key === 'ArrowRight') setStepIdx((i) => Math.min(i + 1, steps.length - 1))
+      else if (e.key === 'ArrowLeft') setStepIdx((i) => Math.max(i - 1, 0))
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [active, complete, steps.length])
 
-  useEffect(() => { if (active) primaryRef.current?.focus() }, [active, stepIdx])
+  useEffect(() => {
+    if (active) primaryRef.current?.focus()
+  }, [active, stepIdx])
 
   // Resolve the target rect for the current step; track resize/scroll.
   const step = steps[stepIdx]
   useLayoutEffect(() => {
-    if (!active) { setRect(null); return }
+    if (!active) {
+      setRect(null)
+      return
+    }
     const resolve = () => {
-      if (!step?.target) { setRect(null); return }
+      if (!step?.target) {
+        setRect(null)
+        return
+      }
       const el = document.querySelector<HTMLElement>(`[data-tour="${step.target}"]`)
       const r = el?.getBoundingClientRect()
       // Hidden targets (collapsed mobile sidebar) have no size — centre instead.
@@ -139,7 +154,7 @@ export default function ProductTour({ userId, steps = STEPS }: ProductTourProps)
   if (!active || typeof document === 'undefined' || !step) return null
 
   const isLast = stepIdx === steps.length - 1
-  const next = () => (isLast ? complete() : setStepIdx(i => Math.min(i + 1, steps.length - 1)))
+  const next = () => (isLast ? complete() : setStepIdx((i) => Math.min(i + 1, steps.length - 1)))
   const cardPos = computeCardPosition(rect, step.placement ?? 'center')
   const title = step.key ? t(`onboarding.tour.steps.${step.key}.title`, { defaultValue: step.title }) : step.title
   const body = step.key ? t(`onboarding.tour.steps.${step.key}.body`, { defaultValue: step.body }) : step.body
@@ -168,7 +183,10 @@ export default function ProductTour({ userId, steps = STEPS }: ProductTourProps)
             initial={false}
             animate={{ left: rect.left - 8, top: rect.top - 8, width: rect.width + 16, height: rect.height + 16 }}
             transition={reduce ? { duration: 0 } : spring.gentle}
-            style={{ boxShadow: '0 0 0 9999px var(--bg-overlay), 0 0 0 2px var(--sidebar-accent), 0 0 24px 2px rgba(52, 211, 153, 0.35)' }}
+            style={{
+              boxShadow:
+                '0 0 0 9999px var(--bg-overlay), 0 0 0 2px var(--sidebar-accent), 0 0 24px 2px rgba(52, 211, 153, 0.35)',
+            }}
             aria-hidden
           />
         )}
@@ -184,7 +202,8 @@ export default function ProductTour({ userId, steps = STEPS }: ProductTourProps)
         >
           <div className="flex items-center justify-between gap-3 mb-3">
             <span className="inline-flex items-center gap-1.5 text-caption font-medium text-[var(--color-brand)]">
-              <Compass className="w-3.5 h-3.5" aria-hidden /> {t('onboarding.tour.quickTour', { defaultValue: 'Quick tour' })}
+              <Compass className="w-3.5 h-3.5" aria-hidden />{' '}
+              {t('onboarding.tour.quickTour', { defaultValue: 'Quick tour' })}
             </span>
             <button
               type="button"
@@ -195,14 +214,28 @@ export default function ProductTour({ userId, steps = STEPS }: ProductTourProps)
               <X className="w-4 h-4" aria-hidden />
             </button>
           </div>
-          <h3 id="product-tour-title" className="type-h3 text-[var(--text-primary)]">{title}</h3>
-          <p id="product-tour-body" className="mt-1.5 text-small text-[var(--text-secondary)]">{body}</p>
+          <h3 id="product-tour-title" className="type-h3 text-[var(--text-primary)]">
+            {title}
+          </h3>
+          <p id="product-tour-body" className="mt-1.5 text-small text-[var(--text-secondary)]">
+            {body}
+          </p>
 
           {/* progress dots */}
           <div className="mt-4 flex items-center gap-1.5" aria-hidden>
             {steps.map((_, i) => (
-              <span key={i} className="relative h-1.5 rounded-full bg-[var(--bg-tertiary)] overflow-hidden" style={{ width: i === stepIdx ? 20 : 6 }}>
-                {i <= stepIdx && <motion.span layoutId={i === stepIdx ? 'tour-dot' : undefined} className="absolute inset-0 rounded-full bg-[var(--color-brand)]" transition={spring.snappy} />}
+              <span
+                key={i}
+                className="relative h-1.5 rounded-full bg-[var(--bg-tertiary)] overflow-hidden"
+                style={{ width: i === stepIdx ? 20 : 6 }}
+              >
+                {i <= stepIdx && (
+                  <motion.span
+                    layoutId={i === stepIdx ? 'tour-dot' : undefined}
+                    className="absolute inset-0 rounded-full bg-[var(--color-brand)]"
+                    transition={spring.snappy}
+                  />
+                )}
               </span>
             ))}
           </div>
@@ -222,7 +255,7 @@ export default function ProductTour({ userId, steps = STEPS }: ProductTourProps)
               {stepIdx > 0 && (
                 <button
                   type="button"
-                  onClick={() => setStepIdx(i => Math.max(0, i - 1))}
+                  onClick={() => setStepIdx((i) => Math.max(0, i - 1))}
                   aria-label={t('common.back')}
                   className="w-9 h-9 rounded-[var(--radius-md)] border border-[var(--border-default)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 >
@@ -251,10 +284,7 @@ export default function ProductTour({ userId, steps = STEPS }: ProductTourProps)
  * Card position next to the target (or centred when there is none / it
  * would land off-screen). On narrow screens the card docks to the bottom.
  */
-function computeCardPosition(
-  rect: DOMRect | null,
-  placement: NonNullable<TourStep['placement']>,
-): React.CSSProperties {
+function computeCardPosition(rect: DOMRect | null, placement: NonNullable<TourStep['placement']>): React.CSSProperties {
   const PADDING = 16
   const CARD_W = 360
   const CARD_H = 230

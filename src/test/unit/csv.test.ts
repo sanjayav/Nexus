@@ -8,7 +8,7 @@
 import { describe, it, expect } from 'vitest'
 import { CSV_BOM, csvCell, toCsv, csvBlob, decodeCsvBytes, parseCsvBytes, readCsvFile, isCsvFile } from '../../lib/csv'
 
-const hex = (h: string) => new Uint8Array(h.match(/../g)!.map(b => parseInt(b, 16)))
+const hex = (h: string) => new Uint8Array(h.match(/../g)!.map((b) => parseInt(b, 16)))
 
 /** "指标,数值,单位\r\n范围一排放,12.5,吨二氧化碳当量\r\n" encoded as GBK. */
 const GBK_CSV = hex('d6b8b1ea2ccafdd6b52cb5a5cebb0d0ab7b6cea7d2bbc5c5b7c52c31322e352cb6d6b6fed1f5bbafccbcb5b1c1bf0d0a')
@@ -17,8 +17,8 @@ const GBK_TEXT = '指标,数值,单位\r\n范围一排放,12.5,吨二氧化碳�
 /** Emissions-import-shaped sheet with a quoted thousands value, as GB18030. */
 const GB18030_SHEET = hex(
   '53636f70652c43617465676f72792c536f757263652c4675656c2c5175616e746974792c556e69740d0a' +
-  '53636f706520322ccde2b9bab5e7c1a62cd2cbb1f6b9a4b3a72cb9facdf8b5e7c1a62c22312c3233342e35222cc7a7cddfcab10d0a' +
-  '53636f706520312cb9ccb6a8c8bcc9d52cb3c9b6bcbbf9b5d82cccecc8bbc6f82c3536302cc1a2b7bdc3d70d0a',
+    '53636f706520322ccde2b9bab5e7c1a62cd2cbb1f6b9a4b3a72cb9facdf8b5e7c1a62c22312c3233342e35222cc7a7cddfcab10d0a' +
+    '53636f706520312cb9ccb6a8c8bcc9d52cb3c9b6bcbbf9b5d82cccecc8bbc6f82c3536302cc1a2b7bdc3d70d0a',
 )
 
 const utf8 = (s: string) => new TextEncoder().encode(s)
@@ -48,8 +48,13 @@ describe('decodeCsvBytes', () => {
   it('decodes BOM-marked UTF-16LE (Excel "Unicode Text")', () => {
     const s = '指标\t数值\r\n'
     const buf = new Uint8Array(2 + s.length * 2)
-    buf[0] = 0xff; buf[1] = 0xfe
-    for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); buf[2 + i * 2] = c & 0xff; buf[3 + i * 2] = c >> 8 }
+    buf[0] = 0xff
+    buf[1] = 0xfe
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i)
+      buf[2 + i * 2] = c & 0xff
+      buf[3 + i * 2] = c >> 8
+    }
     expect(decodeCsvBytes(buf)).toEqual({ text: s, encoding: 'utf-16le' })
   })
 
@@ -80,7 +85,14 @@ describe('parseCsvBytes', () => {
   it('keeps quoted commas inside a cell', () => {
     const r = parseCsvBytes(GB18030_SHEET)
     expect(r.headers).toEqual(['Scope', 'Category', 'Source', 'Fuel', 'Quantity', 'Unit'])
-    expect(r.rows[0]).toEqual({ Scope: 'Scope 2', Category: '外购电力', Source: '宜宾工厂', Fuel: '国网电力', Quantity: '1,234.5', Unit: '千瓦时' })
+    expect(r.rows[0]).toEqual({
+      Scope: 'Scope 2',
+      Category: '外购电力',
+      Source: '宜宾工厂',
+      Fuel: '国网电力',
+      Quantity: '1,234.5',
+      Unit: '千瓦时',
+    })
     expect(r.rows).toHaveLength(2)
   })
 
@@ -93,13 +105,20 @@ describe('parseCsvBytes', () => {
 
 describe('CSV export', () => {
   it('prefixes a UTF-8 BOM and quotes per RFC 4180', () => {
-    const csv = toCsv([['gri_code', 'line_item'], ['305-1', '范围一排放, 直接'], ['x', 'say "hi"']])
+    const csv = toCsv([
+      ['gri_code', 'line_item'],
+      ['305-1', '范围一排放, 直接'],
+      ['x', 'say "hi"'],
+    ])
     expect(csv.startsWith(CSV_BOM)).toBe(true)
     expect(csv).toBe('﻿gri_code,line_item\r\n305-1,"范围一排放, 直接"\r\nx,"say ""hi"""\r\n')
   })
 
   it('csvBlob bytes start with EF BB BF and round-trip through the importer', async () => {
-    const blob = csvBlob([['指标', '数值'], ['范围一排放', 12.5]])
+    const blob = csvBlob([
+      ['指标', '数值'],
+      ['范围一排放', 12.5],
+    ])
     expect(blob.type).toBe('text/csv;charset=utf-8')
     const bytes = new Uint8Array(await blob.arrayBuffer())
     expect(Array.from(bytes.subarray(0, 3))).toEqual([0xef, 0xbb, 0xbf])
@@ -121,7 +140,9 @@ describe('isCsvFile', () => {
     expect(isCsvFile({ name: '数据.CSV', type: '' })).toBe(true)
     // Windows often labels .csv as an Excel MIME type; the extension wins.
     expect(isCsvFile({ name: 'data.csv', type: 'application/vnd.ms-excel' })).toBe(true)
-    expect(isCsvFile({ name: 'data.xlsx', type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })).toBe(false)
+    expect(
+      isCsvFile({ name: 'data.xlsx', type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
+    ).toBe(false)
     expect(isCsvFile({ name: 'data.xls', type: 'application/vnd.ms-excel' })).toBe(false)
     expect(isCsvFile({ name: 'export', type: 'text/csv' })).toBe(true)
   })

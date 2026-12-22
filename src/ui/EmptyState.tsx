@@ -117,7 +117,10 @@ export default function EmptyState({
   const text = body ?? description ?? (title ? undefined : t(`ui.empty.${v}.body`))
 
   const primary: EmptyStateCta | undefined =
-    cta ?? (v === 'error' && onRetry ? { label: t('ui.state.retry'), onClick: onRetry, icon: <RotateCcw className="w-3.5 h-3.5" /> } : undefined)
+    cta ??
+    (v === 'error' && onRetry
+      ? { label: t('ui.state.retry'), onClick: onRetry, icon: <RotateCcw className="w-3.5 h-3.5" /> }
+      : undefined)
   const secondary: EmptyStateCta | undefined =
     secondaryCta ??
     (v === 'filtered' && onClearFilters
@@ -135,7 +138,9 @@ export default function EmptyState({
       </div>
     )
   } else if (icon && art === undefined) {
-    const node = isValidElement(icon) ? icon : createElement(icon as LucideIcon, { className: 'w-6 h-6', strokeWidth: 1.75 })
+    const node = isValidElement(icon)
+      ? icon
+      : createElement(icon as LucideIcon, { className: 'w-6 h-6', strokeWidth: 1.75 })
     visual = (
       <div
         className="w-12 h-12 rounded-[var(--radius-xl)] flex items-center justify-center mb-4 text-[var(--color-brand)] [&>svg]:w-6 [&>svg]:h-6"
@@ -164,9 +169,7 @@ export default function EmptyState({
     >
       {visual}
       <h3 className={`${compact ? 'type-h3' : 'type-h2'} text-[var(--text-primary)] max-w-md`}>{heading}</h3>
-      {text && (
-        <p className="type-body text-[var(--text-secondary)] mt-1.5 max-w-md text-pretty">{text}</p>
-      )}
+      {text && <p className="type-body text-[var(--text-secondary)] mt-1.5 max-w-md text-pretty">{text}</p>}
       {(primary || secondary || actions) && (
         <div className="mt-5 flex items-center gap-2.5 flex-wrap justify-center">
           {primary && <EmptyCtaBtn {...primary} variant="primary" />}
@@ -188,7 +191,15 @@ export default function EmptyState({
   )
 }
 
-function EmptyCtaBtn({ label, onClick, href, to, disabled, icon, variant }: EmptyStateCta & { variant: 'primary' | 'secondary' }) {
+function EmptyCtaBtn({
+  label,
+  onClick,
+  href,
+  to,
+  disabled,
+  icon,
+  variant,
+}: EmptyStateCta & { variant: 'primary' | 'secondary' }) {
   const base =
     'inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-[var(--radius-md)] text-small font-semibold whitespace-nowrap transition-colors duration-micro ease-out disabled:opacity-50 disabled:pointer-events-none'
   const look =
@@ -202,8 +213,18 @@ function EmptyCtaBtn({ label, onClick, href, to, disabled, icon, variant }: Empt
       {label}
     </>
   )
-  if (to && !disabled) return <Link to={to} className={cls}>{content}</Link>
-  if (href && !disabled) return <a href={href} className={cls}>{content}</a>
+  if (to && !disabled)
+    return (
+      <Link to={to} className={cls}>
+        {content}
+      </Link>
+    )
+  if (href && !disabled)
+    return (
+      <a href={href} className={cls}>
+        {content}
+      </a>
+    )
   return (
     <button type="button" onClick={onClick} disabled={disabled} className={cls}>
       {content}

@@ -32,9 +32,9 @@ export default function AppToaster() {
 /** Reads the resolved colour mode from <html data-color-mode> (no provider needed). */
 function useResolvedMode(): 'light' | 'dark' {
   const read = () =>
-    (typeof document !== 'undefined' && document.documentElement.getAttribute('data-color-mode') === 'dark' ? 'dark' : 'light') as
-      | 'light'
-      | 'dark'
+    (typeof document !== 'undefined' && document.documentElement.getAttribute('data-color-mode') === 'dark'
+      ? 'dark'
+      : 'light') as 'light' | 'dark'
   const [mode, setMode] = useState(read)
   useEffect(() => {
     const obs = new MutationObserver(() => setMode(read()))

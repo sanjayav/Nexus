@@ -40,7 +40,7 @@ export function formatNational(countryCode: PhoneCountryCode, national: string):
 
 /** Masked for "code sent to …" messages: +86 138 **** 0000. */
 export function maskE164(e164: string): string {
-  const cc = PHONE_COUNTRY_CODES.find(c => e164.startsWith(c))
+  const cc = PHONE_COUNTRY_CODES.find((c) => e164.startsWith(c))
   if (!cc) return e164
   const d = e164.slice(cc.length)
   if (cc === '+86') return `${cc} ${d.slice(0, 3)} **** ${d.slice(7)}`

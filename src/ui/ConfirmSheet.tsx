@@ -53,7 +53,8 @@ export interface ConfirmSheetProps extends ConfirmOptions {
   children?: ReactNode
 }
 
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 export default function ConfirmSheet({
   open,
@@ -154,12 +155,19 @@ export default function ConfirmSheet({
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
     : isMobile
       ? { initial: { y: '100%' }, animate: { y: 0 }, exit: { y: '100%' } }
-      : { initial: { opacity: 0, scale: 0.97, y: 8 }, animate: { opacity: 1, scale: 1, y: 0 }, exit: { opacity: 0, scale: 0.98, y: 4 } }
+      : {
+          initial: { opacity: 0, scale: 0.97, y: 8 },
+          animate: { opacity: 1, scale: 1, y: 0 },
+          exit: { opacity: 0, scale: 0.98, y: 4 },
+        }
 
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[80] flex items-end lg:items-center justify-center lg:p-6" onKeyDown={onKeyDown}>
+        <div
+          className="fixed inset-0 z-[80] flex items-end lg:items-center justify-center lg:p-6"
+          onKeyDown={onKeyDown}
+        >
           <motion.div
             className="absolute inset-0"
             style={{ background: 'var(--bg-overlay)', backdropFilter: 'blur(2px)' }}
@@ -212,7 +220,9 @@ export default function ConfirmSheet({
                     ref={inputRef}
                     value={typed}
                     onChange={(e) => setTyped(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === 'Enter') void confirm() }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') void confirm()
+                    }}
                     className="mt-1.5 w-full h-10 px-3 rounded-[var(--radius-md)] bg-[var(--bg-primary)] border border-[var(--border-default)] text-body text-[var(--text-primary)] font-mono focus:border-[var(--border-focus)] outline-none"
                     autoComplete="off"
                     spellCheck={false}
@@ -248,7 +258,7 @@ export default function ConfirmSheet({
                 }`}
               >
                 {busy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />}
-                {busy ? t('ui.confirm.working') : confirmLabel ?? t('ui.confirm.confirm')}
+                {busy ? t('ui.confirm.working') : (confirmLabel ?? t('ui.confirm.confirm'))}
               </button>
             </div>
           </motion.div>
@@ -319,7 +329,9 @@ export function ConfirmHost() {
     <ConfirmSheet
       {...opts}
       open={open}
-      onOpenChange={(o) => { if (!o) settle(false) }}
+      onOpenChange={(o) => {
+        if (!o) settle(false)
+      }}
       onConfirm={() => settle(true)}
     />
   )

@@ -7,7 +7,10 @@ describe('<CnFilingFooter />', () => {
   it('renders the ICP and 公安 filing numbers with the official links', () => {
     render(<CnFilingFooter env={ENV} market="cn" />)
     expect(screen.getByRole('link', { name: ENV.VITE_CN_ICP })).toHaveAttribute('href', 'https://beian.miit.gov.cn/')
-    expect(screen.getByRole('link', { name: ENV.VITE_CN_PSB })).toHaveAttribute('href', 'https://beian.mps.gov.cn/#/query/webSearch?code=31010402001234')
+    expect(screen.getByRole('link', { name: ENV.VITE_CN_PSB })).toHaveAttribute(
+      'href',
+      'https://beian.mps.gov.cn/#/query/webSearch?code=31010402001234',
+    )
   })
   it('renders nothing without numbers — never a placeholder', () => {
     const { container } = render(<CnFilingFooter env={{}} market="cn" />)

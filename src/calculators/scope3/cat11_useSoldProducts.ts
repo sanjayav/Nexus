@@ -6,7 +6,8 @@ export const cat11: Scope3Calculator = {
   category: 11,
   name: 'Use of Sold Products',
   shortName: 'Cat 11 Use of Sold Products',
-  description: 'Direct + indirect emissions from end-use of goods and services sold by the reporting company, over their lifetime.',
+  description:
+    'Direct + indirect emissions from end-use of goods and services sold by the reporting company, over their lifetime.',
   methods: [
     {
       id: 'direct_use_energy',
@@ -33,7 +34,13 @@ export const cat11: Scope3Calculator = {
       priority: 2,
       inputs: [
         { key: 'units_sold', label: 'Units sold', type: 'number', required: true },
-        { key: 'lifetime_fuel_l', label: 'Lifetime fuel consumption / unit', unit: 'L', type: 'number', required: true },
+        {
+          key: 'lifetime_fuel_l',
+          label: 'Lifetime fuel consumption / unit',
+          unit: 'L',
+          type: 'number',
+          required: true,
+        },
         { key: 'fuel_ef', label: 'Fuel EF', unit: 'kgCO2e/L', type: 'number', required: true, default: 2.68 },
       ],
       compute: (inputs) => ({
@@ -47,7 +54,13 @@ export const cat11: Scope3Calculator = {
       priority: 3,
       inputs: [
         { key: 'units_sold', label: 'Units sold', type: 'number', required: true },
-        { key: 'lca_kgco2e_per_unit', label: 'LCA use-phase EF / unit', unit: 'kgCO2e', type: 'number', required: true },
+        {
+          key: 'lca_kgco2e_per_unit',
+          label: 'LCA use-phase EF / unit',
+          unit: 'kgCO2e',
+          type: 'number',
+          required: true,
+        },
       ],
       compute: (inputs) => ({
         co2e_tonnes: (toNum(inputs.units_sold) * toNum(inputs.lca_kgco2e_per_unit)) / 1000,

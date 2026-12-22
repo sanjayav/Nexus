@@ -45,7 +45,11 @@ const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(function AuthFiel
       <div className="relative flex items-center gap-2">
         <div className="relative flex-1">
           {Icon && (
-            <Icon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style={{ color: 'var(--text-tertiary)' }} aria-hidden />
+            <Icon
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none"
+              style={{ color: 'var(--text-tertiary)' }}
+              aria-hidden
+            />
           )}
           {prefix && (
             <span
@@ -68,10 +72,14 @@ const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(function AuthFiel
         {trailing}
       </div>
       {error && (
-        <p id={errId} className="mt-1.5 type-caption" style={{ color: 'var(--status-danger)' }}>{error}</p>
+        <p id={errId} className="mt-1.5 type-caption" style={{ color: 'var(--status-danger)' }}>
+          {error}
+        </p>
       )}
       {hint && !error && (
-        <p id={hintId} className="mt-1.5 type-caption" style={{ color: 'var(--text-tertiary)' }}>{hint}</p>
+        <p id={hintId} className="mt-1.5 type-caption" style={{ color: 'var(--text-tertiary)' }}>
+          {hint}
+        </p>
       )}
     </div>
   )

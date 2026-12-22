@@ -33,11 +33,7 @@ const ROUNDED: Record<Rounded, string> = {
 
 export function Skeleton({ className = '', rounded = 'md', width, height, style }: SkeletonProps) {
   return (
-    <span
-      aria-hidden
-      className={`skeleton ${ROUNDED[rounded]} ${className}`}
-      style={{ width, height, ...style }}
-    />
+    <span aria-hidden className={`skeleton ${ROUNDED[rounded]} ${className}`} style={{ width, height, ...style }} />
   )
 }
 
@@ -77,19 +73,37 @@ export function SkeletonTable({
   cols = 5,
   className = '',
   framed = false,
-}: { rows?: number; cols?: number; className?: string; /** Wrap in a paper card. */ framed?: boolean }) {
+}: {
+  rows?: number
+  cols?: number
+  className?: string
+  /** Wrap in a paper card. */ framed?: boolean
+}) {
   const gridStyle = { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }
   return (
-    <div className={`${framed ? 'surface-paper' : 'rounded-[var(--radius-xl)] border border-[var(--border-subtle)]'} overflow-hidden ${className}`} aria-hidden>
-      <div className="grid gap-4 px-4 py-3 bg-[var(--bg-subtle)] border-b border-[var(--border-default)]" style={gridStyle}>
+    <div
+      className={`${framed ? 'surface-paper' : 'rounded-[var(--radius-xl)] border border-[var(--border-subtle)]'} overflow-hidden ${className}`}
+      aria-hidden
+    >
+      <div
+        className="grid gap-4 px-4 py-3 bg-[var(--bg-subtle)] border-b border-[var(--border-default)]"
+        style={gridStyle}
+      >
         {Array.from({ length: cols }).map((_, i) => (
           <Skeleton key={`h-${i}`} className="h-2.5 w-2/3" />
         ))}
       </div>
       {Array.from({ length: rows }).map((_, r) => (
-        <div key={`r-${r}`} className="grid gap-4 px-4 py-3.5 border-b border-[var(--border-subtle)] last:border-b-0" style={gridStyle}>
+        <div
+          key={`r-${r}`}
+          className="grid gap-4 px-4 py-3.5 border-b border-[var(--border-subtle)] last:border-b-0"
+          style={gridStyle}
+        >
           {Array.from({ length: cols }).map((_, c) => (
-            <Skeleton key={`c-${r}-${c}`} className={`h-3 ${c === 0 ? 'w-5/6' : (r + c) % 3 === 0 ? 'w-1/2' : 'w-3/4'}`} />
+            <Skeleton
+              key={`c-${r}-${c}`}
+              className={`h-3 ${c === 0 ? 'w-5/6' : (r + c) % 3 === 0 ? 'w-1/2' : 'w-3/4'}`}
+            />
           ))}
         </div>
       ))}
@@ -110,7 +124,15 @@ const LEDGER_COLS: Record<number, string> = {
  * Placeholder for a StatLedger strip. `cols` sets the desktop column count
  * (defaults to `items`, capped at 6 — matching StatLedger); mobile is 2-up.
  */
-export function SkeletonLedger({ items = 4, cols, className = '' }: { items?: number; cols?: number; className?: string }) {
+export function SkeletonLedger({
+  items = 4,
+  cols,
+  className = '',
+}: {
+  items?: number
+  cols?: number
+  className?: string
+}) {
   const n = Math.min(Math.max(cols ?? items, 1), 6)
   return (
     <div className={`surface-paper overflow-hidden ${className}`} aria-hidden>

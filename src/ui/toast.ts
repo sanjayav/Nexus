@@ -37,8 +37,10 @@ export const notify = {
   info: (message: string, o?: NotifyOptions) => toast.info(message, opts(o)),
   warning: (message: string, o?: NotifyOptions) => toast.warning(message, opts(o)),
   message: (message: string, o?: NotifyOptions) => toast(message, opts(o)),
-  promise: <T,>(p: Promise<T>, m: { loading: string; success: string | ((v: T) => string); error: string | ((e: unknown) => string) }) =>
-    toast.promise(p, m),
+  promise: <T>(
+    p: Promise<T>,
+    m: { loading: string; success: string | ((v: T) => string); error: string | ((e: unknown) => string) },
+  ) => toast.promise(p, m),
   dismiss: (id?: string | number) => toast.dismiss(id),
 }
 

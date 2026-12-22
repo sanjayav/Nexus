@@ -26,7 +26,14 @@ export interface SplitBarProps {
   'aria-label'?: string
 }
 
-export default function SplitBar({ segments, total, height = 8, legend = false, className = '', 'aria-label': ariaLabel }: SplitBarProps) {
+export default function SplitBar({
+  segments,
+  total,
+  height = 8,
+  legend = false,
+  className = '',
+  'aria-label': ariaLabel,
+}: SplitBarProps) {
   const reduce = useReducedMotion()
   const sum = segments.reduce((a, s) => a + Math.max(0, s.value), 0)
   const denom = total ?? sum

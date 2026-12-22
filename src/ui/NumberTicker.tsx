@@ -91,11 +91,7 @@ const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']
 
 function DigitColumn({ digit, animate }: { digit: number; animate: boolean }) {
   return (
-    <span
-      aria-hidden
-      className="relative block overflow-hidden"
-      style={{ height: '1em', lineHeight: 1 }}
-    >
+    <span aria-hidden className="relative block overflow-hidden" style={{ height: '1em', lineHeight: 1 }}>
       {/* Invisible sizer keeps the column exactly one tabular digit wide. */}
       <span className="invisible block">0</span>
       <motion.span

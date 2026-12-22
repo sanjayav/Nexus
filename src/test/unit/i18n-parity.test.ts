@@ -16,7 +16,10 @@ function leaves(o: unknown, prefix = ''): string[] {
 function keySet(root: Dict, areas: Record<string, { default: Dict }>): Set<string> {
   const keys = new Set(leaves(root))
   for (const [path, mod] of Object.entries(areas)) {
-    const area = path.split('/').pop()!.replace(/\.json$/, '')
+    const area = path
+      .split('/')
+      .pop()!
+      .replace(/\.json$/, '')
     for (const k of leaves(mod.default)) keys.add(`${area}.${k}`)
   }
   return keys
@@ -27,16 +30,19 @@ describe('i18n parity', () => {
   const zhKeys = keySet(zh as Dict, zhAreas)
 
   it('has the same area files in en and zh', () => {
-    const names = (m: Record<string, unknown>) => Object.keys(m).map(p => p.split('/').pop()).sort()
+    const names = (m: Record<string, unknown>) =>
+      Object.keys(m)
+        .map((p) => p.split('/').pop())
+        .sort()
     expect(names(zhAreas)).toEqual(names(enAreas))
   })
 
   it('translates every en key into zh', () => {
-    const missing = [...enKeys].filter(k => !k.endsWith('_one') && !zhKeys.has(k))
+    const missing = [...enKeys].filter((k) => !k.endsWith('_one') && !zhKeys.has(k))
     expect(missing).toEqual([])
   })
 
   it('has no zh keys that en lacks', () => {
-    expect([...zhKeys].filter(k => !enKeys.has(k))).toEqual([])
+    expect([...zhKeys].filter((k) => !enKeys.has(k))).toEqual([])
   })
 })

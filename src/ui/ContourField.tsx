@@ -34,11 +34,28 @@ const ANCHORS: Record<NonNullable<ContourFieldProps['anchor']>, [number, number]
   center: [480, 240],
 }
 
-export function ContourField({ className = '', anchor = 'top-right', rings = 18, animate = false, seed = 42 }: ContourFieldProps) {
+export function ContourField({
+  className = '',
+  anchor = 'top-right',
+  rings = 18,
+  animate = false,
+  seed = 42,
+}: ContourFieldProps) {
   const reduce = useReducedMotion()
   const paths = useMemo(() => {
     const [cx, cy] = ANCHORS[anchor]
-    return contourHill({ cx, cy, r0: 56, step: 36, count: rings, squash: 0.62, wobble: 0.14, seed, points: 56, drift: [-3, 2] })
+    return contourHill({
+      cx,
+      cy,
+      r0: 56,
+      step: 36,
+      count: rings,
+      squash: 0.62,
+      wobble: 0.14,
+      seed,
+      points: 56,
+      drift: [-3, 2],
+    })
   }, [anchor, rings, seed])
   const play = animate && !reduce
 
@@ -60,7 +77,10 @@ export function ContourField({ className = '', anchor = 'top-right', rings = 18,
             vectorEffect="non-scaling-stroke"
             initial={{ pathLength: 0, opacity: 0 }}
             animate={{ pathLength: 1, opacity: 1 }}
-            transition={{ pathLength: { duration: 1.2, ease: ease.out, delay: i * 0.04 }, opacity: { duration: 0.2, delay: i * 0.04 } }}
+            transition={{
+              pathLength: { duration: 1.2, ease: ease.out, delay: i * 0.04 },
+              opacity: { duration: 0.2, delay: i * 0.04 },
+            }}
           />
         ) : (
           <path key={i} d={d} stroke="currentColor" strokeWidth={1} vectorEffect="non-scaling-stroke" />
