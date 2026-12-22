@@ -303,6 +303,8 @@ export function ConfirmHost() {
   const [shown, setShown] = useState<Pending | null>(null)
   const [open, setOpen] = useState(false)
   const settled = useRef<number | null>(null)
+  const exitTimer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(exitTimer.current), [])
   useEffect(() => {
     if (!current) return
     setShown(current)
@@ -315,7 +317,8 @@ export function ConfirmHost() {
     shown.resolve(ok)
     if (pending?.id === shown.id) pending = null
     setOpen(false)
-    window.setTimeout(() => {
+    window.clearTimeout(exitTimer.current)
+    exitTimer.current = window.setTimeout(() => {
       setShown((s) => (s?.id === shown.id ? null : s))
       emit()
     }, 260)

@@ -87,9 +87,12 @@ function compact(n: Numeric, o: { maxFraction?: number; locale?: string } = {}):
   const locale = o.locale ?? localeFor()
   if (Math.abs(v) < 1000 && !locale.startsWith('zh')) return number(v, { maxFraction: o.maxFraction ?? 1, locale })
   if (locale.startsWith('zh') && Math.abs(v) < 10000) return number(v, { maxFraction: o.maxFraction ?? 1, locale })
-  return nf(locale, { notation: 'compact', maximumFractionDigits: o.maxFraction ?? 1 })
+  const out = nf(locale, { notation: 'compact', maximumFractionDigits: o.maxFraction ?? 1 })
     .format(v)
     .replace('-', '−')
+  // CLDR 48 (Node 22.2x, recent browsers) writes en-GB thousands as "19.4k";
+  // older data writes "19.4K". Pin the house style so tiles match everywhere.
+  return locale.startsWith('zh') ? out : out.replace(/(\d)k$/, '$1K')
 }
 
 /** Percent. Pass `ratio: true` when the input is 0–1. */
