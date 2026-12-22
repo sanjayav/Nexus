@@ -31,6 +31,7 @@
  * the column, years are still created but periods are not linked.
  */
 import { createSql } from '../server/platform/db.js'
+import { isLocalDbUrl } from '../server/platform/pgSql.js'
 import { loadLocalEnv } from './_env.js'
 import {
   DEMO_REPORTING_YEAR_ID,
@@ -39,8 +40,12 @@ import {
   syncPeriodReportingYear,
 } from '../server/collection/periodYear.js'
 
-if (process.env.CI || process.env.VERCEL) {
-  console.error('backfill-period-years is a manual script and refuses to run in CI / Vercel.')
+// A manual script: never on Vercel, and in CI only against the job's own local
+// Postgres (db:reset:local seeds the e2e database through it).
+if (process.env.VERCEL || (process.env.CI && !isLocalDbUrl(process.env.DATABASE_URL ?? ''))) {
+  console.error(
+    'backfill-period-years is a manual script and refuses to run on Vercel, or in CI against a non-local database.',
+  )
   process.exit(1)
 }
 
