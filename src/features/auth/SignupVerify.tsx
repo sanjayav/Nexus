@@ -53,7 +53,7 @@ export default function SignupVerify() {
   }
 
   return (
-    <AuthShell hero="trial">
+    <AuthShell>
       <AnimatePresence mode="wait" initial={false}>
         {done ? (
           <motion.div

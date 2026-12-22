@@ -31,7 +31,7 @@ export default function InboxRow({
       >
         <span aria-hidden className="mt-3 flex w-2 flex-shrink-0 justify-center">
           <span
-            className={`h-1.5 w-1.5 rounded-full transition-opacity duration-fast ease-out ${unread ? 'bg-[var(--color-signal)] opacity-100' : 'opacity-0'}`}
+            className={`h-1.5 w-1.5 rounded-full transition-opacity duration-fast ease-out ${unread ? 'bg-[var(--color-accent)] opacity-100' : 'opacity-0'}`}
           />
         </span>
         <span className="mt-0.5">
@@ -39,7 +39,7 @@ export default function InboxRow({
         </span>
         <span className="min-w-0 flex-1">
           <span
-            className={`block truncate text-small ${unread ? 'font-semibold text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}
+            className={`block truncate text-small ${unread ? 'font-medium text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}
           >
             {unread && <span className="sr-only">{t('inbox.unreadSr')} </span>}
             {n.subject}

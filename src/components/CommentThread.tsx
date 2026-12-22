@@ -606,7 +606,7 @@ function ComposerForm({
           type="button"
           onClick={post}
           disabled={posting || !draft.trim()}
-          className="w-10 h-10 rounded-[var(--radius-md)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)] disabled:opacity-50 inline-flex items-center justify-center hover:bg-[var(--btn-primary-bg-hover)] self-start"
+          className="w-8 h-8 rounded-control bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)] disabled:opacity-50 inline-flex items-center justify-center hover:bg-[var(--btn-primary-bg-hover)] self-start"
           aria-label={t('components.comments.submitAria')}
         >
           {posting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
@@ -630,7 +630,7 @@ function ComposerForm({
                   insertMention(c)
                 }}
                 onMouseEnter={() => setMentionIndex(idx)}
-                className={`w-full flex items-center gap-2 px-3 h-9 text-left text-caption ${
+                className={`w-full flex items-center gap-2 px-3 h-8 text-left text-caption ${
                   idx === mentionIndex
                     ? 'bg-[var(--color-brand-soft)] text-[var(--text-primary)]'
                     : 'text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)]'

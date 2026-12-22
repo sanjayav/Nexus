@@ -20,7 +20,7 @@ export default function LanguageSwitch({ className = '', size = 'md' }: { classN
   const { t, i18n } = useTranslation()
   const pillId = useId()
   const current = i18n.language?.startsWith('zh') ? 'zh' : 'en'
-  const h = size === 'sm' ? 'h-8' : 'h-9'
+  const h = size === 'sm' ? 'h-7' : 'h-8'
 
   return (
     <div
@@ -41,17 +41,14 @@ export default function LanguageSwitch({ className = '', size = 'md' }: { classN
             onClick={() => {
               if (!active) void i18n.changeLanguage(l.code)
             }}
-            className={`relative ${h} min-w-[44px] px-3 rounded-full text-[13px] font-medium transition-colors`}
+            className={`relative ${h} min-w-[40px] px-2.5 rounded-full text-caption font-medium transition-colors`}
             style={{ color: active ? 'var(--text-primary)' : 'var(--text-tertiary)' }}
           >
             {active && (
               <motion.span
                 layoutId={`lang-pill-${pillId}`}
                 className="absolute inset-0 rounded-full"
-                style={{
-                  background: 'var(--bg-primary)',
-                  boxShadow: 'var(--shadow-card), 0 0 0 1px var(--border-default)',
-                }}
+                style={{ background: 'var(--bg-primary)', boxShadow: '0 0 0 1px var(--border-default)' }}
                 transition={spring.snappy}
                 aria-hidden
               />

@@ -188,9 +188,7 @@ function GapTooltip({
       <Row color={chartColors.ink} name={t('analytics.targetChart.actual')} value={actual} unit={unit} />
       <Row color={chartColors.target} name={t('analytics.targetChart.pathway')} value={pathway} unit={unit} />
       {diff != null && (
-        <div
-          className={`mt-1.5 pt-1.5 border-t border-[var(--border-subtle)] text-caption font-semibold tabular-nums ${diff > 0 ? 'text-[var(--status-danger)]' : 'text-[var(--status-success)]'}`}
-        >
+        <div className="mt-1.5 border-t border-[var(--border-subtle)] pt-1.5 text-caption font-medium tabular-nums text-[var(--text-primary)]">
           {diff > 0
             ? t('analytics.targetChart.above', { value: f.number(diff, { maxFraction: 0 }), unit: f.unit(unit) })
             : t('analytics.targetChart.below', {

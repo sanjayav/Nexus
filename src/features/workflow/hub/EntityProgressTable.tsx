@@ -55,7 +55,7 @@ export default function EntityProgressTable({
                   <div className="flex items-center gap-3">
                     <Progress
                       value={pct}
-                      tone={pct >= 100 ? 'success' : 'brand'}
+                      tone={pct >= 100 ? 'success' : 'ink'}
                       size="xs"
                       label={t('workflowPage.entity.progressAria', { name, pct: Math.round(pct) })}
                       className="flex-1"

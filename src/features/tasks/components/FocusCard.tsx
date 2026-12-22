@@ -5,7 +5,7 @@ import type { QuestionAssignment } from '../../../lib/api/assignments'
 import { getFramework } from '../../../lib/frameworks'
 import { itemLabel } from '../../../lib/itemLabel'
 import { taskRoute } from '../../../lib/journey'
-import { Button, Illustration, StatusPill } from '../../../ui'
+import { Button, StatusPill } from '../../../ui'
 import ReturnedNote from '../../../components/shared/ReturnedNote'
 import { deadlineLabel, isOverdue, daysUntilDue } from './shared'
 
@@ -45,8 +45,7 @@ export default function FocusCard({
 
   if (!focus) {
     return (
-      <div className="flex items-center gap-5 flex-wrap" data-testid="focus-card-empty">
-        <Illustration name="cleared" size={88} className="flex-shrink-0 -my-2" />
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3" data-testid="focus-card-empty">
         <div className="min-w-0 flex-1">
           <h2 className="type-h2 text-[var(--text-primary)]">{t('tasks.focus.caughtUp')}</h2>
           <p className="type-small text-[var(--text-secondary)] mt-1 max-w-xl">
@@ -63,7 +62,6 @@ export default function FocusCard({
         {totalApproved > 0 && (
           <Button
             variant="secondary"
-            size="lg"
             onClick={onSeeApproved}
             icon={<ArrowRight className="h-3.5 w-3.5" aria-hidden />}
             iconPosition="right"
@@ -86,7 +84,7 @@ export default function FocusCard({
     <div className="min-w-0" data-testid="focus-card">
       <div className="flex items-center gap-2 flex-wrap">
         <span
-          className={`text-small font-medium whitespace-nowrap ${fix ? 'text-[var(--status-danger)]' : 'text-[var(--color-brand)]'}`}
+          className={`whitespace-nowrap text-caption ${fix ? 'text-[var(--status-danger)]' : 'text-[var(--text-tertiary)]'}`}
         >
           {fix ? t('tasks.next.kind.fix') : t('tasks.focus.upNext')}
         </span>
@@ -101,11 +99,11 @@ export default function FocusCard({
         )}
       </div>
 
-      <h2 className="type-h1 text-[var(--text-primary)] mt-2 line-clamp-2 text-balance">
+      <h2 className="type-h2 mt-1.5 line-clamp-2 text-balance text-[var(--text-primary)]">
         {itemLabel(focus, i18n.language)}
       </h2>
 
-      <div className="mt-2 flex items-center gap-x-2 gap-y-1 flex-wrap text-small text-[var(--text-tertiary)]">
+      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-small text-[var(--text-tertiary)]">
         {fw && <span className="font-medium text-[var(--text-secondary)] whitespace-nowrap">{fw.code}</span>}
         <span className="font-mono tabular-nums text-[var(--text-secondary)]">{focus.gri_code}</span>
         {entityName && (
@@ -122,13 +120,12 @@ export default function FocusCard({
         <p className="mt-3 type-small text-[var(--text-secondary)] max-w-2xl">{reason}</p>
       ) : null}
 
-      <div className="mt-5 flex items-center gap-2 flex-wrap">
-        <Button size="lg" onClick={open} icon={<ArrowRight className="h-3.5 w-3.5" aria-hidden />} iconPosition="right">
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <Button onClick={open} icon={<ArrowRight className="h-3.5 w-3.5" aria-hidden />} iconPosition="right">
           {fix ? t('tasks.next.fixNow') : t('tasks.next.answerNow')}
         </Button>
         <Button
           variant="ghost"
-          size="lg"
           onClick={onSkip}
           aria-label={t('tasks.focus.skipAria')}
           icon={<SkipForward className="h-3.5 w-3.5" aria-hidden />}

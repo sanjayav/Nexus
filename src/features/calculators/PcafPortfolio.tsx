@@ -74,11 +74,6 @@ export default function PcafPortfolio() {
   return (
     <>
       <PageHeader
-        breadcrumbs={[
-          { label: t('pcaf.page.breadcrumbCalculators'), to: '/calculators' },
-          { label: t('pcaf.page.title') },
-        ]}
-        eyebrow={t('pcaf.page.eyebrow')}
         title={t('pcaf.page.title')}
         description={t('pcaf.page.description')}
         actions={

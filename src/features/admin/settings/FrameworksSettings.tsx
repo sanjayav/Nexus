@@ -93,7 +93,7 @@ export default function FrameworksSettings() {
             type="button"
             aria-pressed={region === r}
             onClick={() => setRegion(r)}
-            className={`chip h-9 flex-shrink-0 px-3 text-small focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] ${region === r ? 'chip-active' : ''}`}
+            className={`chip h-8 flex-shrink-0 px-3 text-small focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] ${region === r ? 'chip-active' : ''}`}
           >
             {t(`settings.frameworks.regions.${r}`)}
             <span className="tabular-nums text-[var(--text-tertiary)]">{counts[r]}</span>

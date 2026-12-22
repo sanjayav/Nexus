@@ -1,11 +1,10 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Loader2, Mail } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'framer-motion'
 import { auth as authApi } from '../../lib/api/auth'
 import { errorMessage } from '../../lib/http/client'
-import { ButtonLink, Illustration } from '../../ui'
+import { Button, ButtonLink } from '../../ui'
 import { dur, ease } from '../../ui/motion'
 import AuthShell from './components/AuthShell'
 import AuthField from './components/AuthField'
@@ -55,10 +54,15 @@ export default function ForgotPassword() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: dur.base, ease: ease.out }}
           >
-            <Illustration name="inbox" size={112} />
             <AuthHeading title={t('auth.forgot.checkEmail')}>{t('auth.forgot.sentBody')}</AuthHeading>
             <p className="text-small text-[var(--text-tertiary)]">{t('auth.forgot.spamHint')}</p>
-            <ButtonLink to="/login" size="xl" icon={<ArrowLeft className="h-4 w-4" aria-hidden />}>
+            <ButtonLink
+              to="/login"
+              variant="secondary"
+              size="xl"
+              fullWidth
+              icon={<ArrowLeft className="h-4 w-4" aria-hidden />}
+            >
               {t('auth.backToSignIn')}
             </ButtonLink>
           </motion.div>
@@ -73,7 +77,6 @@ export default function ForgotPassword() {
                 id="email"
                 type="email"
                 autoComplete="email"
-                icon={Mail}
                 label={t('login.email')}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -82,28 +85,18 @@ export default function ForgotPassword() {
                 error={touched && invalid ? t('auth.register.errors.email') : null}
                 placeholder={t('auth.signup.emailPlaceholder')}
               />
-              <button
-                type="submit"
-                disabled={loading}
-                aria-busy={loading}
-                className="btn-primary h-11 w-full text-[14px]"
-              >
-                {loading ? (
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-                ) : (
-                  <>
-                    <span>{t('auth.forgot.send')}</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden />
-                  </>
-                )}
-              </button>
-              <Link
+              <Button type="submit" size="xl" fullWidth loading={loading}>
+                {t('auth.forgot.send')}
+              </Button>
+              <ButtonLink
                 to="/login"
-                className="flex h-10 items-center justify-center gap-1.5 rounded-[var(--radius-md)] text-small text-[var(--text-secondary)] hover:underline underline-offset-4"
+                variant="ghost"
+                size="lg"
+                fullWidth
+                icon={<ArrowLeft className="h-4 w-4" aria-hidden />}
               >
-                <ArrowLeft className="h-4 w-4" aria-hidden />
                 {t('auth.backToSignIn')}
-              </Link>
+              </ButtonLink>
             </form>
           </motion.div>
         )}

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-/** The H1 + one-sentence lead at the top of every auth form. */
+/** The H1 (display face) + one-sentence lead at the top of every auth form. */
 export default function AuthHeading({
   id,
   title,
@@ -14,11 +14,11 @@ export default function AuthHeading({
 }) {
   return (
     <div>
-      {kicker && <div className="mb-3">{kicker}</div>}
+      {kicker && <div className="mb-4">{kicker}</div>}
       <h1 id={id} className="type-h1 text-[var(--text-primary)]" style={{ textWrap: 'balance' }}>
         {title}
       </h1>
-      {children && <p className="type-body mt-2 text-[var(--text-secondary)]">{children}</p>}
+      {children && <p className="mt-2 text-small text-[var(--text-secondary)]">{children}</p>}
     </div>
   )
 }

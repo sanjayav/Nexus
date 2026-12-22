@@ -1,18 +1,17 @@
 import { useTranslation } from 'react-i18next'
-import { motion } from 'framer-motion'
 import { Inbox, RefreshCw } from 'lucide-react'
 import { useAuth } from '../../lib/session'
 import { resolvePermissions } from '../../lib/rbac'
 import { useCanOpen, firstOpen } from '../../lib/routeAccess'
 import { useFmt } from '../../lib/fmt'
-import { ButtonLink, IconButton, Skeleton, SkeletonCard, StateBoundary, Tooltip } from '../../ui'
-import PageHeader from '../../ui/PageHeader'
-import { stagger } from '../../ui/motion'
+import { FRAMEWORKS } from '../../lib/frameworks'
+import { useHome } from '../../lib/queries'
+import { ButtonLink, IconButton, Skeleton, StateBoundary, Tooltip } from '../../ui'
 import { homePersona, type HomePersona, type HomeResponse } from '../../../shared/home'
-import { useHome } from './queries'
 import { EXECUTIVE, greetingKey, nextAction, personaSub, type NextAction } from './model'
 import HomeBlocks from './HomeBlocks'
-import NextActionCard from './lead/NextActionCard'
+import AskComposer from './lead/AskComposer'
+import NeedsYou from './lead/NeedsYou'
 import DeadlineRunway from './lead/DeadlineRunway'
 import ExecutiveLead from './lead/ExecutiveLead'
 
@@ -21,10 +20,11 @@ import ExecutiveLead from './lead/ExecutiveLead'
  * session may see (shared/access permissions) and scopes them to the user;
  * the persona (from `primaryRole`, else permissions) only orders them.
  *
- * Anatomy: greeting + persona title → the one thing to do next beside the
- * deadline runway (executives: three big numbers and one action) → the
- * persona's blocks. Every link goes through `useCanOpen`, so nothing points at
- * a page the user cannot open.
+ * Anatomy: the greeting (with the persona's title and one line on where they
+ * stand) → "Search or ask" (when the AI assistant is mounted) → "Needs you",
+ * the rule-based next action and what queues behind it → the deadline strip
+ * (executives: three plain figures) → the persona's blocks. Every link goes
+ * through `useCanOpen`, so nothing points at a page the user cannot open.
  */
 export default function MyDay() {
   const { user } = useAuth()
@@ -53,7 +53,6 @@ export default function MyDay() {
         <ButtonLink
           to="/inbox"
           variant="secondary"
-          size="md"
           icon={<Inbox className="h-4 w-4" aria-hidden />}
           className="whitespace-nowrap"
         >
@@ -64,7 +63,6 @@ export default function MyDay() {
       )}
       <Tooltip content={updated ? t('home.updated', { time: updated }) : t('home.refresh')}>
         <IconButton
-          size="lg"
           onClick={() => void home.refetch()}
           disabled={home.isFetching}
           label={t('home.refresh')}
@@ -74,25 +72,47 @@ export default function MyDay() {
     </>
   )
 
+  const framework = data?.period ? FRAMEWORKS.find((x) => x.id === data.period?.frameworkId) : undefined
+
   return (
-    <div data-persona={persona}>
-      <PageHeader
-        variant="hero"
-        eyebrow={greeting}
-        title={t(`home.persona.${persona}.title`)}
-        description={personaSub(t, persona, data)}
-        actions={actions}
-      />
-      <StateBoundary
-        loading={home.isPending}
-        error={home.error}
-        hasData={data !== undefined}
-        onRetry={() => void home.refetch()}
-        errorState={{ variant: 'error', title: t('home.error.title'), body: t('home.error.body') }}
-        skeleton={<HomeSkeleton />}
-      >
-        {() => data && <HomeBody data={data} can={can} perms={perms} next={nextAction(data, can, t, f)} />}
-      </StateBoundary>
+    <div data-persona={persona} className="mx-auto w-full max-w-[1040px]">
+      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0">
+          <h1 className="type-h1 text-[var(--text-primary)]" style={{ textWrap: 'balance' }}>
+            {greeting}
+          </h1>
+          <p className="mt-1.5 text-body text-[var(--text-secondary)]">
+            <span data-testid="home-persona-title" className="text-[var(--text-primary)]">
+              {t(`home.persona.${persona}.title`)}
+            </span>
+            <span aria-hidden className="mx-1.5 text-[var(--text-quaternary)]">
+              ·
+            </span>
+            {personaSub(t, persona, data)}
+          </p>
+        </div>
+        <div className="flex flex-shrink-0 items-center gap-2">{actions}</div>
+      </header>
+      {persona !== 'operator' && (
+        <AskComposer
+          className="mt-6"
+          persona={persona}
+          period={data?.period?.label}
+          framework={framework ? (zh ? (framework.nameZh ?? framework.name) : framework.name) : null}
+        />
+      )}
+      <div className="mt-section">
+        <StateBoundary
+          loading={home.isPending}
+          error={home.error}
+          hasData={data !== undefined}
+          onRetry={() => void home.refetch()}
+          errorState={{ variant: 'error', title: t('home.error.title'), body: t('home.error.body') }}
+          skeleton={<HomeSkeleton />}
+        >
+          {() => data && <HomeBody data={data} can={can} perms={perms} next={nextAction(data, can, t, f)} />}
+        </StateBoundary>
+      </div>
     </div>
   )
 }
@@ -115,6 +135,7 @@ function HomeBody({
   const execFallback: NextAction | null = executive
     ? {
         id: 'report',
+        stage: 'publish',
         tone: 'neutral',
         eyebrow: t('home.next.eyebrow.nothing'),
         title: t('home.summary.nothingForYou'),
@@ -130,24 +151,15 @@ function HomeBody({
     : null
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-section">
       {data.persona !== 'operator' &&
         (executive ? (
           <ExecutiveLead data={data} action={next} fallback={execFallback} />
         ) : (
-          <motion.div
-            {...stagger.container()}
-            className={`grid grid-cols-1 gap-4 ${hasRunway ? 'lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]' : ''}`}
-          >
-            <motion.div {...stagger.item} className="flex min-w-0 [&>*]:min-w-0 [&>*]:flex-1">
-              <NextActionCard action={next} />
-            </motion.div>
-            {hasRunway && (
-              <motion.div {...stagger.item} className="flex min-w-0 [&>*]:min-w-0 [&>*]:flex-1">
-                <DeadlineRunway data={data} />
-              </motion.div>
-            )}
-          </motion.div>
+          <>
+            <NeedsYou action={next} />
+            {hasRunway && <DeadlineRunway data={data} />}
+          </>
         ))}
       <HomeBlocks data={data} can={can} perms={perms} />
     </div>
@@ -157,24 +169,22 @@ function HomeBody({
 function HomeSkeleton() {
   const { t } = useTranslation()
   return (
-    <div className="space-y-10" aria-busy="true" aria-label={t('home.loading')}>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-        <div className="surface-paper space-y-4 p-7">
-          <Skeleton className="h-3 w-24" />
-          <Skeleton className="h-6 w-3/4" />
+    <div className="space-y-section" aria-busy="true" aria-label={t('home.loading')}>
+      <div>
+        <Skeleton className="h-6 w-32" />
+        <div className="mt-3 space-y-3 border-y border-[var(--border-default)] py-4">
+          <Skeleton className="h-4 w-2/3" />
           <Skeleton className="h-4 w-1/2" />
-          <Skeleton className="mt-8 h-10 w-36" />
-        </div>
-        <div className="surface-paper space-y-4 p-7">
-          <Skeleton className="h-3 w-28" />
-          <Skeleton className="h-9 w-24" />
-          <Skeleton className="h-2 w-full" />
-          <Skeleton className="h-2 w-full" />
+          <Skeleton className="h-4 w-3/5" />
         </div>
       </div>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <SkeletonCard />
-        <SkeletonCard />
+      <div className="grid grid-cols-2 gap-6 border-y border-[var(--border-default)] py-4 md:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="space-y-2">
+            <Skeleton className="h-3 w-20" />
+            <Skeleton className="h-7 w-16" />
+          </div>
+        ))}
       </div>
     </div>
   )

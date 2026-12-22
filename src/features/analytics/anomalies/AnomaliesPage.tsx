@@ -120,8 +120,6 @@ export default function AnomaliesPage() {
   return (
     <div>
       <PageHeader
-        breadcrumbs={[{ label: t('anomalyPage.breadcrumbs.data') }, { label: t('anomalyPage.breadcrumbs.anomalies') }]}
-        eyebrow={t('anomalyPage.header.eyebrow')}
         title={t('anomalyPage.header.title')}
         description={t('anomalyPage.header.description')}
         actions={
@@ -198,7 +196,7 @@ export default function AnomaliesPage() {
                       id: 'info',
                       label: t('anomalyPage.headline.info'),
                       value: s.info,
-                      tone: 'info',
+                      tone: 'neutral',
                       hint: t('anomalyPage.headline.infoHint'),
                       onClick: pick('info'),
                     },
@@ -206,7 +204,7 @@ export default function AnomaliesPage() {
                       id: 'suppressed',
                       label: t('anomalyPage.headline.suppressed'),
                       value: s.suppressed_total,
-                      tone: 'success',
+                      tone: 'neutral',
                       hint: t('anomalyPage.headline.suppressedHint'),
                     },
                   ]}
@@ -263,9 +261,7 @@ export default function AnomaliesPage() {
                     key: e.entity,
                     label: e.entity,
                     value: e.count,
-                    ...(e.critical
-                      ? { tone: 'danger' as const, note: t('anomalyPage.distribution.crit', { count: e.critical }) }
-                      : {}),
+                    ...(e.critical ? { note: t('anomalyPage.distribution.crit', { count: e.critical }) } : {}),
                   }))}
                 />
                 <MethodDisclosure />

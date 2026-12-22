@@ -70,11 +70,11 @@ const DecisionBar = forwardRef<HTMLTextAreaElement, DecisionBarProps>(function D
       {/* Mobile: the bar is fixed to the viewport bottom; this spacer keeps the last content reachable. */}
       <div className="h-[248px] lg:hidden" aria-hidden />
       <div
-        className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(8px,env(safe-area-inset-bottom))] lg:px-0 lg:pb-0 lg:sticky lg:inset-x-auto lg:bottom-3 lg:z-20 lg:mt-6"
+        className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(8px,env(safe-area-inset-bottom))] lg:sticky lg:inset-x-auto lg:bottom-0 lg:z-20 lg:mt-5 lg:px-0 lg:pb-0"
         role="region"
         aria-label={t('reviewUi.decision.region')}
       >
-        <div className="rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--bg-elevated)] shadow-[var(--shadow-overlay)] p-3 sm:p-4">
+        <div className="rounded-float border border-[var(--border-default)] bg-[var(--bg-elevated)] p-3 shadow-[var(--shadow-overlay)] lg:rounded-none lg:border-x-0 lg:border-b-0 lg:bg-[var(--bg-panel)] lg:px-0 lg:pb-3 lg:pt-4 lg:shadow-none">
           <label htmlFor={fieldId} className="sr-only">
             {t('reviewUi.decision.commentLabel')}
           </label>
@@ -91,10 +91,10 @@ const DecisionBar = forwardRef<HTMLTextAreaElement, DecisionBarProps>(function D
             aria-invalid={!!commentError}
             aria-describedby={commentError ? errId : undefined}
             disabled={busy}
-            className={`block w-full min-h-[40px] max-h-40 px-3 py-2 rounded-[var(--radius-md)] border bg-[var(--bg-primary)] text-small text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none resize-none transition-[border-color,box-shadow,height] duration-fast focus:h-20 ${
+            className={`block w-full min-h-[40px] max-h-40 px-3 py-2 rounded-control border bg-[var(--bg-primary)] text-small text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none resize-none transition-[border-color,box-shadow,height] duration-fast focus:h-20 ${
               commentError
                 ? 'border-[var(--status-danger)] shadow-[0_0_0_3px_var(--status-danger-soft)]'
-                : 'border-[var(--border-default)] focus:border-[var(--border-focus)] focus:shadow-[0_0_0_3px_var(--color-brand-soft)]'
+                : 'border-[var(--border-strong)] focus:border-[var(--border-focus)] focus:shadow-[0_0_0_3px_var(--color-accent-tint)]'
             } ${comment ? 'h-20' : ''}`}
           />
           <AnimatePresence initial={false}>
@@ -110,7 +110,7 @@ const DecisionBar = forwardRef<HTMLTextAreaElement, DecisionBarProps>(function D
             )}
           </AnimatePresence>
 
-          <div className="mt-3 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="mt-3 flex flex-col gap-3">
             <div className="flex items-center gap-1.5 text-caption text-[var(--text-tertiary)]">
               <NavBtn onClick={onPrev} disabled={busy || index <= 0} label={t('reviewUi.decision.prev')} kbd="K">
                 <ChevronUp className="w-4 h-4" />
@@ -126,16 +126,15 @@ const DecisionBar = forwardRef<HTMLTextAreaElement, DecisionBarProps>(function D
               <span className="ml-1 tabular-nums whitespace-nowrap">
                 {t('reviewUi.decision.position', { index: index + 1, total })}
               </span>
-              <span className="hidden xl:inline-flex items-center gap-1 ml-3 whitespace-nowrap">
+              <span className="ml-auto hidden items-center gap-1 whitespace-nowrap lg:inline-flex">
                 <Kbd>C</Kbd> {t('workflowQueue.keys.comment')}
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 lg:flex lg:items-center">
+            <div className="grid grid-cols-2 gap-2">
               {onReject && rejectLabel && (
                 <Button
                   variant="ghost"
-                  size="lg"
                   onClick={onReject}
                   disabled={busy}
                   loading={working('reject')}
@@ -147,7 +146,6 @@ const DecisionBar = forwardRef<HTMLTextAreaElement, DecisionBarProps>(function D
               )}
               <Button
                 variant="secondary"
-                size="lg"
                 onClick={onReturn}
                 disabled={busy}
                 loading={working('return')}
@@ -158,11 +156,10 @@ const DecisionBar = forwardRef<HTMLTextAreaElement, DecisionBarProps>(function D
                 <Kbd className="hidden lg:inline-flex ml-1">R</Kbd>
               </Button>
               <Button
-                size="lg"
                 onClick={onPass}
                 disabled={busy}
                 aria-keyshortcuts="A"
-                className={`lg:min-w-[168px] ${onReject ? 'col-span-2 lg:col-span-1' : ''}`}
+                className={onReject ? 'order-first col-span-2' : 'order-last'}
               >
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.span
@@ -224,7 +221,7 @@ function NavBtn({
         disabled={disabled}
         aria-label={label}
         aria-keyshortcuts={kbd}
-        className="w-10 h-10 lg:w-8 lg:h-8 inline-flex items-center justify-center rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-primary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-40 disabled:pointer-events-none transition-colors duration-micro"
+        className="w-10 h-10 lg:w-7 lg:h-7 inline-flex items-center justify-center rounded-control border border-[var(--border-default)] bg-[var(--bg-primary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-40 disabled:pointer-events-none transition-colors duration-micro"
       >
         {children}
       </button>

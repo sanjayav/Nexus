@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Building2, Calendar, ChevronDown, LineChart, Quote, User } from 'lucide-react'
+import { Building2, Calendar, ChevronDown, User } from 'lucide-react'
 import type { Anomaly } from '../../../lib/api/anomalies'
 import type { QuestionAssignment } from '../../../lib/api/assignments'
 import { itemLabel } from '../../../lib/itemLabel'
@@ -12,6 +12,7 @@ import { HistoricalReferencePanel } from '../../../components/value-entry/Histor
 import { Badge, StatusPill } from '../../../ui'
 import { collapseMotion, dur, ease } from '../../../ui/motion'
 import FigurePanel from './FigurePanel'
+import ReviewAiSummary from './ReviewAiSummary'
 import FourEyes from './FourEyes'
 import type { QueueKind } from './kinds'
 
@@ -35,8 +36,8 @@ export default function DetailPane({
   const narrative = a.response_type === 'narrative'
 
   return (
-    <article className="space-y-4">
-      <header className="pb-1">
+    <article className="space-y-5">
+      <header>
         <div className="flex items-center gap-2 flex-wrap mb-2">
           {fw && <Badge variant="outline">{fw.code}</Badge>}
           <span className="font-mono text-small font-medium text-[var(--text-secondary)]">{a.gri_code}</span>
@@ -64,12 +65,12 @@ export default function DetailPane({
         </dl>
       </header>
 
+      <ReviewAiSummary a={a} />
       <FigurePanel a={a} flags={flags} />
       <FourEyes a={a} kind={kind} />
 
       {a.comment && (
-        <section className="flex gap-3 p-4 rounded-[var(--radius-xl)] bg-[var(--bg-secondary)]">
-          <Quote className="w-4 h-4 mt-0.5 flex-shrink-0 text-[var(--text-tertiary)]" aria-hidden />
+        <section className="border-l-2 border-[var(--border-strong)] pl-3">
           <div className="min-w-0">
             <div className="text-caption text-[var(--text-tertiary)]">{t('workflowQueue.detail.note')}</div>
             <p className="text-small text-[var(--text-primary)] mt-0.5 whitespace-pre-wrap">{a.comment}</p>
@@ -78,15 +79,14 @@ export default function DetailPane({
       )}
 
       {!narrative && (
-        <section className="surface-paper overflow-hidden">
+        <section className="border-y border-[var(--border-default)]">
           <button
             type="button"
             onClick={() => setShowHistory((s) => !s)}
             aria-expanded={showHistory}
-            className="w-full h-12 px-5 flex items-center justify-between gap-3 text-left hover:bg-[var(--bg-hover)] transition-colors duration-micro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--border-focus)]"
+            className="flex h-10 w-full items-center justify-between gap-3 text-left transition-colors duration-micro hover:bg-[var(--bg-hover)]"
           >
-            <span className="inline-flex items-center gap-2 text-small font-medium text-[var(--text-primary)]">
-              <LineChart className="w-4 h-4 text-[var(--text-tertiary)]" aria-hidden />
+            <span className="text-small font-medium text-[var(--text-primary)]">
               {showHistory ? t('workflowQueue.detail.hideTrend') : t('workflowQueue.detail.showTrend')}
             </span>
             <motion.span
@@ -132,7 +132,7 @@ function Meta({
       <Icon className="w-3.5 h-3.5 flex-shrink-0 text-[var(--text-tertiary)]" aria-hidden />
       <dt className="sr-only">{label}</dt>
       <dd
-        className={`truncate whitespace-nowrap ${tone === 'danger' ? 'text-[var(--status-danger)] font-medium' : 'text-[var(--text-secondary)]'}`}
+        className={`truncate whitespace-nowrap ${tone === 'danger' ? 'text-[var(--status-danger)]' : 'text-[var(--text-secondary)]'}`}
       >
         {value}
       </dd>

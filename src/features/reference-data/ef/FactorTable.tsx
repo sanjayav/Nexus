@@ -4,7 +4,7 @@ import { EmptyState, moveRowFocus, Table, TableFrame, Td, Th, Tr } from '../../.
 import { useFmt } from '../../../lib/fmt'
 import { FactorSourceBadge, PreferredMarker, isCnRegion, regionLabel } from '../../../components/factors'
 import FactorToolbar from './FactorToolbar'
-import { SCOPE_COLOR, activityLabel, categoryLabel, type FactorRow, type SortKey } from './model'
+import { activityLabel, categoryLabel, type FactorRow, type SortKey } from './model'
 import type { FactorTableState } from './useFactorTable'
 
 /** Arrow keys move between rows; Enter (native button) opens the factor. */
@@ -75,7 +75,7 @@ export default function FactorTable({
                 onClick={() => onOpen(row)}
                 className={`group ${row.deprecated ? 'opacity-60' : ''}`}
               >
-                <Td className="max-w-[340px]">
+                <Td className="max-w-[420px]">
                   <button
                     type="button"
                     data-ef-row
@@ -84,23 +84,18 @@ export default function FactorTable({
                       onOpen(row)
                     }}
                     onKeyDown={(e) => moveRowFocus(e, '[data-ef-row]')}
-                    className="block w-full min-w-0 rounded-[var(--radius-sm)] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]"
+                    className="flex w-full min-w-0 items-baseline gap-2 rounded-[var(--radius-sm)] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]"
                   >
-                    <span className="block truncate font-medium text-[var(--text-primary)]">
+                    <span className="truncate font-medium text-[var(--text-primary)]">
                       {activityLabel(t, row.fuel_or_activity)}
                     </span>
-                    <span className="block truncate text-caption text-[var(--text-tertiary)]">
+                    <span className="min-w-0 flex-1 truncate text-[var(--text-tertiary)]">
                       {categoryLabel(t, row.category)}
                       {row.subcategory ? ` · ${categoryLabel(t, row.subcategory)}` : ''}
                     </span>
                   </button>
                 </Td>
-                <Td className="whitespace-nowrap">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full" style={{ background: SCOPE_COLOR[row.scope] }} aria-hidden />
-                    {t(`efLibrary.scope.${row.scope}`)}
-                  </span>
-                </Td>
+                <Td className="whitespace-nowrap">{t(`efLibrary.scope.${row.scope}`)}</Td>
                 <Td className="whitespace-nowrap">{regionLabel(t, row.region)}</Td>
                 <Td numeric className="font-medium text-[var(--text-primary)]">
                   {f.number(row.co2e_per_unit, { maxFraction: 6 })}
@@ -109,7 +104,7 @@ export default function FactorTable({
                   {f.unit(row.unit)}
                 </Td>
                 <Td>
-                  <span className="flex flex-wrap items-center gap-1.5">
+                  <span className="flex items-center gap-1.5 whitespace-nowrap">
                     <FactorSourceBadge source={row.source} version={row.source_version} validFrom={row.valid_from} />
                     {showPreferred && row.preferred && !row.deprecated && (
                       <PreferredMarker regional={isCn ? isCnRegion(row.region) : true} />

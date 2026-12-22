@@ -12,7 +12,6 @@ import {
   SkeletonCard,
   SkeletonTable,
   StateBoundary,
-  StatLedger,
   Tabs,
   useConfirm,
 } from '../../../ui'
@@ -106,7 +105,6 @@ export default function UsersRolesPage() {
   )
 
   const all = users.data ?? []
-  const active = all.filter((u) => u.is_active).length
   const pending = (invites.data ?? []).filter((i) => i.status === 'pending').length
   const roleList = roles.data ?? []
 
@@ -175,6 +173,23 @@ export default function UsersRolesPage() {
         description={t('usersRoles.description')}
         actions={
           <>
+            <Tabs
+              aria-label={t('usersRoles.tabs.label')}
+              activeTab={tab}
+              onChange={setTab}
+              tabs={tabs.map((id) => ({
+                id,
+                label: t(`usersRoles.tabs.${id}`),
+                count:
+                  id === 'people'
+                    ? users.data?.length
+                    : id === 'invitations'
+                      ? pending || undefined
+                      : id === 'roles'
+                        ? roles.data?.length
+                        : undefined,
+              }))}
+            />
             {tab === 'roles' && (
               <Button
                 variant="secondary"
@@ -189,57 +204,6 @@ export default function UsersRolesPage() {
             </Button>
           </>
         }
-      >
-        <Tabs
-          variant="underline"
-          aria-label={t('usersRoles.tabs.label')}
-          activeTab={tab}
-          onChange={setTab}
-          tabs={tabs.map((id) => ({
-            id,
-            label: t(`usersRoles.tabs.${id}`),
-            count:
-              id === 'people'
-                ? users.data?.length
-                : id === 'invitations'
-                  ? pending || undefined
-                  : id === 'roles'
-                    ? roles.data?.length
-                    : undefined,
-          }))}
-        />
-      </PageHeader>
-
-      <StatLedger
-        className="mb-10"
-        aria-label={t('usersRoles.kpi.label')}
-        loading={users.isPending || roles.isPending}
-        items={[
-          { id: 'members', label: t('usersRoles.kpi.members'), value: all.length, tone: 'neutral' },
-          {
-            id: 'active',
-            label: t('usersRoles.kpi.active'),
-            value: active,
-            tone: 'success',
-            hint: t('usersRoles.kpi.activeHint', { count: all.length - active }),
-          },
-          {
-            id: 'pending',
-            label: t('usersRoles.kpi.pending'),
-            value: invites.data ? pending : null,
-            tone: pending > 0 ? 'info' : 'neutral',
-            hint: t('usersRoles.kpi.pendingHint'),
-            onClick: () => setTab('invitations'),
-          },
-          {
-            id: 'roles',
-            label: t('usersRoles.kpi.roles'),
-            value: roleList.length,
-            tone: 'brand',
-            hint: t('usersRoles.kpi.rolesHint', { count: roleList.filter((r) => !r.is_system).length }),
-            onClick: () => setTab('roles'),
-          },
-        ]}
       />
 
       {tab === 'people' && <div className="space-y-10">{people}</div>}

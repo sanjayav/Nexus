@@ -1,17 +1,15 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import BrandLockup, { NexusWordmark } from '../../ui/BrandLockup'
-import ContourField from '../../ui/ContourField'
 import LangSegment from './LangSegment'
 import type { ReportLang } from '../../lib/reportLang'
 import CnFilingFooter from '../CnFilingFooter'
 
 /**
  * Chrome for the public, no-login pages (verify, shared report, auditor
- * upload): the Nexus wordmark, a context chip, the language toggle, a quiet
- * contour wash behind the first fold, and a footer with the maker and partner
- * credits (Aeiforo, SmartESG) — together the full brand lockup. Print hides
- * the chrome.
+ * upload): the Nexus wordmark, a context chip, the language toggle on the
+ * plain canvas, and a footer with the maker and partner credits (Aeiforo,
+ * SmartESG) on one quiet line. Print hides the chrome.
  */
 export default function PublicFrame({
   chip,
@@ -33,13 +31,8 @@ export default function PublicFrame({
   const max = width === 'sm' ? 'max-w-[720px]' : width === 'lg' ? 'max-w-[1040px]' : 'max-w-[880px]'
   return (
     <div className="relative min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)] print:bg-white overflow-x-clip">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] overflow-hidden print:hidden" aria-hidden>
-        <ContourField className="absolute inset-0 w-full h-full text-[var(--color-brand)] opacity-[0.07]" />
-        <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, transparent 40%, var(--bg-app))' }} />
-      </div>
-
-      <header className="relative print:hidden">
-        <div className={`${max} mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3`}>
+      <header className="relative border-b border-[var(--border-default)] print:hidden">
+        <div className={`${max} mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3`}>
           <a href="/" className="inline-flex items-center rounded-[var(--radius-md)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]" aria-label={t('ui.brand.product')}>
             <NexusWordmark size="sm" />
           </a>
@@ -54,9 +47,9 @@ export default function PublicFrame({
 
       <main className={`relative ${max} mx-auto px-4 sm:px-6 pt-6 pb-16 sm:pt-10`}>{children}</main>
 
-      <footer className="relative border-t border-[var(--border-subtle)] print:hidden">
+      <footer className="relative border-t border-[var(--border-default)] print:hidden">
         <div className={`${max} mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between text-caption text-[var(--text-tertiary)]`}>
-          <BrandLockup variant="partners" stacked={false} />
+          <BrandLockup variant="compact" mono />
           <span className="max-w-[40ch] sm:text-right">{t('reviewUi.public.tamperNote')}</span>
         </div>
         <CnFilingFooter market={market} className={`${max} mx-auto px-4 sm:px-6 pb-5 -mt-2`} />

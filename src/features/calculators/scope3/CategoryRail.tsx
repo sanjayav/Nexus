@@ -50,14 +50,14 @@ export default function CategoryRail({ selectedId, onSelect }: { selectedId: str
                       type="button"
                       onClick={() => onSelect(c.id)}
                       aria-current={on ? 'true' : undefined}
-                      className={`w-full text-left h-9 px-2.5 rounded-[var(--radius-md)] flex items-center gap-2.5 transition-colors duration-micro ${
+                      className={`w-full text-left h-8 px-2.5 rounded-control flex items-center gap-2.5 transition-colors duration-micro ${
                         on
                           ? 'bg-[var(--bg-active)] text-[var(--text-primary)]'
                           : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
                       }`}
                     >
                       <span
-                        className={`w-6 text-right text-caption tabular-nums flex-shrink-0 ${on ? 'text-[var(--color-brand)] font-semibold' : 'text-[var(--text-tertiary)]'}`}
+                        className={`w-6 text-right text-caption tabular-nums flex-shrink-0 ${on ? 'text-[var(--text-primary)] font-medium' : 'text-[var(--text-tertiary)]'}`}
                         aria-hidden
                       >
                         {c.category}
@@ -66,7 +66,7 @@ export default function CategoryRail({ selectedId, onSelect }: { selectedId: str
                         {name(c.id)}
                       </span>
                       <span
-                        className="text-caption tabular-nums text-[var(--text-quaternary)]"
+                        className="text-caption tabular-nums text-[var(--text-tertiary)]"
                         aria-label={t('scope3.page.methodsCount', { count: c.methods.length })}
                       >
                         {c.methods.length}

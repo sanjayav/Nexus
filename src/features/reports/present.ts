@@ -173,10 +173,12 @@ export function nextStepPath(id: string, step: NextStep): string {
   return `/reports/${id}?panel=signoff`
 }
 
-/** True when a chapter heading only repeats its single section's title ("1. About this report" over "About this report"). */
+/** True when a chapter heading only repeats its single section's title ("1. About this report" or “一、关于本报告” over the same title). */
 export function chapterRepeatsTitle(chapter: string, sectionTitles: string[]): boolean {
   if (sectionTitles.length !== 1) return false
-  return chapter.replace(/^[\d.\s、．]+/, '').trim() === (sectionTitles[0] ?? '').trim()
+  // Leading numbering: "1. ", "3．" or a Chinese ordinal with its separator ("一、", "十二、").
+  const bare = chapter.replace(/^(?:[一二三四五六七八九十百]+[、．.]|[\d.\s、．]+)\s*/, '')
+  return bare.trim() === (sectionTitles[0] ?? '').trim()
 }
 
 /** Sections grouped under their chapters, keeping document order. */

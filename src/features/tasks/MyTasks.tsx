@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Keyboard } from 'lucide-react'
 import { useAuth } from '../../lib/session'
 import { nextAction } from '../../lib/journey'
-import { useEntities, useMembers, useOrgData } from '../../lib/queries'
+import { useEntities, useHome, useMembers, useOrgData } from '../../lib/queries'
 import { Banner, Button, Kbd, PageHeader, SkeletonTable } from '../../ui'
 import NextActionHeader from './components/NextActionHeader'
 import StatsStrip from './components/StatsStrip'
@@ -41,6 +41,9 @@ export default function MyTasks() {
   const members = useMembers()
   const tree = useTaskQuestionTree(framework.id)
   const { data: orgData } = useOrgData()
+  // The home payload knows whether the cycle's report is already published: no "publish" step after that.
+  const { data: home } = useHome()
+  const published = home?.summary?.report?.state === 'published'
 
   const state = useTaskListState(tasks)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
@@ -63,11 +66,11 @@ export default function MyTasks() {
   const action = useMemo(() => {
     if (!loaded) return null
     const all = orgData?.assignments.filter((a) => widened || a.framework_id === framework.id) ?? null
-    const full = nextAction(user, { mine: tasks, all, org: orgData })
+    const full = nextAction(user, { mine: tasks, all, org: orgData, published })
     if (skipIds.size === 0 || !full.assignment) return full
-    const alt = nextAction(user, { mine: tasks.filter((a) => !skipIds.has(a.id)), all, org: orgData })
+    const alt = nextAction(user, { mine: tasks.filter((a) => !skipIds.has(a.id)), all, org: orgData, published })
     return alt.assignment ? { ...full, kind: alt.kind, assignment: alt.assignment } : full
-  }, [loaded, user, tasks, orgData, framework.id, widened, skipIds])
+  }, [loaded, user, tasks, orgData, framework.id, widened, skipIds, published])
 
   const { reveal, pickDay, chooseFilter, setView } = state
   const openTask = useCallback(

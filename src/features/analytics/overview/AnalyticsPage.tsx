@@ -164,7 +164,6 @@ export default function AnalyticsPage() {
     <div className="space-y-10">
       <PageHeader
         variant="hero"
-        eyebrow={t('analytics.header.eyebrow')}
         title={t('analytics.header.title')}
         description={t('analytics.header.subtitle')}
         actions={<FrameworkBadge size="md" />}

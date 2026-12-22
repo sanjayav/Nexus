@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Lock, Sparkles } from 'lucide-react'
+import { Lock } from 'lucide-react'
 import { Banner, Button, Input, Select, StatusPill } from '../../../ui'
 import { stagger } from '../../../ui/motion'
 import { useFmt } from '../../../lib/fmt'
@@ -82,7 +82,7 @@ export default function VendorMatch() {
           variant="secondary"
           loading={match.isPending}
           disabled={!vendor.trim() || unavailable}
-          icon={unavailable ? <Lock className="h-4 w-4" /> : <Sparkles className="h-4 w-4" />}
+          icon={unavailable ? <Lock className="h-4 w-4" /> : undefined}
           className="whitespace-nowrap"
         >
           {unavailable ? t('efLibrary.vendor.unavailable') : t('efLibrary.vendor.suggest')}

@@ -24,7 +24,7 @@ export default function PublicDocument({ r }: { r: Report }) {
         <h1 className="type-display mt-2 max-w-[24ch] text-[var(--text-primary)] text-balance">{r.title ?? r.organisation}</h1>
         <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-small text-[var(--text-secondary)]">
           <span>{t('reports.public.meta', { date: f.date(r.publishedAt), label: r.signoff?.versionLabel ?? '' })}</span>
-          <a href={verifyPath} className="inline-flex items-center gap-1 font-medium text-[var(--color-brand)] underline-offset-4 hover:underline">
+          <a href={verifyPath} className="inline-flex items-center gap-1 text-[var(--text-link)] underline-offset-4 hover:underline">
             <ShieldCheck className="h-4 w-4" aria-hidden />{t('reports.public.verify')}
           </a>
         </div>

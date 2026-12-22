@@ -68,17 +68,12 @@ export default function OutlineRail({
                       type="button"
                       onClick={() => onSelect(s.id)}
                       aria-current={active ? 'true' : undefined}
+                      title={s.ownerName ?? undefined}
                       className={[
-                        'group relative flex w-full items-start gap-2 rounded-[var(--radius-md)] px-2 py-1.5 text-left transition-colors duration-micro',
-                        active ? 'bg-[var(--bg-active)]' : 'hover:bg-[var(--bg-hover)]',
+                        'group relative flex w-full items-start gap-2 rounded-control px-2 py-1.5 text-left transition-colors duration-micro',
+                        active ? 'bg-[var(--nav-active-bg)]' : 'hover:bg-[var(--bg-hover)]',
                       ].join(' ')}
                     >
-                      {active && (
-                        <span
-                          aria-hidden
-                          className="absolute -left-px top-2 bottom-2 w-0.5 rounded-full bg-[var(--color-signal)]"
-                        />
-                      )}
                       <span className="w-7 flex-shrink-0 pt-px text-caption tabular-nums text-[var(--text-tertiary)]">
                         {s.number}
                       </span>
@@ -88,9 +83,6 @@ export default function OutlineRail({
                         >
                           {s.title}
                         </span>
-                        {s.ownerName && (
-                          <span className="block truncate text-caption text-[var(--text-tertiary)]">{s.ownerName}</span>
-                        )}
                       </span>
                       <span className="flex flex-shrink-0 items-center gap-1 pt-1">
                         {s.stale && (

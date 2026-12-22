@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, Building2, Eye, EyeOff, Loader2, Lock, Mail, User } from 'lucide-react'
+import { Eye, EyeOff } from 'lucide-react'
 import { Button, SegmentedControl } from '../../../ui'
 import { ChoiceGroup } from '../../../components/StepFrame'
 import type { SignupLocale, SignupMarket } from '../../../../shared/signup'
@@ -110,7 +110,6 @@ export default function SignupForm({ onPending }: { onPending: (p: PendingSignup
       <AnimatedAlert id="signup-error" message={banner} />
       <AuthField
         id="signup-name"
-        icon={User}
         label={t('auth.signup.name')}
         autoComplete="name"
         value={v.name}
@@ -122,7 +121,6 @@ export default function SignupForm({ onPending }: { onPending: (p: PendingSignup
       <AuthField
         id="signup-email"
         type="email"
-        icon={Mail}
         label={t('auth.signup.email')}
         autoComplete="email"
         value={v.email}
@@ -133,7 +131,6 @@ export default function SignupForm({ onPending }: { onPending: (p: PendingSignup
       />
       <AuthField
         id="signup-company"
-        icon={Building2}
         label={t('auth.signup.company')}
         autoComplete="organization"
         value={v.company}
@@ -146,7 +143,6 @@ export default function SignupForm({ onPending }: { onPending: (p: PendingSignup
         <AuthField
           id="signup-password"
           type={showPassword ? 'text' : 'password'}
-          icon={Lock}
           label={t('auth.signup.password')}
           autoComplete="new-password"
           value={v.password}
@@ -206,7 +202,7 @@ export default function SignupForm({ onPending }: { onPending: (p: PendingSignup
             type="checkbox"
             checked={v.consent}
             onChange={(e) => set('consent', e.target.checked)}
-            className="mt-0.5 h-4 w-4 flex-shrink-0 accent-[var(--color-brand)]"
+            className="mt-0.5 h-4 w-4 flex-shrink-0 accent-[var(--text-primary)]"
             aria-invalid={fieldError('consent') ? true : undefined}
             aria-describedby={v.market === 'cn' ? 'signup-pipl' : undefined}
             data-testid="signup-consent"
@@ -216,7 +212,7 @@ export default function SignupForm({ onPending }: { onPending: (p: PendingSignup
         {v.market === 'cn' && (
           <p
             id="signup-pipl"
-            className="mt-2 rounded-[var(--radius-md)] bg-[var(--bg-secondary)] px-3 py-2.5 text-caption text-[var(--text-secondary)]"
+            className="mt-2 border-l-2 border-[var(--border-strong)] pl-3 text-caption text-[var(--text-secondary)]"
             data-testid="signup-pipl"
           >
             {t('auth.signup.pipl')}
@@ -229,22 +225,9 @@ export default function SignupForm({ onPending }: { onPending: (p: PendingSignup
         )}
       </div>
 
-      <button
-        type="submit"
-        disabled={busy}
-        aria-busy={busy}
-        className="btn-primary h-11 w-full text-[14px]"
-        data-testid="signup-submit"
-      >
-        {busy ? (
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-        ) : (
-          <>
-            <span>{t('auth.signup.submit')}</span>
-            <ArrowRight className="h-4 w-4" aria-hidden />
-          </>
-        )}
-      </button>
+      <Button type="submit" size="xl" fullWidth loading={busy} data-testid="signup-submit">
+        {t('auth.signup.submit')}
+      </Button>
     </form>
   )
 }

@@ -35,7 +35,7 @@ export default function CalendarLead({ filings, tasks }: CalendarLeadProps) {
     <motion.section
       {...stagger.container()}
       aria-label={t('calendar.lead.aria')}
-      className="surface-paper overflow-hidden grid sm:grid-cols-2 sm:divide-x divide-y sm:divide-y-0 divide-[var(--border-subtle)]"
+      className="grid divide-y divide-[var(--border-subtle)] border-y border-[var(--border-default)] sm:grid-cols-2 sm:divide-x sm:divide-y-0"
     >
       <motion.div {...stagger.item} className="p-6 min-w-0">
         <p className="text-small text-[var(--text-tertiary)]">{t('calendar.lead.filing')}</p>

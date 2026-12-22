@@ -5,6 +5,7 @@ import type { NexusQuestionnaireItem } from '../../../lib/api/collection'
 import type { CalcDescriptor } from '../../../calculators/registry'
 import { localizeUnit } from '../../../calculators/labels'
 import { itemLabel } from '../../../lib/itemLabel'
+import { useFmt } from '../../../lib/fmt'
 import { Badge } from '../../../ui'
 import { PreferredFactorInline } from '../../../components/factors'
 
@@ -23,6 +24,7 @@ export default function CalculatorCard({
   gridFactor?: { isCn: boolean }
 }) {
   const { t, i18n } = useTranslation()
+  const f = useFmt()
   const navigate = useNavigate()
   return (
     <article className="surface-paper overflow-hidden">
@@ -38,7 +40,7 @@ export default function CalculatorCard({
           {descriptor.inputs.map((inp) => (
             <li key={inp.key} className="chip">
               {inp.label}
-              {inp.unit && <span className="text-[var(--text-tertiary)]">{localizeUnit(t, inp.unit)}</span>}
+              {inp.unit && <span className="text-[var(--text-tertiary)]">{f.unit(localizeUnit(t, inp.unit))}</span>}
             </li>
           ))}
         </ul>
@@ -55,20 +57,17 @@ export default function CalculatorCard({
             <button
               type="button"
               onClick={() => navigate(`/data/entry/${it.id}?mode=Calculator`)}
-              className="w-full text-left px-5 min-h-[48px] py-2.5 flex items-center gap-3 hover:bg-[var(--bg-hover)] focus-visible:bg-[var(--bg-hover)] transition-colors duration-micro group"
+              className="w-full text-left px-5 min-h-9 py-2 flex items-center gap-3 hover:bg-[var(--bg-hover)] focus-visible:bg-[var(--bg-hover)] transition-colors duration-micro group"
             >
-              <span className="text-caption tabular-nums text-[var(--text-tertiary)] whitespace-nowrap w-[6.5rem] flex-shrink-0 hidden sm:block">
+              <span className="w-[6.5rem] flex-shrink-0 whitespace-nowrap font-mono text-caption text-[var(--text-tertiary)]">
                 {it.gri_code}
               </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-small font-medium text-[var(--text-primary)] truncate">
-                  {itemLabel(it, i18n.language)}
-                </span>
-                <span className="block text-caption text-[var(--text-tertiary)] truncate">
-                  <span className="sm:hidden">{it.gri_code} · </span>
+              <span className="flex min-w-0 flex-1 items-baseline gap-2.5 text-small">
+                <span className="truncate font-medium text-[var(--text-primary)]">{itemLabel(it, i18n.language)}</span>
+                <span className="hidden min-w-0 flex-1 truncate text-[var(--text-tertiary)] lg:inline">
                   {[
                     it.section,
-                    it.unit ? localizeUnit(t, it.unit) : null,
+                    it.unit ? f.unit(localizeUnit(t, it.unit)) : null,
                     it.reporting_scope === 'jv' ? t('calculators.hub.jv') : null,
                   ]
                     .filter(Boolean)
@@ -88,7 +87,7 @@ export default function CalculatorCard({
       </ul>
 
       {descriptor.footnotes && descriptor.footnotes.length > 0 && (
-        <footer className="px-5 py-3 bg-[var(--bg-subtle)] text-caption text-[var(--text-tertiary)] border-t border-[var(--border-subtle)]">
+        <footer className="px-5 py-3 text-caption text-[var(--text-tertiary)] border-t border-[var(--border-subtle)]">
           {t('calculators.page.methodology', { notes: descriptor.footnotes.join(t('calculators.page.listSeparator')) })}
         </footer>
       )}

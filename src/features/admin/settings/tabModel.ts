@@ -1,4 +1,4 @@
-import { Bell, BookMarked, Building2, Globe2, Languages, ShieldCheck, Sparkles, type LucideIcon } from 'lucide-react'
+import { Bell, BookMarked, Building2, Cpu, Globe2, Languages, ShieldCheck, type LucideIcon } from 'lucide-react'
 
 export const SETTINGS_TABS = [
   'organisation',
@@ -22,7 +22,7 @@ export const TAB_ICON: Record<SettingsTab, LucideIcon> = {
   market: Globe2,
   frameworks: BookMarked,
   notifications: Bell,
-  ai: Sparkles,
+  ai: Cpu,
   security: ShieldCheck,
   language: Languages,
 }

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Plus, RefreshCw, Search, Sparkles } from 'lucide-react'
+import { Plus, RefreshCw, Search } from 'lucide-react'
 import { Button, EmptyState, Input, SegmentedControl, Skeleton, StateBoundary, StatusPill, notify } from '../../../ui'
 import { formatCitedValue } from '../../../../shared/reports/format'
 import type { CitationStatus } from '../../../../shared/reports/lifecycle'
@@ -187,12 +187,7 @@ export default function DataPanel({
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 text-caption text-[var(--text-tertiary)]">
                       <span className="font-mono">{s.code}</span>
-                      {s.suggested && (
-                        <span className="inline-flex items-center gap-0.5 text-[var(--color-brand)]">
-                          <Sparkles className="h-3 w-3" aria-hidden />
-                          {t('reports.data.suggested')}
-                        </span>
-                      )}
+                      {s.suggested && <span className="text-[var(--color-accent)]">{t('reports.data.suggested')}</span>}
                     </div>
                     <div className="text-small leading-5 text-[var(--text-primary)]">{label(s)}</div>
                     {s.entityName && (

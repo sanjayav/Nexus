@@ -143,7 +143,7 @@ export function LocaleSection({ draft, set, disabled, uid, fyInvalid, setYearEnd
                       on ? draft.listing_venues.filter((x) => x !== v) : [...draft.listing_venues, v],
                     )
                   }
-                  className={`chip h-9 px-3 text-small focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] disabled:cursor-not-allowed disabled:opacity-60 ${on ? 'chip-active' : ''}`}
+                  className={`chip h-8 px-3 text-small focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] disabled:cursor-not-allowed disabled:opacity-60 ${on ? 'chip-active' : ''}`}
                 >
                   {on && <Check className="h-3.5 w-3.5" aria-hidden />}
                   {t(`market.fields.venues.options.${v}`)}

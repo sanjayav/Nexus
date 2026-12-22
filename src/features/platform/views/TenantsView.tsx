@@ -203,11 +203,13 @@ export default function TenantsView({
                     }}
                   >
                     <Td>
-                      <span className="block max-w-[280px] truncate font-medium text-[var(--text-primary)]">
-                        {zh && x.nameZh ? x.nameZh : x.name}
-                      </span>
-                      <span className="block truncate font-mono text-caption text-[var(--text-tertiary)]">
-                        {x.uscc ?? x.slug}
+                      <span className="flex min-w-0 items-baseline gap-2.5">
+                        <span className="max-w-[280px] truncate font-medium text-[var(--text-primary)]">
+                          {zh && x.nameZh ? x.nameZh : x.name}
+                        </span>
+                        <span className="hidden truncate font-mono text-caption text-[var(--text-tertiary)] xl:inline">
+                          {x.uscc ?? x.slug}
+                        </span>
                       </span>
                     </Td>
                     <Td muted>

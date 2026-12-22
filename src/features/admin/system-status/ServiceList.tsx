@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
-import { IconTile, StatusPill } from '../../../ui'
+import { StatusPill } from '../../../ui'
 import { stagger } from '../../../ui/motion'
 import type { ServiceRow } from './model'
 
@@ -22,28 +22,26 @@ export default function ServiceList({
     <motion.ul
       {...(staggered ? stagger.container() : {})}
       data-testid={testId}
-      className="surface-paper divide-y divide-[var(--border-subtle)] overflow-hidden"
+      className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]"
     >
       {rows.map(({ key, icon: Icon, configured, provider }) => (
         <motion.li
           key={key}
           {...(staggered ? stagger.item : {})}
           data-service={key}
-          className="flex items-center gap-3 px-4 py-3 sm:px-5"
+          className="flex min-h-11 items-center gap-3 py-2.5"
         >
-          <IconTile icon={Icon} tone={configured ? 'neutral' : 'muted'} />
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-baseline gap-x-2">
-              <span className="text-small font-medium text-[var(--text-primary)]">
-                {t(`systemStatus.services.${key}.name`)}
-              </span>
+          <Icon className="h-4 w-4 flex-shrink-0 text-[var(--text-tertiary)]" aria-hidden />
+          <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 text-small">
+            <span className="font-medium text-[var(--text-primary)]">
+              {t(`systemStatus.services.${key}.name`)}
               {provider && (
-                <span className="text-caption text-[var(--text-tertiary)]">
+                <span className="ml-2 text-caption font-normal text-[var(--text-tertiary)]">
                   {t(`systemStatus.providers.${provider}`, { defaultValue: provider })}
                 </span>
               )}
-            </div>
-            <p className="text-caption text-[var(--text-secondary)]">
+            </span>
+            <p className="min-w-0 text-[var(--text-tertiary)]">
               {configured
                 ? t(`systemStatus.services.${key}.purpose`)
                 : t('systemStatus.integration.notSetUpHint', { purpose: t(`systemStatus.services.${key}.purpose`) })}

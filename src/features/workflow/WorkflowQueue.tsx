@@ -7,7 +7,6 @@ import { useFramework } from '../../lib/frameworks'
 import { useCanOpen } from '../../lib/routeAccess'
 import { agePhrase, AGE_WARNING_HOURS } from '../../lib/waitingAge'
 import PageHeader from '../../ui/PageHeader'
-import JourneyBar from '../../components/JourneyBar'
 import { FrameworkBadge } from '../../components/FrameworkBadge'
 import {
   Banner,
@@ -15,7 +14,6 @@ import {
   ButtonLink,
   SegmentedControl,
   Skeleton,
-  SkeletonCard,
   SkeletonLedger,
   StateBoundary,
   StatLedger,
@@ -26,11 +24,33 @@ import DecisionBar from './components/DecisionBar'
 import QueueCleared from './components/QueueCleared'
 import DetailPane from './queue/DetailPane'
 import QueueList from './queue/QueueList'
+import { SectionsQueue, SignaturesQueue } from './queue/ReportQueues'
 import { enteredStageAt, hoursSince, KIND_META, type QueueKind } from './queue/kinds'
 import { useQueueData } from './queue/queries'
 import { useQueueSession } from './queue/useQueueSession'
 
 export type { QueueKind } from './queue/kinds'
+
+/** A segment of the one review queue: two assignment queues, report sections, signatures. */
+export type QueueSegment = QueueKind | 'sections' | 'signatures'
+
+/**
+ * The review queue — one page, four segments, each with its own URL so
+ * notifications and e-mails keep landing on the right list:
+ *
+ *   /workflow/review      submissions to review
+ *   /workflow/approval    reviewed items to approve
+ *   /workflow/sections    report sections to rewrite or review
+ *   /workflow/signatures  frozen report versions to sign
+ *
+ * The Review hub's second row (app/hubs/HubTabs) switches between the
+ * segments this session may open and carries their counts.
+ */
+export default function WorkflowQueue({ kind }: { kind: QueueSegment }) {
+  if (kind === 'sections') return <SectionsQueue />
+  if (kind === 'signatures') return <SignaturesQueue />
+  return <AssignmentQueue kind={kind} />
+}
 
 /**
  * Review (/workflow/review) and approval (/workflow/approval) queues.
@@ -44,7 +64,7 @@ export type { QueueKind } from './queue/kinds'
  * scope, four-eyes); the rest of the stage is counted as "held back". The page
  * never claims "empty" until the queue has loaded.
  */
-export default function WorkflowQueue({ kind }: { kind: QueueKind }) {
+function AssignmentQueue({ kind }: { kind: QueueKind }) {
   const { t } = useTranslation()
   const can = useCanOpen()
   const meta = KIND_META[kind]
@@ -113,19 +133,7 @@ export default function WorkflowQueue({ kind }: { kind: QueueKind }) {
 
   return (
     <div>
-      <PageHeader
-        journey={<JourneyBar variant="compact" highlight={meta.stage} />}
-        title={t(meta.title)}
-        description={t(meta.subtitle)}
-        meta={<FrameworkBadge size="md" />}
-        actions={
-          switchLink && (
-            <ButtonLink to={switchLink}>
-              {t(meta.switchLabel)} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-            </ButtonLink>
-          )
-        }
-      >
+      <PageHeader title={t(meta.title)} description={t(meta.subtitle)} meta={<FrameworkBadge size="md" />}>
         <SegmentedControl
           size="sm"
           value={allFrameworks ? 'all' : 'active'}
@@ -182,20 +190,16 @@ export default function WorkflowQueue({ kind }: { kind: QueueKind }) {
             actions={
               <>
                 {switchLink && (
-                  <ButtonLink to={switchLink} variant="primary" size="lg">
+                  <ButtonLink to={switchLink} variant="primary">
                     {t(meta.switchLabel)} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                   </ButtonLink>
                 )}
-                {can('/aggregator') && (
-                  <ButtonLink to="/aggregator" size="lg">
-                    {t('workflowQueue.empty.viewRollup')}
-                  </ButtonLink>
-                )}
+                {can('/aggregator') && <ButtonLink to="/aggregator">{t('workflowQueue.empty.viewRollup')}</ButtonLink>}
               </>
             }
           />
         ) : (
-          <div className="grid gap-4 lg:gap-6 lg:grid-cols-[minmax(300px,360px)_minmax(0,1fr)] items-start">
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
             <QueueList
               kind={kind}
               queue={queue}
@@ -205,7 +209,7 @@ export default function WorkflowQueue({ kind }: { kind: QueueKind }) {
               heldBack={q.data.heldBack}
               onSelect={session.select}
             />
-            <section aria-live="polite" className="min-w-0">
+            <section aria-live="polite" className="min-w-0 lg:border-l lg:border-[var(--border-default)] lg:pl-6">
               <AnimatePresence mode="wait" initial={false}>
                 {selected && (
                   <motion.div
@@ -256,8 +260,8 @@ function QueueSkeleton() {
   return (
     <div aria-busy="true">
       <SkeletonLedger items={5} className="mb-8" />
-      <div className="grid gap-6 lg:grid-cols-[minmax(300px,360px)_minmax(0,1fr)]">
-        <div className="hidden lg:block surface-paper p-4 space-y-4">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
+        <div className="hidden space-y-4 border-t border-[var(--border-default)] pt-4 lg:block">
           {[0, 1, 2, 3, 4].map((i) => (
             <div key={i} className="space-y-2">
               <Skeleton height={12} width="40%" />
@@ -268,8 +272,8 @@ function QueueSkeleton() {
         <div className="space-y-4">
           <Skeleton height={28} width="70%" />
           <Skeleton height={14} width="45%" />
-          <SkeletonCard />
-          <SkeletonCard />
+          <Skeleton height={96} />
+          <Skeleton height={96} />
         </div>
       </div>
     </div>

@@ -10,6 +10,7 @@ import type { Fmt } from '../../lib/fmt'
 import { firstOpen } from '../../lib/routeAccess'
 import { ageTone, waitingPhrase, type AgeTone } from '../../lib/waitingAge'
 import { daysPhrase } from './blocks/dates'
+import type { Completion, SpineStageKey } from '../../lib/journey'
 
 /** Preview rows only colour a waiting age once it is late. */
 const quietUnlessLate = (tone: AgeTone): Exclude<AgeTone, 'neutral'> | undefined =>
@@ -80,60 +81,7 @@ export function personaSub(t: TFunction, persona: HomePersona, data: HomeRespons
   return t(`home.persona.${persona}.sub`)
 }
 
-export interface Completion {
-  total: number
-  approved: number
-  inReview: number
-  open: number
-  overdue: number
-  mineOnly: boolean
-}
-
-/**
- * Where the year's figures stand, from the widest view this session has:
- * the organisation summary, else the progress heat-map (the caller's units),
- * else the caller's own items.
- */
-export function completion(data: HomeResponse): Completion | null {
-  const s = data.summary?.assignments
-  if (s && s.total > 0)
-    return {
-      total: s.total,
-      approved: s.approved,
-      inReview: s.inReview,
-      open: s.open,
-      overdue: s.overdue,
-      mineOnly: false,
-    }
-  const rows = data.progress?.byFramework ?? []
-  if (rows.length > 0) {
-    const sum = (k: keyof (typeof rows)[number]['counts']) => rows.reduce((n, r) => n + r.counts[k], 0)
-    const total = rows.reduce((n, r) => n + r.total, 0)
-    if (total > 0) {
-      const approved = sum('approved')
-      const inReview = sum('submitted') + sum('reviewed')
-      return {
-        total,
-        approved,
-        inReview,
-        open: total - approved - inReview,
-        overdue: rows.reduce((n, r) => n + r.overdue, 0),
-        mineOnly: false,
-      }
-    }
-  }
-  const m = data.mine?.counts
-  if (m && m.total > 0)
-    return {
-      total: m.total,
-      approved: m.approved,
-      inReview: m.awaitingReview,
-      open: m.open,
-      overdue: m.overdue,
-      mineOnly: true,
-    }
-  return null
-}
+export { completion, type Completion } from '../../lib/journey'
 
 /** The next deadline still ahead (or the most recent one if all have passed). */
 export function nextDeadline(deadlines: HomeDeadline[]): HomeDeadline | null {
@@ -163,6 +111,8 @@ export function pace(
 
 export interface NextAction {
   id: string
+  /** Where this step sits on the cycle spine (lib/journey), so the shell marks the same stage as "your turn". */
+  stage: SpineStageKey
   tone: 'danger' | 'warning' | 'brand' | 'neutral'
   eyebrow: string
   title: string
@@ -190,6 +140,7 @@ export function nextAction(data: HomeResponse, can: (to: string) => boolean, t: 
     signature
       ? {
           id: 'sign',
+          stage: 'sign',
           tone: 'brand',
           eyebrow: t('home.next.eyebrow.sign'),
           title: t('home.signatures.version', { report: signature.reportTitle, version: signature.versionLabel }),
@@ -214,6 +165,7 @@ export function nextAction(data: HomeResponse, can: (to: string) => boolean, t: 
     const returned = it.status === 'rejected'
     return {
       id: returned ? 'fix' : 'fill',
+      stage: 'collect',
       tone: returned || it.overdue ? 'danger' : 'brand',
       eyebrow: t(
         returned ? 'home.next.eyebrow.returned' : it.overdue ? 'home.next.eyebrow.overdue' : 'home.next.eyebrow.next',
@@ -251,6 +203,7 @@ export function nextAction(data: HomeResponse, can: (to: string) => boolean, t: 
     const oldest = q.items[0] as (typeof q.items)[number] | undefined
     return {
       id: stage,
+      stage: 'review',
       tone: q.ageBuckets.over7d > 0 ? 'warning' : 'brand',
       eyebrow: t(`home.next.eyebrow.${stage}`),
       title: t(`home.next.${stage}Title`, { count: q.count }),
@@ -278,6 +231,7 @@ export function nextAction(data: HomeResponse, can: (to: string) => boolean, t: 
     if (!s || s.kickoffAt) return null
     return {
       id: 'setup',
+      stage: 'plan',
       tone: 'brand',
       eyebrow: t('home.next.eyebrow.setup'),
       title: s.readyForKickoff
@@ -295,6 +249,7 @@ export function nextAction(data: HomeResponse, can: (to: string) => boolean, t: 
     const items = owners.reduce((n, o) => n + o.count, 0)
     return {
       id: 'chase',
+      stage: 'collect',
       tone: 'warning',
       eyebrow: t('home.next.eyebrow.overdue'),
       title: t('home.next.chaseTitle', { count: owners.length }),
@@ -323,6 +278,7 @@ export function nextAction(data: HomeResponse, can: (to: string) => boolean, t: 
     if (!c) return null
     return {
       id: 'chapter',
+      stage: 'write',
       tone: c.status === 'returned' || c.overdue ? 'danger' : 'brand',
       eyebrow: t(c.status === 'returned' ? 'home.next.eyebrow.returned' : 'home.next.eyebrow.chapter'),
       title: `${c.number} ${c.title}`,
@@ -346,6 +302,7 @@ export function nextAction(data: HomeResponse, can: (to: string) => boolean, t: 
     const v = a.published[0] as (typeof a.published)[number] | undefined
     return {
       id: 'assurance',
+      stage: 'publish',
       tone: 'neutral',
       eyebrow: t('home.next.eyebrow.assurance'),
       title: v

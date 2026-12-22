@@ -25,8 +25,8 @@ export default function DisplaySection() {
               value={density}
               onChange={setDensity}
               options={[
-                { value: 'comfortable', label: t('settings.display.comfortable') },
                 { value: 'compact', label: t('settings.display.compact') },
+                { value: 'comfortable', label: t('settings.display.comfortable') },
               ]}
             />
           }

@@ -68,7 +68,7 @@ const DocumentCanvas = forwardRef<
             body={t('reports.builder.noSectionBody')}
           />
         ) : (
-          <div className="mx-auto max-w-[68ch]" lang={d.report.language === 'zh' ? 'zh-CN' : 'en'}>
+          <div className="mx-auto max-w-measure" lang={d.report.language === 'zh' ? 'zh-CN' : 'en'}>
             {!chapterRepeatsTitle(section.chapter, [section.title]) && (
               <div className="mb-1 text-small text-[var(--text-tertiary)]">{section.chapter}</div>
             )}

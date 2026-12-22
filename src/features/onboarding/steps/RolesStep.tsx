@@ -67,8 +67,8 @@ export default function RolesStep({ state, index, total, onSaved, onBack, goTo }
           </li>
         ))}
       </ul>
-      <div className="mt-4 flex items-start gap-3 rounded-[var(--radius-lg)] border border-[var(--color-brand-line)] bg-[var(--color-brand-soft)] px-4 py-3">
-        <ShieldCheck className="mt-0.5 h-4 w-4 flex-shrink-0 text-[var(--color-brand)]" aria-hidden />
+      <div className="mt-4 flex items-start gap-3 border-l-2 border-[var(--border-strong)] pl-3">
+        <ShieldCheck className="mt-0.5 h-4 w-4 flex-shrink-0 text-[var(--text-tertiary)]" aria-hidden />
         <div>
           <p className="text-small font-medium text-[var(--text-primary)]">{t('setup.roles.fourEyesTitle')}</p>
           <p className="text-caption text-[var(--text-secondary)]">{t('setup.roles.fourEyesBody')}</p>

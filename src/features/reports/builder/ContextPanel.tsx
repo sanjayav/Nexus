@@ -1,14 +1,18 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Tabs } from '../../../ui'
 import type { Person, ReportDetail, SectionDto, SourceDto } from '../api'
 import DataPanel from '../components/DataPanel'
 import SignoffPanel from '../components/SignoffPanel'
 import { SectionAssign } from '../components/SectionWorkflow'
+import SectionAiPanel from '../ai/SectionAiPanel'
 import type { Panel } from './useBuilderNav'
 
 /**
- * The context panel beside the document: 数据 (values to cite), 章节 (who
+ * The context panel beside the document: 数据 (values to cite), AI 撰写
+ * (draft the open section from approved values and insert it), 章节 (who
  * writes and reviews the open section) and 签批 (read-through to publish).
+ * The AI tab is a view of this panel only: it is not part of the URL.
  */
 export default function ContextPanel({
   d,
@@ -31,6 +35,10 @@ export default function ContextPanel({
 }) {
   const { t } = useTranslation()
   const drafts = d.me.canSeeDrafts
+  // The AI tab sits beside the URL-driven ones; choosing any of those leaves it.
+  const [aiOpen, setAiOpen] = useState(false)
+  const ai = aiOpen && drafts
+  const active = ai ? 'ai' : panel
   return (
     <aside
       aria-label={t('reports.builder.panel')}
@@ -40,12 +48,16 @@ export default function ContextPanel({
         <Tabs
           variant="underline"
           aria-label={t('reports.builder.panel')}
-          activeTab={panel}
-          onChange={(id) => onPanel(id as Panel)}
+          activeTab={active}
+          onChange={(id) => {
+            setAiOpen(id === 'ai')
+            if (id !== 'ai') onPanel(id as Panel)
+          }}
           tabs={[
             ...(drafts
               ? [
                   { id: 'data', label: t('reports.builder.tabData') },
+                  { id: 'ai', label: t('aiReport.section.tab') },
                   { id: 'section', label: t('reports.builder.tabSection') },
                 ]
               : []),
@@ -55,9 +67,14 @@ export default function ContextPanel({
       </div>
       <div
         role="tabpanel"
-        aria-label={t(`reports.builder.tab${panel === 'data' ? 'Data' : panel === 'section' ? 'Section' : 'Signoff'}`)}
+        aria-label={
+          ai
+            ? t('aiReport.section.tab')
+            : t(`reports.builder.tab${panel === 'data' ? 'Data' : panel === 'section' ? 'Section' : 'Signoff'}`)
+        }
       >
-        {panel === 'data' && drafts && (
+        {ai && <SectionAiPanel d={d} section={section} editing={canInsert} />}
+        {!ai && panel === 'data' && drafts && (
           <DataPanel
             reportId={d.report.id}
             section={section}
@@ -67,10 +84,10 @@ export default function ContextPanel({
             onInsert={onInsert}
           />
         )}
-        {panel === 'section' && section && drafts && (
+        {!ai && panel === 'section' && section && drafts && (
           <SectionAssign reportId={d.report.id} section={section} people={people} />
         )}
-        {panel === 'signoff' && <SignoffPanel d={d} />}
+        {!ai && panel === 'signoff' && <SignoffPanel d={d} />}
       </div>
     </aside>
   )

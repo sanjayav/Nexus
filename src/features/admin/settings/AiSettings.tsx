@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CircleSlash, FileText, Image as ImageIcon, Loader2, ServerOff, Sparkles } from 'lucide-react'
+import { CircleSlash, FileText, Image as ImageIcon, Cpu, Loader2, ServerOff } from 'lucide-react'
 import type { AiProviderId, OrgSettingsPatch } from '../../../lib/api/orgSettings'
 import { Banner, ChoiceCard, IconTile, notify, SkeletonCard, StateBoundary, StatusPill } from '../../../ui'
 import { useOrgSettings } from '../../../lib/queries'
@@ -71,7 +71,7 @@ export default function AiSettings({ canEdit }: { canEdit: boolean }) {
             <SettingsSection title={t('settings.ai.status.title')} description={t('settings.ai.status.description')}>
               <div className="surface-paper p-4 sm:p-5">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-                  <IconTile icon={live ? Sparkles : CircleSlash} size="lg" tone={live ? 'ink' : 'muted'} />
+                  <IconTile icon={live ? Cpu : CircleSlash} size="lg" tone={live ? 'ink' : 'muted'} />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="type-h3 text-[var(--text-primary)]">{ai.provider_label}</span>

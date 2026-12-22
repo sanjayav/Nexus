@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from 'react'
-import { Info, Loader2, Smartphone, ShieldCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import AuthField from './AuthField'
 import { auth as authApi, type AuthUser } from '../../../lib/api/auth'
@@ -12,7 +11,8 @@ import {
   phoneDigits,
   type PhoneCountryCode,
 } from '../../../../shared/phone'
-import { useCountdown } from '../../../ui'
+import { Button, controlClass, useCountdown } from '../../../ui'
+import FormAlert from './FormAlert'
 
 /**
  * 手机号 + 短信验证码 (api/auth/otp.ts). +86 / +852 / +853, the same
@@ -121,11 +121,7 @@ export default function PhoneSignIn({
       data-testid="phone-sign-in"
     >
       <div>
-        <label
-          htmlFor="cn-phone"
-          className="block type-small font-medium mb-1.5"
-          style={{ color: 'var(--text-primary)' }}
-        >
+        <label htmlFor="cn-phone" className="mb-1.5 block text-small font-medium text-[var(--text-secondary)]">
           {t('auth.cn.phone.label')}
         </label>
         <div className="flex gap-2">
@@ -137,12 +133,7 @@ export default function PhoneSignIn({
               setCc(e.target.value as PhoneCountryCode)
               setSent(null)
             }}
-            className="h-11 rounded-[10px] px-2.5 text-[14px] flex-shrink-0"
-            style={{
-              background: 'var(--bg-primary)',
-              border: '1px solid var(--border-default)',
-              color: 'var(--text-primary)',
-            }}
+            className={`${controlClass({ size: 'lg' })} !w-auto flex-shrink-0`}
           >
             {PHONE_COUNTRY_CODES.map((c) => (
               <option key={c} value={c}>
@@ -173,18 +164,19 @@ export default function PhoneSignIn({
         autoComplete="one-time-code"
         maxLength={OTP_RULES.codeLength}
         label={t('auth.cn.phone.codeLabel')}
-        icon={ShieldCheck}
         placeholder={t('auth.cn.phone.codePlaceholder')}
         value={code}
         onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
         className="tracking-[0.2em] tabular-nums"
         trailing={
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="xl"
             onClick={requestCode}
             disabled={sending || cooldown > 0 || unavailable}
             aria-live="polite"
-            className="btn-secondary h-11 px-3.5 text-[13px] whitespace-nowrap flex-shrink-0 tabular-nums"
+            className="flex-shrink-0 !px-3.5 !text-small tabular-nums"
           >
             {sending
               ? t('auth.cn.phone.sending')
@@ -193,53 +185,33 @@ export default function PhoneSignIn({
                 : sent
                   ? t('auth.cn.phone.resend')
                   : t('auth.cn.phone.sendCode')}
-          </button>
+          </Button>
         }
       />
       <div id="sms-status" role="status" aria-live="polite">
         {error ? (
-          <div
-            className="flex items-start gap-2.5 rounded-[10px] px-3.5 py-3 type-small"
-            role="alert"
-            style={{
-              background: 'var(--status-danger-soft)',
-              border: '1px solid var(--status-danger-line)',
-              color: 'var(--status-danger)',
-            }}
-          >
-            <Info className="w-4 h-4 mt-0.5 flex-shrink-0" aria-hidden />
-            <p>{error}</p>
-          </div>
+          <FormAlert>{error}</FormAlert>
         ) : sent ? (
-          <div
-            className="flex items-start gap-2.5 rounded-[10px] px-3.5 py-3 type-small"
-            style={{
-              background: 'var(--status-info-soft)',
-              border: '1px solid var(--status-info-line)',
-              color: 'var(--text-secondary)',
-            }}
-          >
-            <Smartphone className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: 'var(--status-info)' }} aria-hidden />
-            <p>
-              {t('auth.cn.phone.codeSent', { phone: sent.masked })}
-              {sent.demo && (
-                <>
-                  <br />
-                  <span data-testid="otp-demo-hint">{t('auth.cn.phone.demoCode')}</span>
-                </>
-              )}
-            </p>
-          </div>
+          <FormAlert tone="info">
+            {t('auth.cn.phone.codeSent', { phone: sent.masked })}
+            {sent.demo && (
+              <>
+                <br />
+                <span data-testid="otp-demo-hint">{t('auth.cn.phone.demoCode')}</span>
+              </>
+            )}
+          </FormAlert>
         ) : null}
       </div>
-      <button
+      <Button
         type="submit"
-        disabled={verifying || unavailable || !valid || code.length !== OTP_RULES.codeLength}
-        aria-busy={verifying}
-        className="btn-primary w-full justify-center h-11 text-[14px]"
+        size="xl"
+        fullWidth
+        disabled={unavailable || !valid || code.length !== OTP_RULES.codeLength}
+        loading={verifying}
       >
-        {verifying ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden /> : t('auth.cn.phone.submit')}
-      </button>
+        {t('auth.cn.phone.submit')}
+      </Button>
     </form>
   )
 }

@@ -132,11 +132,6 @@ export default function TargetsPage() {
   return (
     <div>
       <PageHeader
-        breadcrumbs={[
-          { label: t('climateTargets.breadcrumbs.strategy') },
-          { label: t('climateTargets.breadcrumbs.climateTargets') },
-        ]}
-        eyebrow={t('climateTargets.eyebrow')}
         title={t('climateTargets.title')}
         subtitle={
           <>

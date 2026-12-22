@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { CalendarPlus, FilePlus2, PenLine } from 'lucide-react'
-import JourneyBar from '../../components/JourneyBar'
 import { Banner, Button, EmptyState, PageHeader, Section, Skeleton, StateBoundary, notify } from '../../ui'
 import type { ReportList, ReportSummary } from './api'
 import { useReportList } from './queries'
@@ -72,7 +71,6 @@ export default function ReportsHome() {
   return (
     <>
       <PageHeader
-        journey={<JourneyBar variant="compact" highlight="publish" />}
         title={t('reports.home.title')}
         description={t('reports.home.subtitle')}
         actions={

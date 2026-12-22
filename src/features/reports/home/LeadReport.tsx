@@ -73,20 +73,14 @@ export default function LeadReport({ r }: { r: ReportSummary }) {
           </div>
         </div>
 
-        <div className="flex flex-col gap-5 rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] p-5">
+        <div className="flex flex-col gap-5 border-t border-[var(--border-subtle)] pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
           <div>
             <div className="text-small text-[var(--text-secondary)]">{t('reports.home.sectionsFinal')}</div>
             <div className="mt-1 flex items-baseline gap-1.5">
               <NumberTicker value={r.sections.final} className="type-display tabular-nums text-[var(--text-primary)]" />
               <span className="text-lead tabular-nums text-[var(--text-tertiary)]">/ {r.sections.total}</span>
             </div>
-            <Progress
-              value={pct}
-              size="sm"
-              className="mt-3"
-              label={t('reports.home.progressAria')}
-              tone={pct >= 100 ? 'success' : 'brand'}
-            />
+            <Progress value={pct} size="sm" className="mt-3" label={t('reports.home.progressAria')} />
           </div>
           <dl className="space-y-2 border-t border-[var(--border-subtle)] pt-4 text-small">
             {r.sections.mine > 0 && (

@@ -78,7 +78,7 @@ export function ChannelEditor({ channel, row, onDone }: Props) {
   }
 
   const chip = (on: boolean) =>
-    `chip h-9 px-3 text-small focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] ${on ? 'chip-active' : ''}`
+    `chip h-8 px-3 text-small focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] ${on ? 'chip-active' : ''}`
 
   return (
     <form

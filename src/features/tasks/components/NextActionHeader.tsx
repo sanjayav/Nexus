@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowRight } from 'lucide-react'
 import type { QuestionAssignment } from '../../../lib/api/assignments'
 import type { NextAction } from '../../../lib/journey'
-import { Button, Illustration, Meter, StateBoundary, Skeleton, SkeletonText } from '../../../ui'
+import { Button, Meter, StateBoundary, Skeleton, SkeletonText } from '../../../ui'
 import FocusCard from './FocusCard'
 
 export interface NextActionHeaderProps {
@@ -44,9 +44,9 @@ export default function NextActionHeader({
   return (
     <section
       aria-label={t('tasks.next.aria')}
-      className="surface-paper overflow-hidden grid lg:grid-cols-[minmax(0,1fr)_17rem]"
+      className="grid gap-x-8 gap-y-5 border-y border-[var(--border-default)] py-5 lg:grid-cols-[minmax(0,1fr)_17rem]"
     >
-      <div className="p-6 sm:p-7 min-w-0">
+      <div className="min-w-0">
         <StateBoundary
           loading={loading}
           error={error}
@@ -58,7 +58,7 @@ export default function NextActionHeader({
               <Skeleton className="h-4 w-24" />
               <Skeleton className="h-8 w-2/3" />
               <SkeletonText lines={1} className="max-w-sm" />
-              <Skeleton className="h-10 w-36" rounded="md" />
+              <Skeleton className="h-8 w-32" rounded="md" />
             </div>
           }
         >
@@ -79,13 +79,13 @@ export default function NextActionHeader({
       {action && !error && total > 0 && (
         <aside
           aria-label={t('tasks.progress.aria')}
-          className="border-t lg:border-t-0 lg:border-l border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-6 flex flex-col justify-center gap-5"
+          className="flex flex-col justify-center gap-4 border-t border-[var(--border-subtle)] pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0"
         >
           <Meter
             value={(action.approvedCount / total) * 100}
             caption={t('tasks.progress.caption')}
             valueText={t('tasks.progress.value', { approved: action.approvedCount, total })}
-            tone={action.approvedCount === total ? 'success' : 'brand'}
+            tone={action.approvedCount === total ? 'success' : 'ink'}
           />
           <dl className="grid grid-cols-2 gap-3">
             <Figure label={t('tasks.progress.open')} value={action.openCount} />
@@ -101,7 +101,7 @@ function Figure({ label, value }: { label: string; value: number }) {
   return (
     <div className="min-w-0">
       <dt className="text-caption text-[var(--text-tertiary)] truncate">{label}</dt>
-      <dd className="type-h1 type-figure text-[var(--text-primary)] mt-0.5">{value}</dd>
+      <dd className="type-figure mt-0.5 text-[var(--text-primary)]">{value}</dd>
     </div>
   )
 }
@@ -142,17 +142,16 @@ function ActionBody({
   }
 
   if (action.kind === 'unassigned') {
-    return <Message art="noData" title={t('tasks.next.unassigned.title')} body={t('tasks.next.unassigned.body')} />
+    return <Message title={t('tasks.next.unassigned.title')} body={t('tasks.next.unassigned.body')} />
   }
 
   if (action.kind === 'waiting') {
     return (
       <Message
-        art="inbox"
         title={t('tasks.next.waiting.title', { count: action.waitingCount })}
         body={t('tasks.next.waiting.body')}
         cta={
-          <Button variant="secondary" size="lg" onClick={onShowSubmitted}>
+          <Button variant="secondary" onClick={onShowSubmitted}>
             {t('tasks.next.waiting.cta')}
           </Button>
         }
@@ -173,12 +172,11 @@ function ActionBody({
 
   return (
     <div className="min-w-0">
-      <span className="text-small font-medium text-[var(--color-brand)]">{t('tasks.next.kicker')}</span>
-      <h2 className="type-h1 text-[var(--text-primary)] mt-2 text-balance">{title}</h2>
-      <p className="type-small text-[var(--text-secondary)] mt-2 max-w-2xl">{body}</p>
+      <p className="text-caption text-[var(--text-tertiary)]">{t('tasks.next.kicker')}</p>
+      <h2 className="type-h2 mt-1 text-balance text-[var(--text-primary)]">{title}</h2>
+      <p className="mt-1 max-w-2xl text-small text-[var(--text-secondary)]">{body}</p>
       <Button
-        size="lg"
-        className="mt-5"
+        className="mt-4"
         onClick={() => navigate(action.route)}
         icon={<ArrowRight className="h-3.5 w-3.5" aria-hidden />}
         iconPosition="right"
@@ -189,13 +187,12 @@ function ActionBody({
   )
 }
 
-function Message({ art, title, body, cta }: { art: 'noData' | 'inbox'; title: string; body: string; cta?: ReactNode }) {
+function Message({ title, body, cta }: { title: string; body: string; cta?: ReactNode }) {
   return (
-    <div className="flex items-center gap-5 flex-wrap" role="status">
-      <Illustration name={art} size={88} className="flex-shrink-0 -my-2" />
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-3" role="status">
       <div className="min-w-0 flex-1">
         <h2 className="type-h2 text-[var(--text-primary)]">{title}</h2>
-        <p className="type-small text-[var(--text-secondary)] mt-1 max-w-xl">{body}</p>
+        <p className="mt-1 max-w-xl text-small text-[var(--text-secondary)]">{body}</p>
       </div>
       {cta}
     </div>

@@ -45,7 +45,6 @@ export default function OverdueBlock({ owners, canChase }: { owners: OwnerOverdu
     <HomeCard
       id="home-overdue"
       title={t('home.overdue.title')}
-      tone={owners.length > 0 ? 'danger' : undefined}
       subtitle={owners.length > 0 && canChase ? t('home.overdue.limit') : undefined}
     >
       {owners.length === 0 ? (

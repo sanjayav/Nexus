@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, Smartphone } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
+import { Button } from '../../ui'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { useAuth } from '../../lib/session'
@@ -133,10 +134,10 @@ export default function Login() {
   }
 
   return (
-    <AuthShell>
+    <AuthShell tagline={false}>
       <div className="space-y-6">
         <AuthHeading id="form-title" title={t('auth.login.heading')}>
-          {t('auth.login.subtitle')}
+          {t('auth.shell.tagline')}
         </AuthHeading>
 
         <AnimatedAlert id="login-notice" tone="info" message={notice} />
@@ -167,14 +168,16 @@ export default function Login() {
                 onSession={finish}
               />
               {!isZh && (
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="lg"
+                  fullWidth
                   onClick={() => setMethod('email')}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-md)] text-small text-[var(--text-secondary)] hover:underline underline-offset-4"
+                  icon={<ArrowLeft className="h-4 w-4" aria-hidden />}
                 >
-                  <ArrowLeft className="h-4 w-4" aria-hidden />
                   {t('auth.cn.backToEmail')}
-                </button>
+                </Button>
               )}
             </motion.div>
           ) : (
@@ -191,23 +194,22 @@ export default function Login() {
                 onSubmit={(e, p) => void passwordSignIn(e, p)}
               />
               {providers.phone && !isZh && (
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="lg"
+                  fullWidth
                   onClick={() => {
                     setMethod('phone')
                     setError(null)
                   }}
-                  className="btn-secondary h-11 w-full text-[14px]"
                 >
-                  <Smartphone className="h-4 w-4" aria-hidden />
                   {t('auth.cn.usePhone')}
-                </button>
+                </Button>
               )}
             </motion.div>
           )}
         </AnimatePresence>
-
-        <NewHere />
 
         {demo.enabled && (
           <DemoExplore
@@ -217,6 +219,8 @@ export default function Login() {
             onPick={(p) => void demoSignIn(p.id)}
           />
         )}
+
+        <NewHere />
       </div>
     </AuthShell>
   )

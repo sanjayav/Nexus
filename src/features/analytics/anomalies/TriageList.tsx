@@ -5,11 +5,20 @@ import { useTranslation } from 'react-i18next'
 import type { Anomaly, AnomalyStatusValue } from '../../../lib/api/anomalies'
 import { itemLabel } from '../../../lib/itemLabel'
 import { useFmt } from '../../../lib/fmt'
-import { Button, Check, EmptyState, Kbd, SegmentedControl, StatusPill, TableFrame, TableToolbar } from '../../../ui'
+import {
+  Button,
+  Check,
+  DeltaChip,
+  EmptyState,
+  Kbd,
+  SegmentedControl,
+  StatusPill,
+  TableFrame,
+  TableToolbar,
+} from '../../../ui'
 import { listItemMotion } from '../../../ui/motion'
 import {
   SEVERITY_FILTERS,
-  SEVERITY_VAR,
   STATUS_FILTERS,
   STATUS_TONE,
   keyOf,
@@ -135,7 +144,7 @@ export default function TriageList({
               {t('anomalyPage.triage.selected', { count: picked.length })}
             </span>
             <Button
-              variant="secondary"
+              variant="ghost"
               size="xs"
               icon={<Eye className="h-3.5 w-3.5" />}
               onClick={() => bulk('investigating')}
@@ -143,7 +152,7 @@ export default function TriageList({
               {t('anomaly.investigate')}
             </Button>
             <Button
-              variant="secondary"
+              variant="ghost"
               size="xs"
               icon={<CheckCircle2 className="h-3.5 w-3.5" />}
               onClick={() => bulk('resolved')}
@@ -151,7 +160,7 @@ export default function TriageList({
               {t('anomalyPage.triage.resolve')}
             </Button>
             <Button
-              variant="secondary"
+              variant="ghost"
               size="xs"
               icon={<XCircle className="h-3.5 w-3.5" />}
               onClick={() => onDismiss(picked)}
@@ -272,15 +281,10 @@ function TriageRow({
       data-selected={selected || undefined}
       tabIndex={first ? 0 : -1}
       aria-label={a.headline}
-      className="relative outline-none focus-visible:bg-[var(--bg-hover)] data-[selected]:bg-[var(--color-brand-soft)]"
+      className="relative outline-none focus-visible:bg-[var(--bg-hover)] data-[selected]:bg-[var(--color-accent-tint)]"
     >
-      <span
-        className="absolute bottom-4 left-0 top-4 w-0.5 rounded-r-full"
-        style={{ background: SEVERITY_VAR[sev], opacity: closed ? 0.35 : 1 }}
-        aria-hidden
-      />
       <div
-        className={`grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 px-5 py-4 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-x-6 ${closed ? 'opacity-70' : ''}`}
+        className={`grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 px-4 py-3 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-x-6 ${closed ? 'opacity-70' : ''}`}
       >
         <Check
           variant="bare"
@@ -305,7 +309,7 @@ function TriageRow({
               {t(`anomaly.status.${status}`)}
             </StatusPill>
           </div>
-          <p className="mt-1.5 text-small font-semibold text-[var(--text-primary)]">{a.headline}</p>
+          <p className="mt-1 text-small font-medium text-[var(--text-primary)]">{a.headline}</p>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-caption text-[var(--text-tertiary)]">
             <span className="font-medium tabular-nums text-[var(--text-secondary)]">{a.gri_code}</span>
             <span className="max-w-[36ch] truncate">{itemLabel(a, i18n.language)}</span>
@@ -327,10 +331,8 @@ function TriageRow({
               </span>
             </div>
             {delta != null && (
-              <div
-                className={`text-caption font-semibold ${Math.abs(delta) > 50 ? 'text-[var(--status-danger)]' : Math.abs(delta) > 20 ? 'text-[var(--status-warning)]' : 'text-[var(--text-secondary)]'}`}
-              >
-                {f.delta(delta, { percent: true })}
+              <div className="flex items-center justify-end gap-1 text-caption">
+                <DeltaChip delta={{ value: delta, percent: true }} />
                 {a.prior_year ? (
                   <span className="font-normal text-[var(--text-tertiary)]">
                     {' '}
@@ -342,7 +344,7 @@ function TriageRow({
           </div>
           <div className="flex items-center gap-1">
             <Button
-              variant="secondary"
+              variant="ghost"
               size="xs"
               title={t('anomalyPage.triage.investigateTitle')}
               onClick={() => onSetStatus('investigating')}
@@ -352,7 +354,7 @@ function TriageRow({
               {t('anomaly.investigate')}
             </Button>
             <Button
-              variant="secondary"
+              variant="ghost"
               size="xs"
               title={t('anomalyPage.triage.resolveTitle')}
               onClick={() => onSetStatus('resolved')}
@@ -362,7 +364,7 @@ function TriageRow({
               {t('anomalyPage.triage.resolve')}
             </Button>
             <Button
-              variant="secondary"
+              variant="ghost"
               size="xs"
               title={t('anomalyPage.triage.dismissTitle')}
               onClick={onDismiss}

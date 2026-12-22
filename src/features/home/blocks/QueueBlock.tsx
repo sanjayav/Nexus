@@ -16,7 +16,6 @@ export default function QueueBlock({ queue, can }: { queue: HomeQueue; can: (to:
       id={`home-${queue.stage}`}
       title={t(`home.queue.${queue.stage}.title`)}
       subtitle={queue.count > 0 ? t('home.queue.sub', { count: queue.count }) : undefined}
-      tone={queue.count > 0 ? (b.over7d > 0 ? 'danger' : 'brand') : undefined}
       link={link}
     >
       {queue.count === 0 ? (

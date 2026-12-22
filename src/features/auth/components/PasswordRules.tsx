@@ -16,7 +16,7 @@ export default function PasswordRules({ id, password }: { id: string; password: 
         <li
           key={c.id}
           data-ok={c.ok}
-          className={`inline-flex items-center gap-1.5 transition-colors duration-150 ${c.ok ? 'text-[var(--color-brand)]' : c.id === 'max' ? 'text-[var(--status-danger)]' : 'text-[var(--text-tertiary)]'}`}
+          className={`inline-flex items-center gap-1.5 transition-colors duration-150 ${c.ok ? 'text-[var(--status-success)]' : c.id === 'max' ? 'text-[var(--status-danger)]' : 'text-[var(--text-tertiary)]'}`}
         >
           {c.ok ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Circle className="h-3 w-3" aria-hidden />}
           <span>{t(`auth.password.rules.${c.id}`, { min: PASSWORD_RULES.min, max: PASSWORD_RULES.max })}</span>

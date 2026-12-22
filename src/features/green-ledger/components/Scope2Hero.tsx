@@ -95,7 +95,7 @@ export default function Scope2Hero({ totals, year }: { totals: GreenLedgerTotals
         </dl>
       </div>
 
-      <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-6 lg:border-l lg:border-t-0 lg:p-8">
+      <div className="border-t border-[var(--border-subtle)] p-6 lg:border-l lg:border-t-0 lg:p-8">
         <h3 className="type-h3 text-[var(--text-primary)]">{t('greenLedger.scope2.title')}</h3>
         <p className="mt-1 text-small text-[var(--text-secondary)]">{t('greenLedger.scope2.subtitle', { year })}</p>
         <dl className="mt-4 divide-y divide-[var(--border-subtle)] text-small">

@@ -43,7 +43,7 @@ export default function InboxList({
   }, [rows, t, i18n.language])
 
   return (
-    <div className="surface-paper overflow-hidden">
+    <div className="border-y border-[var(--border-default)]">
       {groups.map((g, gi) => (
         <section key={g.key} aria-labelledby={`inbox-day-${g.key}`}>
           <h2
@@ -77,7 +77,7 @@ export default function InboxList({
 
 export function InboxSkeleton() {
   return (
-    <div className="surface-paper overflow-hidden" aria-hidden>
+    <div className="border-y border-[var(--border-default)]" aria-hidden>
       <div className="bg-[var(--bg-secondary)] px-4 py-2.5">
         <Skeleton className="h-3 w-16" />
       </div>

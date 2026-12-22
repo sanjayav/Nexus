@@ -7,7 +7,6 @@ import { useOrgData } from '../../../lib/queries'
 import { useFramework } from '../../../lib/frameworks'
 import { itemLabel } from '../../../lib/itemLabel'
 import { useFmt } from '../../../lib/fmt'
-import JourneyBar from '../../../components/JourneyBar'
 import {
   Banner,
   Button,
@@ -84,12 +83,7 @@ export default function RollupPage() {
 
   return (
     <div>
-      <PageHeader
-        eyebrow={t('rollup.eyebrow')}
-        title={t('rollup.title')}
-        description={t('rollup.intro')}
-        journey={<JourneyBar variant="compact" highlight="approve" />}
-      />
+      <PageHeader title={t('rollup.title')} description={t('rollup.intro')} />
 
       <StateBoundary
         loading={loading}

@@ -55,25 +55,20 @@ export default function ToolCards() {
         <motion.li key={tool.to} {...stagger.item}>
           <Link
             to={tool.to}
-            className="surface-paper surface-interactive group flex h-full flex-col gap-4 p-5 sm:p-6 rounded-[var(--radius-xl)]"
+            className="surface-paper surface-interactive group flex h-full items-start gap-3 p-4 sm:p-5"
           >
-            <span className="flex items-start justify-between gap-3">
-              <span
-                className="w-10 h-10 rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] text-[var(--text-primary)] grid place-items-center"
-                aria-hidden
-              >
-                <tool.icon className="w-5 h-5" />
+            <tool.icon className="mt-0.5 h-4 w-4 flex-shrink-0 text-[var(--text-tertiary)]" aria-hidden />
+            <span className="min-w-0 flex-1">
+              <span className="flex items-baseline justify-between gap-3">
+                <span className="type-h3 text-[var(--text-primary)]">{tool.title}</span>
+                <span className="flex-shrink-0 text-caption tabular-nums text-[var(--text-tertiary)]">{tool.meta}</span>
               </span>
-              <ArrowRight
-                className="w-4 h-4 text-[var(--text-tertiary)] transition-transform duration-micro group-hover:translate-x-0.5 group-hover:text-[var(--text-primary)]"
-                aria-hidden
-              />
+              <span className="mt-1 block max-w-[60ch] text-small text-[var(--text-secondary)]">{tool.body}</span>
             </span>
-            <span className="min-w-0">
-              <span className="block type-h3 text-[var(--text-primary)]">{tool.title}</span>
-              <span className="block mt-1 text-small text-[var(--text-secondary)] max-w-[52ch]">{tool.body}</span>
-            </span>
-            <span className="mt-auto text-caption text-[var(--text-tertiary)] tabular-nums">{tool.meta}</span>
+            <ArrowRight
+              className="mt-1 h-4 w-4 flex-shrink-0 text-[var(--text-tertiary)] transition-transform duration-micro group-hover:translate-x-0.5 group-hover:text-[var(--text-primary)]"
+              aria-hidden
+            />
           </Link>
         </motion.li>
       ))}

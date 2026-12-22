@@ -1,19 +1,10 @@
 /**
- * Persona home — server state over ./api (conventions: src/lib/queries/index.ts).
+ * Persona home — the writes of My Day (the shared read is `useHome` in src/lib/queries/home.ts).
  */
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { errorCode } from '../../lib/http/client'
-import { home as homeApi } from './api'
-
-export const homeKeys = {
-  all: ['home'] as const,
-  payload: () => ['home', 'payload'] as const,
-}
-
-/** GET /api/dashboard/home. Refreshes keep the last payload on screen (stale-while-revalidate). */
-export function useHome(enabled = true) {
-  return useQuery({ queryKey: homeKeys.payload(), queryFn: () => homeApi.get(), enabled, staleTime: 30_000 })
-}
+import { home as homeApi } from '../../lib/api/home'
+import { queryKeys } from '../../lib/queries'
 
 export interface ChaseResult {
   sent: number
@@ -43,7 +34,7 @@ export function useChaseOwner() {
       return r
     },
     onSuccess: (r) => {
-      if (r.sent > 0) void qc.invalidateQueries({ queryKey: homeKeys.all })
+      if (r.sent > 0) void qc.invalidateQueries({ queryKey: queryKeys.home.all })
     },
   })
 }

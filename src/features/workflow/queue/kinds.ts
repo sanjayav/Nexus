@@ -23,8 +23,6 @@ export interface KindMeta {
   returnLabel: string
   /** Approval only: reject straight back to the contributor. */
   rejectLabel: string | null
-  /** JourneyBar step. */
-  stage: 'review' | 'approve'
   switchTo: '/workflow/review' | '/workflow/approval'
   switchLabel: string
 }
@@ -40,7 +38,6 @@ export const KIND_META: Record<QueueKind, KindMeta> = {
     passLabel: 'workflowQueue.review.pass',
     returnLabel: 'workflowQueue.review.reject',
     rejectLabel: null,
-    stage: 'review',
     switchTo: '/workflow/approval',
     switchLabel: 'workflowQueue.switchToApproval',
   },
@@ -53,7 +50,6 @@ export const KIND_META: Record<QueueKind, KindMeta> = {
     passLabel: 'workflowQueue.approval.pass',
     returnLabel: 'workflowQueue.approval.return',
     rejectLabel: 'workflowQueue.approval.reject',
-    stage: 'approve',
     switchTo: '/workflow/review',
     switchLabel: 'workflowQueue.switchToReview',
   },

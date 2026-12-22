@@ -87,7 +87,6 @@ export default function IXBRLPreview() {
   return (
     <>
       <PageHeader
-        breadcrumbs={[{ label: t('ixbrl.breadcrumbReports'), to: '/reports' }, { label: t('ixbrl.breadcrumb') }]}
         title={t('ixbrl.title', { year: generatedFor.year })}
         description={
           result

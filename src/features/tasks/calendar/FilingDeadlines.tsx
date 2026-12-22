@@ -77,7 +77,7 @@ export default function FilingDeadlines({ items, loading, error, onRetry }: Fili
           </div>
         }
       >
-        <ul className="surface-paper overflow-hidden divide-y divide-[var(--border-subtle)]">
+        <ul className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-default)]">
           {shown.map((it) => (
             <DeadlineRow key={it.id} item={it} />
           ))}

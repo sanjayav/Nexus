@@ -114,17 +114,17 @@ export function AuditorBlock({ auditor, can }: { auditor: HomeAuditor; can: (to:
   const share = auditor.approved > 0 ? Math.round((auditor.approvedWithEvidence / auditor.approved) * 100) : null
   return (
     <HomeCard id="home-auditor" title={t('home.auditor.title')} subtitle={t('home.auditor.sub')} link={view}>
-      <dl className="grid grid-cols-2 gap-2 mb-4">
-        <div className="rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] px-3.5 py-3">
+      <dl className="mb-4 grid grid-cols-2 gap-x-6">
+        <div className="border-t border-[var(--border-subtle)] py-2.5">
           <dt className="type-caption text-[var(--text-tertiary)]">{t('home.auditor.coverage')}</dt>
-          <dd className="type-h1 type-figure text-[var(--text-primary)]">{share == null ? '—' : f.percent(share)}</dd>
+          <dd className="type-figure text-[var(--text-primary)]">{share == null ? '—' : f.percent(share)}</dd>
           <dd className="type-caption text-[var(--text-tertiary)]">
             {t('home.auditor.coverageValue', { with: auditor.approvedWithEvidence, total: auditor.approved })}
           </dd>
         </div>
-        <div className="rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] px-3.5 py-3">
+        <div className="border-t border-[var(--border-subtle)] py-2.5">
           <dt className="type-caption text-[var(--text-tertiary)]">{t('home.auditor.assurance')}</dt>
-          <dd className="type-h1 type-figure text-[var(--text-primary)]">{auditor.assuranceOpen}</dd>
+          <dd className="type-figure text-[var(--text-primary)]">{auditor.assuranceOpen}</dd>
           <dd className="type-caption text-[var(--text-tertiary)]">
             {t('home.auditor.assuranceOpen', { count: auditor.assuranceOpen })}
           </dd>
@@ -185,15 +185,15 @@ export function OperatorBlock({ operator, can }: { operator: HomeOperator; can: 
       title={t('home.operator.title')}
       link={can('/console') ? { to: '/console', label: t('home.operator.console') } : null}
     >
-      <dl className="grid grid-cols-3 gap-2 mb-4">
+      <dl className="mb-4 grid grid-cols-3 gap-x-6">
         {[
           ['total', tn.total],
           ['active', tn.active],
           ['suspended', tn.suspended],
         ].map(([k, v]) => (
-          <div key={k} className="rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] px-3.5 py-3">
+          <div key={k} className="border-t border-[var(--border-subtle)] py-2.5">
             <dt className="type-caption text-[var(--text-tertiary)]">{t(`home.operator.${k}`)}</dt>
-            <dd className="type-h1 type-figure text-[var(--text-primary)]">{v}</dd>
+            <dd className="type-figure text-[var(--text-primary)]">{v}</dd>
           </div>
         ))}
       </dl>

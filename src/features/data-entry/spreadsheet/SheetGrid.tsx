@@ -139,7 +139,7 @@ export default function SheetGrid({
                   </div>
                 </Td>
                 <Td muted className="max-w-[104px] truncate whitespace-nowrap">
-                  {a.unit ? localizeUnit(t, a.unit) : '—'}
+                  {a.unit ? f.unit(localizeUnit(t, a.unit)) : '—'}
                 </Td>
                 <Td numeric className="!py-1">
                   {isNumericRow(a) ? (
@@ -168,7 +168,7 @@ export default function SheetGrid({
                       onClick={() => {
                         open(a)
                       }}
-                      className="h-9 px-2 text-small text-[var(--color-brand)] hover:underline underline-offset-2"
+                      className="h-7 px-2 text-small text-[var(--color-accent)] hover:underline underline-offset-2"
                     >
                       {t(`dataEntry.sheet.answerType.${a.response_type ?? 'numeric'}`)}
                     </button>

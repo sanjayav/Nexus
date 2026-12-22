@@ -165,22 +165,20 @@ export default function PeopleTable({
                     )}
                   </Td>
                   <Td>
-                    <div className="flex min-w-0 items-center gap-3">
-                      <Avatar name={u.name} size="md" />
-                      <span className="min-w-0">
-                        <span
-                          className={`flex items-center gap-2 truncate font-medium ${u.is_active ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)]'}`}
-                        >
-                          {u.name}
-                          {isSelf && (
-                            <span className="text-caption font-normal text-[var(--text-tertiary)]">
-                              {t('usersRoles.people.you')}
-                            </span>
-                          )}
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <Avatar name={u.name} size="sm" />
+                      <span
+                        className={`truncate font-medium ${u.is_active ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)]'}`}
+                      >
+                        {u.name}
+                      </span>
+                      {isSelf && (
+                        <span className="flex-shrink-0 text-caption text-[var(--text-tertiary)]">
+                          {t('usersRoles.people.you')}
                         </span>
-                        <span className="block max-w-[260px] truncate text-caption text-[var(--text-tertiary)]">
-                          {u.email}
-                        </span>
+                      )}
+                      <span className="hidden min-w-0 max-w-[240px] truncate text-[var(--text-tertiary)] xl:inline">
+                        {u.email}
                       </span>
                     </div>
                   </Td>

@@ -2,23 +2,21 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { NumberTicker, Progress, StatusPill } from '../../../ui'
 import { ease } from '../../../ui/motion'
-import { scoreTone, type Dqi, type ScoreTone } from './model'
+import { scoreTone, type Dqi } from './model'
 import useScoreLabel from './useScoreLabel'
 
-const TONE_FILL: Record<ScoreTone, string> = {
-  success: 'var(--status-success)',
-  warning: 'var(--status-warning)',
-  danger: 'var(--status-danger)',
-}
 /** Where each component's weight begins on the ring (35 / 15 / 20 / 15 / 15). */
 const WEIGHT_TICKS = [0, 35, 50, 70, 85]
 
-/** Composite data-quality ring and its five weighted components. */
+/**
+ * Composite data-quality ring and its five weighted components. Ink only: the
+ * one status colour in the block is the verdict under the score.
+ */
 export default function DqiPanel({ dqi }: { dqi: Dqi }) {
   const { t } = useTranslation()
   return (
     <div
-      className="surface-paper grid grid-cols-1 items-center gap-8 p-5 sm:p-6 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-12"
+      className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-14"
       data-testid="dqi-panel"
     >
       <DqiRing score={dqi.composite} />
@@ -37,15 +35,12 @@ export default function DqiPanel({ dqi }: { dqi: Dqi }) {
                 </div>
               </div>
               <div className="order-3 col-span-2 min-w-0 sm:order-none sm:col-span-1">
-                <Progress value={c.value} tone={scoreTone(c.value)} label={label} />
+                <Progress value={c.value} label={label} />
                 <div className="mt-1.5 text-caption text-[var(--text-tertiary)]">
                   {t(`analytics.dqi.components.${c.key}.hint`, c.hintVars)}
                 </div>
               </div>
-              <NumberTicker
-                value={c.value}
-                className="type-figure text-right text-[22px] leading-7 text-[var(--text-primary)]"
-              />
+              <NumberTicker value={c.value} className="type-figure text-right text-h2 text-[var(--text-primary)]" />
             </li>
           )
         })}
@@ -69,15 +64,15 @@ function DqiRing({ score }: { score: number }) {
       aria-label={t('analytics.dqi.ring.aria', { score, label })}
     >
       <svg width={200} height={200} viewBox="0 0 200 200" aria-hidden>
-        <circle cx={100} cy={100} r={radius} fill="none" stroke="var(--bg-tertiary)" strokeWidth={8} />
+        <circle cx={100} cy={100} r={radius} fill="none" stroke="var(--bg-tertiary)" strokeWidth={6} />
         <motion.circle
           cx={100}
           cy={100}
           r={radius}
           fill="none"
-          stroke={TONE_FILL[tone]}
-          strokeWidth={8}
-          strokeLinecap="round"
+          stroke="var(--text-primary)"
+          strokeWidth={6}
+          strokeLinecap="butt"
           strokeDasharray={`${c} ${c}`}
           initial={reduce ? false : { strokeDashoffset: c }}
           animate={{ strokeDashoffset: c - (score / 100) * c }}
@@ -100,7 +95,7 @@ function DqiRing({ score }: { score: number }) {
         })}
       </svg>
       <figcaption className="absolute inset-0 flex flex-col items-center justify-center gap-2">
-        <NumberTicker value={score} className="type-figure text-[48px] leading-none text-[var(--text-primary)]" />
+        <NumberTicker value={score} className="type-display text-[var(--text-primary)]" />
         <StatusPill tone={tone}>{label}</StatusPill>
         <span className="text-caption text-[var(--text-tertiary)]">{t('analytics.dqi.ring.composite')}</span>
       </figcaption>

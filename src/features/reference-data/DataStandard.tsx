@@ -40,7 +40,6 @@ export default function DataStandard() {
   return (
     <>
       <PageHeader
-        eyebrow={t('dataStandard.header.eyebrow')}
         title={t('dataStandard.header.title')}
         description={t('dataStandard.header.subtitle')}
         actions={

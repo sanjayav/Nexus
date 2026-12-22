@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { ArrowRight, Eye, Sparkles } from 'lucide-react'
+import { ArrowRight, Eye } from 'lucide-react'
 import { Banner, Button, Dialog } from '../../ui'
 import { isPublicDemo, useAuth } from '../../lib/session'
 import { onHttpEvent } from '../../lib/http/client'
@@ -60,11 +60,6 @@ export function DemoReadOnlyDialog({
       size="sm"
       title={t('subscription.demo.dialogTitle')}
       description={t('subscription.demo.dialogBody', { days: TRIAL_DAYS })}
-      media={
-        <span className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-brand-soft)] text-[var(--color-brand)]">
-          <Sparkles className="h-5 w-5" aria-hidden />
-        </span>
-      }
       footer={
         <>
           <Button variant="ghost" onClick={onClose} data-testid="demo-keep-exploring">

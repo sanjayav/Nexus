@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Eye, ShieldCheck } from 'lucide-react'
-import JourneyBar from '../../components/JourneyBar'
 import { useCanOpen } from '../../lib/routeAccess'
 import { Banner, Button, PageHeader, Section, Skeleton, SkeletonLedger, StateBoundary } from '../../ui'
 import HubLead from './hub/HubLead'
@@ -30,7 +29,6 @@ export default function Workflow() {
   return (
     <div>
       <PageHeader
-        journey={<JourneyBar variant="compact" highlight="approve" />}
         title={model?.year ? t('workflowPage.title', { year: model.year }) : t('workflowPage.titlePlain')}
         description={t('workflowPage.subtitle')}
         actions={
@@ -99,7 +97,7 @@ export default function Workflow() {
               </div>
 
               <Section title={t('workflowPage.waitingTitle')} description={t('workflowPage.waitingBody')}>
-                <div className="grid gap-4 lg:grid-cols-2">
+                <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
                   <QueuePanel kind="review" items={model.reviewQueue} entityName={entityName} to={reviewTo} />
                   <QueuePanel kind="approval" items={model.approvalQueue} entityName={entityName} to={approvalTo} />
                 </div>

@@ -33,11 +33,6 @@ export default function Scope3CalculatorsPage() {
   return (
     <>
       <PageHeader
-        breadcrumbs={[
-          { label: t('scope3.page.breadcrumbCalculators'), to: '/calculators' },
-          { label: t('scope3.page.title') },
-        ]}
-        eyebrow={t('scope3.page.eyebrow')}
         title={t('scope3.page.title')}
         description={
           <>

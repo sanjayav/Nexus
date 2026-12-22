@@ -47,7 +47,7 @@ export function CopyButton({
     <button
       type="button"
       onClick={() => void copy()}
-      className={`inline-flex items-center justify-center gap-2 h-10 px-3.5 rounded-[var(--radius-md)] text-small font-medium whitespace-nowrap transition-colors duration-micro ease-out ${look} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 h-8 px-3 rounded-control text-small font-medium whitespace-nowrap transition-colors duration-micro ease-out ${look} ${className}`}
     >
       <span className="relative inline-flex w-4 h-4 flex-shrink-0" aria-hidden>
         <AnimatePresence initial={false}>

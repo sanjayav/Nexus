@@ -187,7 +187,7 @@ function BoardCard({
       className={`rounded-[var(--radius-lg)] border bg-[var(--bg-primary)] p-3 ${
         dragging
           ? 'shadow-[var(--shadow-overlay)] border-[var(--border-strong)] cursor-grabbing'
-          : 'border-[var(--border-subtle)] shadow-[var(--shadow-card)] hover:border-[var(--border-strong)]'
+          : 'border-[var(--border-default)] hover:border-[var(--border-strong)]'
       } transition-[border-color,box-shadow] duration-fast`}
     >
       <div className="flex items-start gap-2">

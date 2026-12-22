@@ -1,10 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Loader2, Lock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { auth as authApi } from '../../lib/api/auth'
 import { errorMessage } from '../../lib/http/client'
-import { ButtonLink, Illustration, SealCheck } from '../../ui'
+import { Button, ButtonLink, SealCheck } from '../../ui'
 import AuthShell from './components/AuthShell'
 import AuthField from './components/AuthField'
 import AuthHeading from './components/AuthHeading'
@@ -59,11 +58,9 @@ export default function ResetPassword() {
     return (
       <AuthShell>
         <div className="space-y-5">
-          <Illustration name="error" size={112} />
           <AuthHeading title={t('auth.reset.invalidLink')}>{t('auth.reset.missingToken')}</AuthHeading>
-          <ButtonLink to="/forgot-password" variant="primary" size="xl">
-            <span>{t('auth.reset.requestNew')}</span>
-            <ArrowRight className="h-4 w-4" aria-hidden />
+          <ButtonLink to="/forgot-password" variant="primary" size="xl" fullWidth>
+            {t('auth.reset.requestNew')}
           </ButtonLink>
         </div>
       </AuthShell>
@@ -89,7 +86,6 @@ export default function ResetPassword() {
                 id="pw"
                 type="password"
                 autoComplete="new-password"
-                icon={Lock}
                 label={t('auth.reset.newPassword')}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -104,7 +100,6 @@ export default function ResetPassword() {
               id="pw2"
               type="password"
               autoComplete="new-password"
-              icon={Lock}
               label={t('auth.reset.confirmPassword')}
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
@@ -112,21 +107,9 @@ export default function ResetPassword() {
               required
               error={touched.confirm ? errs.confirm : null}
             />
-            <button
-              type="submit"
-              disabled={loading}
-              aria-busy={loading}
-              className="btn-primary h-11 w-full text-[14px]"
-            >
-              {loading ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-              ) : (
-                <>
-                  <span>{t('auth.reset.submit')}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden />
-                </>
-              )}
-            </button>
+            <Button type="submit" size="xl" fullWidth loading={loading}>
+              {t('auth.reset.submit')}
+            </Button>
           </form>
         </div>
       )}

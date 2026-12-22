@@ -26,15 +26,6 @@ interface DateGroupedListProps {
   onToggleGroup?: (k: DateGroupKey) => void
 }
 
-const TONE: Partial<Record<DateGroupKey, string>> = {
-  returned: 'var(--status-danger)',
-  overdue: 'var(--status-danger)',
-  today: 'var(--status-warning)',
-  week: 'var(--status-warning)',
-  submitted: 'var(--status-info)',
-  done: 'var(--status-success)',
-}
-
 /**
  * List view. Work sent back comes first, then open work grouped by deadline
  * (Overdue → Later); work that has left the user's hands sits in
@@ -95,15 +86,10 @@ export default function DateGroupedList({
                 onClick={() => toggleGroup(g.key)}
                 aria-expanded={!closed}
                 aria-controls={`group-body-${g.key}`}
-                className="mb-2 -ml-1 inline-flex items-center gap-2 min-h-8 rounded-[var(--radius-sm)] pl-1 pr-2 hover:bg-[var(--bg-hover)] transition-colors duration-micro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]"
+                className="mb-2 -ml-1 inline-flex items-center gap-2 min-h-8 rounded-control pl-1 pr-2 hover:bg-[var(--bg-hover)] transition-colors duration-micro"
               >
                 <ChevronRight
                   className={`w-3.5 h-3.5 text-[var(--text-tertiary)] transition-transform duration-fast ${closed ? '' : 'rotate-90'}`}
-                  aria-hidden
-                />
-                <span
-                  className="w-1.5 h-1.5 rounded-full"
-                  style={{ background: TONE[g.key] ?? 'var(--text-quaternary)' }}
                   aria-hidden
                 />
                 <h3
@@ -117,7 +103,7 @@ export default function DateGroupedList({
               {!closed && (
                 <div
                   id={`group-body-${g.key}`}
-                  className="surface-paper overflow-hidden divide-y divide-[var(--border-subtle)]"
+                  className="overflow-hidden border-y border-[var(--border-default)] divide-y divide-[var(--border-subtle)]"
                 >
                   {g.items.map((a) => (
                     <TaskRow

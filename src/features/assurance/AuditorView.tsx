@@ -86,7 +86,6 @@ export default function AuditorView() {
     <div className="space-y-10">
       <div>
         <PageHeader
-          eyebrow={t('auditor.view.eyebrow')}
           title={year ? t('auditor.view.title', { org: orgName, year }) : orgName}
           description={t('auditor.view.intro')}
           meta={

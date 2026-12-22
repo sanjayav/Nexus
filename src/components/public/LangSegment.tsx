@@ -46,7 +46,7 @@ export default function LangSegment({
             aria-checked={on}
             lang={l === 'zh' ? 'zh-CN' : 'en'}
             onClick={() => onChange(l)}
-            className={`relative ${h} min-w-[40px] px-3 rounded-[calc(var(--radius-md)-2px)] text-small font-semibold whitespace-nowrap transition-colors duration-micro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] ${
+            className={`relative ${h} min-w-[40px] px-3 rounded-[calc(var(--radius-md)-2px)] text-small font-medium whitespace-nowrap transition-colors duration-micro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] ${
               on ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -54,7 +54,7 @@ export default function LangSegment({
               <motion.span
                 layoutId={`lang-${id}`}
                 transition={spring.snappy}
-                className="absolute inset-0 rounded-[calc(var(--radius-md)-2px)] bg-[var(--bg-primary)] shadow-[var(--shadow-card)]"
+                className="absolute inset-0 rounded-[calc(var(--radius-md)-2px)] bg-[var(--bg-primary)] shadow-[0_0_0_1px_var(--border-default)]"
                 aria-hidden
               />
             )}

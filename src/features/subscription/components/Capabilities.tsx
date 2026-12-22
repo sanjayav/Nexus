@@ -17,9 +17,7 @@ export default function Capabilities() {
     <motion.ul className="grid gap-x-8 gap-y-6 sm:grid-cols-2" {...stagger.container()} data-testid="capabilities">
       {ITEMS.map(({ id, Icon }) => (
         <motion.li key={id} className="flex gap-3" {...stagger.item}>
-          <span className="mt-0.5 inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-brand-soft)] text-[var(--color-brand)]">
-            <Icon className="h-4 w-4" aria-hidden />
-          </span>
+          <Icon className="mt-1 h-4 w-4 flex-shrink-0 text-[var(--text-tertiary)]" aria-hidden />
           <div className="min-w-0">
             <p className="type-h3 text-[var(--text-primary)]">{t(`subscription.capabilities.${id}.title`)}</p>
             <p className="mt-0.5 text-small text-[var(--text-secondary)]">
