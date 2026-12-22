@@ -1,7 +1,6 @@
 import { Toaster as Sonner } from 'sonner'
 import { useEffect, useState } from 'react'
 import { ConfirmHost } from './ConfirmSheet'
-import { useIsBelowLg } from '../lib/breakpoints'
 
 /**
  * AppToaster — mounted ONCE (App.tsx). Hosts the sonner toast stack, styled
@@ -9,15 +8,18 @@ import { useIsBelowLg } from '../lib/breakpoints'
  * <ConfirmHost/> behind `useConfirm()`.
  *
  * Fire toasts through `notify` from `ui/toast` (`notify.success(…, { undo })`).
+ *
+ * Toasts sit top-centre on every screen size: bottom-right covered the sticky
+ * action bars ("Save and continue", "Submit for review") for the toast's five
+ * seconds, so the next click landed on the toast instead of the button.
  */
 export default function AppToaster() {
   const mode = useResolvedMode()
-  const isMobile = useIsBelowLg()
   return (
     <>
       <Sonner
         theme={mode}
-        position={isMobile ? 'top-center' : 'bottom-right'}
+        position="top-center"
         closeButton
         visibleToasts={4}
         gap={10}
