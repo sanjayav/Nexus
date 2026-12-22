@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { submitPasswordSignIn } from './support/signIn'
 import { ADMIN_TRAY, NAV } from '../src/app/shell/navigation'
 import { REDIRECTS } from '../src/app/routes'
 
@@ -9,17 +10,21 @@ import { REDIRECTS } from '../src/app/routes'
  *   npm run db:reset:local && npm run dev:all
  *   E2E_DEMO_PASSWORD=demo2026 npx playwright test navigation
  */
-const PATHS = [...NAV.flatMap(g => g.items.map(i => i.path)), ...ADMIN_TRAY.map(i => i.path)]
+const PATHS = [...NAV.flatMap((g) => g.items.map((i) => i.path)), ...ADMIN_TRAY.map((i) => i.path)]
 
 // Benign browser noise that is not an app error.
 const IGNORED = [/Download the React DevTools/, /\[vite\]/]
 
 async function signIn(page: Page, lang: 'en' | 'zh') {
-  await page.addInitScript(l => { try { localStorage.setItem('aeiforo_lng', l) } catch { /* ignore */ } }, lang)
+  await page.addInitScript((l) => {
+    try {
+      localStorage.setItem('aeiforo_lng', l)
+    } catch {
+      /* ignore */
+    }
+  }, lang)
   await page.goto('/login')
-  await page.locator('#email').fill('admin@aeiforo.com')
-  await page.locator('input[type="password"]').first().fill(process.env.E2E_DEMO_PASSWORD!)
-  await page.locator('form button[type="submit"]').first().click()
+  await submitPasswordSignIn(page, 'admin@aeiforo.com')
   await expect(page).toHaveURL(/\/$/, { timeout: 20_000 })
 }
 
@@ -32,12 +37,14 @@ for (const lang of ['en', 'zh'] as const) {
       test.setTimeout(240_000)
       const problems: string[] = []
       let current = ''
-      page.on('console', m => {
-        if (m.type() === 'error' && !IGNORED.some(r => r.test(m.text()))) problems.push(`${current} console: ${m.text()}`)
+      page.on('console', (m) => {
+        if (m.type() === 'error' && !IGNORED.some((r) => r.test(m.text())))
+          problems.push(`${current} console: ${m.text()}`)
       })
-      page.on('pageerror', e => problems.push(`${current} pageerror: ${e.message}`))
-      page.on('response', r => {
-        if (r.url().includes('/api/') && (r.status() >= 500 || r.status() === 404)) problems.push(`${current} ${r.status()} ${r.url()}`)
+      page.on('pageerror', (e) => problems.push(`${current} pageerror: ${e.message}`))
+      page.on('response', (r) => {
+        if (r.url().includes('/api/') && (r.status() >= 500 || r.status() === 404))
+          problems.push(`${current} ${r.status()} ${r.url()}`)
       })
 
       await signIn(page, lang)

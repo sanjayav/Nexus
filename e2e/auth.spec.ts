@@ -22,9 +22,10 @@ test.describe('auth', () => {
     await expect(page.getByRole('alert')).toBeVisible({ timeout: 15_000 })
   })
 
-  test('there is no self-registration; an invalid invitation link says so', async ({ page }) => {
+  test('newcomers can start a free trial; an invalid invitation link says so', async ({ page }) => {
     await page.goto('/login')
-    await expect(page.getByText(/created by invitation/i)).toBeVisible()
+    await expect(page.getByTestId('start-trial')).toHaveAttribute('href', '/signup')
+    await expect(page.getByText(/open the link in your invitation email/i)).toBeVisible()
     await page.goto('/register?token=not-a-token')
     await expect(page.getByRole('heading', { name: /invitation link isn't valid/i })).toBeVisible({ timeout: 15_000 })
   })
@@ -40,7 +41,12 @@ test.describe('auth', () => {
     test.skip(!process.env.E2E_DEMO_PASSWORD, 'No demo password configured')
     await page.goto('/login')
     const tile = page.getByRole('button', { name: /quick sign-in as platform admin/i })
-    if (await tile.isVisible({ timeout: 2000 }).catch(() => false)) {
+    if (
+      await tile.waitFor({ state: 'visible', timeout: 5000 }).then(
+        () => true,
+        () => false,
+      )
+    ) {
       await tile.click()
       await expect(page).toHaveURL(/\/$/, { timeout: 10_000 })
     } else {

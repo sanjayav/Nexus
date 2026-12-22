@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { submitPasswordSignIn } from './support/signIn'
 
 /**
  * Persona homes (M7) on the seeded local stack. Every demo persona of both
@@ -20,47 +21,128 @@ interface Persona {
 }
 
 const PERSONAS: Persona[] = [
-  { who: 'tenant admin', login: { email: 'admin@aeiforo.com' }, persona: 'admin', en: 'Organisation setup and access', zh: '组织开通与成员权限' },
-  { who: 'approver', login: { email: 'so@aeiforo.com' }, persona: 'approver', en: 'Awaiting my approval', zh: '待我审批' },
-  { who: 'report owner', login: { email: 'ro@aeiforo.com' }, persona: 'report_owner', en: 'Reporting cycle', zh: '报告编制进度' },
-  { who: 'reviewer', login: { email: 'tl@aeiforo.com' }, persona: 'reviewer', en: 'Awaiting my review', zh: '待我审核' },
+  {
+    who: 'tenant admin',
+    login: { email: 'admin@aeiforo.com' },
+    persona: 'admin',
+    en: 'Organisation setup and access',
+    zh: '组织开通与成员权限',
+  },
+  {
+    who: 'approver',
+    login: { email: 'so@aeiforo.com' },
+    persona: 'approver',
+    en: 'Awaiting my approval',
+    zh: '待我审批',
+  },
+  {
+    who: 'report owner',
+    login: { email: 'ro@aeiforo.com' },
+    persona: 'report_owner',
+    en: 'Reporting cycle',
+    zh: '报告编制进度',
+  },
+  {
+    who: 'reviewer',
+    login: { email: 'tl@aeiforo.com' },
+    persona: 'reviewer',
+    en: 'Awaiting my review',
+    zh: '待我审核',
+  },
   { who: 'contributor', login: { email: 'maya@aeiforo.com' }, persona: 'contributor', en: 'My to-dos', zh: '我的待办' },
-  { who: 'section author', login: { email: 'author@aeiforo.com' }, persona: 'author', en: 'My chapters', zh: '我的章节' },
-  { who: 'board signatory', login: { email: 'board@aeiforo.com' }, persona: 'board', en: 'Awaiting my signature', zh: '待我签署' },
-  { who: 'external auditor', login: { email: 'aud@aeiforo.com' }, persona: 'auditor', en: 'Assurance review', zh: '鉴证查阅' },
-  { who: '绿源 tenant admin', login: { cc: '+86', phone: '13800000100' }, persona: 'admin', en: 'Organisation setup and access', zh: '组织开通与成员权限' },
-  { who: '绿源 approver', login: { cc: '+86', phone: '13800000101' }, persona: 'approver', en: 'Awaiting my approval', zh: '待我审批' },
-  { who: '绿源 report owner', login: { cc: '+86', phone: '13800000120' }, persona: 'report_owner', en: 'Reporting cycle', zh: '报告编制进度' },
-  { who: '绿源 reviewer', login: { cc: '+86', phone: '13800000102' }, persona: 'reviewer', en: 'Awaiting my review', zh: '待我审核' },
-  { who: '绿源 contributor', login: { cc: '+86', phone: '13800000105' }, persona: 'contributor', en: 'My to-dos', zh: '我的待办' },
-  { who: '绿源 section author', login: { cc: '+86', phone: '13800000122' }, persona: 'author', en: 'My chapters', zh: '我的章节' },
-  { who: '绿源 board signatory (HK)', login: { cc: '+852', phone: '51230202' }, persona: 'board', en: 'Awaiting my signature', zh: '待我签署' },
-  { who: '绿源 auditor', login: { cc: '+86', phone: '13800000110' }, persona: 'auditor', en: 'Assurance review', zh: '鉴证查阅' },
+  {
+    who: 'section author',
+    login: { email: 'author@aeiforo.com' },
+    persona: 'author',
+    en: 'My chapters',
+    zh: '我的章节',
+  },
+  {
+    who: 'board signatory',
+    login: { email: 'board@aeiforo.com' },
+    persona: 'board',
+    en: 'Awaiting my signature',
+    zh: '待我签署',
+  },
+  {
+    who: 'external auditor',
+    login: { email: 'aud@aeiforo.com' },
+    persona: 'auditor',
+    en: 'Assurance review',
+    zh: '鉴证查阅',
+  },
+  {
+    who: '绿源 tenant admin',
+    login: { cc: '+86', phone: '13800000100' },
+    persona: 'admin',
+    en: 'Organisation setup and access',
+    zh: '组织开通与成员权限',
+  },
+  {
+    who: '绿源 approver',
+    login: { cc: '+86', phone: '13800000101' },
+    persona: 'approver',
+    en: 'Awaiting my approval',
+    zh: '待我审批',
+  },
+  {
+    who: '绿源 report owner',
+    login: { cc: '+86', phone: '13800000120' },
+    persona: 'report_owner',
+    en: 'Reporting cycle',
+    zh: '报告编制进度',
+  },
+  {
+    who: '绿源 reviewer',
+    login: { cc: '+86', phone: '13800000102' },
+    persona: 'reviewer',
+    en: 'Awaiting my review',
+    zh: '待我审核',
+  },
+  {
+    who: '绿源 contributor',
+    login: { cc: '+86', phone: '13800000105' },
+    persona: 'contributor',
+    en: 'My to-dos',
+    zh: '我的待办',
+  },
+  {
+    who: '绿源 section author',
+    login: { cc: '+86', phone: '13800000122' },
+    persona: 'author',
+    en: 'My chapters',
+    zh: '我的章节',
+  },
+  {
+    who: '绿源 board signatory (HK)',
+    login: { cc: '+852', phone: '51230202' },
+    persona: 'board',
+    en: 'Awaiting my signature',
+    zh: '待我签署',
+  },
+  {
+    who: '绿源 auditor',
+    login: { cc: '+86', phone: '13800000110' },
+    persona: 'auditor',
+    en: 'Assurance review',
+    zh: '鉴证查阅',
+  },
 ]
 
-// zh copy that must never reach a Chinese screen (05-china §4 / README §8).
+// zh copy that must never reach a Chinese screen (05-china §4 / README §9).
 const ZH_BANNED = /工作区|财年|业务单元|框架包|驻留|「|」/
 
 /** Choose the UI language for this origin (persists like the user's own choice). */
 async function setLang(page: Page, lang: 'en' | 'zh') {
   if (!page.url().startsWith('http')) await page.goto('/login')
-  await page.evaluate(l => localStorage.setItem('aeiforo_lng', l), lang)
+  await page.evaluate((l) => localStorage.setItem('aeiforo_lng', l), lang)
 }
 
 async function signInPassword(page: Page, email: string) {
   await setLang(page, 'en')
   await page.goto('/login')
   await expect(page.locator('#email')).toBeVisible()
-  for (let attempt = 0; attempt < 3; attempt++) {
-    await page.locator('#email').fill(email)
-    await page.locator('input[type="password"]').first().fill(process.env.E2E_DEMO_PASSWORD!)
-    const login = page.waitForResponse(r => r.url().includes('/api/auth/login'))
-    await page.locator('form button[type="submit"]').first().click()
-    const r = await login
-    if (r.status() !== 429) break
-    // Login is limited to 10 / minute / IP; wait out the window instead of failing.
-    await page.waitForTimeout(Number(r.headers()['retry-after'] ?? 60) * 1000 + 500)
-  }
+  await submitPasswordSignIn(page, email)
 }
 
 async function signInPhone(page: Page, cc: '+86' | '+852', phone: string) {
@@ -80,12 +162,15 @@ async function signInPhone(page: Page, cc: '+86' | '+852', phone: string) {
 
 /** Visit every in-app link on the home; none may hit a 403 or the 404 page. */
 async function checkHomeLinks(page: Page) {
-  const hrefs = await page.locator('main a[href^="/"]').evaluateAll(els => [...new Set(els.map(e => e.getAttribute('href')!))])
+  const hrefs = await page
+    .locator('main a[href^="/"]')
+    .evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute('href')!))])
   const denied: string[] = []
   for (const href of hrefs) {
     const seen: string[] = []
     const onResponse = (r: import('@playwright/test').Response) => {
-      if (r.url().includes('/api/') && (r.status() === 403 || r.status() === 401)) seen.push(`${r.status()} ${new URL(r.url()).pathname}${new URL(r.url()).search}`)
+      if (r.url().includes('/api/') && (r.status() === 403 || r.status() === 401))
+        seen.push(`${r.status()} ${new URL(r.url()).pathname}${new URL(r.url()).search}`)
     }
     page.on('response', onResponse)
     await page.goto(href)
@@ -106,7 +191,7 @@ test.describe('persona homes', () => {
     test(`${p.who} lands on their home in en and zh with no access-denied links`, async ({ page }) => {
       test.setTimeout(240_000)
       const errors: string[] = []
-      page.on('pageerror', e => errors.push(e.message))
+      page.on('pageerror', (e) => errors.push(e.message))
 
       if ('email' in p.login) await signInPassword(page, p.login.email)
       else await signInPhone(page, p.login.cc, p.login.phone)
@@ -116,9 +201,14 @@ test.describe('persona homes', () => {
         await setLang(page, lang)
         await page.goto('/')
         await expect(page.locator('[data-persona]')).toHaveAttribute('data-persona', p.persona)
-        await expect(page.getByTestId('home-title')).toHaveText(lang === 'en' ? p.en : p.zh, { timeout: 15_000 })
-        // The payload loaded (not the skeleton) and no block shows an error.
+        await expect(page.locator('[data-persona]').getByRole('heading', { level: 1 })).toHaveText(
+          lang === 'en' ? p.en : p.zh,
+          { timeout: 15_000 },
+        )
+        // The payload loaded (not the skeleton): the lead (next action or the
+        // executive numbers) is on screen, and no block shows an error.
         await expect(page.locator('[data-home-block]').first()).toBeVisible({ timeout: 15_000 })
+        await expect(page.locator('[data-home-block="next"]')).toBeVisible()
         if (lang === 'zh') {
           const text = await page.locator('main').innerText()
           expect(text.match(ZH_BANNED), 'banned zh term on the home').toBeNull()
@@ -126,7 +216,7 @@ test.describe('persona homes', () => {
       }
       await page.evaluate(() => localStorage.setItem('aeiforo_lng', 'en'))
       await page.goto('/')
-      await expect(page.getByTestId('home-title')).toHaveText(p.en)
+      await expect(page.locator('[data-persona]').getByRole('heading', { level: 1 })).toHaveText(p.en)
       await checkHomeLinks(page)
       expect(errors, errors.join('\n')).toEqual([])
     })

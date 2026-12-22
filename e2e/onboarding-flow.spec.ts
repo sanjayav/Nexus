@@ -1,4 +1,5 @@
 import { test, expect, type Browser, type Page } from '@playwright/test'
+import { submitPasswordSignIn } from './support/signIn'
 import { usccCheckChar } from '../shared/org/identifiers'
 
 /**
@@ -19,7 +20,10 @@ import { usccCheckChar } from '../shared/org/identifiers'
 const RUN = Date.now().toString(36)
 const DIGITS = '0123456789'
 const rand = (n: number) => Array.from({ length: n }, () => DIGITS[Math.floor(Math.random() * 10)]).join('')
-const USCC = (() => { const b = `91320500MA${rand(7)}`; return b + usccCheckChar(b) })()
+const USCC = (() => {
+  const b = `91320500MA${rand(7)}`
+  return b + usccCheckChar(b)
+})()
 const TENANT = `Huaxin New Energy ${RUN}`
 const ADMIN = { name: '周敏', email: `admin.${RUN}@huaxin.example` }
 const CONTRIB = { name: '刘洋', email: `liu.${RUN}@huaxin.example` }
@@ -27,7 +31,13 @@ const PASSWORD = 'Onboard-2026!'
 
 async function freshPage(browser: Browser, lang: 'en' | 'zh'): Promise<Page> {
   const ctx = await browser.newContext()
-  await ctx.addInitScript(l => { try { localStorage.setItem('aeiforo_lng', l) } catch { /* ignore */ } }, lang)
+  await ctx.addInitScript((l) => {
+    try {
+      localStorage.setItem('aeiforo_lng', l)
+    } catch {
+      /* ignore */
+    }
+  }, lang)
   return ctx.newPage()
 }
 
@@ -51,9 +61,7 @@ test.describe('tenant onboarding flow', () => {
     // ── 1. Platform operator provisions a cn tenant ─────────────────────
     const op = await freshPage(browser, 'en')
     await op.goto('/login')
-    await op.locator('#email').fill('ops@aeiforo.com')
-    await op.locator('input[type="password"]').first().fill(process.env.E2E_DEMO_PASSWORD!)
-    await op.locator('form button[type="submit"]').first().click()
+    await submitPasswordSignIn(op, 'ops@aeiforo.com')
     await expect(op).toHaveURL(/\/console$/, { timeout: 20_000 })
     await expect(op.getByRole('heading', { name: 'Tenants' })).toBeVisible()
     // Operators get the console only: tenant pages bounce back.
@@ -167,18 +175,27 @@ test.describe('tenant onboarding flow', () => {
     expect(session.permissions).not.toContain('admin.users')
 
     const mine = await contrib.evaluate(async () => {
-      const r = await fetch('/api/org?view=my-assignments', { headers: { Authorization: `Bearer ${localStorage.getItem('aeiforo_token')}` } })
-      return { status: r.status, rows: await r.json() as Array<{ gri_code: string; assignee_email: string }> }
+      const r = await fetch('/api/org?view=my-assignments', {
+        headers: { Authorization: `Bearer ${localStorage.getItem('aeiforo_token')}` },
+      })
+      return { status: r.status, rows: (await r.json()) as Array<{ gri_code: string; assignee_email: string }> }
     })
     expect(mine.status).toBe(200)
     expect(mine.rows.length).toBeGreaterThan(0)
-    expect(mine.rows.every(a => a.gri_code.startsWith('CNSSE-ABC') && a.assignee_email === CONTRIB.email)).toBe(true)
+    expect(mine.rows.every((a) => a.gri_code.startsWith('CNSSE-ABC') && a.assignee_email === CONTRIB.email)).toBe(true)
 
     await contrib.goto('/my-tasks')
     await expect(contrib.getByText('反商业贿赂及反贪污制度体系').first()).toBeVisible({ timeout: 20_000 })
     await expect(contrib.getByText(/不正当竞争/)).toHaveCount(0)
     // Setup and administration stay closed to the contributor.
-    const denied = await contrib.evaluate(async () => (await fetch('/api/setup-checklist', { headers: { Authorization: `Bearer ${localStorage.getItem('aeiforo_token')}` } })).status)
+    const denied = await contrib.evaluate(
+      async () =>
+        (
+          await fetch('/api/setup-checklist', {
+            headers: { Authorization: `Bearer ${localStorage.getItem('aeiforo_token')}` },
+          })
+        ).status,
+    )
     expect(denied).toBe(403)
 
     // ── 4. The console reflects the tenant's progress ───────────────────

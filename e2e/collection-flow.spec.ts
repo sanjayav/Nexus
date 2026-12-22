@@ -1,4 +1,5 @@
 import { test, expect, type APIRequestContext, type Browser, type Page } from '@playwright/test'
+import { apiSignIn, submitPasswordSignIn } from './support/signIn'
 
 /**
  * One collection pipeline, end to end, in the 绿源 demo org:
@@ -26,15 +27,19 @@ const WANG = '00000000-0000-0000-0000-0000000c0101'
 const LIN = '00000000-0000-0000-0000-0000000c0108'
 
 async function apiToken(request: APIRequestContext, email: string): Promise<string> {
-  const r = await request.post('/api/auth/login', { data: { email, password: PASSWORD } })
-  expect(r.ok(), `login ${email}`).toBeTruthy()
-  return (await r.json()).token as string
+  return apiSignIn(request, email)
 }
 
 async function assignment(request: APIRequestContext, token: string, id: string) {
   const r = await request.get('/api/org?view=assignments', { headers: { authorization: `Bearer ${token}` } })
-  const rows = await r.json() as Array<{ id: string; status: string; comment: string | null; approval_id: string | null; approval_hash: string | null }>
-  return rows.find(a => a.id === id) ?? null
+  const rows = (await r.json()) as Array<{
+    id: string
+    status: string
+    comment: string | null
+    approval_id: string | null
+    approval_hash: string | null
+  }>
+  return rows.find((a) => a.id === id) ?? null
 }
 
 /** One form sign-in per persona (login is rate-limited); later visits reuse the stored session in a fresh context. */
@@ -43,17 +48,20 @@ async function asUser(browser: Browser, email: string): Promise<{ page: Page; to
   const context = await browser.newContext()
   const page = await context.newPage()
   const saved = sessions.get(email)
-  await page.addInitScript(s => {
+  await page.addInitScript((s) => {
     try {
       localStorage.setItem('aeiforo_lng', 'en')
-      if (s) { localStorage.setItem('aeiforo_token', s.token); localStorage.setItem('aeiforo_auth_user', s.user) }
-    } catch { /* ignore */ }
+      if (s) {
+        localStorage.setItem('aeiforo_token', s.token)
+        localStorage.setItem('aeiforo_auth_user', s.user)
+      }
+    } catch {
+      /* ignore */
+    }
   }, saved ?? null)
   if (saved) return { page, token: saved.token }
   await page.goto('/login')
-  await page.locator('#email').fill(email)
-  await page.locator('input[type="password"]').first().fill(PASSWORD!)
-  await page.locator('form button[type="submit"]').first().click()
+  await submitPasswordSignIn(page, email)
   await expect(page).not.toHaveURL(/\/login/, { timeout: 20_000 })
   const token = await page.evaluate(() => localStorage.getItem('aeiforo_token'))
   const user = await page.evaluate(() => localStorage.getItem('aeiforo_auth_user'))
@@ -63,8 +71,12 @@ async function asUser(browser: Browser, email: string): Promise<{ page: Page; to
 }
 
 async function openQueueItem(page: Page, path: string, code: string) {
-  await page.goto(path)
-  const row = page.locator('nav').getByRole('button', { name: new RegExp(code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }).first()
+  // The queue shows the active framework; this item is GRI, so widen to every framework.
+  await page.goto(`${path}?scope=all`)
+  const row = page
+    .locator('nav')
+    .getByRole('button', { name: new RegExp(code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) })
+    .first()
   await expect(row).toBeVisible({ timeout: 15_000 })
   await row.click()
   return row
@@ -83,17 +95,35 @@ test.describe('collection flow (one pipeline)', () => {
   test.beforeAll(async ({ request }) => {
     const admin = await apiToken(request, who.admin)
     const auth = { authorization: `Bearer ${admin}` }
-    const tree = await (await request.get('/api/workflow?view=tree&framework_id=gri', { headers: auth })).json() as Array<{ id: string; gri_code: string; line_item: string; unit: string | null }>
-    const existing = await (await request.get('/api/org?view=assignments', { headers: auth })).json() as Array<{ question_id: string; entity_id: string; assignee_email: string }>
-    const taken = new Set(existing.filter(a => a.entity_id === BASE_ZQ && a.assignee_email === who.contributor).map(a => a.question_id))
-    const item = tree.find(i => i.unit && !taken.has(i.id) && /^30[2-6]-/.test(i.gri_code) && i.gri_code !== '302-1')
+    const tree = (await (
+      await request.get('/api/workflow?view=tree&framework_id=gri', { headers: auth })
+    ).json()) as Array<{ id: string; gri_code: string; line_item: string; unit: string | null }>
+    const existing = (await (await request.get('/api/org?view=assignments', { headers: auth })).json()) as Array<{
+      question_id: string
+      entity_id: string
+      assignee_email: string
+    }>
+    const taken = new Set(
+      existing.filter((a) => a.entity_id === BASE_ZQ && a.assignee_email === who.contributor).map((a) => a.question_id),
+    )
+    const item = tree.find((i) => i.unit && !taken.has(i.id) && /^30[2-6]-/.test(i.gri_code) && i.gri_code !== '302-1')
     expect(item, 'a free numeric GRI item').toBeTruthy()
     const created = await request.post('/api/org', {
       headers: auth,
       data: {
-        action: 'add-assignment', framework_id: 'gri', question_id: item!.id, gri_code: item!.gri_code, line_item: item!.line_item, unit: item!.unit,
-        entity_id: BASE_ZQ, assignee_email: who.contributor, assignee_name: '林晓彤', assignee_user_id: LIN,
-        reviewer_user_id: WU, approver_user_id: WANG, owning_department: '安全环保部',
+        action: 'add-assignment',
+        framework_id: 'gri',
+        question_id: item!.id,
+        gri_code: item!.gri_code,
+        line_item: item!.line_item,
+        unit: item!.unit,
+        entity_id: BASE_ZQ,
+        assignee_email: who.contributor,
+        assignee_name: '林晓彤',
+        assignee_user_id: LIN,
+        reviewer_user_id: WU,
+        approver_user_id: WANG,
+        owning_department: '安全环保部',
       },
     })
     expect(created.status(), await created.text()).toBe(201)
@@ -105,9 +135,11 @@ test.describe('collection flow (one pipeline)', () => {
 
   test('contributor sees only her own items and submits with evidence', async ({ browser, request }) => {
     const { page, token } = await asUser(browser, who.contributor)
-    const mine = await (await request.get('/api/org?view=my-assignments', { headers: { authorization: `Bearer ${token}` } })).json() as Array<{ assignee_email: string }>
+    const mine = (await (
+      await request.get('/api/org?view=my-assignments', { headers: { authorization: `Bearer ${token}` } })
+    ).json()) as Array<{ assignee_email: string }>
     expect(mine.length).toBeGreaterThan(0)
-    expect(mine.every(a => a.assignee_email === who.contributor)).toBe(true)
+    expect(mine.every((a) => a.assignee_email === who.contributor)).toBe(true)
 
     await page.goto('/my-tasks')
     await expect(page.getByText(code).first()).toBeVisible({ timeout: 15_000 })
@@ -117,15 +149,23 @@ test.describe('collection flow (one pipeline)', () => {
     const value = page.locator('input[inputmode="decimal"]').first()
     await expect(value).toBeEditable({ timeout: 15_000 })
     await value.fill('123.4')
-    await page.locator('input[type="file"]').first().setInputFiles({ name: 'zhaoqing-q3.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 e2e') })
+    await page
+      .locator('input[type="file"]')
+      .first()
+      .setInputFiles({ name: 'zhaoqing-q3.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 e2e') })
     await expect(page.getByText('zhaoqing-q3.pdf').first()).toBeVisible({ timeout: 15_000 })
-    await page.getByRole('button', { name: /Submit for review|提交审核/ }).first().click()
-    await expect.poll(async () => (await assignment(request, token, assignmentId))?.status, { timeout: 15_000 }).toBe('submitted')
+    await page
+      .getByRole('button', { name: /Submit for review|提交审核/ })
+      .first()
+      .click()
+    await expect
+      .poll(async () => (await assignment(request, token, assignmentId))?.status, { timeout: 15_000 })
+      .toBe('submitted')
   })
 
   test('a sibling subsidiary reviewer cannot see it', async ({ browser, request }) => {
     const { page, token } = await asUser(browser, who.otherReviewer)
-    await page.goto('/workflow/review')
+    await page.goto('/workflow/review?scope=all')
     await expect(page.locator('main')).toBeVisible()
     await page.waitForLoadState('networkidle')
     await expect(page.locator('nav').getByRole('button', { name: new RegExp(code) })).toHaveCount(0)
@@ -137,7 +177,9 @@ test.describe('collection flow (one pipeline)', () => {
     await openQueueItem(page, '/workflow/review', code)
     await page.getByLabel(/Comment for this decision|本次决定的备注/).fill(note)
     await page.locator('button[aria-keyshortcuts="R"]').click() // Send back / 退回修改
-    await expect.poll(async () => (await assignment(request, token, assignmentId))?.status, { timeout: 15_000 }).toBe('rejected')
+    await expect
+      .poll(async () => (await assignment(request, token, assignmentId))?.status, { timeout: 15_000 })
+      .toBe('rejected')
   })
 
   test('contributor reads the note and resubmits', async ({ browser, request }) => {
@@ -147,20 +189,29 @@ test.describe('collection flow (one pipeline)', () => {
     const value = page.locator('input[inputmode="decimal"]').first()
     await expect(value).toBeEditable()
     await value.fill('125.0')
-    await page.getByRole('button', { name: /Submit for review|提交审核/ }).first().click()
-    await expect.poll(async () => (await assignment(request, token, assignmentId))?.status, { timeout: 15_000 }).toBe('submitted')
+    await page
+      .getByRole('button', { name: /Submit for review|提交审核/ })
+      .first()
+      .click()
+    await expect
+      .poll(async () => (await assignment(request, token, assignmentId))?.status, { timeout: 15_000 })
+      .toBe('submitted')
   })
 
   test('the reviewer passes it and the group approver approves', async ({ browser, request }) => {
     const reviewer = await asUser(browser, who.reviewer)
     await openQueueItem(reviewer.page, '/workflow/review', code)
     await reviewer.page.locator('button[aria-keyshortcuts="A"]').click() // Pass to approval / 提交批准
-    await expect.poll(async () => (await assignment(request, reviewer.token, assignmentId))?.status, { timeout: 15_000 }).toBe('reviewed')
+    await expect
+      .poll(async () => (await assignment(request, reviewer.token, assignmentId))?.status, { timeout: 15_000 })
+      .toBe('reviewed')
 
     const { page, token } = await asUser(browser, who.approver)
     await openQueueItem(page, '/workflow/approval', code)
     await page.locator('button[aria-keyshortcuts="A"]').click() // Approve / 批准
-    await expect.poll(async () => (await assignment(request, token, assignmentId))?.status, { timeout: 15_000 }).toBe('approved')
+    await expect
+      .poll(async () => (await assignment(request, token, assignmentId))?.status, { timeout: 15_000 })
+      .toBe('approved')
     const done = await assignment(request, token, assignmentId)
     expect(done?.approval_id).toBeTruthy()
     expect(done?.approval_hash).toMatch(/^sha256:[0-9a-f]{64}$/)
