@@ -24,10 +24,29 @@ export interface IntegrationHealth {
   configured: boolean
 }
 
+/**
+ * AI on this deployment. `configured` is true when at least one model
+ * provider has credentials; which provider an organisation uses is its own
+ * setting (mainland organisations default to the OpenAI-compatible one).
+ */
+export interface AiHealth extends IntegrationHealth {
+  /**
+   * The configured provider: 'claude' (Anthropic), or 'openai_compatible'
+   * when only the mainland provider is set up. With both, 'claude'.
+   */
+  provider: 'claude' | 'openai_compatible' | null
+  /** Each provider on its own. */
+  providers: { anthropic: boolean; openaiCompatible: boolean }
+  /** False when the deployment-wide switch AI_ENABLED turns every AI feature off. */
+  enabled: boolean
+  /** True when public-demo visitors may use the read-only assistant (PUBLIC_DEMO_AI=on). */
+  demoAssistant: boolean
+}
+
 export interface HealthIntegrations {
   email: IntegrationHealth & { provider: 'graph' | 'smtp' | 'resend' | null }
   sso: IntegrationHealth & { provider: 'workos' | null }
-  ai: IntegrationHealth & { provider: 'claude' | null }
+  ai: AiHealth
   realtime: IntegrationHealth & { provider: 'liveblocks' | null }
   sentry: IntegrationHealth
   euRegion: IntegrationHealth
