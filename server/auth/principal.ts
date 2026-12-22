@@ -282,6 +282,11 @@ export const READ_ONLY_ALLOWLIST: ReadonlyArray<AllowEntry> = [
   },
   { path: '/api/user-locale', why: 'Personal display-language preference.' },
   {
+    path: '/api/liveblocks-auth',
+    methods: ['POST'],
+    why: 'Live-collaboration room token: a read-only session gets read-only room access (api/liveblocks-auth.ts).',
+  },
+  {
     path: '/api/support-access',
     why: 'The admin can approve Nexus support access so staff can help while the organisation is converted.',
   },
@@ -290,8 +295,8 @@ export const READ_ONLY_ALLOWLIST: ReadonlyArray<AllowEntry> = [
 /**
  * Mutations a public-demo session may make: far narrower than the trial list,
  * because every visitor shares the same personas. Signing out of this device
- * needs no request at all (the browser drops its token), so the only entry is
- * the token refresh. Refused on purpose, among everything else: signing out
+ * needs no request at all (the browser drops its token), so the entries are
+ * the token refresh and the read-only live-collaboration room token. Refused on purpose, among everything else: signing out
  * everywhere (it would bump the shared persona's token_version and sign every
  * visitor out), password change and reset, MFA, profile and preferences,
  * invitations, API keys, SSO, share links, uploads, e-mail / SMS and the AI.
@@ -303,6 +308,11 @@ export const DEMO_READ_ONLY_ALLOWLIST: ReadonlyArray<AllowEntry> = [
     path: '/api/auth/refresh',
     methods: ['POST'],
     why: 'Keeps the 2-hour demo session alive while the visitor explores (capped at 12 hours).',
+  },
+  {
+    path: '/api/liveblocks-auth',
+    methods: ['POST'],
+    why: 'Live-collaboration room token: a read-only session gets read-only room access (api/liveblocks-auth.ts).',
   },
 ]
 

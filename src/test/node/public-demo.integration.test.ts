@@ -18,11 +18,27 @@
 import crypto from 'node:crypto'
 import { readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { it, expect, beforeAll, afterAll, describe } from 'vitest'
+import { it, expect, beforeAll, afterAll, describe, vi } from 'vitest'
 import { decodeJwt } from 'jose'
 import { pgDescribe, createTestDb, invoke, type CallInit, type Query, type TestDb } from './pgHarness'
 
 const DEMO_ORG = '00000000-0000-0000-0000-000000000001'
+// Live collaboration: record the room access each session is granted.
+const lb = vi.hoisted(() => ({ grants: [] as Array<{ pattern: string; access: string }> }))
+vi.mock('../../../server/collab/liveblocks', async (orig) => ({
+  ...(await orig<Record<string, unknown>>()),
+  getLiveblocks: () => ({
+    prepareSession: () => ({
+      FULL_ACCESS: 'full',
+      READ_ACCESS: 'read',
+      allow(pattern: string, access: string) {
+        lb.grants.push({ pattern, access })
+      },
+      authorize: async () => ({ status: 200, body: '{"token":"lb"}' }),
+    }),
+  }),
+}))
+
 const ADMIN = { id: '00000000-0000-0000-0000-000000000100', email: 'admin@aeiforo.com', password: 'demo2026' }
 const MAYA = { id: '00000000-0000-0000-0000-000000000201', email: 'maya@aeiforo.com' }
 const TL = { id: '00000000-0000-0000-0000-000000000101', email: 'tl@aeiforo.com' }
@@ -285,11 +301,12 @@ pgDescribe('the read-only public demo (real Postgres)', () => {
         }
       }
       expect(problems).toEqual([])
-      // The allow-list is the token refresh only, and every one of its entries was exercised.
-      expect(DEMO_READ_ONLY_ALLOWLIST.map((a) => a.path)).toEqual(['/api/auth/refresh'])
-      expect(allowed).toEqual(['POST /api/auth/refresh'])
+      // The allow-list is the token refresh and the read-only room token, and every entry was exercised.
+      expect(DEMO_READ_ONLY_ALLOWLIST.map((a) => a.path).sort()).toEqual(['/api/auth/refresh', '/api/liveblocks-auth'])
+      expect(allowed.sort()).toEqual(['POST /api/auth/refresh', 'POST /api/liveblocks-auth'])
       expect([...SESSIONLESS_PUBLIC].filter((n) => !sessionless.includes(n))).toEqual([])
-      // Explicitly: none of these may ever be open to a demo session.
+      // Explicitly: none of these may ever be open to a demo session. (The live-collaboration
+      // room token is allowed, but read-only: see 'live collaboration' below.)
       for (const must of [
         'DELETE /api/auth/sessions',
         'POST /api/auth/mfa/enroll',
@@ -306,7 +323,6 @@ pgDescribe('the read-only public demo (real Postgres)', () => {
         'POST /api/org',
         'POST /api/ai/draft',
         'POST /api/ai/extract-evidence',
-        'POST /api/liveblocks-auth',
       ])
         expect(refused, must).toContain(must)
       expect(refused.length).toBeGreaterThan(60)
@@ -510,6 +526,30 @@ pgDescribe('the read-only public demo (real Postgres)', () => {
       })
       expect(locale.statusCode).toBe(200)
       expect((await call('api/auth/me.ts', { bearer: token })).body.publicDemo).toBe(false)
+    })
+  })
+  describe('live collaboration', () => {
+    it('a demo session gets read-only room access; an ordinary session full access', async () => {
+      lb.grants.length = 0
+      const demo = (await demoSession(ADMIN.id)).token
+      const r = await call('api/liveblocks-auth.ts', { method: 'POST', url: '/api/liveblocks-auth', bearer: demo })
+      expect(r.statusCode, JSON.stringify(r.body)).toBe(200)
+      expect(lb.grants).toEqual([{ pattern: `nexus:${DEMO_ORG}:*`, access: 'read' }])
+
+      lb.grants.length = 0
+      await q(`UPDATE organisations SET is_public_demo = false WHERE id = $1`, [DEMO_ORG])
+      try {
+        const token = await passwordLogin(ADMIN.email)
+        const full = await call('api/liveblocks-auth.ts', {
+          method: 'POST',
+          url: '/api/liveblocks-auth',
+          bearer: token,
+        })
+        expect(full.statusCode, JSON.stringify(full.body)).toBe(200)
+        expect(lb.grants).toEqual([{ pattern: `nexus:${DEMO_ORG}:*`, access: 'full' }])
+      } finally {
+        await q(`UPDATE organisations SET is_public_demo = true WHERE id = $1`, [DEMO_ORG])
+      }
     })
   })
 })

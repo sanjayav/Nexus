@@ -9,9 +9,11 @@ import { colorFor } from '../server/reports/color.js'
  * is unset, so the editor renders without realtime collaboration.
  *
  * Authorisation: the caller must hold `dashboard.view` (the broadest
- * authenticated-user permission); FULL_ACCESS is granted only to rooms that
+ * authenticated-user permission); access is granted only to rooms that
  * match `nexus:<orgId>:*`, built from the session's organisation, so two
- * organisations can never share a room.
+ * organisations can never share a room. A read-only session (expired trial,
+ * public demo) gets READ_ACCESS: it sees the live document and presence but
+ * cannot change room storage; everyone else gets FULL_ACCESS.
  *
  * User info forwarded to peers: `name`, `email`, `color` (already visible in
  * comment threads and audit logs).
@@ -31,7 +33,7 @@ export default defineRoute({
     const session = liveblocks.prepareSession(t.sub, {
       userInfo: { name: t.email.split('@')[0], email: t.email, color: colorFor(t.sub) },
     })
-    session.allow(orgRoomPattern(t.org), session.FULL_ACCESS)
+    session.allow(orgRoomPattern(t.org), t.readOnly ? session.READ_ACCESS : session.FULL_ACCESS)
     const { status, body } = await session.authorize()
     return ctx.send.raw(status, body, 'application/json')
   },
