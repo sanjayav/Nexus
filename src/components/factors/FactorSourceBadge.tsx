@@ -33,7 +33,8 @@ export function FactorSourceBadge({
       title={[sourceTitle(t, source), version].filter(Boolean).join(' · ')}
     >
       <span className="truncate max-w-[16ch]">{sourceShort(t, source)}</span>
-      {year && <span className="tabular-nums opacity-75">{year}</span>}
+      {/* The year sits back from the source name: by weight on white (opacity would drop it under AA), by opacity in dark. */}
+      {year && <span className="font-normal tabular-nums dark:font-medium dark:opacity-75">{year}</span>}
     </span>
   )
 }

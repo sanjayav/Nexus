@@ -190,7 +190,7 @@ function Page({ label, cover = false, children }: { label: string; cover?: boole
     <div
       role="group"
       aria-label={label}
-      className={`aspect-[4/5] overflow-hidden rounded-control border border-[var(--border-default)] p-3 ${
+      className={`aspect-[4/5] overflow-hidden rounded-control border border-[var(--border-default)] p-3 shadow-[var(--shadow-card)] ${
         cover ? 'bg-[var(--color-accent-tint)]' : 'bg-[var(--bg-secondary)]'
       }`}
     >

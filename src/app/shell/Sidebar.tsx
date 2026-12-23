@@ -260,7 +260,7 @@ function NavItem({
   tag?: string
 }) {
   const tone = active
-    ? 'bg-[var(--nav-active-bg)] font-medium text-[var(--nav-fg-strong)]'
+    ? 'bg-[var(--nav-current-bg)] font-medium text-[var(--nav-fg-strong)] shadow-[var(--nav-active-ring)]'
     : 'text-[var(--nav-fg)] hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-fg-strong)]'
   const count = badge > 99 ? '99+' : badge
 

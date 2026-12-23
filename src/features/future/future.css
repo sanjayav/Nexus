@@ -68,11 +68,34 @@
   animation-play-state: paused;
 }
 
+/* The canvas (landing preview, the run): a floating sheet in light, one
+   surface step in dark. */
+.fr-canvas {
+  --fr-dot: color-mix(in srgb, var(--text-quaternary) 70%, transparent);
+  --fr-ground-opacity: 0.8;
+  --fr-glow: radial-gradient(
+    90% 120% at 80% 0%,
+    color-mix(in srgb, var(--color-accent-mark) 14%, transparent),
+    transparent 62%
+  );
+  box-shadow:
+    0 1px 2px rgb(16 24 20 / 0.04),
+    0 16px 40px -24px rgb(16 24 20 / 0.14);
+}
+[data-color-mode='dark'] .fr-canvas {
+  --fr-dot: var(--border-strong);
+  --fr-ground-opacity: 0.55;
+  --fr-glow: none;
+  box-shadow: none;
+}
+
 /* Dotted ground behind the canvas, faded towards the edges. */
 .fr-ground {
-  background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
-  background-size: 18px 18px;
+  background-image: radial-gradient(var(--fr-dot, var(--border-strong)) 1px, transparent 1px), var(--fr-glow, none);
+  background-size:
+    18px 18px,
+    100% 100%;
   mask-image: radial-gradient(120% 90% at 50% 0%, #000 0%, transparent 72%);
   -webkit-mask-image: radial-gradient(120% 90% at 50% 0%, #000 0%, transparent 72%);
-  opacity: 0.55;
+  opacity: var(--fr-ground-opacity, 0.55);
 }

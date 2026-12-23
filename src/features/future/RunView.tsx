@@ -133,7 +133,7 @@ export default function RunView({
           <div
             ref={canvas}
             data-testid="future-canvas"
-            className="relative scroll-mt-4 overflow-hidden rounded-float border border-[var(--border-default)] bg-[var(--bg-primary)]"
+            className="fr-canvas relative scroll-mt-4 overflow-hidden rounded-float border border-[var(--border-default)] bg-[var(--bg-primary)]"
           >
             <div aria-hidden className="fr-ground pointer-events-none absolute inset-x-0 top-0 h-40" />
 

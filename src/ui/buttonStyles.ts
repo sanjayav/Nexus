@@ -12,7 +12,7 @@ export const buttonVariantStyles: Record<ButtonVariant, string> = {
   brand:
     'text-[var(--btn-brand-fg)] bg-[var(--btn-brand-bg)] hover:bg-[var(--btn-brand-bg-hover)] shadow-[var(--btn-primary-edge)]',
   secondary:
-    'bg-[var(--bg-primary)] text-[var(--text-primary)] border border-[var(--border-default)] ' +
+    'bg-[var(--bg-primary)] text-[var(--text-primary)] border border-[var(--border-default)] shadow-[var(--btn-secondary-shadow)] ' +
     'hover:bg-[var(--bg-hover)] hover:border-[var(--border-strong)]',
   outline:
     'bg-transparent text-[var(--text-secondary)] border border-[var(--border-default)] ' +

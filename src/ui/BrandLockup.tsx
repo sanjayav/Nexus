@@ -40,7 +40,7 @@ export function NexusWordmark({
   return (
     <span
       className={`inline-flex ${className}`}
-      style={{ color: surface === 'auto' ? 'var(--text-primary)' : dark ? '#EDEFEE' : '#1A1917' }}
+      style={{ color: surface === 'auto' ? 'var(--text-primary)' : dark ? '#EDEFEE' : '#101513' }}
     >
       <NexusLogo size={px} />
     </span>

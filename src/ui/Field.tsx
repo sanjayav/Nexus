@@ -75,7 +75,7 @@ export function Field({ label, hint, error, required, labelAside, id, className 
 /**
  * Shared control styling (input, select, textarea). 32 px tall (28 at `sm`,
  * 44 at `lg` for auth forms), a 3:1 edge, accent focus ring, red border
- * when invalid. Flat: no shadow.
+ * when invalid. Resting shadow from `--shadow-control` (light only).
  */
 export function controlClass({
   size = 'md',
@@ -84,7 +84,7 @@ export function controlClass({
 }: { size?: 'sm' | 'md' | 'lg'; invalid?: boolean; withIcon?: boolean } = {}) {
   const h = size === 'sm' ? 'h-7 text-small' : size === 'lg' ? 'h-11 text-body' : 'h-8 text-body sm:text-small'
   return [
-    'w-full px-2.5 rounded-control bg-[var(--bg-primary)] text-[var(--text-primary)]',
+    'w-full px-2.5 rounded-control bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-[var(--shadow-control)]',
     'border placeholder:text-[var(--text-quaternary)]',
     'transition-[border-color,box-shadow] duration-micro ease-out',
     'focus:outline-none focus-visible:outline-none focus:border-[var(--border-focus)] focus:shadow-[0_0_0_3px_var(--color-accent-tint)]',

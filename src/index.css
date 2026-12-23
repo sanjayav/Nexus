@@ -14,8 +14,9 @@
  *
  * Rules of the system
  *   · Dark is the default mode: near-black canvas with a faint green cast,
- *     graphite surfaces, soft white text. Light is warm paper, white
- *     surfaces, ink text. Both are first-class.
+ *     graphite surfaces, soft white text. Light is its counterpart on the
+ *     same hue: a cool near-white canvas, white surfaces, green-black ink.
+ *     Both are first-class.
  *   · Jade green is the single accent and the brand colour: links, focus
  *     rings, the active navigation marker, selection, AI provenance, and the
  *     fill of the one primary action. A four-step ramp per mode: accent
@@ -23,8 +24,11 @@
  *     accent-line (border); plus accent-solid for fills that carry white text.
  *   · Status colours are semantic only, never decoration. Year-on-year
  *     deltas are ink with a sign and an arrow, never red/green.
- *   · 1 px hairlines carry structure. Static surfaces have no shadow; the one
- *     shadow (--shadow-overlay) is for layers that float.
+ *   · 1 px hairlines carry structure. Depth is by mode: dark steps its
+ *     surfaces up in lightness and casts one shadow (--shadow-overlay, for
+ *     layers that float); light keeps its surfaces white and uses a shadow
+ *     scale instead (control and card: a 1 px lift; raised: sticky bars;
+ *     overlay: menus, dialogs, sheets), all tinted to the canvas hue.
  *   · Three radii: 6 controls · 10 panels · 14 floating layers (+ full for
  *     chips).
  *   · One type ramp (micro 11 → display 40). Page titles and figures are set
@@ -90,7 +94,14 @@
     U+2715, U+FEFF, U+FFFD;
 }
 
-/* ── 2. Tokens (light) ─────────────────────────────────────────────────── */
+/* ── 2. Tokens (light) ───────────────────────────────────────────────────
+ * The counterpart of dark on the same hue (165): a near-white canvas with a
+ * faint green cast, pure white work surfaces, green-black ink and cool
+ * neutral greys. Checked: text-1/2/3 ≥ 4.8:1 on every surface step,
+ * quaternary ≥ 3:1 on canvas, surfaces and hover fills (glyphs only), accent
+ * and status colours ≥ 4.5:1 on every surface and ≥ 5:1 on their own soft
+ * fills, white on the solid accent 5.4:1, control edges ≥ 3:1 against the
+ * canvas and the white surface (WCAG 1.4.11). */
 :root {
   /* Fonts — the one stack definition (tailwind.config.js reads these).
      Latin and numerals always come from the Latin face, which is first.
@@ -146,19 +157,19 @@
   /* Accent — jade. Links, focus, the active nav marker, selection, AI
      provenance. `accent` is text-safe (AA) on every surface; `solid` is the
      fill that carries white text (primary buttons, selected chips, badges). */
-  --color-accent: #006948;
-  --color-accent-strong: #004a31;
+  --color-accent: #00754f;
+  --color-accent-strong: #005a3c;
   --color-accent-hover: var(--color-accent-strong);
-  --color-accent-tint: #e9f5ee;
+  --color-accent-tint: #e7f6ee;
   --color-accent-subtle: var(--color-accent-tint);
-  --color-accent-line: rgba(0, 105, 72, 0.24);
+  --color-accent-line: rgba(0, 117, 79, 0.26);
   --color-accent-border: var(--color-accent-line);
-  --color-accent-solid: #006948;
-  --color-accent-solid-hover: #005639;
+  --color-accent-solid: #007a53;
+  --color-accent-solid-hover: #006a47;
   --color-on-accent: #ffffff;
   /* The green of the logo's link and nodes: a mark, not text, so it can be
-     brighter than the text-safe accent on paper. */
-  --color-accent-mark: #0c8f62;
+     brighter than the text-safe accent on white. */
+  --color-accent-mark: #0c9a68;
   /* The brand/signal names resolve to the accent. */
   --color-brand: var(--color-accent);
   --color-brand-strong: var(--color-accent-strong);
@@ -166,56 +177,61 @@
   --color-brand-line: var(--color-accent-line);
   --color-signal: var(--color-accent);
 
-  /* Actions — jade primary, red destructive. Flat: the primary carries one
-     inset hairline (`--btn-primary-edge`) and no drop shadow (`0 0 #0000` so
-     the tokens still compose inside a shadow list). */
+  /* Actions — jade primary, red destructive. The primary's whole shadow is
+     `--btn-primary-edge` (an inset hairline, a top highlight and a 1 px drop);
+     the secondary sits on `--btn-secondary-shadow`. `0 0 #0000` means none and
+     still composes inside a shadow list. */
   --btn-primary-bg: var(--color-accent-solid);
   --btn-primary-bg-hover: var(--color-accent-solid-hover);
   --btn-primary-fg: var(--color-on-accent);
-  --btn-primary-edge: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  --btn-primary-edge:
+    inset 0 0 0 1px rgb(0 48 32 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(0 60 40 / 0.22);
   --btn-primary-shadow: 0 0 #0000;
-  --btn-secondary-shadow: 0 0 #0000;
+  --btn-secondary-shadow: 0 1px 2px rgb(16 24 20 / 0.05);
   --btn-brand-bg: var(--btn-primary-bg);
   --btn-brand-bg-hover: var(--btn-primary-bg-hover);
   --btn-brand-fg: var(--btn-primary-fg);
   --btn-brand-shadow: 0 0 #0000;
-  --btn-danger-bg: #b92e1c;
-  --btn-danger-bg-hover: #9c2617;
+  --btn-danger-bg: #c0321f;
+  --btn-danger-bg-hover: #a32a1a;
   --btn-danger-fg: #ffffff;
 
   /* Surfaces
-     app        the paper canvas (sidebar, public pages)
+     app        the canvas (sidebar, public pages)
      primary    the white surface (work panel, cards, inputs)
      subtle / secondary / tertiary   quiet fills, lightest to darkest
      hover / active   row and control states (tertiary = hover = "sunken") */
-  --bg-app: #f7f6f3;
+  --bg-app: #f4f6f5;
   --bg-panel: #ffffff;
   --bg-primary: #ffffff;
   --bg-elevated: #ffffff;
-  --bg-overlay: rgba(26, 25, 23, 0.32);
-  --bg-subtle: #faf9f7;
-  --bg-secondary: #f7f6f3;
-  --bg-tertiary: #f1efeb;
-  --bg-hover: #f1efeb;
-  --bg-active: #e9e6e0;
+  --bg-overlay: rgba(15, 22, 19, 0.36);
+  --bg-subtle: #fafbfa;
+  --bg-secondary: #f5f7f6;
+  --bg-tertiary: #eef1ef;
+  --bg-hover: #eef1ef;
+  --bg-active: #e3e7e5;
 
   /* Navigation (the sidebar, on the canvas) */
-  --nav-fg: #55524c;
-  --nav-fg-strong: #1a1917;
-  --nav-fg-muted: #66635c;
-  --nav-icon: #66635c;
-  --nav-hover-bg: rgba(26, 25, 23, 0.05);
-  --nav-active-bg: rgba(26, 25, 23, 0.08);
-  --nav-active-ring: 0 0 #0000;
-  --nav-divider: #e7e4de;
-  --nav-badge-bg: rgba(26, 25, 23, 0.07);
-  --nav-badge-fg: #55524c;
+  --nav-fg: #48504c;
+  --nav-fg-strong: #101513;
+  --nav-fg-muted: #5d6561;
+  --nav-icon: #5d6561;
+  --nav-hover-bg: rgba(16, 24, 20, 0.05);
+  --nav-active-bg: rgba(16, 24, 20, 0.07);
+  /* The sidebar's current row: a white chip lifted off the canvas (dark: the
+     same fill as any other selected row, no ring). */
+  --nav-current-bg: #ffffff;
+  --nav-active-ring: 0 0 0 1px rgb(16 24 20 / 0.08), 0 1px 2px rgb(16 24 20 / 0.06);
+  --nav-divider: #e2e5e3;
+  --nav-badge-bg: rgba(16, 24, 20, 0.07);
+  --nav-badge-fg: #48504c;
 
   /* Ink — tooltips, ink chips, the bulk-action bar. */
-  --bg-inverse: #1a1917;
+  --bg-inverse: #171c1a;
   /* Foreground tokens for content placed ON ink (legacy name: sidebar-*) */
-  --sidebar-fg: #f7f6f3;
-  --sidebar-fg-muted: #b9b6af;
+  --sidebar-fg: #f4f6f5;
+  --sidebar-fg-muted: #b4bab7;
   --sidebar-accent: #6fdcaa;
   --sidebar-hover-bg: rgba(255, 255, 255, 0.08);
   --sidebar-divider: rgba(255, 255, 255, 0.1);
@@ -224,40 +240,40 @@
 
   /* Text — primary / secondary / tertiary are AA on every surface above;
      quaternary is for glyphs, placeholders and disabled marks only (3:1). */
-  --text-primary: #1a1917;
-  --text-secondary: #55524c;
-  --text-tertiary: #66635c;
-  --text-quaternary: #8a867e;
+  --text-primary: #101513;
+  --text-secondary: #48504c;
+  --text-tertiary: #5d6561;
+  --text-quaternary: #848c88;
   --text-inverse: #ffffff;
   --text-link: var(--color-accent);
 
   /* Borders — solid hairlines */
-  --border-subtle: #efece7;
-  --border-default: #e7e4de;
-  --border-strong: #d3cfc7;
+  --border-subtle: #eceeed;
+  --border-default: #e2e5e3;
+  --border-strong: #cbd0cd;
   /* The edge of a form control (input, checkbox, switch track): 3:1 on the
      surface it sits on (WCAG 1.4.11). Dividers stay hairlines. */
-  --border-control: #8f8b83;
+  --border-control: #888e8b;
   --border-focus: var(--color-accent);
   --focus-ring: var(--color-accent);
 
   /* Status — muted, text-safe (AA) on every surface and on their own fills.
      Info is the accent family. */
-  --status-success: #1a6e45;
-  --status-success-soft: #eef6f1;
-  --status-success-line: rgba(26, 110, 69, 0.22);
-  --status-warning: #a04a08;
-  --status-warning-soft: #fbf3e6;
-  --status-warning-line: rgba(160, 74, 8, 0.24);
-  --status-danger: #b92e1c;
-  --status-danger-soft: #fbefec;
-  --status-danger-line: rgba(185, 46, 28, 0.22);
-  --status-info: #2f5a8f;
-  --status-info-soft: #edf3fa;
-  --status-info-line: rgba(47, 90, 143, 0.22);
-  --status-neutral: #403d38;
-  --status-neutral-soft: #f1efeb;
-  --status-neutral-line: #e7e4de;
+  --status-success: #14724a;
+  --status-success-soft: #e8f6ee;
+  --status-success-line: rgba(20, 114, 74, 0.24);
+  --status-warning: #ad4800;
+  --status-warning-soft: #fff7e8;
+  --status-warning-line: rgba(173, 72, 0, 0.26);
+  --status-danger: #c0321f;
+  --status-danger-soft: #fdeeeb;
+  --status-danger-line: rgba(192, 50, 31, 0.24);
+  --status-info: #2b5fa8;
+  --status-info-soft: #ebf2fc;
+  --status-info-line: rgba(43, 95, 168, 0.24);
+  --status-neutral: #3a423e;
+  --status-neutral-soft: #eef1ef;
+  --status-neutral-line: #e2e5e3;
   --status-ok: var(--status-success);
   /* Names still read by pages */
   --accent-red: var(--status-danger);
@@ -272,30 +288,34 @@
   --chart-ink: var(--text-primary);
   --chart-target: var(--text-primary);
   --chart-risk: var(--status-danger);
-  --chart-band: rgba(185, 46, 28, 0.08);
+  --chart-band: rgba(192, 50, 31, 0.08);
   --chart-1: #0f7c55;
   --chart-2: #b9842c;
   --chart-3: #47688f;
-  --chart-4: #3b3a36;
+  --chart-4: #2f3633;
   --chart-5: #7fc7a6;
   --chart-6: #d9bc85;
   --chart-7: #9db4d0;
-  --chart-8: #8a867e;
-  --chart-grid: #efece7;
+  --chart-8: #848c88;
+  --chart-grid: #eceeed;
   --chart-axis: var(--text-tertiary);
 
   /* Illustrations — monochrome line art */
-  --ill-stroke: #8a867e;
-  --ill-fill: #f1efeb;
-  --ill-ink: #1a1917;
+  --ill-stroke: #848c88;
+  --ill-fill: #eef1ef;
+  --ill-ink: #101513;
 
-  /* Elevation — static surfaces are flat; one shadow for floating layers
-     (menus, popovers, palette, sheets, dialogs, sticky bars). Pair it with a
-     1 px border. */
-  --shadow-card: 0 0 #0000;
-  --shadow-overlay: 0 8px 24px -8px rgb(0 0 0 / 0.12);
-  --shadow-raised: var(--shadow-overlay);
-  --shadow-panel: 0 0 0 1px var(--border-default);
+  /* Elevation — on white, depth is shadow. card/control: a 1 px lift under a
+     resting bordered surface or a form control; raised: sticky bars; overlay:
+     menus, popovers, palette, sheets, dialogs; panel: the shell's work
+     surface. Pair each with a 1 px border. Dark switches the resting ones off. */
+  --shadow-card: 0 1px 2px rgb(16 24 20 / 0.04);
+  --shadow-overlay:
+    0 0 0 1px rgb(16 24 20 / 0.03), 0 2px 6px -2px rgb(16 24 20 / 0.08), 0 16px 40px -12px rgb(16 24 20 / 0.18);
+  --shadow-raised: 0 1px 2px rgb(16 24 20 / 0.05), 0 8px 20px -8px rgb(16 24 20 / 0.12);
+  --shadow-control: 0 1px 2px rgb(16 24 20 / 0.04);
+  --shadow-panel:
+    0 0 0 1px var(--border-default), 0 1px 2px rgb(16 24 20 / 0.03), 0 12px 32px -16px rgb(16 24 20 / 0.08);
   --shadow-focus: 0 0 0 2px var(--bg-primary), 0 0 0 4px var(--focus-ring);
 
   /* Radii — three, plus full for chips. The t-shirt names resolve onto them. */
@@ -330,7 +350,7 @@
   --dur-base: 240ms;
 
   /* Skeleton */
-  --skeleton-base: #f1efeb;
+  --skeleton-base: #eef1ef;
   --skeleton-shine: rgba(255, 255, 255, 0.7);
 
   color-scheme: light;
@@ -429,6 +449,15 @@
   --ill-fill: #1c1f1d;
   --ill-ink: #edefee;
 
+  /* Flat in dark: depth comes from the surface steps, so the resting shadows
+     the light theme uses are switched off here. */
+  --shadow-card: 0 0 #0000;
+  --shadow-control: 0 0 #0000;
+  --shadow-panel: 0 0 0 1px var(--border-default);
+  --shadow-raised: var(--shadow-overlay);
+  --btn-secondary-shadow: 0 0 #0000;
+  --nav-active-ring: 0 0 #0000;
+  --nav-current-bg: var(--nav-active-bg);
   /* On a near-black canvas a shadow reads only with a light edge above it. */
   --shadow-overlay: 0 0 0 1px rgb(255 255 255 / 0.03), 0 12px 32px -8px rgb(0 0 0 / 0.7);
 
@@ -675,6 +704,7 @@ strong {
     background: var(--bg-primary);
     border: 1px solid var(--border-default);
     border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-card);
   }
   /* Floating bar or panel (sticky save bar, toolbar that overlaps content). */
   .surface-raised {
@@ -884,6 +914,7 @@ strong {
     background: var(--bg-primary);
     border: 1px solid var(--border-default);
     border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-card);
     overflow: hidden;
   }
 
@@ -917,6 +948,7 @@ strong {
     background: var(--bg-primary);
     color: var(--text-primary);
     border: 1px solid var(--border-default);
+    box-shadow: var(--btn-secondary-shadow);
   }
   .btn-secondary:hover {
     background: var(--bg-hover);

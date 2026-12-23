@@ -31,7 +31,7 @@ export function readStoredColorMode(): ColorMode {
 }
 
 /** Browser chrome colour per mode (= --bg-app). */
-const THEME_COLOR: Record<ResolvedColorMode, string> = { light: '#f7f6f3', dark: '#0b0d0c' }
+const THEME_COLOR: Record<ResolvedColorMode, string> = { light: '#f4f6f5', dark: '#0b0d0c' }
 
 export function applyColorMode(resolved: ResolvedColorMode) {
   document.documentElement.setAttribute('data-color-mode', resolved)

@@ -158,7 +158,7 @@ export default function Landing({
       </div>
 
       <aside aria-labelledby={`${ids}-cycle`} className="min-w-0 lg:pt-10">
-        <div className="relative overflow-hidden rounded-float border border-[var(--border-default)] bg-[var(--bg-primary)]">
+        <div className="fr-canvas relative overflow-hidden rounded-float border border-[var(--border-default)] bg-[var(--bg-primary)]">
           <div aria-hidden className="fr-ground pointer-events-none absolute inset-0" />
           <div className="relative p-6">
             <h2 id={`${ids}-cycle`} className="text-small font-medium text-[var(--text-primary)]">
