@@ -4,7 +4,8 @@ import { useAuth } from '../../lib/session'
 import { resolvePermissions } from '../../lib/rbac'
 import { useCanOpen, firstOpen } from '../../lib/routeAccess'
 import { useFmt } from '../../lib/fmt'
-import { FRAMEWORKS } from '../../lib/frameworks'
+import { useContext } from 'react'
+import { FrameworkContext } from '../../lib/frameworks'
 import { useHome } from '../../lib/queries'
 import { ButtonLink, IconButton, Skeleton, StateBoundary, Tooltip } from '../../ui'
 import { homePersona, type HomePersona, type HomeResponse } from '../../../shared/home'
@@ -73,7 +74,8 @@ export default function MyDay() {
     </>
   )
 
-  const framework = data?.period ? FRAMEWORKS.find((x) => x.id === data.period?.frameworkId) : undefined
+  // The assistant answers for the framework the workspace is scoped to (the sidebar switcher), so the chip names that one.
+  const framework = useContext(FrameworkContext)?.active
 
   return (
     <div data-persona={persona} className="mx-auto w-full max-w-[880px]">
@@ -99,7 +101,7 @@ export default function MyDay() {
           className="mt-6"
           persona={persona}
           period={data?.period?.label}
-          framework={framework ? (zh ? (framework.nameZh ?? framework.name) : framework.name) : null}
+          framework={framework?.code ?? null}
         />
       )}
       <div className="mt-section">
