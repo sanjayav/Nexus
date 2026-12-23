@@ -1,24 +1,32 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { motion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import { Button, ButtonLink } from '../../ui'
 import { SPINE_ROUTES } from '../../lib/journey'
 import { firstOpen, useCanOpen } from '../../lib/routeAccess'
 import { useAssistant } from '../../lib/assistantSlot'
+import { EASE } from './stage'
+
+const WAYS_IN = ['plan', 'collect', 'reports'] as const
 
 /**
- * The end of the run: where to go next in the real product. Every link is a
- * route the session may open (the same rule as the rest of the shell); the
- * assistant button appears only when the assistant is mounted.
+ * The end of the run, as the foot of the canvas: where to go next in the real
+ * product. One way in is the primary action, the rest sit beside it. Every
+ * link is a route the session may open (the same rule as the rest of the
+ * shell); the assistant button appears only when the assistant is mounted.
  */
-export default function Closing() {
+export default function Closing({ instant }: { instant: boolean }) {
   const { t } = useTranslation()
   const can = useCanOpen()
   const assistant = useAssistant()
-  const plan = firstOpen(can, ...SPINE_ROUTES.plan)
-  const collect = firstOpen(can, ...SPINE_ROUTES.collect)
-  const reports = firstOpen(can, ...SPINE_ROUTES.publish)
-  const primary = plan ?? collect ?? reports
+  const routes = {
+    plan: firstOpen(can, ...SPINE_ROUTES.plan),
+    collect: firstOpen(can, ...SPINE_ROUTES.collect),
+    reports: firstOpen(can, ...SPINE_ROUTES.publish),
+  }
+  const open = WAYS_IN.filter((id) => routes[id])
+  const [primary, ...others] = open
 
   // The run ends here: bring the next steps on screen and tell assistive tech where it is.
   const panel = useRef<HTMLElement>(null)
@@ -28,63 +36,50 @@ export default function Closing() {
   }, [])
 
   return (
-    <section
+    <motion.section
       ref={panel}
       data-testid="future-done"
       aria-labelledby="future-done-title"
-      className="mt-4 scroll-mb-6 rounded-float border border-[var(--color-accent-line)] bg-[var(--color-accent-tint)] px-5 py-5 sm:px-6"
+      initial={instant ? false : { opacity: 0, transform: 'translateY(8px)' }}
+      animate={{ opacity: 1, transform: 'translateY(0px)' }}
+      transition={{ duration: 0.36, ease: EASE }}
+      className="relative grid scroll-mb-[72px] gap-x-8 gap-y-3 border-t border-[var(--color-accent-line)] bg-[var(--color-accent-tint)] px-5 py-3 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center"
     >
-      <h2 id="future-done-title" className="type-h2 text-[var(--text-primary)]">
-        {t('future.publish.summary.title')}
-      </h2>
-      <p className="mt-1.5 max-w-[60ch] text-body text-[var(--text-secondary)]">{t('future.publish.summary.body')}</p>
-      <div className="mt-5 flex flex-wrap items-center gap-2">
-        {plan && (
-          <ButtonLink
-            to={plan}
-            variant={primary === plan ? 'primary' : 'secondary'}
-            size="lg"
-            data-testid="future-cta-plan"
-          >
-            {t('future.publish.cta.plan')}
+      <div className="min-w-0">
+        <h2 id="future-done-title" className="type-h2 font-display text-[var(--text-primary)]">
+          {t('future.publish.summary.title')}
+        </h2>
+        <p className="mt-0.5 text-small text-[var(--text-secondary)]" style={{ textWrap: 'pretty' }}>
+          {t('future.publish.summary.body')}
+        </p>
+      </div>
+      <div className="flex flex-col gap-1 lg:items-end">
+        {primary && (
+          <ButtonLink to={routes[primary] ?? '/'} variant="primary" size="lg" data-testid={`future-cta-${primary}`}>
+            {t(`future.publish.cta.${primary}`)}
             <ArrowRight className="h-4 w-4" aria-hidden />
           </ButtonLink>
         )}
-        {collect && (
-          <ButtonLink
-            to={collect}
-            variant={primary === collect ? 'primary' : 'secondary'}
-            size="lg"
-            data-testid="future-cta-collect"
-          >
-            {t('future.publish.cta.collect')}
-            {primary === collect && <ArrowRight className="h-4 w-4" aria-hidden />}
-          </ButtonLink>
-        )}
-        {reports && (
-          <ButtonLink
-            to={reports}
-            variant={primary === reports ? 'primary' : 'secondary'}
-            size="lg"
-            data-testid="future-cta-reports"
-          >
-            {t('future.publish.cta.reports')}
-            {primary === reports && <ArrowRight className="h-4 w-4" aria-hidden />}
-          </ButtonLink>
-        )}
-        {assistant.available && (
-          <Button
-            variant="secondary"
-            size="lg"
-            data-testid="future-cta-assistant"
-            onClick={() => {
-              if (!assistant.open) assistant.toggle()
-            }}
-          >
-            {t('future.publish.cta.assistant')}
-          </Button>
-        )}
+        <div className="-mx-2 flex flex-wrap items-center lg:justify-end">
+          {others.map((id) => (
+            <ButtonLink key={id} to={routes[id] ?? '/'} variant="ghost" size="sm" data-testid={`future-cta-${id}`}>
+              {t(`future.publish.cta.${id}`)}
+            </ButtonLink>
+          ))}
+          {assistant.available && (
+            <Button
+              variant="ghost"
+              size="sm"
+              data-testid="future-cta-assistant"
+              onClick={() => {
+                if (!assistant.open) assistant.toggle()
+              }}
+            >
+              {t('future.publish.cta.assistant')}
+            </Button>
+          )}
+        </div>
       </div>
-    </section>
+    </motion.section>
   )
 }

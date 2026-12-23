@@ -93,6 +93,8 @@ export interface RunTotals {
   evidencePct: number
   /** Values the checks could not clear on their own. */
   flagged: number
+  /** Sign-offs the report collected, from the report owner to the Board. */
+  signOffs: number
   /** Illustrative estimate of working days saved against a manual cycle. */
   daysSaved: number
 }
@@ -111,6 +113,7 @@ export function runTotals(frameworks: readonly FrameworkId[]): RunTotals {
     evidenceLinked: Math.round(values * EVIDENCE_SHARE),
     evidencePct: EVIDENCE_SHARE * 100,
     flagged: NEEDS_A_PERSON,
+    signOffs: SIGN_CHAIN.length,
     daysSaved: 18 + Math.round(disclosures / 18),
   }
 }
@@ -282,18 +285,43 @@ export const FINGERPRINT = '9f2c41d7a6e05b38c1d94f7e2ab06c53e8d17f40b92a6c15d3e7
 
 /* ── Publish ──────────────────────────────────────────────────────────── */
 
-export const EXPORT_FORMATS = ['pdf', 'word', 'xbrl'] as const
 export const REPORT_PAGES = 86
-export const CONTENTS = ['about', 'governance', 'climate', 'environment', 'people', 'index'] as const
 
-/** Rows of the framework index page: disclosure code and the page that answers it. */
-export const INDEX_ROWS: ReadonlyArray<{ framework: FrameworkId; code: string; page: number }> = [
-  { framework: 'hkex', code: 'A1.2', page: 31 },
-  { framework: 'hkex', code: 'A2.1', page: 34 },
-  { framework: 'sse', code: '§ 21', page: 29 },
-  { framework: 'sse', code: '§ 35', page: 41 },
-  { framework: 'gri', code: '305-1', page: 31 },
-  { framework: 'gri', code: '302-1', page: 34 },
-  { framework: 'issb', code: 'S2 ¶29', page: 30 },
-  { framework: 'issb', code: 'S2 ¶33', page: 36 },
+/** The pages of the report the preview typesets, in reading order, with their page numbers. */
+export const REPORT_VIEWS = ['cover', 'letter', 'glance', 'climate', 'index'] as const
+export type ReportView = (typeof REPORT_VIEWS)[number]
+export const VIEW_PAGE: Record<ReportView, number> = { cover: 1, letter: 4, glance: 8, climate: 31, index: 78 }
+
+/** The figures on the "at a glance" page under the headline emissions number. */
+export const GLANCE_KPIS: readonly KpiId[] = ['energy', 'water', 'hazWaste', 'ltifr']
+
+/** The files one approved source is exported to (sizes in MB, illustrative). */
+export const EXPORT_FILES: ReadonlyArray<{ id: 'pdf' | 'word' | 'xbrl'; suffix: string; mb: number }> = [
+  { id: 'pdf', suffix: '.pdf', mb: 8.4 },
+  { id: 'word', suffix: '.docx', mb: 2.1 },
+  { id: 'xbrl', suffix: '-XBRL.zip', mb: 0.6 },
+]
+export const exportFileName = (year: number, suffix: string): string => `Aeiforo-ESG-${year}${suffix}`
+
+/** Where the published report lives. `.example` is a reserved domain: it can never resolve. */
+export const publicAddress = (year: number): string => `aeiforo-group.example/esg-${year}`
+
+/** The fingerprint as a person quotes it: the first and last characters. */
+export const FINGERPRINT_SHORT = `${FINGERPRINT.slice(0, 8)}…${FINGERPRINT.slice(-4)}`
+
+/** Rows of the framework index page: disclosure code, what it covers and the page that answers it. */
+export const INDEX_ROWS: ReadonlyArray<{
+  framework: FrameworkId
+  code: string
+  topic: 'emissions' | 'energy'
+  page: number
+}> = [
+  { framework: 'hkex', code: 'A1.2', topic: 'emissions', page: 31 },
+  { framework: 'hkex', code: 'A2.1', topic: 'energy', page: 34 },
+  { framework: 'sse', code: '§ 21', topic: 'emissions', page: 31 },
+  { framework: 'sse', code: '§ 35', topic: 'energy', page: 34 },
+  { framework: 'gri', code: '305-1', topic: 'emissions', page: 31 },
+  { framework: 'gri', code: '302-1', topic: 'energy', page: 34 },
+  { framework: 'issb', code: 'S2 ¶29', topic: 'emissions', page: 31 },
+  { framework: 'issb', code: 'S2 ¶33', topic: 'energy', page: 34 },
 ]

@@ -1,0 +1,581 @@
+/*
+ * Future Reporting, Publish stage: the typeset report.
+ *
+ * The report is a document, not a piece of UI, so it has its own small type
+ * system. A page is a container and everything on it is sized in em from a
+ * base tied to the page's width (2.1cqw: the page is 47.6em wide at any
+ * size), so the page scales like a printed sheet from a phone to a desktop.
+ *
+ * Colour: theme tokens only. The sheet is paper in both modes: in light it is
+ * the primary surface with primary ink; in dark the roles swap (the theme's
+ * text colour becomes the paper, its canvas the ink), so the document reads
+ * as a finished page lying on the dark desk.
+ */
+.pub-doc {
+  --pub-paper: var(--bg-primary);
+  --pub-ink: var(--text-primary);
+  --pub-ink-2: var(--text-secondary);
+  --pub-ink-3: var(--text-tertiary);
+  --pub-rule: var(--border-default);
+  --pub-mute: var(--border-strong);
+  --pub-jade: var(--color-accent-solid);
+  --pub-on-jade: var(--color-on-accent);
+  --pub-edge: var(--border-default);
+  --pub-leaf-1: var(--bg-secondary);
+  --pub-leaf-2: var(--bg-tertiary);
+  --pub-leaf-edge: var(--border-strong);
+  --pub-k: 1;
+}
+:root[data-color-mode='dark'] .pub-doc {
+  --pub-paper: var(--text-primary);
+  --pub-ink: var(--bg-app);
+  --pub-ink-2: color-mix(in srgb, var(--bg-app) 78%, var(--text-primary));
+  --pub-ink-3: color-mix(in srgb, var(--bg-app) 64%, var(--text-primary));
+  --pub-rule: color-mix(in srgb, var(--bg-app) 14%, var(--text-primary));
+  --pub-mute: color-mix(in srgb, var(--bg-app) 30%, var(--text-primary));
+  --pub-edge: transparent;
+  --pub-leaf-1: color-mix(in srgb, var(--text-primary) 78%, var(--bg-primary));
+  --pub-leaf-2: color-mix(in srgb, var(--text-primary) 58%, var(--bg-primary));
+  --pub-leaf-edge: transparent;
+}
+
+/* The stack: the page on top, two sheets showing beneath it. */
+.pub-stack {
+  position: relative;
+  padding: 0 10px 10px 0;
+}
+.pub-leaf {
+  position: absolute;
+  inset: 0 10px 10px 0;
+  border-radius: 4px;
+  background: var(--pub-leaf-1);
+  border: 1px solid var(--pub-leaf-edge);
+  opacity: 0;
+  transition:
+    opacity 320ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 320ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.pub-leaf[data-on='true'] {
+  opacity: 1;
+}
+.pub-leaf-1[data-on='true'] {
+  transform: translate(5px, 5px);
+}
+.pub-leaf-2 {
+  background: var(--pub-leaf-2);
+}
+.pub-leaf-2[data-on='true'] {
+  transform: translate(10px, 10px);
+}
+
+.pub-page {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--pub-paper);
+  border: 1px solid var(--pub-edge);
+  box-shadow: var(--shadow-overlay);
+}
+.pub-sheet {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 2.5em 2.8em 1.7em;
+  font-family: var(--font-sans);
+  font-size: 2.1cqw;
+  line-height: 1.5;
+  color: var(--pub-ink);
+  --pub-display: var(--font-serif);
+  animation: pub-fade 160ms ease-out both;
+}
+.pub-sheet:lang(zh) {
+  --pub-display: var(--font-sans);
+}
+/* The interface's own Chinese text rules (src/index.css) stop at the page's edge: the document sets its own leading. */
+.pub-doc .pub-sheet :where(p, dd, dt, li, h4) {
+  line-height: inherit;
+  letter-spacing: inherit;
+}
+.pub-sheet[data-assemble='true'] {
+  animation: pub-turn calc(320ms / var(--pub-k)) cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.pub-sheet .pub-serif {
+  font-family: var(--pub-display);
+  font-weight: 500;
+  letter-spacing: -0.012em;
+}
+.pub-sheet:lang(zh) .pub-serif {
+  letter-spacing: 0;
+}
+.pub-sheet .pub-num {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.015em;
+}
+
+/* Shared furniture */
+.pub-sheet .pub-kicker {
+  font-size: 0.95em;
+  font-weight: 500;
+  color: var(--pub-jade);
+}
+.pub-sheet .pub-h {
+  font-size: 2.3em;
+  line-height: 1.14;
+  color: var(--pub-ink);
+  text-wrap: balance;
+}
+.pub-sheet .pub-body {
+  font-size: 1.06em;
+  line-height: 1.58;
+  color: var(--pub-ink);
+}
+.pub-sheet:lang(zh) .pub-body {
+  font-size: 1.16em;
+  line-height: 1.75;
+}
+.pub-sheet .pub-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 2em;
+  margin-top: auto;
+  padding-top: 0.9em;
+  font-size: 0.82em;
+  line-height: 1.3;
+  color: var(--pub-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.pub-sheet .pub-cols {
+  display: grid;
+  gap: 2.6em;
+  min-height: 0;
+  flex: 1;
+}
+
+/* Cover */
+.pub-sheet.pub-cover {
+  background: var(--pub-jade);
+  color: var(--pub-on-jade);
+  padding: 2.6em 2.8em 2.2em;
+}
+.pub-sheet .pub-cover-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pub-sheet .pub-cover-art path,
+.pub-sheet .pub-cover-art circle {
+  vector-effect: non-scaling-stroke;
+}
+.pub-sheet .pub-cover-org {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  font-size: 1.15em;
+  font-weight: 500;
+}
+.pub-sheet .pub-cover-org::before {
+  content: '';
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: 50%;
+  background: var(--pub-on-jade);
+}
+.pub-sheet .pub-cover-title {
+  position: relative;
+  margin-top: auto;
+  font-size: 2.5em;
+  line-height: 1.1;
+}
+.pub-sheet .pub-cover-year {
+  position: relative;
+  font-size: 7.6em;
+  line-height: 0.98;
+  margin-top: 0.06em;
+}
+.pub-sheet .pub-cover-basis {
+  position: relative;
+  margin-top: 1.5em;
+  padding-top: 0.95em;
+  border-top: 1px solid color-mix(in srgb, var(--pub-on-jade) 34%, transparent);
+  font-size: 0.92em;
+  line-height: 1.35;
+}
+.pub-sheet .pub-cover-tag {
+  fill: var(--pub-on-jade);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Message from the Board */
+.pub-sheet .pub-letter {
+  grid-template-columns: 14.5em minmax(0, 1fr);
+}
+.pub-sheet .pub-letter-aside {
+  display: flex;
+  flex-direction: column;
+  border-top: 2px solid var(--pub-jade);
+  padding-top: 1em;
+}
+.pub-sheet .pub-letter-aside .pub-h {
+  margin-top: 0.5em;
+}
+.pub-sheet .pub-sign {
+  margin-top: auto;
+  font-size: 0.95em;
+  line-height: 1.4;
+  color: var(--pub-ink-3);
+}
+.pub-sheet .pub-sign strong {
+  display: block;
+  font-size: 1.12em;
+  font-weight: 500;
+  color: var(--pub-ink);
+}
+.pub-sheet .pub-letter-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9em;
+}
+
+/* At a glance */
+.pub-sheet .pub-glance {
+  grid-template-columns: minmax(0, 1fr) 18.5em;
+  margin-top: 0.9em;
+}
+.pub-sheet .pub-hero {
+  font-size: 5.8em;
+  line-height: 1;
+}
+.pub-sheet .pub-hero-label {
+  margin-top: 0.75em;
+  font-size: 1.05em;
+  font-weight: 500;
+}
+.pub-sheet .pub-hero-note {
+  font-size: 1.05em;
+  color: var(--pub-ink-2);
+}
+.pub-sheet .pub-second {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8em;
+  margin-top: 1.3em;
+  padding-top: 1em;
+  border-top: 1px solid var(--pub-rule);
+  font-size: 1.05em;
+  color: var(--pub-ink-2);
+}
+.pub-sheet .pub-second .pub-num {
+  font-size: 2.2em;
+  line-height: 1;
+  color: var(--pub-jade);
+}
+.pub-sheet .pub-ledger {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.pub-sheet .pub-ledger > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 1em;
+  padding: 0.78em 0;
+}
+.pub-sheet .pub-ledger > div:first-child {
+  padding-top: 0;
+}
+.pub-sheet .pub-ledger > div + div {
+  border-top: 1px solid var(--pub-rule);
+}
+.pub-sheet .pub-ledger dt {
+  font-size: 0.98em;
+  line-height: 1.4;
+}
+.pub-sheet .pub-ledger dd {
+  margin: 0;
+}
+.pub-sheet .pub-ledger .pub-num {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-size: 1.75em;
+  line-height: 1.2;
+}
+.pub-sheet .pub-unit {
+  margin-left: 0.4em;
+  font-family: var(--font-sans);
+  font-size: 0.5em;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--pub-ink-3);
+}
+.pub-sheet .pub-unit:empty {
+  display: none;
+}
+.pub-sheet .pub-delta {
+  font-size: 0.88em;
+  line-height: 1.4;
+  color: var(--pub-ink-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Climate chapter */
+.pub-sheet .pub-climate {
+  grid-template-columns: minmax(0, 1fr) 19em;
+}
+.pub-sheet .pub-climate .pub-h {
+  margin-bottom: 0.6em;
+}
+.pub-sheet .pub-climate .pub-body {
+  font-size: 1.04em;
+}
+.pub-sheet:lang(zh) .pub-climate .pub-h {
+  font-size: 1.9em;
+  word-break: keep-all;
+}
+.pub-sheet:lang(zh) .pub-climate .pub-body {
+  font-size: 1.14em;
+}
+.pub-sheet .pub-chart {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding-top: 0.3em;
+}
+.pub-sheet .pub-chart figcaption {
+  font-size: 0.95em;
+  font-weight: 500;
+}
+.pub-sheet .pub-legend {
+  display: flex;
+  gap: 1.3em;
+  margin-top: 0.4em;
+  font-size: 0.88em;
+  color: var(--pub-ink-2);
+}
+.pub-sheet .pub-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.pub-sheet .pub-swatch {
+  width: 0.72em;
+  height: 0.72em;
+  border-radius: 1px;
+}
+.pub-sheet .pub-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: end;
+  gap: 1.1em;
+  flex: 1;
+  margin-top: 1em;
+  border-bottom: 1px solid var(--pub-ink);
+}
+.pub-sheet .pub-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  justify-content: flex-end;
+}
+.pub-sheet .pub-bar-value {
+  margin-bottom: 0.35em;
+  font-size: 0.82em;
+  color: var(--pub-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.pub-sheet .pub-bar[data-latest='true'] .pub-bar-value {
+  font-weight: 600;
+  color: var(--pub-ink);
+}
+.pub-sheet .pub-bar-stack {
+  display: flex;
+  flex-direction: column;
+  width: 62%;
+  transform-origin: bottom;
+}
+.pub-sheet .pub-bar-s1 {
+  background: var(--pub-jade);
+}
+.pub-sheet .pub-bar-s2 {
+  flex: 1;
+  background: var(--pub-ink-3);
+}
+.pub-sheet .pub-bar[data-latest='false'] .pub-bar-stack {
+  opacity: 0.5;
+}
+.pub-sheet .pub-years {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.1em;
+  margin-top: 0.4em;
+  text-align: center;
+  font-size: 0.82em;
+  color: var(--pub-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Framework index */
+.pub-sheet .pub-index-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2em;
+}
+.pub-sheet .pub-index-head p {
+  font-size: 0.95em;
+  color: var(--pub-ink-2);
+}
+.pub-sheet .pub-index-head .pub-h {
+  font-size: 2em;
+}
+.pub-sheet .pub-table {
+  width: 100%;
+  margin-top: 1em;
+  border-collapse: collapse;
+  font-size: 1.02em;
+  font-variant-numeric: tabular-nums;
+}
+.pub-sheet .pub-table th {
+  padding: 0 0 0.5em;
+  border-bottom: 1px solid var(--pub-ink);
+  font-size: 0.86em;
+  font-weight: 500;
+  text-align: left;
+  color: var(--pub-ink-3);
+}
+.pub-sheet .pub-table td {
+  padding: 0.5em 0;
+  border-bottom: 1px solid var(--pub-rule);
+}
+.pub-sheet .pub-table[data-dense='true'] td {
+  padding: 0.3em 0;
+}
+.pub-sheet .pub-table tr > :last-child {
+  text-align: right;
+}
+.pub-sheet .pub-table td:nth-child(2) {
+  font-weight: 500;
+}
+.pub-sheet .pub-table td:nth-child(3) {
+  color: var(--pub-ink-2);
+}
+
+/* Typesetting: while the agent sets a page, its pieces settle in one after another. */
+@keyframes pub-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pub-turn {
+  from {
+    opacity: 0;
+    transform: translateX(1.2em);
+  }
+}
+@keyframes pub-settle {
+  from {
+    opacity: 0;
+    transform: translateY(0.7em);
+  }
+}
+@keyframes pub-wipe {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes pub-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes pub-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes pub-node {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+.pub-sheet .pub-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.pub-sheet .pub-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.pub-sheet[data-assemble='true'] :is(.pub-set, .pub-text, .pub-grow, .pub-line, .pub-dot) {
+  animation-duration: calc(var(--d, 520ms) / var(--pub-k));
+  animation-delay: calc((180ms + var(--i, 0) * 110ms) / var(--pub-k));
+  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  animation-fill-mode: both;
+}
+.pub-sheet[data-assemble='true'] .pub-set {
+  animation-name: pub-settle;
+}
+/* Body text is set a line at a time: one step of the wipe per line (ReportPage measures --lines). */
+.pub-sheet[data-assemble='true'] .pub-text {
+  --d: calc(var(--lines, 6) * 130ms);
+  animation-name: pub-wipe;
+  animation-timing-function: steps(var(--lines, 6), start);
+}
+.pub-sheet[data-assemble='true'] .pub-grow {
+  --d: 700ms;
+  animation-name: pub-grow;
+}
+.pub-sheet[data-assemble='true'] .pub-line {
+  --d: 900ms;
+  animation-name: pub-draw;
+}
+.pub-sheet[data-assemble='true'] .pub-dot {
+  --d: 260ms;
+  animation-name: pub-node;
+}
+.pub-doc[data-paused='true'] .pub-sheet[data-assemble='true'],
+.pub-doc[data-paused='true'] .pub-sheet[data-assemble='true'] * {
+  animation-play-state: paused;
+}
+
+/* Delivery: the rail between two steps fills when the upper one is done. */
+.pub-rail {
+  position: absolute;
+  left: 8.5px;
+  top: 24px;
+  bottom: -2px;
+  width: 1px;
+  background: var(--border-default);
+  transition: background-color 240ms ease-out;
+}
+.pub-step[data-state='done'] > .pub-rail {
+  background: var(--color-accent);
+}
+/* What a step will deliver is listed from the start, quietly; it takes its ink when the step runs. */
+.pub-plan {
+  color: var(--text-tertiary);
+  transition: color 240ms ease-out var(--pub-wait, 0ms);
+}
+.pub-plan[data-on='true'] {
+  color: var(--text-primary);
+}
+.pub-plan-extra {
+  opacity: 0;
+  transition: opacity 240ms ease-out var(--pub-wait, 0ms);
+}
+.pub-plan[data-on='true'] .pub-plan-extra {
+  opacity: 1;
+}

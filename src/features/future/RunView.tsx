@@ -198,14 +198,15 @@ export default function RunView({
                 initial={state.reduced ? false : { opacity: 0, transform: 'translateY(8px)' }}
                 animate={{ opacity: 1, transform: 'translateY(0px)' }}
                 transition={{ duration: 0.3, ease: EASE }}
-                className="relative px-5 py-6 sm:px-6 lg:min-h-[468px]"
+                className={`relative px-5 sm:px-6 ${key === 'publish' ? 'py-4' : 'py-6 lg:min-h-[468px]'}`}
               >
                 <Stage />
               </motion.div>
             </StageContext.Provider>
+
+            {done && <Closing instant={state.reduced} />}
           </div>
 
-          {done && <Closing />}
           <RunControls state={state} dispatch={dispatch} />
           {state.reduced && !done && (
             <p className="mt-3 text-caption text-[var(--text-tertiary)]">{t('future.run.reduced')}</p>

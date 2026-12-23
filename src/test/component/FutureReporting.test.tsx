@@ -214,6 +214,154 @@ describe('<FutureReporting /> run', () => {
   })
 })
 
+describe('<FutureReporting /> publish', () => {
+  const view = () => screen.getByTestId('future-preview').querySelector('article')
+  const steps = () =>
+    [...screen.getByTestId('future-delivery').querySelectorAll(':scope > li')].map((li) =>
+      li.getAttribute('data-state'),
+    )
+  const pages = () => screen.getByRole('radiogroup', { name: 'Report pages' })
+
+  it('typesets the report page by page, then exports, packs and publishes it', () => {
+    renderPage()
+    start()
+    fireEvent.click(screen.getByRole('button', { name: /Go to Publish/ }))
+    expect([stageOnScreen(), beatOnScreen()]).toEqual(['publish', 0])
+    expect(view()).toHaveAttribute('data-view', 'cover')
+    expect(view()).toHaveAttribute('data-assemble', 'true')
+    expect(steps()).toEqual(['active', 'pending', 'pending', 'pending'])
+
+    const typeset = ['letter', 'glance', 'climate', 'index']
+    typeset.forEach((name, i) => {
+      advance(STAGE_BEATS.publish[i])
+      expect(view()).toHaveAttribute('data-view', name)
+      expect(screen.getByTestId('future-caption')).toHaveTextContent(
+        ["Setting the Board's message", "Laying out the year's figures", 'Drawing the chart', 'Building the framework'][
+          i
+        ],
+      )
+    })
+
+    advance(STAGE_BEATS.publish[4])
+    // The pages are set: the finished report shows its cover again while it is delivered.
+    expect(view()).toHaveAttribute('data-view', 'cover')
+    expect(view()).toHaveAttribute('data-assemble', 'false')
+    expect(steps()).toEqual(['done', 'active', 'pending', 'pending'])
+    const delivery = within(screen.getByTestId('future-delivery'))
+    expect(delivery.getByText('Aeiforo-ESG-2026.pdf')).toBeInTheDocument()
+    expect(delivery.getByText('Aeiforo-ESG-2026-XBRL.zip')).toBeInTheDocument()
+    advance(STAGE_BEATS.publish[5])
+    expect(steps()).toEqual(['done', 'done', 'active', 'pending'])
+    advance(STAGE_BEATS.publish[6])
+    expect(steps()).toEqual(['done', 'done', 'done', 'active'])
+    expect(delivery.getByText('aeiforo-group.example/esg-2026')).toBeInTheDocument()
+    expect(delivery.getByText('Matches the signed fingerprint')).toBeInTheDocument()
+    expect(delivery.getByText(`${FINGERPRINT.slice(0, 8)}…${FINGERPRINT.slice(-4)}`)).toBeInTheDocument()
+    advance(STAGE_BEATS.publish[7])
+    expect(steps()).toEqual(['done', 'done', 'done', 'done'])
+    expect(screen.getByTestId('future-caption')).toHaveTextContent('Published')
+    expect(screen.queryByTestId('future-done')).toBeNull()
+    advance(STAGE_BEATS.publish[8])
+    expect(screen.getByTestId('future-done')).toBeInTheDocument()
+  })
+
+  it('sums up what the agent did and what people decided, with the estimate labelled', () => {
+    renderPage()
+    start()
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }))
+    fireEvent.click(screen.getByRole('button', { name: /Go to Publish/ }))
+    const totals = runTotals(['hkex', 'sse', 'gri'])
+    const summary = screen.getByTestId('future-summary')
+    const figure = (label: string) => within(summary).getByText(label).closest('div')
+    const agent = within(summary).getByRole('heading', { name: 'Done by the agent' }).parentElement
+    expect(agent).toHaveTextContent('Disclosures covered')
+    expect(agent).toHaveTextContent('Values collected')
+    expect(agent).toHaveTextContent('Evidence files linked')
+    expect(figure('Disclosures covered')).toHaveTextContent(String(totals.disclosures))
+    const people = within(summary).getByRole('heading', { name: 'Decided by your people' }).parentElement
+    expect(people).toHaveTextContent('Flagged values resolved')
+    expect(figure('Flagged values resolved')).toHaveTextContent(String(totals.flagged))
+    expect(figure('Sign-offs')).toHaveTextContent('4')
+    const estimate = within(summary).getByRole('heading', { name: 'Illustrative estimate' }).parentElement
+    expect(estimate).toHaveTextContent(`${totals.daysSaved}`)
+    expect(estimate).toHaveTextContent('Working days saved')
+  })
+
+  it('lets the visitor read the pages and both editions of a bilingual report', () => {
+    renderPage()
+    start()
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }))
+    fireEvent.click(screen.getByRole('button', { name: /Go to Publish/ }))
+    // Stepping: the finished composition, nothing left to assemble.
+    expect(view()).toHaveAttribute('data-view', 'cover')
+    expect(view()).toHaveAttribute('data-assemble', 'false')
+    expect(view()).toHaveAttribute('lang', 'en')
+    expect(view()).toHaveTextContent('Aeiforo Group')
+    expect(view()).toHaveTextContent('Sustainability Report')
+    expect(view()).toHaveTextContent(
+      'Prepared in line with the HKEX ESG Code, the SSE / SZSE guidelines and the GRI Standards',
+    )
+
+    fireEvent.click(within(pages()).getByRole('radio', { name: 'Message' }))
+    expect(view()).toHaveAttribute('data-view', 'letter')
+    expect(view()).toHaveTextContent('we brought our operational emissions down by 5.5% while output grew')
+    expect(screen.getByRole('group', { name: 'Report preview: Message' })).toBeInTheDocument()
+    // The page switch is a radio group: arrow keys turn the page.
+    fireEvent.keyDown(within(pages()).getByRole('radio', { name: 'Message' }), { key: 'ArrowRight' })
+    expect(view()).toHaveAttribute('data-view', 'glance')
+    expect(view()).toHaveTextContent('260,850')
+    expect(view()).toHaveTextContent('2.8% vs 2025')
+    fireEvent.click(within(pages()).getByRole('radio', { name: 'Index' }))
+    expect(within(screen.getByTestId('future-preview')).getAllByRole('row')).toHaveLength(7)
+    expect(view()).toHaveTextContent('The full report indexes all 236 disclosures.')
+
+    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Edition' })).getByRole('radio', { name: '中文' }))
+    expect(view()).toHaveAttribute('lang', 'zh-CN')
+    expect(view()).toHaveAttribute('data-view', 'index')
+    expect(view()).toHaveTextContent('对标索引表')
+    expect(view()).toHaveTextContent('完整报告已为全部 236 个披露项编制索引。')
+    fireEvent.click(within(pages()).getByRole('radio', { name: 'Cover' }))
+    expect(view()).toHaveTextContent('Aeiforo 集团')
+    expect(view()).toHaveTextContent('依据港交所 ESG 守则、沪深交易所指引、GRI 标准编制')
+  })
+
+  it('follows the setup: the report language, the year and the frameworks, not the interface language', () => {
+    renderPage()
+    fireEvent.click(screen.getByRole('radio', { name: '2025' }))
+    fireEvent.click(screen.getByRole('button', { name: /^ISSB/ }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Chinese' }))
+    start()
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }))
+    fireEvent.click(screen.getByRole('button', { name: /Go to Publish/ }))
+    expect(view()).toHaveAttribute('lang', 'zh-CN')
+    expect(view()).toHaveTextContent('可持续发展报告')
+    expect(view()).toHaveTextContent('2025')
+    expect(view()).toHaveTextContent('IFRS S1、S2 编制')
+    expect(screen.queryByRole('radiogroup', { name: 'Edition' })).toBeNull()
+    // The interface stays in English around the Chinese report.
+    expect(screen.getByRole('radiogroup', { name: 'Report pages' })).toBeInTheDocument()
+    const delivery = screen.getByTestId('future-delivery')
+    expect(delivery).toHaveTextContent('86 pages · Chinese')
+    expect(delivery).toHaveTextContent('Aeiforo-ESG-2025.pdf')
+    expect(delivery).toHaveTextContent('HKEX ESG Code · SSE / SZSE guidelines · GRI · ISSB')
+    fireEvent.click(within(pages()).getByRole('radio', { name: 'Index' }))
+    expect(within(screen.getByTestId('future-preview')).getAllByRole('row')).toHaveLength(9)
+    expect(view()).toHaveTextContent('S2 ¶29')
+  })
+
+  it('keeps a page chosen by hand until the agent moves on', () => {
+    renderPage()
+    start()
+    fireEvent.click(screen.getByRole('button', { name: /Go to Publish/ }))
+    fireEvent.click(within(pages()).getByRole('radio', { name: 'Index' }))
+    expect(view()).toHaveAttribute('data-view', 'index')
+    expect(view()).toHaveAttribute('data-assemble', 'false')
+    advance(STAGE_BEATS.publish[0])
+    expect(view()).toHaveAttribute('data-view', 'letter')
+    expect(view()).toHaveAttribute('data-assemble', 'true')
+  })
+})
+
 describe('<FutureReporting /> reduced motion', () => {
   it('does not autoplay: each stage is shown finished and Next walks to the end', () => {
     motionPreference.reduced = true
