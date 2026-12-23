@@ -1,41 +1,40 @@
 {
   "header": {
-    "eyebrow": "分析",
-    "title": "数据洞察信号",
-    "subtitle": "数据质量、同比变动、目标差距、基地绩效与重要议题覆盖情况，均基于已审批数据实时计算。"
+    "title": "数据洞察",
+    "subtitle": "数据质量、同比变动、目标差距、基地表现与重要议题覆盖情况，均基于已通过的数据实时计算。"
   },
   "dqi": {
     "title": "数据质量",
-    "subtitle": "按完整性、及时性、佐证材料、退回返工和同比稳定性计算的 0–100 分综合评分。",
-    "emptyTitle": "暂无已审批数据",
-    "emptyBody": "首批任务审批通过后，即可显示质量评分。",
-    "emptyCta": "打开我的任务",
+    "subtitle": "按完整性、及时性、佐证材料、退回返工和同比稳定性计算的综合评分（0–100 分）。",
+    "emptyTitle": "暂无已通过的数据",
+    "emptyBody": "首批任务审批通过后显示质量评分。",
+    "emptyCta": "去我的待办",
     "ring": {
       "strong": "优秀",
       "improving": "改善中",
       "needsWork": "待改进",
       "composite": "综合评分 · 0–100",
-      "aria": "数据质量指数 {{score}}／100，{{label}}"
+      "aria": "数据质量指数 {{score}} / 100，{{label}}"
     },
     "components": {
       "completeness": {
         "label": "完整性",
-        "hint": "已批准 {{approved}}/{{total}}"
+        "hint": "已通过 {{approved}}/{{total}}"
       },
       "timeliness": {
         "label": "按时率",
-        "hint": "{{onTime}}/{{dueEligible}} 按期完成"
+        "hint": "{{onTime}}/{{dueEligible}} 按期提交"
       },
       "evidence": {
         "label": "佐证材料",
-        "hint": "已附佐证材料 {{withEvidence}}/{{needsEvidence}}"
+        "hint": "已传佐证材料 {{withEvidence}}/{{needsEvidence}}"
       },
       "rework": {
         "label": "低返工",
-        "hint": "已驳回 {{rejected}} 项"
+        "hint": "退回 {{rejected}} 项"
       },
       "variance": {
-        "label": "差异合格",
+        "label": "波动合格",
         "hint": "{{variancePass}}/{{approvedNum}} 同比变动在 ±20% 以内"
       }
     },
@@ -43,13 +42,13 @@
   },
   "pathway": {
     "title": "目标与排放",
-    "subtitle": "对照减排路径查看当前进展，以及各基地对排放总量的贡献。"
+    "subtitle": "对照承诺的减排路径查看进展，以及各基地对排放总量的贡献。"
   },
   "variance": {
     "title": "同比变动",
-    "subtitle": "已审批数据与最近一期历史数据对比，按变动幅度从大到小排列。",
+    "subtitle": "已通过的数据与最近一期历史数据对比，按变动幅度从大到小排列。",
     "columns": {
-      "disclosure": "披露",
+      "disclosure": "披露项",
       "prior": "上期",
       "current": "本期",
       "delta": "较上期变动",
@@ -57,9 +56,9 @@
     },
     "fy": "{{year}} 年度",
     "flags": {
-      "ok": "正常范围",
+      "ok": "正常",
       "watch": "关注",
-      "warn": "需调查",
+      "warn": "需核查",
       "noBaseline": "无上年数据"
     },
     "showing": "显示 {{shown}} / {{total}} 项",
@@ -69,26 +68,26 @@
   },
   "performance": {
     "title": "基地与重要议题",
-    "subtitle": "哪些基地领先、差距在哪里，以及重要议题是否已纳入披露。"
+    "subtitle": "哪些基地领先、差距在哪里，重要议题是否已纳入披露。"
   },
   "target": {
     "title": "目标差距",
     "onPathway": "符合路径",
     "behindPathway": "落后于路径",
     "stats": {
-      "requiredAbatement": "所需年度减排量",
+      "requiredAbatement": "每年需减排量",
       "yearsToTarget": "距目标年数"
     },
     "perYear": "{{unit}}/年",
     "manageLink": "管理目标",
     "allScopes": "全部范围",
-    "noActuals": "等待实际数据",
-    "perYearSuffix": "／年"
+    "noActuals": "待填实际数据",
+    "perYearSuffix": " / 年"
   },
   "emissions": {
-    "title": "按基地与范围划分的排放",
-    "subtitle": "已批准的 GRI 305 数据，单位 tCO₂e",
-    "footnote": "按各基地已批准的范围 1、2、3 数据堆叠。"
+    "title": "各基地分范围排放",
+    "subtitle": "已通过的 GRI 305 数据，单位 tCO₂e",
+    "footnote": "按各基地已通过的范围1、2、3 数据堆叠。"
   },
   "plant": {
     "title": "基地评分",
@@ -96,12 +95,12 @@
     "columns": {
       "plant": "基地",
       "score": "评分",
-      "reject": "驳回",
+      "reject": "退回",
       "overdue": "逾期",
-      "days": "平均周期"
+      "days": "平均用时"
     },
     "daysValue": "{{days}} 天",
-    "complete": "已批准 {{pct}}%",
+    "complete": "已通过 {{pct}}%",
     "scoreAria": "评分 {{score}}（满分 100）"
   },
   "materiality": {
@@ -109,33 +108,33 @@
     "manage": "管理议题",
     "unassigned_one": "{{count}} 个 GRI 代码尚未分配",
     "unassigned_other": "{{count}} 个 GRI 代码尚未分配",
-    "approvedOf": "已批准 {{approved}}／{{total}}"
+    "approvedOf": "已通过 {{approved}}/{{total}}"
   },
   "error": {
     "title": "分析数据加载失败",
-    "body": "暂时无法获取组织数据，数据没有丢失，请重试。"
+    "body": "组织数据获取失败，数据未丢失，请重试。"
   },
   "ledger": {
-    "aria": "分析概览",
+    "aria": "数据分析概览",
     "dqi": "数据质量指数",
-    "approved": "已批准数据",
+    "approved": "已通过数据",
     "ofTotal": "共 {{total}} 项任务",
     "gap": "与路径差距",
     "noTarget": "尚未设定目标",
     "abovePathway": "高于路径，进度落后",
     "belowPathway": "低于路径，进度正常",
-    "variance": "差异预警",
+    "variance": "波动预警",
     "varianceHint_other": "超出 ±20% · 已对比 {{count}} 项",
-    "topics": "已全面覆盖的重要议题",
+    "topics": "已覆盖的重要议题",
     "topicsHint": "关联披露项已全部分配",
-    "noData": "等待已批准数据",
+    "noData": "暂无已通过的数据",
     "noTopics": "尚未确定重要议题",
     "noBaseline": "暂无可对比的上年数据"
   },
   "unlock": {
     "title": "解锁更多分析",
-    "body": "每完成一步，本页即会基于您的数据生成对应面板。",
-    "progress": "已解锁 {{done}}／{{total}}",
+    "body": "每完成一步，本页即基于贵组织的数据生成对应图表。",
+    "progress": "已解锁 {{done}} / {{total}}",
     "unlocked": "已解锁",
     "items": {
       "target": {
@@ -143,11 +142,11 @@
         "body": "生成目标差距路径图。"
       },
       "emissions": {
-        "title": "批准范围 1–3 数据",
-        "body": "生成按基地与范围划分的排放。"
+        "title": "审批范围1–3 数据",
+        "body": "生成各基地分范围排放。"
       },
       "variance": {
-        "title": "批准数值型数据",
+        "title": "审批定量数据",
         "body": "生成同比变动分析。"
       },
       "materiality": {
@@ -165,8 +164,8 @@
     "fy": "{{year}} 年度"
   },
   "summary": {
-    "noData": "{{framework}} 暂无已审批数据。数据审批后，下方各模块将陆续显示。",
-    "quality": "数据质量评分为 {{score}}（满分 100，{{label}}），已审批 {{approved}} / {{total}} 项数据。",
+    "noData": "{{framework}} 暂无已通过的数据。数据审批通过后，下方各模块陆续显示。",
+    "quality": "数据质量评分 {{score}}（满分 100，{{label}}），已通过 {{approved}} / {{total}} 项数据。",
     "flags_other": "{{count}} 项数据同比变动超过 20%。",
     "flagsNone": "没有数据同比变动超过 20%。"
   }

@@ -269,13 +269,10 @@
   "refresh": "Refresh",
   "updated": "Updated {{time}}",
   "next": {
-    "aria": "Next up",
     "eyebrow": {
       "next": "Next up",
       "returned": "Sent back to you",
       "overdue": "Overdue",
-      "review": "Waiting for your review",
-      "approval": "Waiting for your approval",
       "sign": "Waiting for your signature",
       "setup": "Finish setting up",
       "chapter": "Your next chapter",
@@ -288,7 +285,6 @@
     "reviewTitle_other": "{{count}} submissions are waiting for your review",
     "approvalTitle_one": "1 figure is waiting for your approval",
     "approvalTitle_other": "{{count}} figures are waiting for your approval",
-    "oldest": "Oldest first: {{item}} from {{entity}}.",
     "overWeek_one": "1 has waited over a week",
     "overWeek_other": "{{count}} have waited over a week",
     "signBody": "{{signed}} of {{required}} signatures collected. Read the frozen version, then sign its content fingerprint.",
@@ -303,27 +299,26 @@
     "chaseCta": "See who is late",
     "verifyTitle": "{{framework}} version {{version}} is published",
     "assuranceBody": "{{with}} of {{total}} approved figures have supporting documents.",
-    "alsoWaiting": "Also waiting"
+    "alsoWaiting": "Also waiting",
+    "heading": "Needs you",
+    "oldestFirst": "Oldest first",
+    "moreWaiting_one": "1 more in the list",
+    "moreWaiting_other": "{{count}} more in the list",
+    "assuranceTitle": "Approved figures are ready for assurance"
   },
   "runway": {
     "title": "Reporting deadline",
-    "daysLeft_one": "day left",
-    "daysLeft_other": "days left",
-    "daysLate_one": "day overdue",
-    "daysLate_other": "days overdue",
-    "until": "{{title}} · {{date}}",
     "timeUsed": "Time used",
     "approved": "Figures approved",
     "mineApproved": "My figures approved",
     "onPace": "On pace",
-    "behind_one": "Behind pace by 1 point",
-    "behind_other": "Behind pace by {{count}} points",
+    "behind_one": "1 point behind",
+    "behind_other": "{{count}} points behind",
     "paceHint": "Approved share vs time elapsed since 1 January",
     "inReview": "In review",
     "open": "Still open",
     "overdue_one": "1 item is overdue",
-    "overdue_other": "{{count}} items are overdue",
-    "splitAria": "{{approved}} approved, {{inReview}} in review, {{open}} still open"
+    "overdue_other": "{{count}} items are overdue"
   },
   "exec": {
     "approved": "Figures approved",
@@ -331,6 +326,33 @@
     "daysLeft": "Days to the deadline",
     "daysLate": "Days past the deadline",
     "signatures": "Signatures collected",
-    "chapters": "Chapters final"
+    "chapters": "Chapters final",
+    "aria": "Where the report stands"
+  },
+  "ask": {
+    "region": "Search or ask",
+    "aria": "Ask the AI assistant",
+    "placeholder": "Search or ask about your ESG data",
+    "context": "Answering for",
+    "enter": "Enter to ask",
+    "send": "Ask",
+    "suggested": "Suggested questions",
+    "prompts": {
+      "contributor": {
+        "1": "What is due from me this week?",
+        "2": "Which of my items were sent back, and why?",
+        "3": "Which of my items still need supporting documents?"
+      },
+      "review": {
+        "1": "What has waited longest for my decision?",
+        "2": "Which submissions changed most since last year?",
+        "3": "Which submissions have no supporting documents?"
+      },
+      "cycle": {
+        "1": "Where does this reporting cycle stand?",
+        "2": "Which units are behind on data entry?",
+        "3": "Summarise this year’s Scope 1 and Scope 2 emissions"
+      }
+    }
   }
 }

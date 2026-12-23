@@ -5,6 +5,7 @@ import { useAuth } from '../../lib/session'
 import { hasPermission } from '../../lib/rbac'
 import { useOrgMarket } from '../../lib/queries'
 import { PageHeader, Tooltip, notify } from '../../ui'
+import { gateReasonOf, useAiFeature } from '../../components/ai/availability'
 import BriefPanel, { type Brief } from './ai/BriefPanel'
 import DraftDocument, { type Draft, type Stage } from './ai/DraftDocument'
 import { editorPathFor, firstSection, frameworkOrder, type DraftTone } from './ai/catalogue'
@@ -24,6 +25,13 @@ export default function AIReport() {
   const [serverSaid, setServerSaid] = useState<DisabledReason | null>(null)
   const availability = useAiAvailability(serverSaid)
   const mutation = useDraftNarrative()
+  // The read-only public demo and an expired trial are refused by the server whatever the AI switch says.
+  const feature = useAiFeature('generate')
+  const gate =
+    feature.status === 'off' && (feature.reason === 'demo_read_only' || feature.reason === 'trial_expired')
+      ? feature.reason
+      : null
+  const locked = Boolean(availability.disabledReason) || gate !== null
   const docRef = useRef<HTMLElement>(null)
 
   const showCn = market.cnSse || market.enabled.includes('hkex-esg')
@@ -40,10 +48,9 @@ export default function AIReport() {
   const update = (patch: Partial<Brief>) => setPicked({ ...brief, ...patch })
 
   const [draft, setDraft] = useState<Draft | null>(null)
-  const [reveal, setReveal] = useState(0)
 
   const generate = () => {
-    if (availability.disabledReason) return
+    if (locked) return
     // Stacked layout (below lg): bring the document into view so progress is visible.
     if ('matchMedia' in window && window.matchMedia('(max-width: 1023px)').matches) {
       window.setTimeout(() => docRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 260)
@@ -52,11 +59,12 @@ export default function AIReport() {
     mutation.mutate(req, {
       onSuccess: (res) => {
         setDraft({ ...res, at: Date.now(), ...req })
-        setReveal((n) => n + 1)
       },
       onError: (e) => {
         const reason = disabledReasonOf(e)
         if (reason) setServerSaid(reason)
+        const refused = gateReasonOf(e)
+        if (refused) feature.refuse(refused)
       },
     })
   }
@@ -69,8 +77,8 @@ export default function AIReport() {
     notify.message(t('aiReport.toast.cleared'), { undo: () => setDraft(prev) })
   }
 
-  const failed = mutation.isError && !disabledReasonOf(mutation.error)
-  const stage: Stage = availability.disabledReason
+  const failed = mutation.isError && !disabledReasonOf(mutation.error) && !gateReasonOf(mutation.error)
+  const stage: Stage = locked
     ? 'disabled'
     : mutation.isPending
       ? 'generating'
@@ -80,15 +88,10 @@ export default function AIReport() {
           ? 'done'
           : 'idle'
   const heading = stage === 'done' && draft ? draft : brief
-  const locked = Boolean(availability.disabledReason)
 
   return (
     <>
       <PageHeader
-        breadcrumbs={[
-          { label: t('aiReport.breadcrumb.reports'), to: '/reports' },
-          { label: t('aiReport.breadcrumb.here') },
-        ]}
         title={t('aiReport.title')}
         description={t('aiReport.subtitle')}
         meta={
@@ -122,9 +125,9 @@ export default function AIReport() {
           ref={docRef}
           stage={stage}
           draft={draft}
-          revealKey={reveal}
           heading={heading}
           disabledReason={availability.disabledReason}
+          gate={gate}
           canManage={hasPermission(permissions, 'admin.settings')}
           editorTo={editorPathFor(brief.framework)}
           providerLabel={availability.providerLabel}

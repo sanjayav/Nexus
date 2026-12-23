@@ -4,6 +4,7 @@ import { probeDatabase } from '../server/platform/health.js'
 import { smsConfigured } from '../server/notify/sms.js'
 import { emailProvider } from '../server/notify/email.js'
 import { storageMode } from '../server/platform/storage.js'
+import { aiDeploymentStatus } from '../server/ai/llm.js'
 import type { HealthDb, HealthResponse, StorageHealth } from '../shared/contracts/system.js'
 
 function storageHealth(): StorageHealth {
@@ -37,6 +38,7 @@ async function probe(): Promise<HealthResponse | ReturnType<typeof reply>> {
 
   // --- Integration probes (config-only, never secret values) ---
   const mail = emailProvider()
+  const ai = aiDeploymentStatus()
   const integrations: HealthResponse['integrations'] = {
     email: {
       configured: mail !== 'log',
@@ -46,9 +48,13 @@ async function probe(): Promise<HealthResponse | ReturnType<typeof reply>> {
       configured: Boolean(process.env.WORKOS_API_KEY && process.env.WORKOS_CLIENT_ID),
       provider: process.env.WORKOS_API_KEY ? ('workos' as const) : null,
     },
+    // Either model provider counts: mainland organisations run on the OpenAI-compatible one.
     ai: {
-      configured: Boolean(process.env.ANTHROPIC_API_KEY),
-      provider: process.env.ANTHROPIC_API_KEY ? ('claude' as const) : null,
+      configured: ai.anthropic || ai.openaiCompatible,
+      provider: ai.anthropic ? 'claude' : ai.openaiCompatible ? 'openai_compatible' : null,
+      providers: { anthropic: ai.anthropic, openaiCompatible: ai.openaiCompatible },
+      enabled: ai.enabled,
+      demoAssistant: ai.demoAssistant,
     },
     realtime: {
       configured: Boolean(process.env.LIVEBLOCKS_SECRET_KEY),

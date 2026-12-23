@@ -11,7 +11,9 @@ import { spring, transition } from '../../ui/motion'
  * a user's first visit to the authed shell and can be replayed any time from
  * the guided setup (`startTour()` in features/onboarding/tour). Each step
  * is a paper card anchored to a `data-tour="…"` element (or centred), with
- * an emerald spotlight that glides between targets.
+ * a spotlight that glides between targets. Anchors: `sidebar-home` (Home) and
+ * `sidebar-library` (Report) in the sidebar, `topbar-search` on the top bar's
+ * "Search or ask" field.
  *
  * Persistence: per-user via `localStorage` — once a user completes or skips
  * the tour it never auto-starts again for them.

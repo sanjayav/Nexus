@@ -1,17 +1,17 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, Fingerprint, Loader2, Lock, Mail } from 'lucide-react'
 import { auth as authApi } from '../../../lib/api/auth'
 import { errorMessage } from '../../../lib/http/client'
+import { Button } from '../../../ui'
 import AuthField from './AuthField'
 import { AnimatedAlert } from './FormAlert'
 import { useSsoDiscovery } from './useSsoDiscovery'
 
 /**
- * E-mail + password sign-in. When the e-mail's organisation uses single
- * sign-on (WorkOS discovery) the password gives way to "Continue with SSO",
- * with a way back to the password.
+ * Single sign-on first, then e-mail + password under a hairline "or". When the
+ * e-mail's organisation uses single sign-on (WorkOS discovery) the password
+ * gives way to "Continue with SSO", with a way back to the password.
  */
 export default function EmailSignIn({
   initialEmail,
@@ -52,23 +52,20 @@ export default function EmailSignIn({
   const shown = ssoError ?? error
   return (
     <div className="space-y-4">
-      <button
+      <Button
         type="button"
+        variant="secondary"
+        size="xl"
+        fullWidth
         onClick={() => void continueWithSso()}
-        disabled={ssoBusy || busy}
+        disabled={busy}
+        loading={ssoBusy}
         aria-label={t('auth.sso.aria')}
-        aria-busy={ssoBusy}
-        className="btn-secondary h-11 w-full text-[14px] font-semibold"
       >
-        {ssoBusy ? (
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-        ) : (
-          <Fingerprint className="h-4 w-4 text-[var(--color-brand)]" aria-hidden />
-        )}
         {t('auth.sso.continueEnterprise')}
-      </button>
+      </Button>
 
-      <div className="flex items-center gap-3 py-1" aria-hidden>
+      <div className="flex items-center gap-3" aria-hidden>
         <div className="h-px flex-1 bg-[var(--border-default)]" />
         <span className="whitespace-nowrap text-caption text-[var(--text-tertiary)]">
           {t('auth.login.orCredentials')}
@@ -83,7 +80,6 @@ export default function EmailSignIn({
           id="email"
           type="email"
           autoComplete="email"
-          icon={Mail}
           label={t('login.email')}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -94,31 +90,13 @@ export default function EmailSignIn({
         />
         {sso.available ? (
           <div className="space-y-3">
-            <p className="rounded-[var(--radius-lg)] border border-[var(--status-success-line)] bg-[var(--status-success-soft)] px-3.5 py-3 text-small text-[var(--text-secondary)]">
-              {t('auth.sso.enabledForDomain')}
-            </p>
-            <button
-              type="button"
-              onClick={() => void continueWithSso()}
-              disabled={ssoBusy}
-              className="btn-primary h-11 w-full text-[14px]"
-            >
-              {ssoBusy ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-              ) : (
-                <>
-                  <span>{t('auth.sso.continue')}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden />
-                </>
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={sso.dismiss}
-              className="h-10 w-full rounded-[var(--radius-md)] text-center text-small text-[var(--text-secondary)] hover:underline underline-offset-4"
-            >
+            <p className="text-small text-[var(--text-secondary)]">{t('auth.sso.enabledForDomain')}</p>
+            <Button type="button" size="xl" fullWidth onClick={() => void continueWithSso()} loading={ssoBusy}>
+              {t('auth.sso.continue')}
+            </Button>
+            <Button type="button" variant="ghost" size="lg" fullWidth onClick={sso.dismiss}>
               {t('auth.sso.usePassword')}
-            </button>
+            </Button>
           </div>
         ) : (
           <>
@@ -126,12 +104,11 @@ export default function EmailSignIn({
               id="password"
               type="password"
               autoComplete="current-password"
-              icon={Lock}
               label={t('login.password')}
               labelAside={
                 <Link
                   to="/forgot-password"
-                  className="rounded-sm text-small font-medium text-[var(--text-link)] hover:underline underline-offset-4"
+                  className="rounded-sm text-caption text-[var(--text-link)] underline-offset-4 hover:underline"
                 >
                   {t('login.forgotPassword')}
                 </Link>
@@ -142,16 +119,9 @@ export default function EmailSignIn({
               aria-invalid={shown ? true : undefined}
               aria-describedby={shown ? 'login-error' : undefined}
             />
-            <button type="submit" disabled={busy} aria-busy={busy} className="btn-primary h-11 w-full text-[14px]">
-              {busy ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-              ) : (
-                <>
-                  <span>{t('login.signIn')}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden />
-                </>
-              )}
-            </button>
+            <Button type="submit" size="xl" fullWidth loading={busy}>
+              {t('login.signIn')}
+            </Button>
           </>
         )}
       </form>

@@ -82,7 +82,7 @@ export default function ReportLibrary({ reports }: { reports: ReportSummary[] })
                   <span className="font-mono text-caption">{r.currentVersion?.label ?? '—'}</span>
                 </Td>
                 <Td numeric muted>
-                  {f.date(r.updatedAt)}
+                  {f.tableDate(r.updatedAt)}
                 </Td>
               </Tr>
             )

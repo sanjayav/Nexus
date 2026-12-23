@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AlertTriangle, ArrowRight, CheckCircle2, Copy, ListChecks, RefreshCw, Send, Sparkles } from 'lucide-react'
+import { AlertTriangle, ArrowRight, CheckCircle2, Copy, ListChecks, RefreshCw, Send } from 'lucide-react'
 import { isAiDisabledError, type AiGapAnalysis } from '../../../lib/api/ai'
 import type { NexusQuestionnaireItem } from '../../../lib/api/collection'
 import { errorMessage, isUnconfiguredError } from '../../../lib/http/client'
@@ -9,6 +9,7 @@ import { AiDisabledNotice, AiLabel } from '../../../components/AiLabel'
 import { Banner, Button, Skeleton, StatusPill, Textarea, notify } from '../../../ui'
 import { useGapAnalysis } from '../queries'
 import { resolveCell } from './model'
+import { chem } from '../../../lib/fmt'
 
 export interface GapAnalysisPanelProps {
   frameworkId: string
@@ -74,10 +75,7 @@ export default function GapAnalysisPanel({ frameworkId, reportingYear, items, on
   return (
     <div data-testid="gap-analysis-panel" className="flex flex-col gap-4 p-5">
       <header>
-        <h2 className="type-h3 inline-flex items-center gap-2 text-[var(--text-primary)]">
-          <Sparkles className="h-3.5 w-3.5 text-[var(--color-brand)]" aria-hidden />
-          {t('disclosureEditor.rail.tabGap')}
-        </h2>
+        <h2 className="type-h3 text-[var(--text-primary)]">{t('disclosureEditor.rail.tabGap')}</h2>
         <p className="mt-1 text-caption text-[var(--text-secondary)]">{t('disclosureEditor.gap.intro')}</p>
       </header>
 
@@ -240,7 +238,7 @@ function GapResult({
                   <div className="mb-1 flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-mono text-caption text-[var(--text-tertiary)]">{m.code}</p>
-                      <p className="text-caption font-medium text-[var(--text-primary)]">{m.lineItem}</p>
+                      <p className="text-caption font-medium text-[var(--text-primary)]">{chem(m.lineItem)}</p>
                     </div>
                     <StatusPill tone={EFFORT_TONE[m.estimated_effort]} size="sm" className="flex-shrink-0">
                       {t(`disclosureEditor.gap.effort.${m.estimated_effort}`, { defaultValue: m.estimated_effort })}

@@ -129,7 +129,7 @@ export default function ReportReader() {
             <aside className="hidden xl:block">
               <ReaderToc content={content} />
             </aside>
-            <article className="mx-auto w-full max-w-[68ch] pb-16">
+            <article className="mx-auto w-full max-w-measure pb-16">
               <div
                 className={`mb-12 flex items-start gap-3 rounded-[var(--radius-lg)] border px-4 py-3 ${versionId ? 'border-[var(--border-default)] bg-[var(--bg-secondary)]' : 'border-[var(--border-subtle)]'}`}
               >

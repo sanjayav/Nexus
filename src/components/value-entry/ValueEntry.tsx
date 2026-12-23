@@ -1,8 +1,8 @@
-import { useId, useRef } from 'react'
+import { useId, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Send, Upload, Hash, CornerUpLeft, ArrowUpRight, Calculator as CalcIcon, AlertCircle } from 'lucide-react'
+import { Hash, CornerUpLeft, ArrowUpRight, Calculator as CalcIcon, AlertCircle } from 'lucide-react'
 import type { OrgEntity, OrgMember } from '../../lib/api/org'
 import { localizeUnit } from '../../calculators/labels'
 import { useActiveReportingYear } from '../../lib/queries'
@@ -20,6 +20,10 @@ import EvidenceBlock from './EvidenceBlock'
 import ReferenceStrip from './ReferenceStrip'
 import SaveStatus from '../shared/SaveStatus'
 import { AiLabel } from '../AiLabel'
+import ExplainValue from '../ai/ExplainValue'
+import { useDeclareAiSelection } from '../ai/pageSelection'
+import { itemLabel } from '../../lib/itemLabel'
+import NarrativeAi, { type TextRange } from './NarrativeAi'
 import { handoffFor, reviewerFor } from './handoff'
 import { NARRATIVE_MIN } from './persist'
 
@@ -27,7 +31,7 @@ export type ValueEntryVariant = 'page' | 'panel' | 'rail'
 
 export interface ValueEntryProps extends UseValueEntryArgs {
   /**
-   *   page  — /data/entry/:id, full width with history + linked data + discussion aside
+   *   page  — /data/entry/:id, one column: form, sticky action bar, then history + linked data + discussion
    *   panel — My Tasks inline, entry + discussion side by side
    *   rail  — disclosure-editor side rail, one column
    */
@@ -57,6 +61,13 @@ export default function ValueEntry({
   const reviewer = reviewerName ?? reviewerFor(args.assignment, entities, members)
   const entry = useValueEntry({ ...args, reviewerName: reviewer })
   const rootRef = useRef<HTMLDivElement>(null)
+  const { i18n } = useTranslation()
+  // The assistant can be asked about "this item" while the form is open.
+  useDeclareAiSelection(
+    entry.assignment
+      ? { kind: 'assignment', id: entry.assignment.id, label: itemLabel(entry.question, i18n.language) }
+      : null,
+  )
 
   const focusFirstError = () =>
     requestAnimationFrame(() => {
@@ -117,6 +128,9 @@ export default function ValueEntry({
           columns={variant === 'rail' ? 2 : 4}
         />
       )}
+      {!entry.narrative && entry.assignment && entry.assignment.value != null && (
+        <ExplainValue assignmentId={entry.assignment.id} />
+      )}
       <EvidenceBlock entry={entry} compact={variant === 'rail'} />
       <CommentField entry={entry} />
     </div>
@@ -163,14 +177,12 @@ export default function ValueEntry({
 
   // page
   return (
-    <div ref={rootRef} className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_380px] gap-6 items-start">
-      <div className="min-w-0 space-y-4">
-        <div className="surface-paper p-5 sm:p-6">{form}</div>
-        <div className="surface-paper px-5 sm:px-6 py-3.5 sticky bottom-3 z-10 shadow-[var(--shadow-raised)]">
-          {actions}
-        </div>
+    <div ref={rootRef} className="min-w-0">
+      {form}
+      <div className="sticky bottom-0 z-10 mt-8 border-t border-[var(--border-default)] bg-[var(--bg-panel)] py-3">
+        {actions}
       </div>
-      <aside className="min-w-0 space-y-4 xl:sticky xl:top-[76px]">
+      <aside className="mt-10 min-w-0 space-y-6">
         <PanelBoundary>
           <div className="surface-paper overflow-hidden">
             <HistoricalReferencePanel
@@ -196,7 +208,7 @@ function FullPageLink({ href }: { href: string }) {
   return (
     <Link
       to={href}
-      className="inline-flex items-center gap-1 h-8 text-caption font-semibold text-[var(--color-brand-strong)] hover:underline underline-offset-2"
+      className="inline-flex items-center gap-1 h-8 text-caption font-medium text-[var(--color-accent)] hover:underline underline-offset-2"
     >
       {t('entry.openFullPage')} <ArrowUpRight className="w-3.5 h-3.5" aria-hidden />
     </Link>
@@ -217,13 +229,10 @@ function StatusBanner({
   const { t } = useTranslation()
   if (entry.unassigned) {
     return (
-      <div
-        role="status"
-        className="flex items-start gap-2.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-3.5 py-2.5"
-      >
+      <div role="status" className="flex items-start gap-2.5 rounded-control bg-[var(--bg-secondary)] px-3.5 py-2.5">
         <CornerUpLeft className="w-4 h-4 mt-0.5 text-[var(--text-tertiary)] flex-shrink-0" aria-hidden />
         <div className="min-w-0">
-          <div className="text-small font-semibold text-[var(--text-primary)]">{t('entry.banner.unassigned')}</div>
+          <div className="text-small font-medium text-[var(--text-primary)]">{t('entry.banner.unassigned')}</div>
           <p className="text-caption text-[var(--text-secondary)]">{t('entry.banner.unassignedBody')}</p>
         </div>
       </div>
@@ -294,17 +303,17 @@ function NumericField({ entry, onSubmitShortcut }: { entry: ValueEntryState; onS
   const year = useActiveReportingYear()
   const fy = year.kind === 'ready' ? year.year.year : null
   const err = entry.valueError
-  const unit = entry.question.unit ? localizeUnit(t, entry.question.unit) : null
+  const unit = entry.question.unit ? f.unit(localizeUnit(t, entry.question.unit)) : null
   return (
     <div>
       <label htmlFor={id} className="block text-small font-medium text-[var(--text-primary)] mb-1.5">
         {fy ? t('entry.value.labelYear', { year: fy }) : t('entry.value.label')}
       </label>
       <div
-        className={`flex items-stretch rounded-[var(--radius-md)] border bg-[var(--bg-primary)] transition-shadow focus-within:ring-2 ${
+        className={`flex max-w-[360px] items-stretch rounded-control border bg-[var(--bg-primary)] transition-shadow focus-within:ring-2 ${
           err
             ? 'border-[var(--status-danger)] focus-within:ring-[var(--status-danger)]/20'
-            : 'border-[var(--border-default)] focus-within:border-[var(--color-brand)] focus-within:ring-[var(--color-brand)]/20'
+            : 'border-[var(--border-default)] focus-within:border-[var(--border-focus)] focus-within:ring-[var(--color-accent-line)]'
         } ${entry.locked ? 'bg-[var(--bg-secondary)]' : ''}`}
       >
         <input
@@ -328,10 +337,10 @@ function NumericField({ entry, onSubmitShortcut }: { entry: ValueEntryState; onS
           aria-invalid={err ? true : undefined}
           aria-describedby={err ? `${id}-err` : `${id}-hint`}
           placeholder={t('entry.value.placeholder')}
-          className="flex-1 min-w-0 h-12 px-4 bg-transparent outline-none type-figure text-[22px] text-[var(--text-primary)] placeholder:text-[var(--text-quaternary)] placeholder:font-normal placeholder:text-body read-only:cursor-default"
+          className="flex-1 min-w-0 h-10 px-3 bg-transparent outline-none type-figure text-h2 text-[var(--text-primary)] placeholder:font-sans placeholder:text-[var(--text-quaternary)] placeholder:font-normal placeholder:text-small read-only:cursor-default"
         />
         {unit && (
-          <span className="px-3.5 flex items-center border-l border-[var(--border-subtle)] text-small font-medium text-[var(--text-secondary)] whitespace-nowrap">
+          <span className="px-3 flex items-center border-l border-[var(--border-subtle)] text-small text-[var(--text-secondary)] whitespace-nowrap">
             {unit}
           </span>
         )}
@@ -377,7 +386,7 @@ function CalculatorFields({ entry }: { entry: ValueEntryState }) {
     <div className="space-y-3">
       <div>
         <div className="text-small font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5">
-          <CalcIcon className="w-3.5 h-3.5 text-[var(--color-brand)]" aria-hidden />
+          <CalcIcon className="w-3.5 h-3.5 text-[var(--text-tertiary)]" aria-hidden />
           {calc.title}
         </div>
         <p className="text-caption text-[var(--text-secondary)] mt-0.5">{calc.description}</p>
@@ -398,7 +407,7 @@ function CalculatorFields({ entry }: { entry: ValueEntryState }) {
                   disabled={entry.locked}
                   onChange={(e) => entry.setCalcValue(input.key, e.target.value)}
                   onBlur={entry.flush}
-                  className="w-full h-10 px-2.5 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-primary)] text-small focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/20 outline-none disabled:bg-[var(--bg-secondary)]"
+                  className="w-full h-8 px-2.5 rounded-control border border-[var(--border-default)] bg-[var(--bg-primary)] text-small focus:border-[var(--border-focus)] focus:ring-2 focus:ring-[var(--color-accent-line)] outline-none disabled:bg-[var(--bg-secondary)]"
                 >
                   <option value="">{t('entry.calc.select')}</option>
                   {input.options.map((o) => (
@@ -416,24 +425,22 @@ function CalculatorFields({ entry }: { entry: ValueEntryState }) {
                   onChange={(e) => entry.setCalcValue(input.key, e.target.value)}
                   onBlur={entry.flush}
                   placeholder={input.placeholder}
-                  className="w-full h-10 px-2.5 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-primary)] text-small tabular-nums focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/20 outline-none read-only:bg-[var(--bg-secondary)]"
+                  className="w-full h-8 px-2.5 rounded-control border border-[var(--border-default)] bg-[var(--bg-primary)] text-small tabular-nums focus:border-[var(--border-focus)] focus:ring-2 focus:ring-[var(--color-accent-line)] outline-none read-only:bg-[var(--bg-secondary)]"
                 />
               )}
               {input.hint && <span className="block text-caption text-[var(--text-tertiary)] mt-1">{input.hint}</span>}
-              {opt?.note && (
-                <span className="block text-caption text-[var(--color-brand-strong)] mt-1">{opt.note}</span>
-              )}
+              {opt?.note && <span className="block text-caption text-[var(--text-secondary)] mt-1">{opt.note}</span>}
             </label>
           )
         })}
       </div>
-      <div className="flex items-baseline justify-between gap-3 rounded-[var(--radius-md)] bg-[var(--color-brand-soft)] px-3.5 py-2.5">
-        <span className="text-caption font-medium text-[var(--color-brand-strong)]">{t('entry.calc.result')}</span>
-        <span className="type-figure text-[20px] leading-7 text-[var(--color-brand-strong)]">
+      <div className="flex items-baseline justify-between gap-3 border-y border-[var(--border-subtle)] py-2.5">
+        <span className="text-small text-[var(--text-secondary)]">{t('entry.calc.result')}</span>
+        <span className="type-figure text-h2 text-[var(--text-primary)]">
           {entry.calcResult != null ? f.exact(entry.calcResult) : '—'}
           {entry.question.unit && (
-            <span className="ml-1 text-caption font-normal">
-              {calc.outputUnitHint ?? localizeUnit(t, entry.question.unit)}
+            <span className="figure-minor ml-1">
+              {f.unit(calc.outputUnitHint ?? localizeUnit(t, entry.question.unit))}
             </span>
           )}
         </span>
@@ -458,41 +465,44 @@ function NarrativeField({ entry, onSubmitShortcut }: { entry: ValueEntryState; o
   const n = entry.body.trim().length
   const short = n < NARRATIVE_MIN
   const err = entry.bodyError
+  // What is selected in the answer: the AI menu reworks it (or the whole answer when nothing is selected).
+  const [selection, setSelection] = useState<TextRange | null>(null)
   return (
     <div>
       <div className="flex items-baseline justify-between gap-2 mb-1.5">
         <label htmlFor={id} className="text-small font-medium text-[var(--text-primary)]">
           {t('entry.narrative.label')}
         </label>
-        <span
-          className={`text-caption tabular-nums ${short ? 'text-[var(--text-tertiary)]' : 'text-[var(--status-success)]'}`}
-        >
+        <span className="text-caption tabular-nums text-[var(--text-tertiary)]">
           {t('entry.narrative.count', { count: n, min: NARRATIVE_MIN })}
         </span>
       </div>
       <p className="text-caption text-[var(--text-secondary)] mb-2">{t('entry.narrative.intro')}</p>
-      <textarea
-        id={id}
-        value={entry.body}
-        onChange={(e) => entry.setBody(e.target.value)}
-        onBlur={entry.flush}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
-            e.preventDefault()
-            onSubmitShortcut()
-          }
-        }}
-        readOnly={entry.locked}
-        rows={10}
-        aria-invalid={err ? true : undefined}
-        aria-describedby={`${id}-help`}
-        placeholder={t('entry.narrative.placeholder')}
-        className={`w-full px-3.5 py-3 rounded-[var(--radius-md)] border bg-[var(--bg-primary)] text-body leading-relaxed outline-none resize-y min-h-[200px] focus:ring-2 read-only:bg-[var(--bg-secondary)] ${
-          err
-            ? 'border-[var(--status-danger)] focus:ring-[var(--status-danger)]/20'
-            : 'border-[var(--border-default)] focus:border-[var(--color-brand)] focus:ring-[var(--color-brand)]/20'
-        }`}
-      />
+      <NarrativeAi entry={entry} selection={selection}>
+        <textarea
+          id={id}
+          value={entry.body}
+          onChange={(e) => entry.setBody(e.target.value)}
+          onSelect={(e) => setSelection({ start: e.currentTarget.selectionStart, end: e.currentTarget.selectionEnd })}
+          onBlur={entry.flush}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+              e.preventDefault()
+              onSubmitShortcut()
+            }
+          }}
+          readOnly={entry.locked}
+          rows={10}
+          aria-invalid={err ? true : undefined}
+          aria-describedby={`${id}-help`}
+          placeholder={t('entry.narrative.placeholder')}
+          className={`prose-measure w-full px-3.5 py-3 rounded-control border bg-[var(--bg-primary)] font-serif outline-none resize-y min-h-[200px] focus:ring-2 read-only:bg-[var(--bg-secondary)] ${
+            err
+              ? 'border-[var(--status-danger)] focus:ring-[var(--status-danger)]/20'
+              : 'border-[var(--border-default)] focus:border-[var(--border-focus)] focus:ring-[var(--color-accent-line)]'
+          }`}
+        />
+      </NarrativeAi>
       <p
         id={`${id}-help`}
         role={err ? 'alert' : undefined}
@@ -525,7 +535,7 @@ function CommentField({ entry }: { entry: ValueEntryState }) {
         rows={2}
         maxLength={500}
         placeholder={t('entry.comment.placeholder')}
-        className="w-full px-3 py-2 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-primary)] text-small outline-none resize-y focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/20 read-only:bg-[var(--bg-secondary)]"
+        className="w-full px-3 py-2 rounded-control border border-[var(--border-default)] bg-[var(--bg-primary)] text-small outline-none resize-y focus:border-[var(--border-focus)] focus:ring-2 focus:ring-[var(--color-accent-line)] read-only:bg-[var(--bg-secondary)]"
       />
     </div>
   )
@@ -563,27 +573,23 @@ function ActionBar({
           {!entry.autosave && (
             <Button
               variant="secondary"
-              size="lg"
               onClick={() => void entry.save('manual')}
               disabled={entry.saveState === 'saving'}
-              icon={<Upload className="h-4 w-4" aria-hidden />}
               className={variant === 'rail' ? 'flex-1' : ''}
             >
               {t('entry.actions.saveDraft')}
             </Button>
           )}
           <Button
-            size="lg"
             onClick={onSubmit}
             loading={entry.submitting}
-            icon={<Send className="h-4 w-4" aria-hidden />}
             className={`whitespace-nowrap ${variant === 'rail' ? 'flex-1' : ''}`}
           >
             {entry.submitting ? t('entry.actions.submitting') : t('entry.actions.submit')}
           </Button>
         </div>
       ) : variant === 'page' && entry.status === 'submitted' ? (
-        <ButtonLink to="/workflow/review" variant="ghost" size="lg">
+        <ButtonLink to="/workflow/review" variant="ghost">
           {t('entry.actions.viewQueue')} <ArrowUpRight className="h-4 w-4" aria-hidden />
         </ButtonLink>
       ) : null}

@@ -3,6 +3,7 @@ import { AlertOctagon, AlertTriangle, CheckCircle2, Info } from 'lucide-react'
 import type { Anomaly } from '../../../lib/api/anomalies'
 import type { QuestionAssignment } from '../../../lib/api/assignments'
 import { useFmt } from '../../../lib/fmt'
+import { localizeUnit } from '../../../calculators/labels'
 import { usePriorValue, type PriorValue } from './queries'
 
 /** Year-on-year change above this share asks the decider to verify. */
@@ -18,9 +19,9 @@ export default function FigurePanel({ a, flags }: { a: QuestionAssignment; flags
   const { t } = useTranslation()
   const narrative = a.response_type === 'narrative'
   return (
-    <section className="surface-paper overflow-hidden" aria-label={t('workflowQueue.detail.figureAria')}>
+    <section className="border-y border-[var(--border-default)]" aria-label={t('workflowQueue.detail.figureAria')}>
       {narrative ? (
-        <div className="p-5 sm:p-6 border-b border-[var(--border-subtle)]">
+        <div className="border-b border-[var(--border-subtle)] py-4">
           <div className="text-caption text-[var(--text-tertiary)] mb-2">
             {t('workflowQueue.detail.narrative', { count: (a.narrative_body ?? '').length })}
           </div>
@@ -46,21 +47,21 @@ function ValueHeadline({ a }: { a: QuestionAssignment }) {
   const delta = yoy(current, prior)
   const large = delta != null && Math.abs(delta) > VARIANCE_LIMIT
   return (
-    <div className="p-5 sm:p-6 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-subtle)]">
+    <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-subtle)] py-4">
       <div className="min-w-0">
         <div className="text-caption text-[var(--text-tertiary)]">{t('workflowQueue.detail.value')}</div>
         <div className="mt-1 flex items-baseline gap-2 flex-wrap">
-          <span className="type-display type-figure text-[var(--text-primary)] tabular-nums break-all">
+          <span className="type-figure break-all text-[32px] leading-[40px] text-[var(--text-primary)]">
             {current != null ? f.exact(current) : '—'}
           </span>
-          {a.unit && <span className="type-body font-medium text-[var(--text-secondary)]">{f.unit(a.unit)}</span>}
+          {a.unit && <span className="text-small text-[var(--text-secondary)]">{f.unit(localizeUnit(t, a.unit))}</span>}
         </div>
       </div>
       {prior && (
         <div className="text-right">
           {delta != null && (
             <span
-              className={`inline-flex h-6 items-center rounded-[var(--radius-sm)] px-2 text-small font-medium tabular-nums ${large ? 'bg-[var(--status-warning-soft)] text-[var(--status-warning)]' : 'bg-[var(--bg-secondary)] text-[var(--text-primary)]'}`}
+              className={`text-small font-medium tabular-nums ${large ? 'text-[var(--status-warning)]' : 'text-[var(--text-primary)]'}`}
             >
               {f.delta(delta, { percent: true })}
             </span>
@@ -117,7 +118,7 @@ function Checks({ a, flags }: { a: QuestionAssignment; flags: Anomaly[] }) {
   }
   if (!items.length) return null
   return (
-    <div className="px-5 py-4 sm:px-6">
+    <div className="py-4">
       <h3 className="text-caption text-[var(--text-tertiary)] mb-2">{t('workflowQueue.variance.title')}</h3>
       <ul className="space-y-2">
         {items.map((it, i) => {

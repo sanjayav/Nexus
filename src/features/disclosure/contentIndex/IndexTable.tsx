@@ -112,7 +112,7 @@ export default function IndexTable({ model: m, total, frameworkId, codeColumn, d
         <Table className="min-w-[720px] print:min-w-0">
           <thead>
             <tr>
-              <Th sticky className="w-[132px]">
+              <Th sticky className="w-[112px]">
                 {codeColumn}
               </Th>
               <Th sticky>{t('contentIndex.columns.disclosure')}</Th>
@@ -142,21 +142,26 @@ export default function IndexTable({ model: m, total, frameworkId, codeColumn, d
               return (
                 <Tr key={r.id} className="group">
                   <Td className="whitespace-nowrap align-top font-mono text-caption">{displayCode(r.gri_code)}</Td>
-                  <Td className="align-top">
+                  <Td className="max-w-[420px] align-top print:max-w-none">
                     <Link
                       to={href}
-                      className="text-pretty font-medium text-[var(--text-primary)] underline-offset-2 hover:underline"
+                      title={label}
+                      className="block truncate font-medium text-[var(--text-primary)] underline-offset-2 hover:underline print:whitespace-normal"
                     >
                       {label}
                     </Link>
-                    <span className="mt-0.5 block text-caption text-[var(--text-tertiary)] md:hidden print:hidden">
+                    <span className="mt-0.5 block truncate text-caption text-[var(--text-tertiary)] md:hidden print:hidden">
                       {m.sectionOf(r)}
                     </span>
                   </Td>
-                  <Td muted className="hidden align-top text-caption md:table-cell print:table-cell">
+                  <Td
+                    muted
+                    className="hidden max-w-[200px] truncate align-top md:table-cell print:table-cell print:whitespace-normal"
+                    title={m.sectionOf(r)}
+                  >
                     {m.sectionOf(r)}
                   </Td>
-                  <Td className="hidden align-top text-caption lg:table-cell print:table-cell">
+                  <Td className="hidden max-w-[170px] truncate align-top lg:table-cell print:table-cell print:whitespace-normal">
                     {topic ? topic.topic_name : <span className="text-[var(--text-quaternary)]">—</span>}
                   </Td>
                   <Td className="align-top">

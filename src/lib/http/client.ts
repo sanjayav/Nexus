@@ -431,6 +431,16 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
   }
 }
 
+/**
+ * A response read as it arrives (server-sent events). Resolves once the
+ * headers are in, with the same auth, refresh and ApiError handling as
+ * `request()`; `timeoutMs` covers the wait for the headers only. The caller
+ * reads `response.body` and stops by cancelling its reader.
+ */
+export function requestStream(path: string, opts: RequestOptions = {}): Promise<Response> {
+  return send(path, opts)
+}
+
 /** A file response: the bytes plus the server's filename (Content-Disposition), if any. */
 export async function requestBlob(
   path: string,

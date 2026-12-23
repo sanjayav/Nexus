@@ -53,16 +53,22 @@ export default function EvidenceTable({ rows, entityName, onOpen }: Props) {
                   onOpen(a)
                 }}
               >
-                <Td className="max-w-[420px] !pl-4">
-                  <div className="font-mono text-caption text-[var(--text-tertiary)]">{a.gri_code}</div>
-                  <div className="truncate font-medium text-[var(--text-primary)]">{itemLabel(a, i18n.language)}</div>
+                <Td className="max-w-[460px] !pl-4">
+                  <div className="flex min-w-0 items-baseline gap-3">
+                    <span className="w-[52px] flex-shrink-0 font-mono text-caption text-[var(--text-tertiary)]">
+                      {a.gri_code}
+                    </span>
+                    <span className="truncate font-medium text-[var(--text-primary)]">
+                      {itemLabel(a, i18n.language)}
+                    </span>
+                  </div>
                 </Td>
                 <Td muted className="max-w-[200px] truncate">
                   {entityName(a.entityId) || '—'}
                 </Td>
                 <Td numeric>
                   <span
-                    className={`inline-flex items-center justify-end gap-1.5 ${n === 0 ? 'text-[var(--status-danger)]' : ''}`}
+                    className={`inline-flex items-center justify-end gap-1.5 ${n === 0 ? 'text-[var(--text-tertiary)]' : ''}`}
                   >
                     <Paperclip className="h-3.5 w-3.5 text-[var(--text-tertiary)]" aria-hidden />
                     {f.number(n)}
@@ -73,7 +79,7 @@ export default function EvidenceTable({ rows, entityName, onOpen }: Props) {
                 </Td>
                 <Td className="max-w-[200px] truncate">{a.assigneeName || '—'}</Td>
                 <Td numeric muted className="whitespace-nowrap">
-                  {a.last_updated ? f.date(a.last_updated) : '—'}
+                  {a.last_updated ? f.tableDate(a.last_updated) : '—'}
                 </Td>
                 <Td className="!pr-4 text-right">
                   <IconButton

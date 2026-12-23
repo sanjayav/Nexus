@@ -11,7 +11,7 @@ export default function OpenRequest({ request, justSent = false }: { request: Up
   const contacted = request.status === 'contacted'
   return (
     <div
-      className="surface-paper rounded-[var(--radius-xl)] p-5"
+      className="border-y border-[var(--border-default)] py-5"
       data-testid="open-request"
       data-status={request.status}
     >

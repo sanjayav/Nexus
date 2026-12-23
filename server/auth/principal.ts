@@ -316,6 +316,20 @@ export const DEMO_READ_ONLY_ALLOWLIST: ReadonlyArray<AllowEntry> = [
   },
 ]
 
+/**
+ * The one AI endpoint a public-demo visitor may call, and only when the
+ * deployment opts in with PUBLIC_DEMO_AI=on: the read-only assistant
+ * (api/ai/assistant.ts). It reads what the persona may read and writes no
+ * organisation data; server/ai/session.ts puts it under a per-IP limit and a
+ * daily token budget shared by all visitors. Off by default, so it is not an
+ * entry of DEMO_READ_ONLY_ALLOWLIST.
+ */
+export const DEMO_AI_ASSISTANT_PATH = '/api/ai/assistant'
+
+export function publicDemoAiEnabled(env: Record<string, string | undefined> = process.env): boolean {
+  return env.PUBLIC_DEMO_AI?.trim().toLowerCase() === 'on'
+}
+
 function requestPath(req: { url?: string }): string {
   if (!req.url) return ''
   try {
@@ -338,6 +352,8 @@ export function allowedWhenReadOnly(
   if (READ_METHODS.has(method)) return true
   const path = requestPath(req)
   if (!path) return false
+  if (reason === 'public_demo' && method === 'POST' && path === DEMO_AI_ASSISTANT_PATH && publicDemoAiEnabled())
+    return true
   const list = reason === 'public_demo' ? DEMO_READ_ONLY_ALLOWLIST : READ_ONLY_ALLOWLIST
   return list.some(
     (a) => (a.prefix ? (path + '/').startsWith(a.path) : path === a.path) && (!a.methods || a.methods.includes(method)),

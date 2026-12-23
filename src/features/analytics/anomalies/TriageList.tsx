@@ -5,11 +5,21 @@ import { useTranslation } from 'react-i18next'
 import type { Anomaly, AnomalyStatusValue } from '../../../lib/api/anomalies'
 import { itemLabel } from '../../../lib/itemLabel'
 import { useFmt } from '../../../lib/fmt'
-import { Button, Check, EmptyState, Kbd, SegmentedControl, StatusPill, TableFrame, TableToolbar } from '../../../ui'
+import {
+  Button,
+  Check,
+  DeltaChip,
+  EmptyState,
+  Kbd,
+  RowActions,
+  SegmentedControl,
+  StatusPill,
+  TableFrame,
+  TableToolbar,
+} from '../../../ui'
 import { listItemMotion } from '../../../ui/motion'
 import {
   SEVERITY_FILTERS,
-  SEVERITY_VAR,
   STATUS_FILTERS,
   STATUS_TONE,
   keyOf,
@@ -135,7 +145,7 @@ export default function TriageList({
               {t('anomalyPage.triage.selected', { count: picked.length })}
             </span>
             <Button
-              variant="secondary"
+              variant="ghost"
               size="xs"
               icon={<Eye className="h-3.5 w-3.5" />}
               onClick={() => bulk('investigating')}
@@ -143,7 +153,7 @@ export default function TriageList({
               {t('anomaly.investigate')}
             </Button>
             <Button
-              variant="secondary"
+              variant="ghost"
               size="xs"
               icon={<CheckCircle2 className="h-3.5 w-3.5" />}
               onClick={() => bulk('resolved')}
@@ -151,7 +161,7 @@ export default function TriageList({
               {t('anomalyPage.triage.resolve')}
             </Button>
             <Button
-              variant="secondary"
+              variant="ghost"
               size="xs"
               icon={<XCircle className="h-3.5 w-3.5" />}
               onClick={() => onDismiss(picked)}
@@ -264,6 +274,34 @@ function TriageRow({
   const delta = f.toNumber(a.delta_pct)
   const closed = status === 'resolved' || status === 'dismissed'
   const key = keyOf(a)
+  // One visible action: the next step for this row. The other two sit in the overflow menu.
+  const actions = [
+    {
+      id: 'investigating',
+      label: t('anomaly.investigate'),
+      title: t('anomalyPage.triage.investigateTitle'),
+      icon: <Eye className="h-3.5 w-3.5" aria-hidden />,
+      onSelect: () => onSetStatus('investigating'),
+      current: status === 'investigating',
+    },
+    {
+      id: 'resolved',
+      label: t('anomalyPage.triage.resolve'),
+      title: t('anomalyPage.triage.resolveTitle'),
+      icon: <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />,
+      onSelect: () => onSetStatus('resolved'),
+      current: status === 'resolved',
+    },
+    {
+      id: 'dismissed',
+      label: t('anomaly.dismiss'),
+      title: t('anomalyPage.triage.dismissTitle'),
+      icon: <XCircle className="h-3.5 w-3.5" aria-hidden />,
+      onSelect: onDismiss,
+      current: status === 'dismissed',
+    },
+  ]
+  const primary = status === 'open' ? actions[0] : status === 'investigating' ? actions[1] : null
   return (
     <motion.li
       layout="position"
@@ -272,15 +310,10 @@ function TriageRow({
       data-selected={selected || undefined}
       tabIndex={first ? 0 : -1}
       aria-label={a.headline}
-      className="relative outline-none focus-visible:bg-[var(--bg-hover)] data-[selected]:bg-[var(--color-brand-soft)]"
+      className="relative outline-none focus-visible:bg-[var(--bg-hover)] data-[selected]:bg-[var(--color-accent-tint)]"
     >
-      <span
-        className="absolute bottom-4 left-0 top-4 w-0.5 rounded-r-full"
-        style={{ background: SEVERITY_VAR[sev], opacity: closed ? 0.35 : 1 }}
-        aria-hidden
-      />
       <div
-        className={`grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 px-5 py-4 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-x-6 ${closed ? 'opacity-70' : ''}`}
+        className={`grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 px-4 py-3 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-x-6 ${closed ? 'opacity-70' : ''}`}
       >
         <Check
           variant="bare"
@@ -305,7 +338,7 @@ function TriageRow({
               {t(`anomaly.status.${status}`)}
             </StatusPill>
           </div>
-          <p className="mt-1.5 text-small font-semibold text-[var(--text-primary)]">{a.headline}</p>
+          <p className="mt-1 text-small font-medium text-[var(--text-primary)]">{a.headline}</p>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-caption text-[var(--text-tertiary)]">
             <span className="font-medium tabular-nums text-[var(--text-secondary)]">{a.gri_code}</span>
             <span className="max-w-[36ch] truncate">{itemLabel(a, i18n.language)}</span>
@@ -327,10 +360,8 @@ function TriageRow({
               </span>
             </div>
             {delta != null && (
-              <div
-                className={`text-caption font-semibold ${Math.abs(delta) > 50 ? 'text-[var(--status-danger)]' : Math.abs(delta) > 20 ? 'text-[var(--status-warning)]' : 'text-[var(--text-secondary)]'}`}
-              >
-                {f.delta(delta, { percent: true })}
+              <div className="flex items-center justify-end gap-1 text-caption">
+                <DeltaChip delta={{ value: delta, percent: true }} />
                 {a.prior_year ? (
                   <span className="font-normal text-[var(--text-tertiary)]">
                     {' '}
@@ -341,36 +372,30 @@ function TriageRow({
             )}
           </div>
           <div className="flex items-center gap-1">
-            <Button
-              variant="secondary"
-              size="xs"
-              title={t('anomalyPage.triage.investigateTitle')}
-              onClick={() => onSetStatus('investigating')}
-              disabled={busy || status === 'investigating'}
-              icon={<Eye className="h-3.5 w-3.5" />}
-            >
-              {t('anomaly.investigate')}
-            </Button>
-            <Button
-              variant="secondary"
-              size="xs"
-              title={t('anomalyPage.triage.resolveTitle')}
-              onClick={() => onSetStatus('resolved')}
-              disabled={busy || status === 'resolved'}
-              icon={<CheckCircle2 className="h-3.5 w-3.5" />}
-            >
-              {t('anomalyPage.triage.resolve')}
-            </Button>
-            <Button
-              variant="secondary"
-              size="xs"
-              title={t('anomalyPage.triage.dismissTitle')}
-              onClick={onDismiss}
-              disabled={busy || status === 'dismissed'}
-              icon={<XCircle className="h-3.5 w-3.5" />}
-            >
-              {t('anomaly.dismiss')}
-            </Button>
+            {primary && (
+              <Button
+                variant="secondary"
+                size="xs"
+                title={primary.title}
+                onClick={primary.onSelect}
+                disabled={busy}
+                icon={primary.icon}
+              >
+                {primary.label}
+              </Button>
+            )}
+            <RowActions
+              menuLabel={t('anomalyPage.triage.more', { title: a.headline })}
+              items={actions
+                .filter((x) => x !== primary)
+                .map((x) => ({
+                  id: x.id,
+                  label: x.label,
+                  icon: x.icon,
+                  onSelect: x.onSelect,
+                  disabled: busy || x.current,
+                }))}
+            />
           </div>
         </div>
       </div>

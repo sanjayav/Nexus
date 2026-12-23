@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react'
+import type { DestinationKey, HubMatch } from './navigation'
 
-/** Opens the command palette from any descendant of AppShell (the TopBar search button uses it). */
+/** Opens the command palette from any descendant of AppShell (the top bar's "Search or ask" field uses it). */
 export const PaletteCtx = createContext<() => void>(() => {})
 export const useOpenPalette = () => useContext(PaletteCtx)
 
@@ -18,3 +19,12 @@ export interface MobileNavCtx {
 }
 export const MobileNavContext = createContext<MobileNavCtx>({ isMobile: false, open: false, setOpen: () => {} })
 export const useMobileNav = () => useContext(MobileNavContext)
+
+/** The hub the current URL belongs to for this session (app/hubs/useHub), shared by sidebar, top bar and tab bar. */
+export const HubContext = createContext<HubMatch | null>(null)
+export const useCurrentHub = () => useContext(HubContext)
+
+/** Router state a navigation link carries so a page that sits in two hubs opens in the one it was reached from. */
+export interface HubLinkState {
+  hub: DestinationKey
+}

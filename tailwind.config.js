@@ -1,27 +1,8 @@
-/** Mainland-China system CJK faces (no CJK web font is downloaded). */
-const CJK_FALLBACK = [
-  '"PingFang SC"',
-  '"Hiragino Sans GB"',
-  '"Microsoft YaHei"',
-  '"Noto Sans SC"',
-  '"Source Han Sans SC"',
-]
-
 /**
- * Latin is always self-hosted Inter (public/fonts, see index.css @font-face);
- * Hanzi fall through to the platform face.
+ * Tailwind theme for the "Ink & Paper" system. Every value resolves through a
+ * CSS token in src/index.css, so light/dark and the zh type ramp follow the
+ * tokens and there is exactly one definition of each stack, size and radius.
  */
-const SANS = [
-  'InterVariable',
-  'Inter',
-  '-apple-system',
-  'BlinkMacSystemFont',
-  '"Segoe UI"',
-  ...CJK_FALLBACK,
-  'system-ui',
-  'sans-serif',
-]
-const MONO = ['"JetBrains Mono"', 'ui-monospace', '"SF Mono"', 'Menlo', 'Consolas', ...CJK_FALLBACK, 'monospace']
 
 /** @type {import('tailwindcss').Config} */
 export default {
@@ -30,6 +11,69 @@ export default {
   darkMode: ['variant', '&:is([data-color-mode="dark"] *)'],
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
+    // Latin face first, then the system CJK faces (no CJK web font).
+    fontFamily: {
+      sans: ['var(--font-sans)'],
+      serif: ['var(--font-serif)'],
+      display: ['var(--font-display)'],
+      figure: ['var(--font-figure)'],
+      mono: ['var(--font-mono)'],
+    },
+    // The one ramp. Sizes and line-heights are tokens, so zh swaps in its own
+    // steps (12 px floor, looser leading) without a second set of classes.
+    fontSize: {
+      micro: ['var(--fs-micro)', { lineHeight: 'var(--lh-micro)' }],
+      caption: ['var(--fs-caption)', { lineHeight: 'var(--lh-caption)' }],
+      small: ['var(--fs-small)', { lineHeight: 'var(--lh-small)' }],
+      body: ['var(--fs-body)', { lineHeight: 'var(--lh-body)' }],
+      lead: ['var(--fs-lead)', { lineHeight: 'var(--lh-lead)' }],
+      h3: ['var(--fs-h3)', { lineHeight: 'var(--lh-h3)', fontWeight: '600' }],
+      h2: ['var(--fs-h2)', { lineHeight: 'var(--lh-h2)', letterSpacing: 'var(--ls-h2)', fontWeight: '600' }],
+      h1: ['var(--fs-h1)', { lineHeight: 'var(--lh-h1)', letterSpacing: 'var(--ls-h1)', fontWeight: 'var(--fw-h1)' }],
+      display: [
+        'var(--fs-display)',
+        { lineHeight: 'var(--lh-display)', letterSpacing: 'var(--ls-display)', fontWeight: 'var(--fw-display)' },
+      ],
+      // Tailwind's default names, mapped onto the same steps.
+      xs: ['var(--fs-caption)', { lineHeight: 'var(--lh-caption)' }],
+      sm: ['var(--fs-small)', { lineHeight: 'var(--lh-small)' }],
+      base: ['var(--fs-body)', { lineHeight: 'var(--lh-body)' }],
+      lg: ['var(--fs-lead)', { lineHeight: 'var(--lh-lead)' }],
+    },
+    // 400 / 500 / 600 only. `bold` resolves to 600 so nothing renders heavier.
+    fontWeight: {
+      normal: '400',
+      medium: '500',
+      semibold: '600',
+      bold: '600',
+    },
+    // Three radii: 6 controls · 10 panels · 14 floating layers (+ full for chips).
+    borderRadius: {
+      none: '0',
+      sm: 'var(--radius-control)',
+      DEFAULT: 'var(--radius-control)',
+      md: 'var(--radius-control)',
+      control: 'var(--radius-control)',
+      lg: 'var(--radius-panel)',
+      xl: 'var(--radius-panel)',
+      panel: 'var(--radius-panel)',
+      float: 'var(--radius-float)',
+      full: '9999px',
+    },
+    // One shadow, for layers that float. The other names resolve to it or to nothing.
+    boxShadow: {
+      none: 'none',
+      sm: 'var(--shadow-card)',
+      DEFAULT: 'var(--shadow-card)',
+      md: 'var(--shadow-card)',
+      card: 'var(--shadow-card)',
+      raised: 'var(--shadow-raised)',
+      overlay: 'var(--shadow-overlay)',
+      lg: 'var(--shadow-overlay)',
+      xl: 'var(--shadow-overlay)',
+      panel: 'var(--shadow-panel)',
+      focus: 'var(--shadow-focus)',
+    },
     extend: {
       colors: {
         // Neutrals — resolve through the CSS tokens so they follow light/dark.
@@ -38,7 +82,6 @@ export default {
           secondary: 'var(--bg-secondary)',
           tertiary: 'var(--bg-tertiary)',
           inverse: 'var(--bg-inverse)',
-          'inverse-soft': 'var(--bg-inverse-soft)',
         },
         content: {
           primary: 'var(--text-primary)',
@@ -51,12 +94,14 @@ export default {
           strong: 'var(--border-strong)',
           subtle: 'var(--border-subtle)',
         },
-        brand: {
-          DEFAULT: 'var(--color-brand)',
-          strong: 'var(--color-brand-strong)',
-          soft: 'var(--color-brand-soft)',
+        // The single accent (lapis): links, focus, selection, AI provenance.
+        accent: {
+          DEFAULT: 'var(--color-accent)',
+          strong: 'var(--color-accent-strong)',
+          tint: 'var(--color-accent-tint)',
+          line: 'var(--color-accent-line)',
         },
-        // Semantic status — the only status colours (text / soft fill / line).
+        // Semantic status — the only status colours (text / soft fill).
         status: {
           success: 'var(--status-success)',
           'success-soft': 'var(--status-success-soft)',
@@ -70,108 +115,29 @@ export default {
           'neutral-soft': 'var(--status-neutral-soft)',
         },
         ink: { DEFAULT: 'var(--bg-inverse)', fg: 'var(--sidebar-fg)' },
-        // Legacy DEFAULT/light pairs — resolve through the tokens so they follow
-        // light/dark and the leaf brand. (Tailwind's numeric scales stay
-        // available but pages must not use them; see the design brief.)
-        teal: { DEFAULT: 'var(--color-brand)', light: 'var(--color-brand-soft)' },
-        blue: { DEFAULT: 'var(--status-info)', light: 'var(--status-info-soft)' },
-        purple: { DEFAULT: 'var(--accent-purple)', light: 'var(--accent-purple-light)' },
-        amber: { DEFAULT: 'var(--status-warning)', light: 'var(--status-warning-soft)' },
-        red: { DEFAULT: 'var(--status-danger)', light: 'var(--status-danger-soft)' },
-        coral: 'var(--chart-5)',
-        green: { DEFAULT: 'var(--status-success)', light: 'var(--status-success-soft)' },
-      },
-      fontFamily: {
-        display: SANS,
-        body: SANS,
-        sans: SANS,
-        mono: MONO,
-      },
-      // One ramp. Legacy keys (xs…5xl) map onto it; the named steps are the
-      // vocabulary for new work. `display-lg` is the 40/44 "display" step —
-      // named so it doesn't collide with the legacy `.text-display` face class.
-      fontSize: {
-        micro: ['11px', { lineHeight: '14px' }],
-        caption: ['12px', { lineHeight: '16px' }],
-        small: ['13px', { lineHeight: '20px' }],
-        body: ['14px', { lineHeight: '22px' }],
-        lead: ['16px', { lineHeight: '26px' }],
-        h3: ['15px', { lineHeight: '22px', letterSpacing: '-0.008em', fontWeight: '600' }],
-        h2: ['18px', { lineHeight: '26px', letterSpacing: '-0.014em', fontWeight: '600' }],
-        h1: ['26px', { lineHeight: '32px', letterSpacing: '-0.022em', fontWeight: '620' }],
-        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.028em', fontWeight: '630' }],
-        'display-xl': ['52px', { lineHeight: '56px', letterSpacing: '-0.032em', fontWeight: '640' }],
-        xs: ['12px', { lineHeight: '16px' }],
-        sm: ['13px', { lineHeight: '20px' }],
-        base: ['14px', { lineHeight: '22px' }],
-        lg: ['16px', { lineHeight: '24px' }],
-        xl: ['18px', { lineHeight: '26px' }],
-        '2xl': ['22px', { lineHeight: '28px' }],
-        '3xl': ['26px', { lineHeight: '32px' }],
-        '4xl': ['36px', { lineHeight: '40px' }],
-        '5xl': ['52px', { lineHeight: '56px' }],
-      },
-      borderRadius: {
-        sm: '6px',
-        md: '8px',
-        lg: '10px',
-        xl: '12px',
-        '2xl': '16px',
-        panel: '12px',
-        full: '9999px',
-      },
-      // Three elevations only — every Tailwind shadow resolves to one of them.
-      boxShadow: {
-        sm: 'var(--shadow-card)',
-        DEFAULT: 'var(--shadow-card)',
-        card: 'var(--shadow-card)',
-        md: 'var(--shadow-raised)',
-        lg: 'var(--shadow-raised)',
-        raised: 'var(--shadow-raised)',
-        xl: 'var(--shadow-overlay)',
-        '2xl': 'var(--shadow-overlay)',
-        overlay: 'var(--shadow-overlay)',
-        panel: 'var(--shadow-panel)',
-        none: 'none',
       },
       transitionDuration: {
         120: '120ms',
         180: '180ms',
         240: '240ms',
-        250: '250ms',
-        micro: '120ms',
-        fast: '180ms',
-        base: '240ms',
-        slow: '400ms',
+        micro: 'var(--dur-micro)',
+        fast: 'var(--dur-fast)',
+        base: 'var(--dur-base)',
+        slow: 'var(--dur-base)',
       },
       transitionTimingFunction: {
-        out: 'cubic-bezier(0.23, 1, 0.32, 1)',
-        'in-out': 'cubic-bezier(0.77, 0, 0.175, 1)',
-        drawer: 'cubic-bezier(0.32, 0.72, 0, 1)',
+        out: 'var(--ease-out)',
       },
       spacing: {
-        1: '4px',
-        2: '8px',
-        3: '12px',
-        4: '16px',
-        5: '20px',
-        6: '24px',
-        8: '32px',
-        10: '40px',
-        12: '48px',
-        16: '64px',
-        'page-x': 'clamp(1rem, 4vw, 3rem)',
-        'page-y': 'clamp(2rem, 5vh, 4rem)',
-        section: '4rem',
-        card: '2rem',
-        'card-y': '1.5rem',
-        'card-x': '2rem',
+        gutter: 'var(--page-gutter)',
+        section: 'var(--section-gap)',
+        control: 'var(--control-h)',
       },
       maxWidth: {
         page: '1280px',
         'page-wide': '1600px',
         'page-narrow': '960px',
-        'page-prose': '760px',
+        measure: 'var(--measure)',
       },
     },
   },

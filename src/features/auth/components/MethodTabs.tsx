@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next'
-import { Mail, Smartphone } from 'lucide-react'
 import { Tabs } from '../../../ui'
 import { methodPanelId, type SignInMethod } from '../signInMethod'
 
@@ -17,8 +16,8 @@ export default function MethodTabs({ value, onChange }: { value: SignInMethod; o
       activeTab={value}
       onChange={(id) => onChange(id === 'phone' ? 'phone' : 'email')}
       tabs={[
-        { id: 'email', label: t('auth.cn.tabs.email'), icon: <Mail />, controls: methodPanelId('email') },
-        { id: 'phone', label: t('auth.cn.tabs.phone'), icon: <Smartphone />, controls: methodPanelId('phone') },
+        { id: 'email', label: t('auth.cn.tabs.email'), controls: methodPanelId('email') },
+        { id: 'phone', label: t('auth.cn.tabs.phone'), controls: methodPanelId('phone') },
       ]}
     />
   )

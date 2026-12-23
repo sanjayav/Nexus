@@ -11,12 +11,12 @@ export default function PasswordRules({ id, password }: { id: string; password: 
   const { t } = useTranslation()
   const checks = passwordChecks(password).filter((c) => c.id === 'min' || !c.ok)
   return (
-    <ul id={id} className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-caption">
+    <ul id={id} className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-caption">
       {checks.map((c) => (
         <li
           key={c.id}
           data-ok={c.ok}
-          className={`inline-flex items-center gap-1.5 transition-colors duration-150 ${c.ok ? 'text-[var(--color-brand)]' : c.id === 'max' ? 'text-[var(--status-danger)]' : 'text-[var(--text-tertiary)]'}`}
+          className={`inline-flex items-center gap-1.5 transition-colors duration-150 ${c.ok ? 'text-[var(--status-success)]' : c.id === 'max' ? 'text-[var(--status-danger)]' : 'text-[var(--text-tertiary)]'}`}
         >
           {c.ok ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Circle className="h-3 w-3" aria-hidden />}
           <span>{t(`auth.password.rules.${c.id}`, { min: PASSWORD_RULES.min, max: PASSWORD_RULES.max })}</span>

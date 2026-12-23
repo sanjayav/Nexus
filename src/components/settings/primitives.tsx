@@ -8,9 +8,9 @@ import { spring, transition } from '../../ui/motion'
 /**
  * Settings building blocks. One vocabulary for every tab:
  *
- *   <SettingsSection title description aside>   a titled group (left column copy, right column card on lg)
- *   <SettingsCard>                               the paper surface rows sit on
- *   <SettingRow label hint control>              one labelled setting with a hairline between rows
+ *   <SettingsSection title description aside>   a titled group; sections are separated by whitespace and one hairline
+ *   <SettingsCard>                               a hairline-ruled list of rows (no box)
+ *   <SettingRow label hint control>              label left, control right, a hairline between rows
  *   <Switch> <FieldSelect> <FieldInput> <FieldError>
  *
  * Segmented choices use <SegmentedControl> and notices use <Banner> from src/ui.
@@ -34,19 +34,15 @@ export function SettingsSection({
 }) {
   const headingId = useId()
   return (
-    <section
-      id={id}
-      aria-labelledby={headingId}
-      className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10 py-8 first:pt-2 border-t border-[var(--border-subtle)] first:border-t-0"
-    >
-      <header className="min-w-0">
-        <div className="flex items-start justify-between gap-3 lg:block">
+    <section id={id} aria-labelledby={headingId} className="pt-10 first:pt-0">
+      <header className="mb-3 min-w-0">
+        <div className="flex items-center justify-between gap-3">
           <h2 id={headingId} className="type-h3 text-[var(--text-primary)]">
             {title}
           </h2>
-          {aside && <div className="lg:mt-3 flex-shrink-0">{aside}</div>}
+          {aside && <div className="flex-shrink-0">{aside}</div>}
         </div>
-        {description && <p className="mt-1.5 text-small text-[var(--text-secondary)] max-w-[60ch]">{description}</p>}
+        {description && <p className="mt-1 max-w-[65ch] text-small text-[var(--text-secondary)]">{description}</p>}
       </header>
       <div className="min-w-0">{children}</div>
     </section>
@@ -54,7 +50,11 @@ export function SettingsSection({
 }
 
 export function SettingsCard({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`surface-paper divide-y divide-[var(--border-subtle)] ${className}`}>{children}</div>
+  return (
+    <div className={`divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)] ${className}`}>
+      {children}
+    </div>
+  )
 }
 
 export function SettingRow({
@@ -76,7 +76,7 @@ export function SettingRow({
 }) {
   const Label = htmlFor ? 'label' : 'div'
   return (
-    <div className="px-4 sm:px-5 py-4">
+    <div className="py-3.5">
       <div
         className={`flex gap-3 ${stack ? 'flex-col' : 'flex-col sm:flex-row sm:items-center sm:justify-between sm:gap-6'}`}
       >
@@ -126,16 +126,16 @@ export function Switch({
         initial={false}
         animate={{ x: checked ? 16 : 0 }}
         transition={spring.snappy}
-        className="ml-[3px] block h-[18px] w-[18px] rounded-full bg-[var(--bg-primary)] shadow-[0_1px_2px_rgba(15,23,42,0.25)]"
+        className="ml-[3px] block h-[18px] w-[18px] rounded-full bg-[var(--bg-primary)] ring-1 ring-[var(--border-strong)]"
       />
     </button>
   )
 }
 
 const fieldBase =
-  'h-10 w-full rounded-[var(--radius-md)] border bg-[var(--bg-primary)] px-3 text-small text-[var(--text-primary)] ' +
+  'h-8 w-full rounded-control border bg-[var(--bg-primary)] px-2.5 text-small text-[var(--text-primary)] ' +
   'placeholder:text-[var(--text-quaternary)] transition-colors duration-150 ' +
-  'focus:outline-none focus-visible:border-[var(--color-brand)] focus-visible:ring-2 focus-visible:ring-[var(--status-success-line)] ' +
+  'focus:outline-none focus-visible:border-[var(--border-focus)] focus-visible:ring-2 focus-visible:ring-[var(--color-accent-line)] ' +
   'disabled:cursor-not-allowed disabled:bg-[var(--bg-secondary)] disabled:text-[var(--text-tertiary)]'
 
 export function FieldSelect({
@@ -277,25 +277,17 @@ export function SaveBar({
           <div
             role="region"
             aria-label={t('settings.saveBar.region')}
-            className="surface-raised flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+            className="surface-raised flex flex-col gap-3 py-2 pl-4 pr-2 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="flex items-center gap-2 text-small text-[var(--text-secondary)]">
-              <span className="h-2 w-2 rounded-full bg-[var(--status-warning)] flex-shrink-0" aria-hidden />
               {message ?? t('settings.saveBar.unsaved')}
             </div>
             <div className="flex items-center gap-2">
-              <Button
-                variant="secondary"
-                size="lg"
-                onClick={onDiscard}
-                disabled={saving}
-                className="flex-1 sm:flex-none"
-              >
+              <Button variant="secondary" onClick={onDiscard} disabled={saving} className="flex-1 sm:flex-none">
                 {t('settings.saveBar.discard')}
               </Button>
               <Button
                 variant="primary"
-                size="lg"
                 onClick={onSave}
                 disabled={!canSave}
                 loading={saving}
@@ -313,7 +305,7 @@ export function SaveBar({
 
 export function ReadOnlyNote({ children }: { children: ReactNode }) {
   return (
-    <div className="flex items-start gap-2.5 rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--bg-secondary)] px-4 py-3 text-small text-[var(--text-secondary)]">
+    <div className="flex items-start gap-2.5 border-y border-[var(--border-subtle)] py-3 text-small text-[var(--text-secondary)]">
       <Lock className="mt-0.5 h-4 w-4 flex-shrink-0 text-[var(--text-tertiary)]" aria-hidden />
       <div>{children}</div>
     </div>

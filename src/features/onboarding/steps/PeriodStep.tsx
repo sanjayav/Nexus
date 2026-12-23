@@ -157,7 +157,7 @@ export default function PeriodStep({ state, index, total, onSaved, onBack }: Ste
                     {fw ? frameworkName(fw, i18n.language) : id}
                   </span>
                   {cn && CN_ORDER.slice(0, 2).includes(id) && (
-                    <span className="mt-0.5 inline-flex items-center gap-1 text-caption text-[var(--color-brand)]">
+                    <span className="mt-0.5 inline-flex items-center gap-1 text-caption text-[var(--text-secondary)]">
                       <Check className="h-3 w-3" aria-hidden />
                       {t('setup.period.recommended')}
                     </span>

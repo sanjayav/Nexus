@@ -127,6 +127,8 @@ export const ROUTE_PERMISSIONS: Record<string, Permission> = {
   '/workflow': 'workflow.view',
   '/workflow/review': 'workflow.review',
   '/workflow/approval': 'workflow.approve',
+  // A segment of the one review queue that is not an assignment decision (sections: ROUTE_ANY_OF below).
+  '/workflow/signatures': 'reports.signoff',
   '/work/review': 'workflow.review',
   '/work/approval': 'workflow.approve',
   '/reports': 'reports.view',
@@ -139,11 +141,40 @@ export const ROUTE_PERMISSIONS: Record<string, Permission> = {
   '/admin/materiality': 'admin.assignments',
   '/admin/periods': 'admin.assignments',
   '/admin/audit': 'audit.view',
+  // Hash chain of approvals: read by the same people who read the audit log.
+  '/admin/audit-chain': 'audit.view',
   '/admin/ef-library': 'admin.settings',
   '/admin/gwp': 'admin.settings',
+  // The APIs behind these two (api/admin/scim-tokens.ts, api/admin/api-keys.ts) require admin.users.
+  '/admin/scim': 'admin.users',
+  '/admin/api-keys': 'admin.users',
+  '/admin/system-status': 'admin.settings',
+  // Read views any analyst or data holder may open; edits are gated by the API (admin.org).
+  '/admin/targets': 'analytics.view',
+  '/admin/data-standard': 'data.view',
   '/settings': 'admin.settings',
   '/setup': 'admin.org',
   '/console': 'platform.tenants',
+}
+
+/**
+ * Who has work in the report-sections queue. The queue lists the sections a
+ * person owns (writing needs `reports.author`) and the sections waiting for
+ * their review, and the server lets a section's reviewer decide with any of
+ * these four (server/reports/lifecycle.ts canEditSection / canReviewSection).
+ * The page (`/workflow/sections`), its navigation entry and the payload
+ * behind it (server/dashboard/home.ts `chapters`) all use this one list.
+ */
+export const SECTION_QUEUE_PERMISSIONS: readonly Permission[] = [
+  'reports.author',
+  'reports.create',
+  'workflow.review',
+  'workflow.approve',
+]
+
+/** Routes opened by any one of several permissions (longest prefix wins, together with ROUTE_PERMISSIONS). */
+export const ROUTE_ANY_OF: Record<string, readonly Permission[]> = {
+  '/workflow/sections': SECTION_QUEUE_PERMISSIONS,
 }
 
 /**
@@ -156,11 +187,16 @@ export const MEMBER_ROUTES: readonly string[] = ['/settings/workspace-access']
 /** SPA routes rendered without a session (self-serve sign-up and its e-mail verification). */
 export const PUBLIC_APP_ROUTES: readonly string[] = ['/signup', '/signup/verify']
 
-/** How a route is gated: a specific permission, any tenant membership, or nothing. */
-export type RouteRule = { kind: 'permission'; permission: Permission } | { kind: 'member' } | { kind: 'public' }
+/** How a route is gated: a specific permission, one of several, any tenant membership, or nothing. */
+export type RouteRule =
+  | { kind: 'permission'; permission: Permission }
+  | { kind: 'anyOf'; permissions: readonly Permission[] }
+  | { kind: 'member' }
+  | { kind: 'public' }
 
 const ROUTE_RULES: ReadonlyArray<readonly [string, RouteRule]> = [
   ...Object.entries(ROUTE_PERMISSIONS).map(([r, permission]) => [r, { kind: 'permission', permission }] as const),
+  ...Object.entries(ROUTE_ANY_OF).map(([r, permissions]) => [r, { kind: 'anyOf', permissions }] as const),
   ...MEMBER_ROUTES.map((r) => [r, { kind: 'member' }] as const),
   ...PUBLIC_APP_ROUTES.map((r) => [r, { kind: 'public' }] as const),
 ].sort((a, b) => b[0].length - a[0].length)
@@ -198,5 +234,6 @@ export function canAccessRoute(perms: PermList | null | undefined, route: string
   if (!perms || asSet(perms).size === 0) return false
   if (!rule) return true
   if (rule.kind === 'member') return isTenantMember(perms)
+  if (rule.kind === 'anyOf') return rule.permissions.some((p) => hasPermission(perms, p))
   return hasPermission(perms, rule.permission)
 }

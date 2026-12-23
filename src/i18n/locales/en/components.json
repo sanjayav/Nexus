@@ -1,12 +1,4 @@
 {
-  "framework": {
-    "reportingFramework": "Reporting framework",
-    "phase1": "Phase 1 · GRI only",
-    "on": "On",
-    "off": "Off",
-    "items_one": "{{count}} item",
-    "items_other": "{{count}} items"
-  },
   "errorBoundary": {
     "unexpected": "An unexpected error occurred",
     "body": "The page hit an unexpected error. Your data is safe — try the action again, return home, or refresh.",
@@ -38,66 +30,6 @@
     "connecting": "Connecting…",
     "offlineTitle": "Realtime sync is offline. Your edits are local-only until the connection returns.",
     "offline": "Offline"
-  },
-  "journey": {
-    "stages": {
-      "onboard": {
-        "label": "Set up org",
-        "description": "Build the reporting tree and add members",
-        "cta": "Start with your group"
-      },
-      "assign": {
-        "label": "Assign",
-        "description": "Pick GRI line items and hand them to people",
-        "cta": "Create first assignment"
-      },
-      "collect": {
-        "label": "Collect",
-        "description": "Plants answer questions and attach evidence",
-        "cta": "Open my tasks"
-      },
-      "review": {
-        "label": "Review",
-        "description": "Subsidiary lead checks plant submissions",
-        "cta": "Review submissions"
-      },
-      "approve": {
-        "label": "Approve",
-        "description": "Sustainability officer signs off the rollup",
-        "cta": "Approve rollups"
-      },
-      "publish": {
-        "label": "Publish",
-        "description": "Lock the year and generate the GRI report",
-        "cta": "Publish report"
-      }
-    },
-    "headline": {
-      "startGroup": "Start by adding your parent group",
-      "entitiesMembers": "{{entities}} entities, {{members}} members",
-      "addPlants": "{{entities}} entities — add plants under subsidiaries",
-      "inviteMembers": "{{entities}} entities — invite members to begin",
-      "finishOrg": "Finish org setup first",
-      "noneAssigned": "No questions assigned yet",
-      "assignedAcross": "{{assigned}} questions assigned across {{plants}} plants",
-      "nothingToCollect": "Nothing to collect yet",
-      "allSubmitted": "All plants have submitted",
-      "outstanding": "{{outstanding}} still outstanding · {{submitted}} submitted",
-      "allReviewed": "All reviewed",
-      "nothingToReview": "Nothing to review",
-      "waitingLead": "{{count}} waiting for subsidiary lead",
-      "approvedCount": "{{count}} approved",
-      "nothingToApprove": "Nothing to approve",
-      "awaitingOfficer": "{{count}} awaiting sustainability officer",
-      "approvalsRequired": "Approvals required before publish",
-      "partialApproved": "{{approved}}/{{assigned}} approved — waiting on rest",
-      "readyToPublish": "Ready to publish the group report"
-    },
-    "pipeline": "Reporting pipeline",
-    "allComplete": "All stages complete",
-    "publishGroup": "Publish the group report",
-    "yourTurn": "Your turn",
-    "stagesComplete": "stages complete"
   },
   "notifications": {
     "ariaUnread": "Notifications, {{count}} unread",
@@ -253,9 +185,6 @@
     "body": "The page you’re looking for doesn’t exist or may have been moved. Use the link below to head back somewhere safe.",
     "goBack": "Go back",
     "backToDashboard": "Back to dashboard"
-  },
-  "inbox": {
-    "loadMore": "Load more ({{count}} remaining)"
   },
   "cnFiling": {
     "aria": "Website filing numbers"

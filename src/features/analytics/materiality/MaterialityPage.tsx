@@ -106,8 +106,6 @@ export default function MaterialityPage() {
   return (
     <div>
       <PageHeader
-        breadcrumbs={[{ label: t('materiality.crumbStrategy') }, { label: t('materiality.crumbSelf') }]}
-        eyebrow={t('materiality.eyebrow')}
         title={t('materiality.title')}
         description={t('materiality.description')}
         meta={<FrameworkBadge size="md" />}
@@ -126,7 +124,6 @@ export default function MaterialityPage() {
         }
       >
         <Tabs
-          variant="underline"
           aria-label={t('materiality.tabsAria')}
           activeTab={tab}
           onChange={(id) => setTab(id as Tab)}

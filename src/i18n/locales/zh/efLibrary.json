@@ -1,12 +1,8 @@
 {
-  "breadcrumb": {
-    "data": "数据",
-    "current": "排放因子"
-  },
   "title": "排放因子",
   "description": {
-    "prefix": "实时排放因子，来源包括 DEFRA 2024、EPA 2024、",
-    "suffix": "IPCC 2006 / AR5 及 IEA 2024，均带版本与地区标记。每项因子的首选行已按贵组织所在市场排序。",
+    "prefix": "排放因子来源包括 DEFRA 2024、EPA 2024、",
+    "suffix": "IPCC 2006 / AR5 及 IEA 2024，均标注版本与地区。每项因子的首选记录已按贵组织所在市场排序。",
     "prefixCn": "生态环境部、国家统计局电力二氧化碳排放因子，GB/T 燃料缺省值，DEFRA 2024、EPA 2024、"
   },
   "actions": {
@@ -58,7 +54,7 @@
   },
   "loadError": {
     "title": "排放因子加载失败",
-    "body": "为避免显示不完整的列表，此处暂不显示。请重试；如仍失败，请联系管理员运行初始化设置。"
+    "body": "为避免显示不完整的列表，暂不显示。请重试；如仍失败，请联系管理员运行初始化设置。"
   },
   "empty": {
     "title": "没有匹配的排放因子",
@@ -80,7 +76,7 @@
     },
     "title": "首选因子的来源",
     "subtitle": "各发布机构在首选因子中的占比，以及各机构的适用情形。",
-    "subtitleCn": "境内场所优先采用中国官方来源，其次为 IEA。",
+    "subtitleCn": "境内基地优先采用中国官方来源，其次为 IEA。",
     "mee": {
       "name": "生态环境部、国家统计局",
       "desc": "全国电力平均二氧化碳排放因子、基于市场的剩余排放因子、化石能源电力二氧化碳排放因子及七大区域电力平均二氧化碳排放因子，仅涵盖二氧化碳。"
@@ -108,7 +104,7 @@
     "added": "排放因子已添加",
     "deleteFailed": "排放因子删除失败",
     "copied": "已复制 {{value}}",
-    "copyFailed": "无法复制到剪贴板",
+    "copyFailed": "复制失败，请重试",
     "exported_one": "已导出 {{count}} 条因子",
     "exported_other": "已导出 {{count}} 条因子"
   },
@@ -120,14 +116,14 @@
     "categoryPlaceholder": "例如：stationary_combustion",
     "scope": "范围",
     "value": "数值",
-    "unit": "单位",
-    "unitPlaceholder": "例如：kgCO2e/kWh",
+    "unit": "计量单位",
+    "unitPlaceholder": "例如：kgCO₂e/kWh",
     "source": "来源",
     "version": "版本",
     "region": "地区",
     "validFrom": "生效日期",
     "submit": "添加排放因子",
-    "description": "新因子将归入对应活动分组，并按贵组织所在市场重新排列首选行。",
+    "description": "新因子将归入对应活动分组，首选记录按贵组织所在市场重新排序。",
     "regionHint": "CN、CN-EAST、GB、GLOBAL……"
   },
   "row": {
@@ -141,18 +137,18 @@
   },
   "vendor": {
     "title": "按供应商查找（AI）",
-    "hint": "输入供应商名称，AI 将从因子库中选出最接近的排放因子。",
+    "hint": "输入供应商名称，AI 从因子库中选出最接近的排放因子。",
     "placeholder": "例如：United Airlines、Office Depot、AWS",
-    "unavailable": "AI 不可用",
+    "unavailable": "AI 暂不可用",
     "suggest": "推荐排放因子",
     "topMatch": "匹配度最高",
     "alt": "备选 {{n}}",
     "vendorLabel": "供应商名称",
     "regionLabel": "地区",
-    "orgDisabled": "贵组织已关闭 AI 功能，管理员可在设置中开启。",
-    "notConfigured": "本组织尚未接入 AI 排放因子匹配。管理员可在“设置 → 集成”中接入 AI 服务。",
+    "orgDisabled": "本组织已关闭 AI 功能，管理员可在“设置”中开启。",
+    "notConfigured": "本组织尚未接入 AI 排放因子匹配，管理员可在“设置 → 集成”中接入 AI 服务。",
     "china": "中国",
-    "failed": "无法推荐排放因子",
+    "failed": "推荐失败，请重试",
     "confidence": "匹配度 {{value}}"
   },
   "emptyLibrary": {
@@ -168,7 +164,7 @@
     "value": "数值",
     "source": "来源",
     "actions": "操作",
-    "unit": "单位"
+    "unit": "计量单位"
   },
   "deleteTitle": "删除“{{name}}”？",
   "categories": {
@@ -196,7 +192,7 @@
     "lpg": "液化石油气"
   },
   "table": {
-    "footer": "选择一条因子可查看完整出处。按 / 搜索，按 ↑ ↓ 在行间移动。"
+    "footer": "选择一条因子可查看完整出处。按 / 搜索，按 ↑ ↓ 切换行。"
   },
   "detail": {
     "publisher": "发布机构",
@@ -213,7 +209,7 @@
   "form": {
     "required": "请输入数值。",
     "positive": "请输入大于 0 的数字。",
-    "fixFields": "请检查标出的字段。",
+    "fixFields": "请检查标红的字段。",
     "valueHint": "每单位活动的 kg CO₂e"
   }
 }

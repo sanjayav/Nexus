@@ -1,53 +1,66 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Search,
-  Check,
   ChevronRight,
-  Globe,
   Plus,
   ClipboardList,
   Paperclip,
   UserCog,
   FileText,
-  Sparkles,
+  PenLine,
   Menu as MenuIcon,
+  PanelRight,
   X,
 } from 'lucide-react'
 import { useAuth } from '../../lib/session'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { FrameworkSelector } from '../../components/FrameworkBadge'
+import { hasPermission } from '../../lib/rbac'
+import { SPINE_ROUTES, type SpineStageKey } from '../../lib/journey'
+import { firstOpen, useCanOpen } from '../../lib/routeAccess'
+import { useAssistant } from '../../lib/assistantSlot'
+import JourneyBar from '../../components/JourneyBar'
 import NotificationsBell from './NotificationsBell'
-import { useOpenPalette, useMobileNav } from './shellContext'
-import ThemeToggle from '../../ui/ThemeToggle'
-import Menu from '../../ui/Menu'
+import AccountMenu from './AccountMenu'
+import { useCurrentHub, useOpenPalette, useMobileNav } from './shellContext'
+import { routeTitleFor } from './navigation'
+import { useCycleSpine } from '../hubs/useCycleSpine'
+import Avatar from '../../ui/Avatar'
+import Menu, { type MenuEntry } from '../../ui/Menu'
 import Kbd from '../../ui/Kbd'
 import Tooltip from '../../ui/Tooltip'
-import { setUiLanguage } from '../../features/admin/settings/languagePreference'
-import { routeTitleFor } from './navigation'
 
-/** Shared look for the bar's quiet icon/text buttons. */
+/** Shared look for the bar's quiet icon buttons. */
 const BAR_BTN =
-  'pressable inline-flex h-10 items-center justify-center gap-1.5 rounded-[var(--radius-md)] text-[var(--text-secondary)] transition-colors duration-[120ms] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] aria-expanded:bg-[var(--bg-hover)] aria-expanded:text-[var(--text-primary)] sm:h-8'
+  'pressable inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--text-secondary)] transition-colors duration-[120ms] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] aria-expanded:bg-[var(--bg-hover)] aria-expanded:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-hover)] aria-pressed:text-[var(--text-primary)] sm:h-8 sm:w-8'
 
 /**
- * TopBar — sticky, translucent strip at the top of the panel.
- * Left: (mobile) nav toggle · section / page breadcrumb.
- * Right: framework · + New · search (⌘K) · language · theme · notifications.
- * Account actions live in the sidebar's user menu.
+ * TopBar — the strip at the top of the work panel.
+ *
+ *   left    (mobile) navigation toggle · destination / page breadcrumb · the cycle spine
+ *   right   "Search or ask" (⌘K) · New · AI assistant toggle · messages · account
+ *
+ * Language and theme live in the account menu. The spine is the one cycle
+ * indicator in the product (Plan → Collect → Review → Write → Sign → Publish).
  */
 export default function TopBar() {
   const { t } = useTranslation()
   const { user } = useAuth()
   const location = useLocation()
-  const firstName = user?.name?.split(' ')[0] || t('shell.topbar.there')
-  const route = routeTitleFor(location.pathname)
+  const hub = useCurrentHub()
   const openPalette = useOpenPalette()
   const mobileNav = useMobileNav()
+  const assistant = useAssistant()
+
+  // The session's own hub names the page; a URL outside its navigation still gets its catalogue name.
+  const crumb = hub
+    ? { section: hub.destination.label, title: (hub.link ?? hub.tab).label }
+    : routeTitleFor(location.pathname)
+  const firstName = user?.name.split(' ')[0]
 
   return (
-    <header className="topbar-surface sticky top-0 z-30 flex h-[var(--topbar-h)] flex-shrink-0 items-center justify-between gap-2 px-3 sm:px-4 lg:px-5">
-      {/* Left — nav toggle (mobile) + breadcrumb */}
+    <header className="topbar-surface sticky top-0 z-30 flex h-[var(--topbar-h)] flex-shrink-0 items-center justify-between gap-3 px-3 sm:px-4 lg:px-5">
+      {/* Left — nav toggle (mobile), breadcrumb, cycle spine */}
       <div className="flex min-w-0 flex-1 items-center gap-1.5">
         {mobileNav.isMobile && (
           <button
@@ -56,16 +69,16 @@ export default function TopBar() {
             aria-label={mobileNav.open ? t('shell.topbar.closeNav') : t('shell.topbar.openNav')}
             aria-expanded={mobileNav.open}
             aria-controls="mobile-nav-drawer"
-            className={`${BAR_BTN} -ml-1 w-10 flex-shrink-0`}
+            className={`${BAR_BTN} -ml-1`}
           >
             {mobileNav.open ? <X className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
           </button>
         )}
-        <nav aria-label={t('components.breadcrumb')} className="flex min-w-0 items-center gap-1.5">
-          {route?.section && (
+        <nav aria-label={t('components.breadcrumb')} className="flex min-w-0 flex-shrink items-center gap-1.5">
+          {crumb && (
             <>
               <span className="hidden whitespace-nowrap text-small text-[var(--text-tertiary)] sm:inline">
-                {t(route.section)}
+                {t(crumb.section)}
               </span>
               <ChevronRight
                 aria-hidden
@@ -74,58 +87,110 @@ export default function TopBar() {
             </>
           )}
           <span className="truncate text-small font-medium text-[var(--text-primary)]" aria-current="page">
-            {route?.title
-              ? t(route.title)
-              : user?.name
+            {crumb
+              ? t(crumb.title)
+              : firstName
                 ? t('shell.topbar.greeting', { name: firstName })
                 : t('shell.topbar.greetingAnon')}
           </span>
         </nav>
+        <span aria-hidden className="mx-2 hidden h-4 w-px flex-shrink-0 bg-[var(--border-default)] md:block" />
+        <CycleSpine condensed={assistant.open} />
       </div>
 
       {/* Right */}
       <div className="flex flex-shrink-0 items-center gap-1 sm:gap-1.5">
-        <div className="hidden md:block">
-          <FrameworkSelector size="sm" />
-        </div>
-
-        <NewMenu />
-
-        {/* Search (command palette). Icon-only below md with a 40px target. */}
+        {/* Search or ask (command palette). Icon-only below md with a 40px target. */}
         <button
           type="button"
           data-tour="topbar-search"
           onClick={openPalette}
-          aria-label={t('shell.topbar.openPalette')}
+          aria-label={t('shell.topbar.search')}
+          aria-keyshortcuts="Meta+K Control+K"
           className="pressable inline-flex h-10 w-10 items-center justify-center gap-2 rounded-[var(--radius-md)] text-[var(--text-tertiary)] transition-colors duration-[120ms] hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)]
-            sm:h-8 md:w-[200px] md:justify-start md:border md:border-[var(--border-default)] md:bg-[var(--bg-secondary)] md:pl-2.5 md:pr-1.5 md:hover:border-[var(--border-strong)] md:hover:bg-[var(--bg-primary)]"
+            sm:h-8 md:w-[220px] md:justify-start md:border md:border-[var(--border-default)] md:bg-[var(--bg-secondary)] md:pl-2.5 md:pr-1.5 md:hover:border-[var(--border-strong)] md:hover:bg-[var(--bg-primary)]"
         >
           <Search className="h-4 w-4 flex-shrink-0 md:h-3.5 md:w-3.5" />
-          <span className="hidden flex-1 text-left text-small md:inline">{t('nav.search')}</span>
+          <span className="hidden flex-1 truncate text-left text-small md:inline">{t('shell.topbar.search')}</span>
           <Kbd mod className="hidden md:inline-flex">
             K
           </Kbd>
         </button>
 
-        <span aria-hidden className="mx-1 hidden h-5 w-px bg-[var(--border-default)] sm:block" />
+        <NewMenu />
 
-        <LanguageSwitcher />
-
-        {/* Theme: light / auto / dark. Below lg it lives in the account menu. */}
-        <div className="hidden lg:block">
-          <ThemeToggle size="compact" />
-        </div>
+        {assistant.available && (
+          <Tooltip content={t('shell.topbar.assistant')} side="bottom">
+            <button
+              type="button"
+              onClick={assistant.toggle}
+              aria-label={t('shell.topbar.assistant')}
+              aria-pressed={assistant.open}
+              data-assistant-toggle
+              className={BAR_BTN}
+            >
+              <PanelRight className="h-4 w-4" strokeWidth={1.75} />
+            </button>
+          </Tooltip>
+        )}
 
         <NotificationsBell />
+
+        <AccountMenu
+          trigger={(props) => (
+            <button
+              type="button"
+              {...props}
+              aria-label={t('shell.sidebar.accountMenu')}
+              data-account-menu
+              className={`${BAR_BTN} rounded-full`}
+            >
+              <Avatar name={user?.name ?? user?.email ?? ''} size="sm" />
+            </button>
+          )}
+        />
       </div>
     </header>
   )
 }
 
-/** Universal "+ New" menu. `n` toggles it (ignored while typing). */
+/** Width from which the six stages fit beside the breadcrumb and the right-hand cluster. */
+const SPINE_WIDE_FROM = 1440
+
+function useViewportAtLeast(px: number): boolean {
+  const read = () => typeof window === 'undefined' || window.innerWidth >= px
+  const [wide, setWide] = useState(read)
+  useEffect(() => {
+    const onResize = () => setWide(window.innerWidth >= px)
+    window.addEventListener('resize', onResize, { passive: true })
+    return () => window.removeEventListener('resize', onResize)
+  }, [px])
+  return wide
+}
+
+/**
+ * The spine in the bar: all six stages where there is room (a wide viewport
+ * with the assistant column closed), otherwise the current stage as one
+ * button that opens the six. Hidden below md, where the bar has no room.
+ */
+function CycleSpine({ condensed }: { condensed: boolean }) {
+  const spine = useCycleSpine()
+  const can = useCanOpen()
+  const wide = useViewportAtLeast(SPINE_WIDE_FROM)
+  const hrefFor = useCallback((stage: SpineStageKey) => firstOpen(can, ...SPINE_ROUTES[stage]), [can])
+  return (
+    <div className="hidden min-w-0 md:block">
+      <JourneyBar spine={spine} hrefFor={hrefFor} compact={condensed || !wide} />
+    </div>
+  )
+}
+
+/** The one "New" action. Lists only what this session may create; `n` opens it (ignored while typing). */
 function NewMenu() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const { permissions } = useAuth()
+  const can = useCanOpen()
   const triggerRef = useRef<HTMLButtonElement | null>(null)
 
   useEffect(() => {
@@ -152,63 +217,78 @@ function NewMenu() {
     }
   })()
 
-  const icon = (I: typeof Plus) => (
-    <span className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]">
-      <I className="h-3.5 w-3.5" />
-    </span>
-  )
+  const has = (p: string) => hasPermission(permissions, p)
+  const actions: Array<{ id: string; icon: typeof Plus; label: string; hint: string; to: string; allowed: boolean }> = [
+    {
+      id: 'value',
+      icon: ClipboardList,
+      label: t('shell.newMenu.value'),
+      hint: t('shell.newMenu.valueHint'),
+      to: `/disclosure-editor/${lastFramework}?view=spreadsheet`,
+      allowed: has('data.enter'),
+    },
+    {
+      id: 'evidence',
+      icon: Paperclip,
+      label: t('shell.newMenu.evidence'),
+      hint: t('shell.newMenu.evidenceHint'),
+      to: '/data/evidence?upload=1',
+      allowed: has('data.upload'),
+    },
+    {
+      id: 'assignment',
+      icon: UserCog,
+      label: t('shell.newMenu.assignment'),
+      hint: t('shell.newMenu.assignmentHint'),
+      to: '/admin/assignments?action=bulk-assign',
+      allowed: true,
+    },
+    {
+      id: 'report',
+      icon: FileText,
+      label: t('shell.newMenu.report'),
+      hint: t('shell.newMenu.reportHint'),
+      to: '/reports?action=new-report',
+      allowed: has('reports.create'),
+    },
+    {
+      id: 'ai',
+      icon: PenLine,
+      label: t('shell.newMenu.aiNarrative'),
+      hint: t('shell.newMenu.aiNarrativeHint'),
+      to: '/reports/ai',
+      // api/ai/draft.ts: reports.create or reports.author (the route guard adds reports.view).
+      allowed: has('reports.create') || has('reports.author'),
+    },
+  ]
+  const open = actions.filter((a) => a.allowed && can(a.to))
+  if (open.length === 0) return null
+
+  const items: MenuEntry[] = [
+    ...open.map((a) => ({
+      id: a.id,
+      icon: <a.icon />,
+      label: a.label,
+      hint: a.hint,
+      onSelect: () => navigate(a.to),
+    })),
+    { id: 'sep', separator: true },
+    {
+      id: 'shortcut',
+      content: (
+        <div className="flex items-center justify-between text-caption text-[var(--text-tertiary)]">
+          <span>{t('shell.newMenu.shortcut')}</span>
+          <Kbd>N</Kbd>
+        </div>
+      ),
+    },
+  ]
 
   return (
     <Menu
       width={264}
       aria-label={t('shell.newMenu.ariaLabel')}
-      items={[
-        {
-          id: 'value',
-          icon: icon(ClipboardList),
-          label: t('shell.newMenu.value'),
-          hint: t('shell.newMenu.valueHint'),
-          onSelect: () => navigate(`/disclosure-editor/${lastFramework}?view=spreadsheet`),
-        },
-        {
-          id: 'evidence',
-          icon: icon(Paperclip),
-          label: t('shell.newMenu.evidence'),
-          hint: t('shell.newMenu.evidenceHint'),
-          onSelect: () => navigate('/data/evidence?upload=1'),
-        },
-        {
-          id: 'assignment',
-          icon: icon(UserCog),
-          label: t('shell.newMenu.assignment'),
-          hint: t('shell.newMenu.assignmentHint'),
-          onSelect: () => navigate('/admin/assignments?action=bulk-assign'),
-        },
-        {
-          id: 'report',
-          icon: icon(FileText),
-          label: t('shell.newMenu.report'),
-          hint: t('shell.newMenu.reportHint'),
-          onSelect: () => navigate('/reports?action=new-report'),
-        },
-        {
-          id: 'ai',
-          icon: icon(Sparkles),
-          label: t('shell.newMenu.aiNarrative'),
-          hint: t('shell.newMenu.aiNarrativeHint'),
-          onSelect: () => navigate('/reports/ai'),
-        },
-        { id: 'sep', separator: true },
-        {
-          id: 'shortcut',
-          content: (
-            <div className="flex items-center justify-between text-caption text-[var(--text-tertiary)]">
-              <span>{t('shell.newMenu.shortcut')}</span>
-              <Kbd>N</Kbd>
-            </div>
-          ),
-        },
-      ]}
+      items={items}
       trigger={(props) => (
         <Tooltip content={t('shell.newMenu.title')} side="bottom">
           <button
@@ -219,52 +299,12 @@ function NewMenu() {
               props.ref(el)
             }}
             aria-label={t('shell.newMenu.ariaLabel')}
-            className="pressable inline-flex h-10 w-10 items-center justify-center gap-1.5 rounded-[var(--radius-md)] bg-[var(--btn-primary-bg)] text-small font-medium text-[var(--btn-primary-fg)] shadow-[var(--btn-primary-shadow)] transition-colors duration-[120ms] hover:bg-[var(--btn-primary-bg-hover)] sm:h-8 sm:w-auto sm:pl-2 sm:pr-3"
+            className="pressable inline-flex h-10 w-10 flex-shrink-0 items-center justify-center gap-1.5 rounded-[var(--radius-md)] bg-[var(--btn-primary-bg)] text-small font-medium text-[var(--btn-primary-fg)] transition-colors duration-[120ms] hover:bg-[var(--btn-primary-bg-hover)] sm:h-8 sm:w-auto sm:pl-2 sm:pr-3"
           >
             <Plus className="h-4 w-4" strokeWidth={2} />
             <span className="hidden sm:inline">{t('shell.newMenu.new')}</span>
           </button>
         </Tooltip>
-      )}
-    />
-  )
-}
-
-const LOCALES: Array<{ code: string; label: string; short: string }> = [
-  { code: 'en', label: 'English', short: 'EN' },
-  { code: 'zh', label: '简体中文', short: '中文' },
-]
-
-function LanguageSwitcher() {
-  const { i18n, t } = useTranslation()
-  const current =
-    LOCALES.find((l) => l.code === i18n.language) ??
-    LOCALES.find((l) => i18n.language?.startsWith(l.code)) ??
-    LOCALES[0]
-
-  return (
-    <Menu
-      width={168}
-      aria-label={t('language.label')}
-      items={LOCALES.map((l) => ({
-        id: l.code,
-        label: <span lang={l.code === 'zh' ? 'zh-CN' : 'en'}>{l.label}</span>,
-        trailing: l.code === current.code ? <Check className="h-3.5 w-3.5 text-[var(--color-brand)]" /> : undefined,
-        onSelect: () => {
-          void setUiLanguage(l.code)
-        },
-      }))}
-      trigger={(props) => (
-        <button
-          type="button"
-          {...props}
-          title={t('language.label')}
-          aria-label={`${t('language.label')}: ${current.label}`}
-          className={`${BAR_BTN} w-10 sm:w-auto sm:px-2`}
-        >
-          <Globe className="h-4 w-4" strokeWidth={1.75} />
-          <span className="hidden text-caption font-medium md:inline">{current.short}</span>
-        </button>
       )}
     />
   )

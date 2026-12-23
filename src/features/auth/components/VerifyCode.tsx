@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, Loader2, RotateCw } from 'lucide-react'
+import { RotateCw } from 'lucide-react'
 import { SIGNUP_RULES } from '../../../../shared/signup'
 import { Button, clock, CodeInput, useCountdown } from '../../../ui'
 import type { AuthUser } from '../../../lib/api/auth'
@@ -138,22 +138,16 @@ export default function VerifyCode({
       <AnimatedAlert id="verify-error" message={message} />
       <AnimatedAlert message={notice} tone="success" />
 
-      <button
+      <Button
         type="submit"
+        size="xl"
+        fullWidth
         disabled={busy || expired || code.length !== SIGNUP_RULES.codeLength}
-        aria-busy={busy}
-        className="btn-primary h-11 w-full text-[14px]"
+        loading={busy}
         data-testid="verify-submit"
       >
-        {busy ? (
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-        ) : (
-          <>
-            <span>{t('auth.verify.submit')}</span>
-            <ArrowRight className="h-4 w-4" aria-hidden />
-          </>
-        )}
-      </button>
+        {t('auth.verify.submit')}
+      </Button>
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-small">
         <span className="text-[var(--text-tertiary)]">{t('auth.verify.noCode')}</span>

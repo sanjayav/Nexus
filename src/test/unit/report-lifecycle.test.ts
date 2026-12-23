@@ -257,7 +257,7 @@ describe('outlines and formatting', () => {
     expect(formatCitedValue('273744', 'tCO2e', 'en')).toBe('273,744 tCO₂e')
     expect(formatCitedValue('58.4', 't', 'zh')).toBe('58.4 吨')
     expect(formatCitedValue('28', '%', 'en')).toBe('28%')
-    expect(pendingPlaceholder('范围二排放', 'zh')).toBe('【待审定数据：范围二排放】')
+    expect(pendingPlaceholder('范围二排放', 'zh')).toBe('【待审批数据：范围二排放】')
     expect(toDecimalString('58.40')).toBe('58.4')
     expect(toDecimalString('100.0')).toBe('100')
     expect(toDecimalString('abc')).toBeNull()

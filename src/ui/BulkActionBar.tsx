@@ -54,12 +54,12 @@ export default function BulkActionBar({
           key="bulk-bar"
           role="toolbar"
           aria-label={ariaLabel ?? countLabel}
-          initial={{ opacity: 0, transform: 'translateY(16px)' }}
+          initial={{ opacity: 0, transform: 'translateY(8px)' }}
           animate={{ opacity: 1, transform: 'translateY(0px)', transition: { duration: dur.base, ease: ease.out } }}
-          exit={{ opacity: 0, transform: 'translateY(16px)', transition: { duration: dur.fast, ease: ease.out } }}
+          exit={{ opacity: 0, transform: 'translateY(8px)', transition: { duration: dur.fast, ease: ease.out } }}
           className="fixed inset-x-3 bottom-[max(16px,env(safe-area-inset-bottom))] z-[60] mx-auto w-fit max-w-[calc(100vw-24px)]"
         >
-          <div className="flex flex-wrap items-center gap-1 rounded-[var(--radius-xl)] bg-[var(--bg-inverse)] py-1.5 pl-3 pr-1.5 text-[var(--sidebar-fg)] shadow-[var(--shadow-overlay)]">
+          <div className="flex flex-wrap items-center gap-1 rounded-float bg-[var(--bg-inverse)] py-1.5 pl-3 pr-1.5 text-[var(--sidebar-fg)] shadow-overlay">
             <span className="mr-2 whitespace-nowrap text-small font-medium tabular-nums" aria-live="polite">
               {countLabel}
             </span>

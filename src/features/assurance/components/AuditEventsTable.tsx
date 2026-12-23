@@ -57,7 +57,7 @@ export default function AuditEventsTable({
             <Fragment key={r.id}>
               <Tr selected={open} interactive onClick={() => toggle(r.id)}>
                 <Td className="whitespace-nowrap tabular-nums" title={r.created_at}>
-                  {f.dateTime(r.created_at, { seconds: true })}
+                  {f.tableDateTime(r.created_at, { seconds: true })}
                 </Td>
                 <Td className="whitespace-nowrap">
                   {actor ? (
@@ -71,16 +71,18 @@ export default function AuditEventsTable({
                 </Td>
                 <Td>
                   {label ? (
-                    <span className="flex flex-col">
-                      <span className="whitespace-nowrap text-[var(--text-primary)]">{label}</span>
-                      <code className="font-mono text-caption text-[var(--text-tertiary)]">{r.action}</code>
+                    <span className="flex items-baseline gap-2 whitespace-nowrap">
+                      <span className="text-[var(--text-primary)]">{label}</span>
+                      <code className="hidden font-mono text-caption text-[var(--text-tertiary)] xl:inline">
+                        {r.action}
+                      </code>
                     </span>
                   ) : (
                     <code className="font-mono text-caption text-[var(--text-primary)]">{r.action}</code>
                   )}
                 </Td>
                 <Td className="whitespace-nowrap">{resourceLabel(r.resource_type)}</Td>
-                <Td className="max-w-[260px] truncate" title={target}>
+                <Td className="max-w-[220px] truncate" title={target}>
                   {target}
                 </Td>
                 <Td muted className="whitespace-nowrap font-mono text-caption">

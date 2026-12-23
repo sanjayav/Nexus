@@ -193,7 +193,7 @@ export default function TenantSheet({ tenantId, onClose }: { tenantId: string | 
                         readOnly
                         value={link}
                         aria-label={t('console.provision.inviteLink')}
-                        className={`${inputClass} h-9 font-mono text-caption`}
+                        className={`${inputClass} h-8 font-mono text-caption`}
                         onFocus={(e) => e.currentTarget.select()}
                       />
                       <Button

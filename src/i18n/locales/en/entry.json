@@ -27,9 +27,6 @@
     "title": "Read the value from this file",
     "extract": "Extract value",
     "extractFrom": "Extract the value from {{file}}",
-    "unavailable": "AI unavailable",
-    "notConfigured": "AI extraction isn't set up for this workspace.",
-    "notConfiguredHint": "Ask an administrator to connect an AI provider. You can still type the value.",
     "reading": "Reading the document…",
     "failed": "Couldn't read a value from this file",
     "tryAgain": "Try again",
@@ -40,8 +37,10 @@
     "period": "Period",
     "supplier": "Supplier",
     "reasoning": "Why:",
-    "useValue": "Use this value",
-    "reExtract": "Extract again"
+    "suggested": "Suggested value",
+    "accept": "Accept",
+    "dismiss": "Dismiss",
+    "accepted": "Applied to the value field. Check it before you submit."
   },
   "mode": {
     "aria": "How to enter this value",
@@ -146,5 +145,26 @@
     "submitted": "Submitted for review",
     "submittedTo": "Submitted to {{name}} for review",
     "submittedBody": "The value is locked until the review is done."
+  },
+  "explain": {
+    "action": "Explain this value",
+    "title": "Explanation of this value",
+    "loading": "Reading the stored facts…",
+    "failed": "The explanation could not be produced",
+    "retry": "Try again",
+    "hide": "Hide"
+  },
+  "narrativeAi": {
+    "draft": "Draft with AI",
+    "edit": "Edit with AI",
+    "drafting": "Drafting…",
+    "cancel": "Cancel",
+    "reviewing": "Accept or reject each change, then keep writing.",
+    "scopeSelection_one": "Selection · {{count}} character",
+    "scopeSelection_other": "Selection · {{count}} characters",
+    "scopeAll": "Whole answer",
+    "tooLong": "Select a shorter passage (up to 12,000 characters).",
+    "retry": "Try again",
+    "note": "Contains AI-generated text ({{label}})."
   }
 }

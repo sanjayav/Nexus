@@ -5,20 +5,20 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!--
-      Fonts are self-hosted (public/fonts, SIL OFL 1.1): Inter variable and
-      JetBrains Mono, Latin subsets. No third-party font CDN — Google Fonts and
-      rsms.me are unreachable from mainland China. Hanzi always render in the
-      platform face (PingFang SC / Microsoft YaHei / Noto Sans SC), declared in
-      index.css and tailwind.config.js. @font-face lives in src/index.css.
+      Fonts are self-hosted (public/fonts, SIL OFL 1.1): Geist, Geist Mono and
+      Nexus Serif (a Source Serif 4 subset), Latin subsets. No third-party font
+      CDN: Google Fonts is unreachable from mainland China. Hanzi always render
+      in the platform face (PingFang SC / HarmonyOS Sans SC / Microsoft YaHei /
+      Noto Sans CJK SC). Stacks and @font-face live in src/index.css.
     -->
-    <link rel="preload" href="/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Geist-latin.woff2" as="font" type="font/woff2" crossorigin />
     <title>Nexus · Sustainability reporting</title>
     <meta
       name="description"
       content="Nexus is a bilingual (English / 简体中文) sustainability reporting platform: collect ESG data, review and approve it, and publish reports against GRI, ISSB, ESRS, CDP and China exchange guidelines (SSE, SZSE, BSE, HKEX)."
     />
-    <meta name="theme-color" content="#F4F4F1" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0B0C0C" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F7F6F3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0E0F11" media="(prefers-color-scheme: dark)" />
 
     <!-- Open Graph / social sharing -->
     <meta property="og:type" content="website" />
@@ -61,13 +61,13 @@
     <style>
       /* Canvas colour before the stylesheet loads (= --bg-app in src/index.css). */
       html {
-        background-color: #f4f4f1;
+        background-color: #f7f6f3;
       }
       html[data-color-mode='light'] {
-        background-color: #f4f4f1;
+        background-color: #f7f6f3;
       }
       html[data-color-mode='dark'] {
-        background-color: #0b0c0c;
+        background-color: #0e0f11;
         color-scheme: dark;
       }
     </style>

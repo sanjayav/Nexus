@@ -81,8 +81,8 @@ export function SettingsNav({
                   aria-controls={`settings-panel-${tab}`}
                   tabIndex={on ? 0 : -1}
                   onClick={() => onChange(tab)}
-                  className={`relative flex h-9 flex-shrink-0 items-center gap-2.5 whitespace-nowrap rounded-[var(--radius-md)] px-2.5 text-small font-medium transition-colors duration-micro ease-out
-                    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]
+                  className={`relative flex h-8 flex-shrink-0 items-center gap-2.5 whitespace-nowrap rounded-control px-2.5 text-small font-medium transition-colors duration-micro ease-out
+                    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]
                     ${on ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'}`}
                 >
                   {on && (
@@ -90,11 +90,11 @@ export function SettingsNav({
                       layoutId="settings-nav-active"
                       transition={spring.snappy}
                       aria-hidden
-                      className="absolute inset-0 rounded-[var(--radius-md)] bg-[var(--bg-active)]"
+                      className="absolute inset-0 rounded-control bg-[var(--nav-active-bg)]"
                     />
                   )}
                   <Icon
-                    className={`relative h-4 w-4 ${on ? 'text-[var(--color-brand)]' : 'text-[var(--text-tertiary)]'}`}
+                    className={`relative h-4 w-4 ${on ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)]'}`}
                     aria-hidden
                   />
                   <span className="relative">{t(`settings.tabs.${tab}`)}</span>

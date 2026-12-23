@@ -1,10 +1,5 @@
 {
-  "breadcrumbs": {
-    "data": "Data",
-    "anomalies": "Anomalies"
-  },
   "header": {
-    "eyebrow": "Quality",
     "title": "Anomalies",
     "description": "Nine statistical and integrity rules running live across every disclosure in scope. Findings are severity-ranked, traceable to the disclosure, and fully dismissable with an audit-logged reason."
   },
@@ -69,7 +64,8 @@
     "count_other": "{{count}} anomalies",
     "keysMove": "move",
     "keysSelect": "select",
-    "note": "Note: {{note}}"
+    "note": "Note: {{note}}",
+    "more": "More actions for “{{title}}”"
   },
   "feed": {
     "title": "Live anomaly feed",

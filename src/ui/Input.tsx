@@ -6,7 +6,7 @@ interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'>
   error?: string
   hint?: string
   icon?: React.ReactNode
-  /** sm 32 · md 36 (default) · lg 44 (auth and executive forms). */
+  /** sm 28 · md 32 (default) · lg 44 (auth and executive forms). */
   size?: 'sm' | 'md' | 'lg'
 }
 
@@ -23,13 +23,13 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className={className}>
         {label && (
-          <label htmlFor={inputId} className="mb-1.5 block text-small font-medium text-[var(--text-primary)]">
+          <label htmlFor={inputId} className="mb-1.5 block text-small font-medium text-[var(--text-secondary)]">
             {label}
           </label>
         )}
         <div className="relative">
           {icon && (
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] [&>svg]:h-4 [&>svg]:w-4">
+            <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] [&>svg]:h-4 [&>svg]:w-4">
               {icon}
             </span>
           )}

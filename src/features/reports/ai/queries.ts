@@ -8,17 +8,22 @@ import { ai, isAiDisabledError } from '../../../lib/api/ai'
 import { isUnconfiguredError } from '../../../lib/http/client'
 import { integrationMissing, useIntegrationStatus } from '../../../lib/integrations'
 import { useOrgMarket } from '../../../lib/queries'
+import type { DraftTone } from './catalogue'
+import { draftFramework } from './insert'
 
 export type DisabledReason = 'organisation' | 'deployment'
 
 export interface DraftRequest {
   framework: string
   section: string
-  tone: string
+  tone: DraftTone
 }
 
 export function useDraftNarrative() {
-  return useMutation({ mutationFn: (req: DraftRequest) => ai.draft(req) })
+  return useMutation({
+    mutationFn: (req: DraftRequest) =>
+      ai.draft({ action: 'draft', framework: draftFramework(req.framework), section: req.section, tone: req.tone }),
+  })
 }
 
 /** Which "AI is off" an error means, if any (403 ai_disabled / 503 not configured). */

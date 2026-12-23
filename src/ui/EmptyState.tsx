@@ -7,12 +7,13 @@ import { RotateCcw, FilterX } from 'lucide-react'
 import Illustration, { type IllustrationName } from './Illustration'
 import { SkeletonText } from './Skeleton'
 import { dur, ease } from './motion'
+import { buttonClass } from './buttonStyles'
 
 /**
  * EmptyState — the one empty/zero/error placeholder.
  *
- * Contract: illustration → title → one line → one primary action (+ optional
- * secondary). Variants make the state truthful:
+ * Contract: small monochrome illustration → title → one line → one primary
+ * action (+ optional secondary). Variants make the state truthful:
  *
  *   empty     nothing exists yet; teach the next step       <EmptyState title=… cta=… />
  *   cleared   the work is done (celebratory, calm)          <EmptyState variant="cleared" />
@@ -98,7 +99,7 @@ export default function EmptyState({
   const reduce = useReducedMotion()
   const compact = density === 'compact' || size === 'sm'
   const large = size === 'lg'
-  const pad = compact ? 'py-10 px-4' : large ? 'py-20 px-6' : 'py-14 px-6'
+  const pad = compact ? 'py-8 px-4' : large ? 'py-16 px-6' : 'py-12 px-6'
   const frame = framed ? 'surface-outlined' : ''
 
   if (variant === 'loading') {
@@ -130,7 +131,7 @@ export default function EmptyState({
         : undefined)
 
   let visual: ReactNode = null
-  const artSize = compact ? 96 : large ? 152 : 128
+  const artSize = compact ? 72 : large ? 120 : 96
   if (CustomIllustration) {
     visual = (
       <div className="text-[var(--ill-stroke)] mb-5">
@@ -140,12 +141,9 @@ export default function EmptyState({
   } else if (icon && art === undefined) {
     const node = isValidElement(icon)
       ? icon
-      : createElement(icon as LucideIcon, { className: 'w-6 h-6', strokeWidth: 1.75 })
+      : createElement(icon as LucideIcon, { className: 'w-5 h-5', strokeWidth: 1.75 })
     visual = (
-      <div
-        className="w-12 h-12 rounded-[var(--radius-xl)] flex items-center justify-center mb-4 text-[var(--color-brand)] [&>svg]:w-6 [&>svg]:h-6"
-        style={{ background: 'var(--gradient-brand-soft)', boxShadow: 'inset 0 0 0 1px var(--status-success-line)' }}
-      >
+      <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-panel bg-[var(--bg-tertiary)] text-[var(--text-secondary)] [&>svg]:h-5 [&>svg]:w-5">
         {node}
       </div>
     )
@@ -164,12 +162,14 @@ export default function EmptyState({
       data-variant={v}
       initial={reduce ? false : { opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: dur.base, ease: ease.out }}
+      transition={{ duration: dur.fast, ease: ease.out }}
       className={`flex flex-col items-center text-center ${frame} ${pad} ${className}`}
     >
       {visual}
-      <h3 className={`${compact ? 'type-h3' : 'type-h2'} text-[var(--text-primary)] max-w-md`}>{heading}</h3>
-      {text && <p className="type-body text-[var(--text-secondary)] mt-1.5 max-w-md text-pretty">{text}</p>}
+      <h3 className={`${compact ? 'type-h3' : 'text-lead font-semibold'} text-[var(--text-primary)] max-w-md`}>
+        {heading}
+      </h3>
+      {text && <p className="type-small text-[var(--text-secondary)] mt-1 max-w-md text-pretty">{text}</p>}
       {(primary || secondary || actions) && (
         <div className="mt-5 flex items-center gap-2.5 flex-wrap justify-center">
           {primary && <EmptyCtaBtn {...primary} variant="primary" />}
@@ -182,7 +182,7 @@ export default function EmptyState({
           <summary className="text-caption text-[var(--text-tertiary)] cursor-pointer hover:text-[var(--text-secondary)] text-center list-none">
             {t('ui.state.details')}
           </summary>
-          <pre className="mt-2 p-3 rounded-[var(--radius-md)] bg-[var(--bg-secondary)] border border-[var(--border-subtle)] font-mono text-caption text-[var(--text-secondary)] whitespace-pre-wrap break-words">
+          <pre className="mt-2 p-3 rounded-control bg-[var(--bg-secondary)] border border-[var(--border-subtle)] font-mono text-caption text-[var(--text-secondary)] whitespace-pre-wrap break-words">
             {detail}
           </pre>
         </details>
@@ -200,13 +200,7 @@ function EmptyCtaBtn({
   icon,
   variant,
 }: EmptyStateCta & { variant: 'primary' | 'secondary' }) {
-  const base =
-    'inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-[var(--radius-md)] text-small font-semibold whitespace-nowrap transition-colors duration-micro ease-out disabled:opacity-50 disabled:pointer-events-none'
-  const look =
-    variant === 'primary'
-      ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)] hover:bg-[var(--btn-primary-bg-hover)] shadow-[var(--btn-primary-shadow)]'
-      : 'bg-[var(--bg-primary)] text-[var(--text-primary)] border border-[var(--border-default)] hover:bg-[var(--bg-secondary)] hover:border-[var(--border-strong)]'
-  const cls = `${base} ${look}`
+  const cls = buttonClass({ variant })
   const content = (
     <>
       {icon}

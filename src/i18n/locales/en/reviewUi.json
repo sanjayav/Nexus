@@ -13,7 +13,8 @@
     "prev": "Previous item",
     "next": "Next item",
     "position": "{{index}} of {{total}}",
-    "done": "Done"
+    "done": "Done",
+    "addComment": "Comment"
   },
   "comments": {
     "loadFailed": "Comments didn't load.",

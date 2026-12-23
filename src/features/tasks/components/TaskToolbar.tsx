@@ -46,7 +46,7 @@ export default function TaskToolbar({ view, onView, filter, onFilter, dayFilter,
         ]}
       />
       {dayFilter && (
-        <span className="inline-flex items-center gap-1 h-8 pl-3 pr-1 rounded-full border border-[var(--color-brand-line)] bg-[var(--color-brand-soft)] text-small text-[var(--text-primary)] whitespace-nowrap">
+        <span className="inline-flex items-center gap-1 h-8 pl-3 pr-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-primary)] text-small text-[var(--text-primary)] whitespace-nowrap">
           {t('tasks.page.dueOn', { date: f.date(dayFilter, { style: 'medium' }) })}
           <button
             type="button"

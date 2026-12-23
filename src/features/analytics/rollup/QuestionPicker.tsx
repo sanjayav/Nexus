@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ChevronRight, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { NexusQuestionnaireItem } from '../../../lib/api/collection'
 import { itemLabel } from '../../../lib/itemLabel'
@@ -52,27 +52,25 @@ export default function QuestionPicker({
                 type="button"
                 onClick={() => onSelect(q.id)}
                 aria-current={active ? 'true' : undefined}
-                className="relative w-full px-4 py-3 text-left transition-colors duration-micro hover:bg-[var(--bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-brand)] aria-[current]:bg-[var(--color-brand-soft)]"
+                className="relative flex min-h-9 w-full items-baseline gap-2 px-4 py-2 text-left text-small transition-colors duration-micro hover:bg-[var(--bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--border-focus)] aria-[current]:bg-[var(--nav-active-bg)]"
               >
-                <span className="flex items-center gap-2">
-                  <span className="text-caption font-semibold tabular-nums text-[var(--text-secondary)]">
-                    {q.gri_code}
-                  </span>
-                  {withData.has(q.id) && (
-                    <span
-                      className="h-1.5 w-1.5 rounded-full bg-[var(--color-signal)]"
-                      title={t('rollup.hasPlantData')}
-                      aria-label={t('rollup.hasPlantData')}
-                      role="img"
-                    />
-                  )}
-                  {active && <ChevronRight className="ml-auto h-3.5 w-3.5 text-[var(--color-brand)]" aria-hidden />}
+                <span className="w-12 flex-shrink-0 font-mono text-caption text-[var(--text-tertiary)]">
+                  {q.gri_code}
                 </span>
                 <span
-                  className={`mt-0.5 line-clamp-2 block text-small ${active ? 'font-semibold text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}
+                  title={itemLabel(q, i18n.language)}
+                  className={`min-w-0 flex-1 truncate ${active ? 'font-medium text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}
                 >
                   {itemLabel(q, i18n.language)}
                 </span>
+                {withData.has(q.id) && (
+                  <span
+                    className="h-1.5 w-1.5 flex-shrink-0 self-center rounded-full bg-[var(--text-secondary)]"
+                    title={t('rollup.hasPlantData')}
+                    aria-label={t('rollup.hasPlantData')}
+                    role="img"
+                  />
+                )}
               </button>
             </li>
           )

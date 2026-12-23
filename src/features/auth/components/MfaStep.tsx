@@ -1,10 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, Loader2 } from 'lucide-react'
 import { auth as authApi, type AuthUser } from '../../../lib/api/auth'
 import { errorMessage } from '../../../lib/http/client'
 import { AnimatedAlert } from './FormAlert'
-import { CodeInput } from '../../../ui'
+import { Button, CodeInput, controlClass } from '../../../ui'
 
 /**
  * Step-up after a password or phone sign-in for accounts with two-factor
@@ -60,7 +59,7 @@ export default function MfaStep({
             spellCheck={false}
             value={code}
             onChange={(e) => setCode(e.target.value)}
-            className="h-11 w-full rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--bg-primary)] px-3.5 font-mono text-[14px] tracking-[0.08em] text-[var(--text-primary)] outline-none focus:border-[var(--border-focus)] focus:shadow-[var(--shadow-focus)]"
+            className={`${controlClass({ size: 'lg' })} font-mono tracking-[0.08em]`}
           />
         </div>
       ) : (
@@ -80,21 +79,9 @@ export default function MfaStep({
           />
         </div>
       )}
-      <button
-        type="submit"
-        disabled={busy || code.trim().length < 6}
-        aria-busy={busy}
-        className="btn-primary h-11 w-full text-[14px]"
-      >
-        {busy ? (
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-        ) : (
-          <>
-            <span>{t('auth.mfa.verify')}</span>
-            <ArrowRight className="h-4 w-4" aria-hidden />
-          </>
-        )}
-      </button>
+      <Button type="submit" size="xl" fullWidth disabled={busy || code.trim().length < 6} loading={busy}>
+        {t('auth.mfa.verify')}
+      </Button>
       <div className="flex flex-wrap items-center justify-between gap-2 text-small">
         <button
           type="button"

@@ -124,7 +124,7 @@ export default function AnchorsSection({
                 {(anchors ?? []).map((a) => (
                   <tr key={a.id}>
                     <Td className="whitespace-nowrap tabular-nums !text-[var(--text-primary)]">
-                      {f.dateTime(a.anchored_at)}
+                      {f.tableDateTime(a.anchored_at)}
                     </Td>
                     <Td className="font-mono text-caption" title={a.tip_hash}>
                       {shortHash(a.tip_hash)}

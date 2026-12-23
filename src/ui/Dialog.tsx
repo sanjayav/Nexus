@@ -137,7 +137,7 @@ export default function Dialog({
             initial="hidden"
             animate="visible"
             exit="exit"
-            className={`relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-[var(--radius-2xl)] bg-[var(--bg-elevated)] shadow-[var(--shadow-overlay)] outline-none sm:rounded-[var(--radius-2xl)] ${WIDTH[size]} ${className}`}
+            className={`relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-float border border-[var(--border-default)] bg-[var(--bg-elevated)] shadow-overlay outline-none sm:rounded-float ${WIDTH[size]} ${className}`}
           >
             <div className="flex items-start gap-4 px-6 pb-1 pt-6">
               {media && <div className="flex-shrink-0">{media}</div>}
@@ -165,7 +165,7 @@ export default function Dialog({
             )}
             {children && <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">{children}</div>}
             {footer && (
-              <div className="flex flex-col-reverse gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-6 py-3.5 sm:flex-row sm:justify-end">
+              <div className="flex flex-col-reverse gap-2 border-t border-[var(--border-subtle)] px-6 py-3.5 sm:flex-row sm:justify-end">
                 {footer}
               </div>
             )}

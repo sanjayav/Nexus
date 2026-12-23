@@ -82,7 +82,7 @@ export function SkeletonTable({
   const gridStyle = { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }
   return (
     <div
-      className={`${framed ? 'surface-paper' : 'rounded-[var(--radius-xl)] border border-[var(--border-subtle)]'} overflow-hidden ${className}`}
+      className={`${framed ? 'surface-paper' : 'rounded-panel border border-[var(--border-subtle)]'} overflow-hidden ${className}`}
       aria-hidden
     >
       <div

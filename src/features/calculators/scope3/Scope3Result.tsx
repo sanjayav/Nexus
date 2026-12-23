@@ -23,7 +23,7 @@ export function ResultPlaceholder() {
           <span className="type-figure type-display text-[var(--text-quaternary)]" aria-hidden>
             —
           </span>
-          <span className="text-small font-medium text-[var(--text-quaternary)]">tCO₂e</span>
+          <span className="text-small text-[var(--text-tertiary)]">tCO₂e</span>
         </div>
       </div>
       <ol className="border-t border-[var(--border-subtle)] px-5 py-4 space-y-2.5">

@@ -4,7 +4,6 @@ import { Download, PenLine } from 'lucide-react'
 import { useFramework } from '../../lib/frameworks'
 import { useFmt } from '../../lib/fmt'
 import { FrameworkBadge } from '../../components/FrameworkBadge'
-import JourneyBar from '../../components/JourneyBar'
 import { Button, PageHeader, Skeleton, SkeletonTable, StateBoundary } from '../../ui'
 import IndexHero from './contentIndex/IndexHero'
 import IndexTable from './contentIndex/IndexTable'
@@ -58,14 +57,8 @@ export default function ContentIndex() {
   return (
     <div>
       <PageHeader
-        eyebrow={indexTitle}
         title={t('contentIndex.header.title')}
         description={t('contentIndex.header.description', { framework: frameworkName })}
-        journey={
-          <div className="no-print">
-            <JourneyBar variant="compact" />
-          </div>
-        }
         meta={<FrameworkBadge size="md" />}
         actions={
           <div className="no-print flex items-center gap-2">

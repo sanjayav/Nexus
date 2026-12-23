@@ -7,6 +7,7 @@
  * server/tenancy/tenancy.ts (DATA_VALUE_OWNER_EXPR). Typed rows only; no
  * request objects.
  */
+import { createHash } from 'node:crypto'
 import type { Sql } from '../platform/db.js'
 import type { EfCandidate, GapAnalysisResult } from './claude.js'
 
@@ -27,18 +28,275 @@ export async function orgGrounding(db: Sql, orgId: string): Promise<OrgGrounding
 
 // ── Narrative drafts ────────────────────────────────────────────────────────
 
-/** Approved values (≤ 200) whose questionnaire section matches `section`. */
-export async function approvedSectionValues(sql: Sql, orgId: string, section: string): Promise<unknown[]> {
-  return sql`
-    SELECT qi.gri_code, qi.line_item, qi.unit, dv.value, dv.scope_key
-    FROM data_value dv
-    JOIN questionnaire_item qi ON qi.id = dv.questionnaire_item_id
-    JOIN reporting_year ry ON ry.id = dv.reporting_year_id
-    LEFT JOIN users eu ON eu.id = dv.entered_by
-    WHERE COALESCE((to_jsonb(dv) ->> 'org_id')::uuid, eu.org_id, ry.organisation_id) = ${orgId}
-      AND dv.status = 'approved'
-      AND qi.section ILIKE ${'%' + section + '%'}
-    LIMIT 200
+/** The organisation's most recent reporting year (any framework), or null before the first period exists. */
+export async function latestReportingYear(sql: Sql, orgId: string): Promise<number | null> {
+  const rows = (await sql`
+    SELECT MAX(year)::int AS year FROM reporting_periods WHERE org_id = ${orgId}
+  `) as Array<{ year: number | null }>
+  return rows.at(0)?.year ?? null
+}
+
+export interface DisclosureRef {
+  id: string
+  framework_id: string | null
+  section: string
+  subsection: string
+  gri_code: string
+  line_item: string
+  line_item_zh: string | null
+}
+
+/** One framework requirement (reference data, shared by every tenant). */
+export async function questionnaireItem(sql: Sql, itemId: string): Promise<DisclosureRef | undefined> {
+  const rows = (await sql`
+    SELECT id, to_jsonb(questionnaire_item) ->> 'framework_id' AS framework_id, section, subsection, gri_code, line_item,
+           to_jsonb(questionnaire_item) ->> 'line_item_zh' AS line_item_zh
+      FROM questionnaire_item WHERE id = ${itemId} LIMIT 1
+  `) as DisclosureRef[]
+  return rows.at(0)
+}
+
+/** LIKE pattern that matches `text` literally (%, _ and \ escaped) anywhere in the column. */
+export function containsPattern(text: string): string {
+  return `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`
+}
+
+/**
+ * Disclosure codes of a named section: items whose section, subsection, code
+ * or line item contains the text (literal match, case-insensitive), optionally
+ * within one framework. ≤ 400 codes.
+ */
+export async function sectionDisclosureCodes(sql: Sql, section: string, frameworkId: string | null): Promise<string[]> {
+  const like = containsPattern(section.trim())
+  const rows = (await sql`
+    SELECT DISTINCT gri_code
+      FROM questionnaire_item qi
+     WHERE (${frameworkId}::text IS NULL OR to_jsonb(qi) ->> 'framework_id' = ${frameworkId}::text)
+       AND (qi.section ILIKE ${like} OR qi.subsection ILIKE ${like} OR qi.line_item ILIKE ${like}
+            OR ${section.trim()} ILIKE '%' || qi.gri_code || '%'
+            OR COALESCE(to_jsonb(qi) ->> 'section_zh', '') ILIKE ${like}
+            OR COALESCE(to_jsonb(qi) ->> 'line_item_zh', '') ILIKE ${like})
+     LIMIT 400
+  `) as Array<{ gri_code: string }>
+  return rows.map((r) => r.gri_code)
+}
+
+/** questionnaire item of each assignment (for deep links to the entry page), scoped to the organisation. */
+export async function assignmentQuestionIds(
+  sql: Sql,
+  orgId: string,
+  assignmentIds: string[],
+): Promise<Map<string, string>> {
+  if (assignmentIds.length === 0) return new Map()
+  const rows = (await sql`
+    SELECT id, questionnaire_item_id FROM question_assignments
+     WHERE org_id = ${orgId} AND id = ANY(${assignmentIds}::uuid[]) AND questionnaire_item_id IS NOT NULL
+  `) as Array<{ id: string; questionnaire_item_id: string }>
+  return new Map(rows.map((r) => [r.id, r.questionnaire_item_id]))
+}
+
+export interface DraftRecord {
+  orgId: string
+  userId: string | null
+  action: string
+  frameworkId: string | null
+  section: string | null
+  questionnaireItemId: string | null
+  reportingYear: number | null
+  entityId: string | null
+  text: string
+  segments: unknown
+  citations: unknown
+  unverified: unknown
+  model: string
+  provider: string
+  locale: string
+  tokensIn: number
+  tokensOut: number
+}
+
+/** Stores a draft so it can be inserted by id and its provenance kept; returns the id. */
+export async function insertDraft(sql: Sql, d: DraftRecord): Promise<string | null> {
+  const rows = (await sql`
+    INSERT INTO ai_drafts
+      (org_id, user_id, action, framework_id, section, questionnaire_item_id, reporting_year, entity_id,
+       body, segments, citations, unverified_numerals, model, provider, locale, tokens_in, tokens_out)
+    VALUES
+      (${d.orgId}, ${d.userId}, ${d.action}, ${d.frameworkId}, ${d.section}, ${d.questionnaireItemId},
+       ${d.reportingYear}, ${d.entityId}, ${d.text}, ${JSON.stringify(d.segments)}::jsonb,
+       ${JSON.stringify(d.citations)}::jsonb, ${JSON.stringify(d.unverified)}::jsonb,
+       ${d.model}, ${d.provider}, ${d.locale}, ${d.tokensIn}, ${d.tokensOut})
+    RETURNING id
+  `) as Array<{ id: string }>
+  return rows.at(0)?.id ?? null
+}
+
+export interface StoredDraft {
+  id: string
+  action: string
+  body: string
+  segments: unknown
+  citations: unknown
+  model: string | null
+  provider: string | null
+  locale: string | null
+}
+
+/** A stored draft of the organisation, or undefined (a foreign id behaves like a missing one). */
+export async function findDraft(
+  sql: Sql,
+  orgId: string,
+  userId: string | null,
+  draftId: string,
+): Promise<StoredDraft | undefined> {
+  // A draft belongs to the person who asked for it: a draft id is not a capability for colleagues.
+  if (!userId) return undefined
+  const rows = (await sql`
+    SELECT id, action, body, segments, citations, model, provider, locale
+      FROM ai_drafts WHERE id = ${draftId} AND org_id = ${orgId} AND user_id = ${userId} LIMIT 1
+  `) as StoredDraft[]
+  return rows.at(0)
+}
+
+export interface SectionBodyRow {
+  report_id: string
+  revision: number
+  body: { v: number; blocks: Array<{ id: string; type: string; runs: unknown[] }> } | null
+}
+
+/** A report section's current body and revision, scoped to the organisation. */
+export async function reportSectionBody(
+  sql: Sql,
+  orgId: string,
+  sectionId: string,
+): Promise<SectionBodyRow | undefined> {
+  const rows = (await sql`
+    SELECT report_id, revision, body FROM report_sections WHERE id = ${sectionId} AND org_id = ${orgId} LIMIT 1
+  `) as SectionBodyRow[]
+  return rows.at(0)
+}
+
+/** Records where a draft was inserted: the blocks that hold AI-generated text. */
+export async function insertDraftInsertion(
+  sql: Sql,
+  i: { orgId: string; draftId: string; sectionId: string; blockIds: string[]; userId: string | null },
+): Promise<void> {
+  await sql`
+    INSERT INTO ai_draft_insertions (org_id, draft_id, section_id, block_ids, inserted_by)
+    VALUES (${i.orgId}, ${i.draftId}, ${i.sectionId}, ${i.blockIds}::text[], ${i.userId})
+  `
+}
+
+export interface ProvenanceRow {
+  block_id: string
+  draft_id: string
+  action: string
+  provider: string | null
+  model: string | null
+  inserted_at: string | Date
+  inserted_by_name: string | null
+}
+
+/** AI-generated blocks of a section (one row per block), newest insertion first. */
+export async function sectionProvenance(sql: Sql, orgId: string, sectionId: string): Promise<ProvenanceRow[]> {
+  return (await sql`
+    SELECT b.block_id, i.draft_id, d.action, d.provider, d.model, i.inserted_at, u.name AS inserted_by_name
+      FROM ai_draft_insertions i
+      JOIN ai_drafts d ON d.id = i.draft_id
+      CROSS JOIN LATERAL unnest(i.block_ids) AS b(block_id)
+      LEFT JOIN users u ON u.id = i.inserted_by
+     WHERE i.org_id = ${orgId} AND i.section_id = ${sectionId}
+     ORDER BY i.inserted_at DESC
+  `) as ProvenanceRow[]
+}
+
+// ── Value explanation and review summary ────────────────────────────────────
+
+export interface HistoryPoint {
+  year: number
+  value: number
+}
+
+/** Prior-year values of a disclosure (reference history), oldest first. */
+export async function itemHistory(sql: Sql, itemId: string): Promise<HistoryPoint[]> {
+  return (await sql`
+    SELECT year, value::float AS value FROM historical_value
+     WHERE questionnaire_item_id = ${itemId} AND value IS NOT NULL
+     ORDER BY year ASC
+  `) as HistoryPoint[]
+}
+
+export interface EvidenceMeta {
+  id: string
+  filename: string
+  file_type: string | null
+  file_size: number | null
+  uploaded_at: string | Date
+  uploaded_by_name: string | null
+}
+
+/** Metadata of the evidence attached to an assignment (never the bytes). */
+export async function assignmentEvidence(sql: Sql, orgId: string, assignmentId: string): Promise<EvidenceMeta[]> {
+  return (await sql`
+    SELECT e.id, e.filename, e.file_type, e.file_size, e.uploaded_at, u.name AS uploaded_by_name
+      FROM evidence e
+      LEFT JOIN users u ON u.id = e.uploaded_by
+     WHERE e.assignment_id = ${assignmentId} AND e.org_id = ${orgId}
+     ORDER BY e.uploaded_at DESC
+     LIMIT 50
+  `) as EvidenceMeta[]
+}
+
+export interface StoredReviewSummary {
+  summary: unknown
+  model: string | null
+  provider: string | null
+  tokens_in: number | null
+  tokens_out: number | null
+  created_at: string | Date
+}
+
+/** The stored summary of one assignment version in one language. */
+export async function findReviewSummary(
+  sql: Sql,
+  k: { orgId: string; assignmentId: string; rowVersion: number; locale: string },
+): Promise<StoredReviewSummary | undefined> {
+  const rows = (await sql`
+    SELECT summary, model, provider, tokens_in, tokens_out, created_at
+      FROM ai_review_summaries
+     WHERE org_id = ${k.orgId} AND assignment_id = ${k.assignmentId}
+       AND row_version = ${k.rowVersion} AND locale = ${k.locale}
+     LIMIT 1
+  `) as StoredReviewSummary[]
+  return rows.at(0)
+}
+
+/** Stores (or replaces, on regenerate) the summary of one assignment version in one language. */
+export async function saveReviewSummary(
+  sql: Sql,
+  r: {
+    orgId: string
+    assignmentId: string
+    rowVersion: number
+    locale: string
+    summary: unknown
+    model: string
+    provider: string
+    tokensIn: number
+    tokensOut: number
+    userId: string | null
+  },
+): Promise<void> {
+  await sql`
+    INSERT INTO ai_review_summaries
+      (org_id, assignment_id, row_version, locale, summary, model, provider, tokens_in, tokens_out, created_by)
+    VALUES
+      (${r.orgId}, ${r.assignmentId}, ${r.rowVersion}, ${r.locale}, ${JSON.stringify(r.summary)}::jsonb,
+       ${r.model}, ${r.provider}, ${r.tokensIn}, ${r.tokensOut}, ${r.userId})
+    ON CONFLICT (assignment_id, row_version, locale) DO UPDATE
+      SET summary = EXCLUDED.summary, model = EXCLUDED.model, provider = EXCLUDED.provider,
+          tokens_in = EXCLUDED.tokens_in, tokens_out = EXCLUDED.tokens_out,
+          created_by = EXCLUDED.created_by, created_at = now()
   `
 }
 
@@ -245,10 +503,32 @@ export interface CachedGapAnalysis {
   created_at: string
 }
 
-/** Newest analysis for (org, framework, year, locale) younger than `ttlMinutes`; NULL locale counts as 'en'. */
+/**
+ * Cache key of a gap-analysis question: the question (case and whitespace
+ * normalised) and the scope hint. Two different questions never share an answer.
+ */
+export function gapQuestionHash(question: string, scope: string | undefined): string {
+  const normalised = question.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim()
+  return createHash('sha256')
+    .update(`${scope ?? 'gaps'}\n${normalised}`)
+    .digest('hex')
+}
+
+/**
+ * Newest analysis for (org, framework, year, locale, question) younger than
+ * `ttlMinutes`; NULL locale counts as 'en'. Rows stored before the question
+ * was part of the key have no hash and never match.
+ */
 export async function recentGapAnalysis(
   sql: Sql,
-  k: { orgId: string; frameworkId: string; reportingYear: number; locale: string; ttlMinutes: number },
+  k: {
+    orgId: string
+    frameworkId: string
+    reportingYear: number
+    locale: string
+    questionHash: string
+    ttlMinutes: number
+  },
 ): Promise<CachedGapAnalysis | undefined> {
   const rows = (await sql`
     SELECT g.id, g.summary, g.missing_count, g.raw_response, g.model,
@@ -258,6 +538,7 @@ export async function recentGapAnalysis(
       AND g.framework_id = ${k.frameworkId}
       AND g.reporting_year = ${k.reportingYear}
       AND COALESCE(to_jsonb(g) ->> 'locale', 'en') = ${k.locale}
+      AND to_jsonb(g) ->> 'question_hash' = ${k.questionHash}
       AND g.created_at > now() - (${k.ttlMinutes}::int * INTERVAL '1 minute')
     ORDER BY g.created_at DESC
     LIMIT 1
@@ -327,11 +608,13 @@ export interface GapAnalysisRecord {
   createdBy: string | null
   locale: string
   providerId: string
+  questionHash: string
 }
 
 /**
  * Stores an analysis; returns its id. `legacyColumns` writes without the
- * locale / provider columns (databases where they are not migrated).
+ * locale / provider / question_hash columns (databases where they are not
+ * migrated; such rows are never served from the cache).
  */
 export async function insertGapAnalysis(
   sql: Sql,
@@ -357,13 +640,13 @@ export async function insertGapAnalysis(
         INSERT INTO ai_gap_analyses
           (org_id, framework_id, reporting_year, question,
            summary, missing_count, raw_response, model,
-           tokens_in, tokens_out, cached_tokens, created_by, locale, provider)
+           tokens_in, tokens_out, cached_tokens, created_by, locale, provider, question_hash)
         VALUES
           (${g.orgId}, ${g.frameworkId}, ${g.reportingYear}, ${g.question},
            ${g.summary}, ${g.missingCount},
            ${JSON.stringify(g.analysis)}::jsonb, ${g.model},
            ${g.tokensIn}, ${g.tokensOut},
-           ${g.cachedTokens}, ${g.createdBy}, ${g.locale}, ${g.providerId})
+           ${g.cachedTokens}, ${g.createdBy}, ${g.locale}, ${g.providerId}, ${g.questionHash})
         RETURNING id
       `
   ) as Array<{ id: string }>

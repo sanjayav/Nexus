@@ -10,16 +10,18 @@ export default function MethodDisclosure() {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   return (
-    <section className="surface-paper overflow-hidden">
+    <section>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls="anomaly-rules"
-        className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition-colors duration-micro hover:bg-[var(--bg-hover)]"
+        className="group flex w-full items-center justify-between gap-3 rounded-control text-left"
       >
         <span>
-          <span className="type-h3 block text-[var(--text-primary)]">{t('anomalyPage.method.title')}</span>
+          <span className="type-h3 block text-[var(--text-primary)] underline-offset-4 group-hover:underline">
+            {t('anomalyPage.method.title')}
+          </span>
           <span className="mt-0.5 block text-caption text-[var(--text-tertiary)]">{t('anomalyPage.method.short')}</span>
         </span>
         <ChevronDown
@@ -32,12 +34,12 @@ export default function MethodDisclosure() {
           <motion.ul
             id="anomaly-rules"
             {...collapseMotion}
-            className="divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]"
+            className="mt-3 divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]"
           >
             {RULE_TYPES.map((r) => (
-              <li key={r} className="px-5 py-3">
+              <li key={r} className="py-2.5">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-caption font-semibold text-[var(--text-primary)]">
+                  <span className="text-caption font-medium text-[var(--text-primary)]">
                     {t(`anomalyPage.rules.${r}.title`)}
                   </span>
                   <span className="whitespace-nowrap text-caption text-[var(--text-tertiary)]">

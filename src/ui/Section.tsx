@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 export interface SectionProps {
   title?: ReactNode
   description?: ReactNode
-  /** Tiny uppercase eyebrow above the title (Latin only; plain under zh). */
+  /** Micro label above the title (uppercase in Latin; plain under zh). Use sparingly. */
   eyebrow?: string
   actions?: ReactNode
   children: ReactNode
@@ -16,10 +16,10 @@ export interface SectionProps {
 }
 
 /**
- * Section — a page region WITHOUT card chrome. Title 18/26, one quiet line,
- * actions right, then content. Sections stack 40 px apart; `divided` adds a
- * hairline between them. Use `aside` for settings pages (Stripe/Attio style:
- * label column on the left, fields on the right).
+ * Section — a page region WITHOUT card chrome. Title 20/28, one quiet line,
+ * actions right, then content. Sections stack 32 px apart (`space-y-section`
+ * on the parent); `divided` adds the single hairline between them. Use
+ * `aside` for settings pages (label column on the left, fields on the right).
  */
 export default function Section({
   title,
@@ -33,11 +33,11 @@ export default function Section({
   className = '',
 }: SectionProps) {
   const head = (title || description || actions || eyebrow) && (
-    <div className={aside ? 'lg:pr-8' : 'mb-4 flex items-end justify-between gap-4'}>
+    <div className={aside ? 'lg:pr-8' : 'mb-4 flex items-end justify-between gap-4'} data-section-head>
       <div className="min-w-0">
         {eyebrow && <span className="kicker mb-1.5 block">{eyebrow}</span>}
         {title && <h2 className="type-h2 text-[var(--text-primary)]">{title}</h2>}
-        {description && <p className="mt-1 max-w-2xl text-small text-[var(--text-tertiary)]">{description}</p>}
+        {description && <p className="mt-1 max-w-2xl text-small text-[var(--text-secondary)]">{description}</p>}
       </div>
       {actions && <div className={`flex flex-shrink-0 items-center gap-2 ${aside ? 'mt-3' : ''}`}>{actions}</div>}
     </div>
@@ -45,7 +45,7 @@ export default function Section({
   return (
     <section
       id={id}
-      className={`${divided ? 'border-t border-[var(--border-subtle)] pt-8' : ''} ${aside ? 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]' : ''} ${className}`}
+      className={`${divided ? 'border-t border-[var(--border-default)] pt-section' : ''} ${aside ? 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]' : ''} ${className}`}
     >
       {head}
       <div className="min-w-0">{children}</div>

@@ -66,7 +66,7 @@ export default function ScimTokenTable({
                     t('scim.table.never')
                   )}
                 </Td>
-                <Td className="whitespace-nowrap tabular-nums">{f.date(tok.createdAt)}</Td>
+                <Td className="whitespace-nowrap tabular-nums">{f.tableDate(tok.createdAt)}</Td>
                 <Td className="text-right">
                   {tok.isActive && (
                     <RevokeButton

@@ -71,7 +71,7 @@ describe('t()', () => {
   it('interpolates and selects the _one variant for count 1', () => {
     expect(t('en', 'anomaly.late_submission.headline', { count: 1 })).toBe('Submitted 1 day after due date')
     expect(t('en', 'anomaly.late_submission.headline', { count: 3 })).toBe('Submitted 3 days after due date')
-    expect(t('zh', 'notify.status.approved.subject', { ref: 'GRI 305-1' })).toBe('已批准 · GRI 305-1')
+    expect(t('zh', 'notify.status.approved.subject', { ref: 'GRI 305-1' })).toBe('已通过 · GRI 305-1')
   })
   it('falls back to English for th gaps, and to the key when unknown', () => {
     expect(t('th', 'anomaly.label.trend_break')).toBe('Trend break')

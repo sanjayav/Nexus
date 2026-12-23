@@ -15,16 +15,19 @@ import { AuditorBlock, OperatorBlock, SummaryBlock } from './blocks/SummaryBlock
 /**
  * The persona's blocks, in HOME_LAYOUT order. A block renders only when the
  * server sent its data (permissions decide that), and secondary blocks hide
- * when they would be empty for this persona.
+ * when they would be empty for this persona. `listed` names the queue that
+ * "Needs you" already shows row by row; that block is left out.
  */
 export default function HomeBlocks({
   data,
   can,
   perms,
+  listed = null,
 }: {
   data: HomeResponse
   can: (to: string) => boolean
   perms: string[]
+  listed?: BlockKey | null
 }) {
   const { t } = useTranslation()
   const today = data.generatedAt.slice(0, 10)
@@ -32,6 +35,7 @@ export default function HomeBlocks({
   const waitingSignature = (data.signatures ?? []).some((s) => !s.signedByMe)
 
   const render = (k: BlockKey): ReactNode => {
+    if (k === listed) return null
     switch (k) {
       case 'operator':
         return data.operator ? <OperatorBlock operator={data.operator} can={can} /> : null

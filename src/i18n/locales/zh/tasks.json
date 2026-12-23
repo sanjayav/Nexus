@@ -3,29 +3,29 @@
     "total": "合计",
     "overdue": "已逾期",
     "open": "未开始",
-    "inProgress": "进行中",
+    "inProgress": "填报中",
     "submitted": "审核中",
     "filterAria": "按状态筛选",
-    "approved": "已批准",
+    "approved": "已通过",
     "returnedHint_other": "含退回 {{count}} 项",
     "approvedWeekHint_other": "本周 {{count}} 项"
   },
   "group": {
     "overdue": "已逾期",
-    "today": "今天到期",
+    "today": "今日截止",
     "week": "本周",
     "month": "本月",
     "later": "以后",
-    "none": "无截止日期",
-    "returned": "已退回修改",
+    "none": "未设截止日期",
+    "returned": "已退回",
     "submitted": "已提交 · 待审核",
-    "done": "已批准"
+    "done": "已通过"
   },
   "row": {
-    "aria": "{{code}} {{item}}，实体：{{entity}}，状态：{{status}}",
+    "aria": "{{code}} {{item}}，单位：{{entity}}，状态：{{status}}",
     "ariaOverdue": "，已逾期",
-    "unknownEntity": "未知实体",
-    "unknownEntityLower": "未知实体"
+    "unknownEntity": "未知单位",
+    "unknownEntityLower": "未知单位"
   },
   "view": {
     "list": "列表",
@@ -34,30 +34,30 @@
     "switchAria": "切换视图"
   },
   "focus": {
-    "caughtUp": "所有任务均已处理。",
-    "noOpen": "当前没有待处理的披露项。",
-    "approvedThisPeriod_other": "本期已有 <b>{{count}}</b> 项获批准。",
-    "seeApproved": "查看已批准记录",
+    "caughtUp": "待办已全部处理。",
+    "noOpen": "暂无待填报的披露项。",
+    "approvedThisPeriod_other": "本期已通过 <b>{{count}}</b> 项。",
+    "seeApproved": "查看已通过记录",
     "upNext": "下一项",
-    "skipAria": "暂时跳过此任务",
+    "skipAria": "暂时跳过此待办",
     "skip": "暂时跳过"
   },
   "shortcuts": {
     "title": "键盘快捷键",
-    "next": "下一个任务",
-    "prev": "上一个任务",
-    "open": "打开 / 展开当前任务",
+    "next": "下一项待办",
+    "prev": "上一项待办",
+    "open": "打开 / 展开当前待办",
     "list": "列表视图",
     "board": "看板视图",
     "calendar": "日历视图",
     "overlay": "显示此帮助面板",
     "close": "关闭面板 / 行内编辑器",
     "button": "快捷键",
-    "description": "无需鼠标即可逐项处理任务。"
+    "description": "不用鼠标，逐项处理待办。"
   },
   "board": {
-    "dropHere": "将任务拖放到此处",
-    "dragAria": "拖动以更改状态",
+    "dropHere": "拖到这里",
+    "dragAria": "拖动更改状态",
     "unknown": "未知"
   },
   "calendar": {
@@ -73,90 +73,90 @@
       "sat": "周六",
       "sun": "周日"
     },
-    "dayAria_other": "{{date}}，{{count}} 项任务",
+    "dayAria_other": "{{date}}，{{count}} 项待办",
     "more_other": "另有 {{count}} 项",
     "filingAria": "报送截止：{{title}}",
     "legend": {
       "overdue": "已逾期",
       "open": "待处理",
       "submitted": "审核中",
-      "approved": "已批准",
+      "approved": "已通过",
       "filing": "报送截止日"
     }
   },
   "page": {
-    "title": "我的任务",
-    "descriptionEmpty": "指派给您的披露项将显示在此处。",
-    "descriptionStats": "已逾期 {{overdue}} 项 · 本周到期 {{week}} 项 · 共 {{total}} 项",
-    "dueOn": "{{date}} 到期",
+    "title": "我的待办",
+    "descriptionEmpty": "分配给您的披露项将显示在这里。",
+    "descriptionStats": "已逾期 {{overdue}} 项 · 本周截止 {{week}} 项 · 共 {{total}} 项",
+    "dueOn": "{{date}} 截止",
     "clearDay": "显示全部日期",
-    "widenedTitle": "{{framework}} 下暂无指派给您的任务",
-    "widenedBody_other": "以下显示您在其他披露框架下的 {{count}} 项任务。",
-    "treeWarningTitle": "指标说明未能加载",
-    "treeWarningBody": "仍可填报所有任务；重新加载前，部分章节名称和填报说明可能无法显示。"
+    "widenedTitle": "{{framework}} 下暂无您的待办",
+    "widenedBody_other": "以下为您在其他披露框架下的 {{count}} 项待办。",
+    "treeWarningTitle": "披露项说明加载失败",
+    "treeWarningBody": "不影响填报。重新加载前，部分章节名称和填报说明可能不显示。"
   },
   "empty": {
-    "nothingInView": "当前视图无内容",
-    "nothingInBucket": "此分类下无内容",
-    "filteredBody": "切换标签页或清除筛选条件以查看其他项目。"
+    "nothingInView": "当前视图暂无内容",
+    "nothingInBucket": "该分类暂无内容",
+    "filteredBody": "切换标签或清除筛选条件，查看其他待办。"
   },
   "next": {
-    "aria": "您的下一步",
+    "aria": "下一步",
     "kicker": "下一步",
     "kind": {
-      "fix": "已退回修改"
+      "fix": "已退回"
     },
-    "answerNow": "立即填报",
+    "answerNow": "去填报",
     "fixNow": "修改并重新提交",
     "reason": {
-      "open_other": "您有 {{count}} 个披露项待填报，此项截止日期最近。",
-      "openOverdue_other": "您有 {{count}} 个披露项待填报，其中 {{overdue}} 个已逾期，请先处理逾期最久的一项。"
+      "open_other": "有 {{count}} 个披露项待填报，此项截止日期最近。",
+      "openOverdue_other": "有 {{count}} 个披露项待填报，其中 {{overdue}} 个已逾期，请先处理逾期最久的一项。"
     },
-    "errorTitle": "无法加载您的任务",
-    "errorBody": "尚未获取到任务数据，因此暂不显示状态。您已保存的内容不受影响。",
+    "errorTitle": "待办加载失败",
+    "errorBody": "暂未获取到待办数据，因此不显示状态。已保存的内容不受影响。",
     "unassigned": {
-      "title": "暂未向您指派披露项",
-      "body": "管理员为您指派本报告期的披露项后，将连同截止日期显示在此处。"
+      "title": "暂无分配给您的披露项",
+      "body": "管理员为您分配本报告期的披露项后，将连同截止日期显示在这里。"
     },
     "waiting": {
-      "title_other": "您提交的 {{count}} 个披露项均在审核中",
-      "body": "目前无需您操作。审核人处理后，您会收到通知。",
+      "title_other": "已提交的 {{count}} 个披露项均在审核中",
+      "body": "暂无需处理。审核人处理后，您会收到消息。",
       "cta": "查看已提交"
     },
     "review": {
-      "title_other": "{{count}} 个提交待您审核",
-      "cta": "打开审核队列",
-      "body": "审核完成后将进入批准环节。"
+      "title_other": "{{count}} 项待我审核",
+      "cta": "去审核",
+      "body": "审核通过后进入审批环节。"
     },
     "approve": {
-      "title_other": "{{count}} 个已审核事项待您批准",
-      "cta": "打开批准队列",
-      "body": "批准后的数据将汇总至集团报告。"
+      "title_other": "{{count}} 项待我审批",
+      "cta": "去审批",
+      "body": "审批通过的数据将汇总至集团报告。"
     },
     "onboard": {
-      "title": "完成组织架构设置",
+      "title": "完成组织设置",
       "cta": "设置组织",
-      "body": "添加工厂并邀请成员，以便指派披露项。"
+      "body": "添加基地并邀请成员，即可分配披露项。"
     },
     "assign": {
-      "title": "指派披露项，开始收集数据",
-      "cta": "创建指派",
-      "body": "组织架构已就绪。请将各披露项指派给对应的数据负责人。"
+      "title": "分配披露项，开始填报",
+      "cta": "创建填报任务",
+      "body": "组织已设置完成。把每个披露项分配给掌握数据的人。"
     },
     "publish": {
-      "title": "全部已批准，可以发布",
-      "cta": "前往发布",
-      "body": "检查就绪情况后发布报告。"
+      "title": "全部已通过，可以发布",
+      "cta": "去发布",
+      "body": "确认发布条件后发布报告。"
     },
-    "thenOpen_other": "之后，您还有 {{count}} 个披露项待填报。"
+    "thenOpen_other": "此后还有 {{count}} 个披露项待填报。"
   },
   "toast": {
-    "saveFailed": "无法保存更改",
+    "saveFailed": "保存失败，请重试",
     "moved": "{{code}} 已移至“{{status}}”"
   },
   "progress": {
-    "aria": "您的进度",
-    "caption": "已批准",
+    "aria": "我的进度",
+    "caption": "已通过",
     "value": "{{approved}} / {{total}}",
     "open": "待处理",
     "waiting": "审核中"

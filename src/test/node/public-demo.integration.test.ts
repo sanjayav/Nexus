@@ -180,7 +180,7 @@ pgDescribe('the read-only public demo (real Postgres)', () => {
     it('labels roles in the caller’s language', async () => {
       const r = await invoke(await demoRoute(), { ip: ip(), lang: 'zh-CN' })
       const maya = (r.body.personas as Array<{ id: string; roleLabel: string }>).find((p) => p.id === MAYA.id)
-      expect(maya?.roleLabel).toBe('数据填报人')
+      expect(maya?.roleLabel).toBe('填报人')
     })
 
     it('leaves out inactive users; PUBLIC_DEMO=off turns the entry off', async () => {

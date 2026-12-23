@@ -53,7 +53,7 @@ const isItem = (e: MenuEntry): e is MenuItem => !('separator' in e) && !('headin
 /**
  * Menu — a dropdown of actions. Keyboard: Enter/Space/↓ open, ↑↓ move,
  * Home/End, Enter selects, Esc / Tab / outside click close and return focus.
- * Origin-aware scale-in from the trigger (180 ms); no animation on the items.
+ * Fades in with a 4 px drop from the trigger (180 ms); no animation on the items.
  */
 export default function Menu({
   trigger,
@@ -198,7 +198,7 @@ export default function Menu({
             aria-label={ariaLabel}
             tabIndex={-1}
             onKeyDown={onKeyDown}
-            className="rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--bg-elevated)] p-1 shadow-[var(--shadow-overlay)] outline-none"
+            className="rounded-float border border-[var(--border-default)] bg-[var(--bg-elevated)] p-1.5 shadow-overlay outline-none"
           >
             {header && <div className="border-b border-[var(--border-subtle)] px-2.5 pb-2 pt-1.5 mb-1">{header}</div>}
             {items.map((entry) => {
@@ -227,7 +227,7 @@ export default function Menu({
                   tabIndex={-1}
                   onMouseEnter={() => setActive(idx)}
                   onClick={() => select(entry)}
-                  className={`flex w-full items-center gap-2.5 rounded-[6px] px-2.5 py-1.5 text-left text-small transition-colors duration-micro disabled:cursor-not-allowed disabled:opacity-40
+                  className={`flex w-full items-center gap-2.5 rounded-control px-2.5 py-1.5 text-left text-small transition-colors duration-micro disabled:cursor-not-allowed disabled:opacity-40
                   ${hot ? 'bg-[var(--bg-hover)]' : ''} ${entry.danger ? 'text-[var(--status-danger)]' : 'text-[var(--text-primary)]'}`}
                 >
                   {entry.icon && (

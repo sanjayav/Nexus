@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AlertTriangle, CheckCircle2, Info, Sparkles, X, XCircle } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react'
 
 export type BannerTone = 'info' | 'warning' | 'danger' | 'success' | 'brand' | 'neutral'
 
@@ -52,9 +52,9 @@ const TONE: Record<BannerTone, { box: string; icon: string; Icon: typeof Info }>
     Icon: CheckCircle2,
   },
   brand: {
-    box: 'bg-[var(--color-brand-soft)] border-[var(--color-brand-line)]',
-    icon: 'text-[var(--color-brand)]',
-    Icon: Sparkles,
+    box: 'bg-[var(--color-accent-tint)] border-[var(--color-accent-line)]',
+    icon: 'text-[var(--color-accent)]',
+    Icon: Info,
   },
   neutral: {
     box: 'bg-[var(--bg-secondary)] border-[var(--border-default)]',
@@ -100,7 +100,7 @@ export default function Banner({
       data-tone={tone}
       className={[
         'flex items-center gap-3 border text-small text-[var(--text-primary)]',
-        shell ? 'min-h-[40px] border-x-0 border-t-0 px-4 py-2 sm:px-6' : 'rounded-[var(--radius-lg)] px-3.5 py-2.5',
+        shell ? 'min-h-[40px] border-x-0 border-t-0 px-4 py-2 sm:px-6' : 'rounded-control px-3 py-2',
         meta.box,
         className,
       ].join(' ')}
@@ -111,7 +111,7 @@ export default function Banner({
         </span>
       )}
       <div className="min-w-0 flex-1 leading-5">
-        {title && <span className="font-semibold">{title}</span>}
+        {title && <span className="font-medium">{title}</span>}
         {title && children && (
           <span className="mx-1.5 text-[var(--text-quaternary)]" aria-hidden>
             ·

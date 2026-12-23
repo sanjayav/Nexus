@@ -29,7 +29,7 @@ export default function ProgressRing({
   max = 1,
   size = 72,
   thickness,
-  color = 'var(--color-signal)',
+  color = 'var(--text-primary)',
   track = 'var(--bg-tertiary)',
   label,
   children,

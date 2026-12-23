@@ -48,7 +48,7 @@ export default function ModeSwitch({
             tabIndex={active ? 0 : -1}
             disabled={disabled}
             onClick={() => onChange(m)}
-            className={`relative h-9 sm:h-8 px-3 inline-flex items-center justify-center gap-1.5 text-caption font-semibold whitespace-nowrap rounded-[calc(var(--radius-md)-2px)] transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+            className={`relative h-7 px-3 inline-flex items-center justify-center gap-1.5 text-small font-medium whitespace-nowrap rounded-[var(--radius-xs)] transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
               active ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -56,7 +56,7 @@ export default function ModeSwitch({
               <motion.span
                 layoutId={`${id}-pill`}
                 transition={spring.snappy}
-                className="absolute inset-0 rounded-[calc(var(--radius-md)-2px)] bg-[var(--bg-primary)] shadow-[var(--shadow-card)]"
+                className="absolute inset-0 rounded-[var(--radius-xs)] border border-[var(--border-default)] bg-[var(--bg-primary)]"
                 aria-hidden
               />
             )}

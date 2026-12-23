@@ -31,9 +31,7 @@ export default function TrialStatus({ sub }: { sub: SubscriptionDto }) {
   if (sub.state === 'trial_expired') {
     return (
       <div className="flex items-start gap-4" data-testid="trial-status" data-state="expired">
-        <span className="inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-[var(--radius-xl)] bg-[var(--status-warning-soft)] text-[var(--status-warning)]">
-          <Lock className="h-5 w-5" aria-hidden />
-        </span>
+        <Lock className="mt-1 h-5 w-5 flex-shrink-0 text-[var(--status-warning)]" aria-hidden />
         <div>
           <p className="type-h2 text-[var(--text-primary)]">
             {t('subscription.status.expiredTitle', { date: f.date(sub.trialEndsAt) })}

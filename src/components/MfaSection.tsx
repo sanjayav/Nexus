@@ -253,7 +253,7 @@ export default function MfaSection({
               <button
                 type="button"
                 onClick={() => copyRecoveryCodes(stage.data.recoveryCodes)}
-                className="inline-flex h-9 items-center gap-1.5 text-caption font-semibold text-[var(--text-primary)] hover:underline underline-offset-2"
+                className="inline-flex h-8 items-center gap-1.5 text-caption font-medium text-[var(--text-primary)] hover:underline underline-offset-2"
               >
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.span
@@ -288,7 +288,7 @@ export default function MfaSection({
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
                   placeholder="123456"
-                  className="h-10 w-36 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-primary)] px-3 font-mono text-body tracking-[0.3em] text-[var(--text-primary)] focus:outline-none focus-visible:border-[var(--color-brand)] focus-visible:ring-2 focus-visible:ring-[var(--status-success-line)]"
+                  className="h-8 w-36 rounded-control border border-[var(--border-default)] bg-[var(--bg-primary)] px-3 font-mono text-body tracking-[0.3em] text-[var(--text-primary)] focus:outline-none focus-visible:border-[var(--color-brand)] focus-visible:ring-2 focus-visible:ring-[var(--status-success-line)]"
                 />
                 <div className="flex flex-wrap gap-2">
                   <Button type="submit" variant="primary" size="lg" disabled={code.trim().length < 6} loading={busy}>
@@ -355,7 +355,7 @@ export default function MfaSection({
               aria-label={t('components.mfa.currentPassword')}
               autoComplete="current-password"
               autoFocus
-              className="h-10 w-full max-w-sm rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-primary)] px-3 text-body text-[var(--text-primary)] focus:outline-none focus-visible:border-[var(--color-brand)] focus-visible:ring-2 focus-visible:ring-[var(--status-success-line)]"
+              className="h-8 w-full max-w-sm rounded-control border border-[var(--border-default)] bg-[var(--bg-primary)] px-3 text-body text-[var(--text-primary)] focus:outline-none focus-visible:border-[var(--color-brand)] focus-visible:ring-2 focus-visible:ring-[var(--status-success-line)]"
             />
             <div className="flex flex-wrap gap-2">
               <Button type="submit" variant="danger" size="lg" disabled={password.length === 0} loading={busy}>

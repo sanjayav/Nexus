@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronDown, Lock, Sparkles } from 'lucide-react'
+import { ChevronDown, Lock } from 'lucide-react'
 import type { Scope3Calculator } from '../../../calculators/scope3'
 import { scope3OptionLabel } from '../../../calculators/labels'
 import type { AiEfMatchRequest, AiEfRow } from '../../../lib/api/ai'
@@ -97,12 +97,9 @@ export default function VendorAiMatcher({
       className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4"
       aria-labelledby="ai-matcher"
     >
-      <div className="flex items-center gap-2">
-        <Sparkles className="w-4 h-4 text-[var(--color-brand)]" aria-hidden />
-        <h3 id="ai-matcher" className="type-h3 text-[var(--text-primary)]">
-          {t('scope3.page.aiMatcherTitle')}
-        </h3>
-      </div>
+      <h3 id="ai-matcher" className="type-h3 text-[var(--text-primary)]">
+        {t('scope3.page.aiMatcherTitle')}
+      </h3>
       <p className="text-caption text-[var(--text-tertiary)] mt-0.5">{t('scope3.page.aiMatcherBody')}</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_160px_auto] sm:items-end">
         <CalcField label={t('scope3.page.vendorName')} error={vendorErr}>
@@ -140,7 +137,7 @@ export default function VendorAiMatcher({
           loading={matcher.isPending}
           disabled={unavailable || integrations.loading}
           aria-label={unavailable ? t('scope3.page.aiUnavailable') : t('scope3.page.suggestAria')}
-          icon={unavailable ? <Lock className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
+          icon={unavailable ? <Lock className="w-4 h-4" /> : undefined}
           className="whitespace-nowrap"
         >
           {unavailable ? t('scope3.page.aiUnavailable') : t('scope3.page.suggestEf')}

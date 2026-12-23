@@ -81,9 +81,7 @@ export default function CreditTable({ rows, canEdit, onEdit, onRetire, onDelete 
                     <span className="inline-flex items-center gap-2">
                       <StatusPill tone="success">{t('greenLedger.retired')}</StatusPill>
                       {r.retired_on && (
-                        <span className="text-caption text-[var(--text-tertiary)]">
-                          {f.date(r.retired_on, { style: 'medium' })}
-                        </span>
+                        <span className="text-caption text-[var(--text-tertiary)]">{f.tableDate(r.retired_on)}</span>
                       )}
                     </span>
                   ) : (

@@ -14,7 +14,7 @@ export default function NotAllowed() {
   ]
   return (
     <div
-      className="surface-muted flex items-start gap-3 rounded-[var(--radius-xl)] p-5"
+      className="flex items-start gap-3 border-y border-[var(--border-default)] py-5"
       data-testid="request-not-allowed"
     >
       <ShieldCheck className="mt-0.5 h-5 w-5 flex-shrink-0 text-[var(--text-tertiary)]" aria-hidden />

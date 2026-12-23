@@ -1,5 +1,4 @@
 {
-  "eyebrow": "Group rollup",
   "title": "Group consolidation",
   "intro": "Each plant reports its own figure. Subsidiaries consolidate their plants by equity share, and the group consolidates its subsidiaries. The approved group value is what flows into the report.",
   "searchPlaceholder": "Find a disclosure…",
@@ -39,6 +38,9 @@
     "noQuestionsBody": "Enable the framework and assign its disclosures to see group totals here."
   },
   "scope": {
+    "s1": "Scope 1",
+    "s2": "Scope 2",
+    "s3": "Scope 3",
     "title": "Consolidated emissions by scope",
     "subtitle": "Group total · {{unit}} · equity-weighted",
     "emptyTitle": "No scope figures submitted yet",

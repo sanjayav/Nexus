@@ -6,7 +6,7 @@ import { chapterRepeatsTitle, groupByChapter, sectionAnchor } from '../present'
 
 /**
  * The report as long-form reading: chapter headings, numbered sections and
- * paragraphs at a 68ch measure. Cited figures render in medium weight with
+ * paragraphs in the serif at the reading measure (16/26, 17/30 under zh). Cited figures render in medium weight with
  * their source as a tooltip; an uncited placeholder stays visibly pending.
  */
 export default function ReaderDocument({ content }: { content: ContentDto }) {
@@ -45,7 +45,7 @@ export default function ReaderDocument({ content }: { content: ContentDto }) {
                       className={
                         b.type === 'h'
                           ? 'type-h3 mb-2 mt-6 text-[var(--text-primary)]'
-                          : 'mb-5 text-lead text-[var(--text-primary)]'
+                          : 'mb-5 font-serif text-lead text-[var(--text-primary)]'
                       }
                     >
                       {b.runs.map((r, i) => {

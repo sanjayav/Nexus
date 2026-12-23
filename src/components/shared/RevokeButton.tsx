@@ -23,7 +23,7 @@ export default function RevokeButton({ label, ariaLabel, busy, onClick }: Revoke
       disabled={busy}
       aria-label={ariaLabel}
       aria-busy={busy || undefined}
-      className={`${busy ? 'opacity-100' : revealOnRowHover} inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] px-2.5 text-small font-medium text-[var(--status-danger)] hover:bg-[var(--status-danger-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--status-danger)] disabled:cursor-wait sm:h-8`}
+      className={`${busy ? 'opacity-100' : revealOnRowHover} inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 text-small font-medium text-[var(--status-danger)] hover:bg-[var(--status-danger-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--status-danger)] disabled:cursor-wait sm:h-8`}
     >
       {busy ? (
         <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />

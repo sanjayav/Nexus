@@ -244,3 +244,104 @@ describe('MyTasks', () => {
     expect(screen.queryByRole('toolbar', { name: 'Filter by status' })).not.toBeInTheDocument()
   })
 })
+
+describe('MyTasks: the publish step', () => {
+  /** A report owner with nothing of their own to fill, in an organisation whose every assignment is approved. */
+  function signInReportOwner() {
+    setToken('test-token')
+    localStorage.setItem(
+      'aeiforo_auth_user',
+      JSON.stringify({
+        id: 'u-report_owner',
+        email: 'ro@example.com',
+        name: 'Oliver Grant',
+        role: 'SO',
+        tenantId: 'o1',
+        roles: ['report_owner'],
+        roleNames: ['Report Owner'],
+        permissions: [...SYSTEM_ROLES.report_owner.permissions],
+        primaryRole: 'report_owner',
+        homeRoute: '/',
+        isPlatformOperator: false,
+      }),
+    )
+  }
+
+  function mockCycle(reportState: string) {
+    const entity = (id: string, type: string, parent: string | null) => ({
+      id,
+      parent_id: parent,
+      type,
+      name: id,
+      code: null,
+      country: null,
+      equity: null,
+      industry: null,
+      created_at: '2026-01-01T00:00:00Z',
+    })
+    server.use(
+      http.get('/api/org', ({ request }) => {
+        const view = new URL(request.url).searchParams.get('view')
+        if (view === 'my-assignments') return HttpResponse.json([])
+        if (view === 'assignments')
+          return HttpResponse.json([wire({ id: 'a1', status: 'approved' }), wire({ id: 'a2', status: 'approved' })])
+        if (view === 'entities') return HttpResponse.json([entity('g1', 'group', null), entity('e1', 'plant', 'g1')])
+        if (view === 'members')
+          return HttpResponse.json([
+            {
+              id: 'm1',
+              user_id: 'u-data_contributor',
+              name: 'Maya Prasert',
+              email: 'maya@example.com',
+              role: 'FM',
+              entity_id: 'e1',
+              created_at: '2026-01-01T00:00:00Z',
+            },
+          ])
+        if (view === 'periods' || view === 'comments' || view === 'saved-views') return HttpResponse.json([])
+        return undefined
+      }),
+      http.get('/api/dashboard/home', () =>
+        HttpResponse.json({
+          persona: 'report_owner',
+          generatedAt: '2026-06-01T08:00:00Z',
+          locale: 'en',
+          period: null,
+          deadlines: [],
+          unreadNotifications: 0,
+          summary: {
+            year: 2026,
+            assignments: { total: 2, approved: 2, inReview: 0, open: 0, overdue: 0 },
+            report: {
+              reportId: 'r1',
+              title: '2026',
+              state: reportState,
+              sections: { total: 4, final: 4, inReview: 0, returned: 0, stale: 0 },
+              signatures: null,
+            },
+            lastPublished: null,
+          },
+        }),
+      ),
+    )
+  }
+
+  beforeEach(() => {
+    signInReportOwner()
+  })
+
+  it('offers "publish" while everything is approved and the report is not published', async () => {
+    mockCycle('locked')
+    renderPage()
+    expect(await screen.findByText('Everything is approved and ready to publish')).toBeInTheDocument()
+  })
+
+  it('stops offering "publish" once the report is published', async () => {
+    mockCycle('published')
+    renderPage()
+    expect(await screen.findByText('Nothing is assigned to you yet')).toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.queryByText('Everything is approved and ready to publish')).not.toBeInTheDocument(),
+    )
+  })
+})

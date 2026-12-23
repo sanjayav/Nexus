@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { SplitBar } from '../../../ui'
+import { chem } from '../../../lib/fmt'
 import WaitingAge from '../../../components/shared/WaitingAge'
 import type { HomeQueue } from '../../../../shared/home'
 import HomeCard, { CardEmpty } from './HomeCard'
@@ -16,7 +17,6 @@ export default function QueueBlock({ queue, can }: { queue: HomeQueue; can: (to:
       id={`home-${queue.stage}`}
       title={t(`home.queue.${queue.stage}.title`)}
       subtitle={queue.count > 0 ? t('home.queue.sub', { count: queue.count }) : undefined}
-      tone={queue.count > 0 ? (b.over7d > 0 ? 'danger' : 'brand') : undefined}
       link={link}
     >
       {queue.count === 0 ? (
@@ -42,7 +42,7 @@ export default function QueueBlock({ queue, can }: { queue: HomeQueue; can: (to:
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-small text-[var(--text-primary)]">
                     <span className="mr-1.5 font-mono text-[var(--text-tertiary)]">{i.code}</span>
-                    {i.label}
+                    {chem(i.label)}
                   </p>
                   <p className="truncate text-caption text-[var(--text-tertiary)]">
                     {[i.entityName, i.assigneeName].filter(Boolean).join(' · ')}

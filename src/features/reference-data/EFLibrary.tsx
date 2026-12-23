@@ -45,7 +45,6 @@ export default function EFLibrary() {
   return (
     <>
       <PageHeader
-        breadcrumbs={[{ label: t('efLibrary.breadcrumb.data') }, { label: t('efLibrary.breadcrumb.current') }]}
         title={t('efLibrary.title')}
         description={
           <>

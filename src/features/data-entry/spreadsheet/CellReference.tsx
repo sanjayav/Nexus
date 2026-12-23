@@ -52,7 +52,7 @@ function displayOf(v: CellResult, format: (n: number) => string): string {
 }
 
 const BASE =
-  'h-9 w-full rounded-[var(--radius-sm)] px-2 text-small tabular-nums outline-none transition-[background-color,box-shadow] duration-micro ease-out'
+  'h-7 w-full rounded-[var(--radius-sm)] px-2 text-small tabular-nums outline-none transition-[background-color,box-shadow] duration-micro ease-out'
 
 export function CellReference({
   row,
@@ -148,7 +148,7 @@ export function CellReference({
       title={tip}
       aria-label={`${label}: ${display}`}
       aria-invalid={failed || cellError !== null || undefined}
-      aria-readonly={!editable || undefined}
+      aria-disabled={!editable || undefined}
       className={`${BASE} inline-flex items-center justify-end gap-2 text-right hover:bg-[var(--bg-hover)] focus-visible:bg-[var(--bg-hover)] ${
         isActive ? 'shadow-[inset_0_0_0_1.5px_var(--color-brand)]' : ''
       } ${cellError || failed ? 'text-[var(--status-danger)]' : empty ? 'text-[var(--text-quaternary)]' : 'text-[var(--text-primary)]'} ${editable ? 'cursor-cell' : 'cursor-default'}`}

@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next'
 import { usePeriods } from '../../lib/queries'
 import { useFramework } from '../../lib/frameworks'
 import { FrameworkBadge } from '../../components/FrameworkBadge'
-import JourneyBar from '../../components/JourneyBar'
 import { Button, PageHeader, Section, Skeleton, SkeletonCard, StateBoundary } from '../../ui'
 import { leadPeriod, sortPeriods } from './periods/lifecycle'
 import PeriodLead from './periods/PeriodLead'
@@ -46,7 +45,6 @@ export default function ReportingPeriods() {
   return (
     <>
       <PageHeader
-        journey={<JourneyBar variant="compact" />}
         title={t('periods.header.title')}
         description={t('periods.header.subtitle')}
         meta={<FrameworkBadge size="md" />}

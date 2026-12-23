@@ -70,12 +70,7 @@ export default function RegionFactorPanel({
     <section className={`surface-paper overflow-hidden ${className}`} aria-labelledby="cn-grid-title">
       <header className="flex items-start justify-between gap-3 px-5 pt-5">
         <div className="flex items-start gap-3 min-w-0">
-          <span
-            className="w-9 h-9 rounded-[var(--radius-md)] bg-[var(--color-brand-soft)] text-[var(--color-brand-strong)] flex items-center justify-center flex-shrink-0"
-            aria-hidden
-          >
-            <Zap className="w-4 h-4" />
-          </span>
+          <Zap className="mt-1 h-4 w-4 flex-shrink-0 text-[var(--text-tertiary)]" aria-hidden />
           <div className="min-w-0">
             <h2 id="cn-grid-title" className="type-h3 text-[var(--text-primary)]">
               {t('calculators.factors.cnGridTitle')}
@@ -153,9 +148,7 @@ function NationalBlock({
         {t('calculators.factors.nationalAverage')}
       </div>
       <div className="mt-1.5 flex items-baseline gap-2 flex-wrap">
-        <span className="type-figure text-[32px] leading-9 text-[var(--text-primary)]">
-          {f.number(v, { maxFraction: 4 })}
-        </span>
+        <span className="type-figure text-[var(--text-primary)]">{f.number(v, { maxFraction: 4 })}</span>
         <span className="text-small text-[var(--text-tertiary)] whitespace-nowrap">{f.unit(location.unit)}</span>
       </div>
       <div className="mt-2.5 flex items-center gap-1.5 flex-wrap">
@@ -304,12 +297,7 @@ export function PreferredFactorList({
     <section className={`surface-paper overflow-hidden ${className}`}>
       <header className="flex items-start justify-between gap-3 px-5 pt-5">
         <div className="flex items-start gap-3 min-w-0">
-          <span
-            className="w-9 h-9 rounded-[var(--radius-md)] bg-[var(--color-brand-soft)] text-[var(--color-brand-strong)] flex items-center justify-center flex-shrink-0"
-            aria-hidden
-          >
-            <Zap className="w-4 h-4" />
-          </span>
+          <Zap className="mt-1 h-4 w-4 flex-shrink-0 text-[var(--text-tertiary)]" aria-hidden />
           <div className="min-w-0">
             <h2 className="type-h3 text-[var(--text-primary)]">{t('calculators.factors.gridTitle')}</h2>
             <p className="text-caption text-[var(--text-tertiary)] mt-0.5">{t('calculators.factors.gridSubtitle')}</p>

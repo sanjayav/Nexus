@@ -1,6 +1,6 @@
 {
   "title": "GWP 值",
-  "subtitle": "每吨各类气体相当于多少吨 CO₂，数值来自 IPCC 评估报告。请选择披露所采用的数值版本，用于查阅与导出。",
+  "subtitle": "每吨各类气体相当于多少吨 CO₂，数值来自 IPCC 评估报告。请选择披露所采用的数值版本，供查阅和导出。",
   "actions": {
     "exportCsv": "导出 CSV"
   },
@@ -29,7 +29,7 @@
     "cas": "CAS 号",
     "category": "类别",
     "lifetime": "寿命",
-    "logNote": "条形采用对数刻度：数值范围为 0 至 25,200。选择一种气体可对比三个数值版本。"
+    "logNote": "条形采用对数刻度，数值范围为 0 至 25,200。选择一种气体可对比三个数值版本。"
   },
   "commonBadge": "常见",
   "copyGwp": "复制 GWP",
@@ -58,17 +58,16 @@
   "reference": {
     "title": "参考说明",
     "horizonTitle": "GWP-100 与 GWP-20",
-    "horizonDesc": "GWP-100 是温室气体清单的标准口径（GHG Protocol、CDP）。GWP-20 反映短期增温影响——甲烷在 20 年尺度上为 CO₂ 的 82.5 倍，在 100 年尺度上为 29.8 倍。",
+    "horizonDesc": "GWP-100 是温室气体清单的标准口径（GHG Protocol、CDP）。GWP-20 反映短期增温影响：甲烷在 20 年尺度上为 CO₂ 的 82.5 倍，在 100 年尺度上为 29.8 倍。",
     "arTitle": "AR5 与 AR6",
-    "arDesc": "IPCC AR6（2021）更新了 GWP 数值。多数框架仍接受 AR5，但 CDP 2025+ 及 CSRD/ESRS 要求采用 AR6。请参阅相应框架指引。",
+    "arDesc": "IPCC AR6（2021）更新了 GWP 数值。多数披露框架仍接受 AR5，但 CDP 2025+ 及 CSRD/ESRS 要求采用 AR6，请以相应框架的指引为准。",
     "kigaliTitle": "基加利修正案",
     "kigaliDesc": "根据《蒙特利尔议定书》的《基加利修正案》，HFC 正在逐步削减。请报告 HFC 使用情况，用于合规跟踪和转型规划。"
   },
-  "breadcrumbAdmin": "管理",
   "tableLabel": "GWP 参考表",
   "showing": "显示 {{shown}} / 共 {{total}} 种气体 · {{horizon}}",
   "copied": "已复制{{name}}的 {{horizon}}：{{value}}",
-  "copyFailed": "无法复制到剪贴板",
+  "copyFailed": "复制失败，请重试",
   "exported_one": "已导出 {{count}} 种气体",
   "exported_other": "已导出 {{count}} 种气体",
   "blend": "混合物",
@@ -108,7 +107,7 @@
     },
     "ar5_100": {
       "label": "GWP-100 · AR5",
-      "explain": "IPCC AR5（2013），100 年尺度。多数框架仍予接受；如基准年采用 AR5，可继续使用以保持可比。"
+      "explain": "IPCC AR5（2013），100 年尺度。多数披露框架仍予接受；如基准年采用 AR5，可继续使用以保持可比。"
     },
     "ar6_20": {
       "label": "GWP-20 · AR6",

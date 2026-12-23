@@ -1,60 +1,62 @@
 {
-  "eyebrow": "集团汇总",
-  "title": "集团合并",
-  "intro": "各工厂填报自身数据；子公司按持股比例合并下属工厂，集团再合并各子公司。经批准的集团数值将进入报告。",
+  "title": "集团合并汇总",
+  "intro": "各基地填报自身数据；二级单位按持股比例合并下属基地，集团再合并各二级单位。审批通过的集团数值进入报告。",
   "searchPlaceholder": "查找披露项…",
   "pickerAria": "选择要合并的披露项",
-  "hasPlantData": "已有工厂数据",
+  "hasPlantData": "已有基地数据",
   "unit": "单位：{{unit}}",
   "groupTotal": "集团合计",
   "noValueYet": "暂无已提交数值",
   "chips": {
-    "approved": "已批准",
+    "approved": "已通过",
     "inReview": "审核中",
     "outstanding": "待填报"
   },
-  "approvedOf": "已批准 {{approved}}／{{assigned}}",
-  "pickQuestion": "选择披露项以查看合并结果",
-  "pickHint": "从列表中选择一个披露项，查看各实体如何并入集团合计。",
+  "approvedOf": "已通过 {{approved}} / {{assigned}}",
+  "pickQuestion": "选择披露项查看合并结果",
+  "pickHint": "从列表中选择披露项，查看各单位如何并入集团合计。",
   "fullyApproved": {
-    "title": "该披露项所有实体均已批准",
-    "body": "合并后的集团数值将填入下一份报告。",
+    "title": "该披露项各单位均已通过",
+    "body": "合并后的集团数值将写入下一份报告。",
     "cta": "前往报告"
   },
   "entityType": {
     "group": "集团",
-    "business_unit": "二级单位",
-    "subsidiary": "子公司",
-    "plant": "工厂",
-    "office": "办公室"
+    "business_unit": "事业部",
+    "subsidiary": "二级单位",
+    "plant": "基地",
+    "office": "办公场所"
   },
   "equity": "持股 {{equity}}%",
   "noData": "暂无数据",
   "errorTitle": "合并数据加载失败",
   "empty": {
     "noEntitiesTitle": "尚未设置组织架构",
-    "noEntitiesBody": "请先添加集团、子公司与工厂，合并将按实体架构进行。",
+    "noEntitiesBody": "请先添加集团、二级单位和基地，合并按组织架构逐级进行。",
     "noEntitiesCta": "设置组织",
     "noQuestionsTitle": "暂无可合并的 {{code}} 披露项",
-    "noQuestionsBody": "启用该框架并指派披露项后，集团合计将显示在此处。"
+    "noQuestionsBody": "启用该披露框架并分配披露项后，集团合计将显示在这里。"
   },
   "scope": {
-    "title": "按范围划分的合并排放量",
+    "s1": "范围1",
+    "s2": "范围2",
+    "s3": "范围3",
+    "title": "分范围合并排放量",
     "subtitle": "集团合计 · {{unit}} · 按持股比例并表",
     "emptyTitle": "尚无已提交的范围数据",
-    "emptyBody": "工厂提交范围一、二或三数值后将显示合计。",
-    "footnote": "包含已提交、已审核及已批准的数值。点击柱条可打开对应披露项。"
+    "emptyBody": "基地提交范围1、2 或 3 数值后显示合计。",
+    "footnote": "包含待审核、待审批和已通过的数值。点击柱形可打开对应披露项。"
   },
   "table": {
-    "aria": "按实体的合并明细",
-    "entity": "实体",
+    "aria": "各单位合并明细",
+    "entity": "单位",
     "reported": "自身填报",
     "consolidated": "合并值",
-    "share": "占集团比例",
+    "share": "集团占比",
     "approval": "审批进度",
     "collapse": "收起{{name}}",
     "expand": "展开{{name}}",
-    "footnote": "自身填报为该实体本身的数值；合并值加总下属实体并按持股比例计算。数值均为精确值，未做四舍五入。",
-    "notAssigned": "未指派"
+    "footnote": "自身填报为该单位本身的数值；合并值为加总下属单位并按持股比例折算后的结果。均为精确值，未作四舍五入。",
+    "notAssigned": "未分配"
   }
 }

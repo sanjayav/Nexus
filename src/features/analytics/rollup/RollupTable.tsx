@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { OrgEntity } from '../../../lib/api/org'
 import type { RollupNode } from '../../../lib/rollup'
 import { useFmt } from '../../../lib/fmt'
-import { SplitBar, StatusPill, Table, TableFrame, Td, Th, Tr } from '../../../ui'
+import { SplitBar, Table, TableFrame, Td, Th, Tr } from '../../../ui'
 import { shareOf } from './model'
 
 const TYPE_ICON: Record<OrgEntity['type'], typeof Landmark> = {
@@ -72,11 +72,10 @@ function Rows({
   const open = expanded.has(node.entity.id)
   const Icon = TYPE_ICON[node.entity.type]
   const share = shareOf(node, root)
-  const done = node.assigned > 0 && node.approved === node.assigned
 
   return (
     <>
-      <Tr className={isRoot ? 'bg-[var(--bg-secondary)]' : undefined}>
+      <Tr>
         <Td>
           <div className="flex min-w-0 items-center gap-2" style={{ paddingLeft: depth * 16 }}>
             {node.children.length > 0 ? (
@@ -94,28 +93,17 @@ function Rows({
             ) : (
               <span className="-ml-1 w-7 flex-shrink-0" aria-hidden />
             )}
-            <span
-              className={`hidden h-7 w-7 flex-shrink-0 items-center justify-center rounded-[var(--radius-sm)] sm:flex ${isRoot ? 'bg-[var(--bg-inverse)] text-[var(--text-inverse)]' : 'bg-[var(--bg-tertiary)] text-[var(--text-secondary)]'}`}
-              aria-hidden
-            >
-              <Icon className="h-3.5 w-3.5" />
-            </span>
-            <div className="min-w-0">
-              <div
-                className={`break-words text-small text-[var(--text-primary)] ${isRoot ? 'font-semibold' : 'font-medium'}`}
-              >
+            <Icon className="hidden h-3.5 w-3.5 flex-shrink-0 text-[var(--text-tertiary)] sm:block" aria-hidden />
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+              <span className={`break-words text-[var(--text-primary)] ${isRoot ? 'font-semibold' : 'font-medium'}`}>
                 {node.entity.name}
-              </div>
-              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-caption text-[var(--text-tertiary)]">
-                <span className="whitespace-nowrap">
-                  {t(`rollup.entityType.${node.entity.type}`, { defaultValue: node.entity.type.replace('_', ' ') })}
-                </span>
-                {node.entity.equity != null && node.entity.equity < 100 && (
-                  <StatusPill tone="warning" size="sm">
-                    {t('rollup.equity', { equity: node.entity.equity })}
-                  </StatusPill>
-                )}
-              </div>
+              </span>
+              <span className="whitespace-nowrap text-caption text-[var(--text-tertiary)]">
+                {t(`rollup.entityType.${node.entity.type}`, { defaultValue: node.entity.type.replace('_', ' ') })}
+                {node.entity.equity != null &&
+                  node.entity.equity < 100 &&
+                  ` · ${t('rollup.equity', { equity: node.entity.equity })}`}
+              </span>
             </div>
           </div>
         </Td>
@@ -146,14 +134,15 @@ function Rows({
                 className="min-w-14 flex-1"
                 height={6}
                 total={node.assigned}
-                segments={[{ id: 'a', value: node.approved, color: done ? 'var(--chart-s1)' : 'var(--chart-s3)' }]}
+                aria-label={t('rollup.approvedOf', { approved: node.approved, assigned: node.assigned })}
+                segments={[{ id: 'a', value: node.approved, color: 'var(--text-primary)' }]}
               />
-              <span className="whitespace-nowrap text-caption font-semibold tabular-nums text-[var(--text-secondary)]">
+              <span className="whitespace-nowrap text-caption tabular-nums text-[var(--text-secondary)]">
                 {f.number(node.approved)}/{f.number(node.assigned)}
               </span>
             </div>
           ) : (
-            <span className="text-caption text-[var(--text-quaternary)]">{t('rollup.table.notAssigned')}</span>
+            <span className="text-caption text-[var(--text-tertiary)]">{t('rollup.table.notAssigned')}</span>
           )}
         </Td>
       </Tr>

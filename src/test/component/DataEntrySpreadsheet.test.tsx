@@ -200,7 +200,7 @@ describe('Data entry spreadsheet', () => {
     mockOrg(() => HttpResponse.json(ROWS))
     renderPage()
     const cell = await screen.findByRole('button', { name: 'Value for 303-3 Water withdrawal: 9' })
-    expect(cell).toHaveAttribute('aria-readonly', 'true')
+    expect(cell).toHaveAttribute('aria-disabled', 'true')
   })
 
   it('filters rows by search and clears the filter from the empty state', async () => {

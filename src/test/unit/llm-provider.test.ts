@@ -16,7 +16,8 @@ import {
   anthropicModel,
   type AnthropicLike,
 } from '../../../server/ai/providers/anthropic'
-import type { LlmProvider, LlmRequest, LlmResult } from '../../../server/ai/providers/types'
+import type { LlmRequest, LlmResult } from '../../../server/ai/providers/types'
+import { fakeProvider, okResult } from '../node/ai-fakes'
 
 let fakeSql: FakeSql
 let settingsRow: Record<string, unknown> | null = null
@@ -24,14 +25,14 @@ let userLocale: string | null = null
 
 vi.mock('../../../server/platform/db', async (orig) => ({ ...(await orig<object>()), getDb: () => fakeSql }))
 // Kernel routes authenticate through server/auth/principal; the caller holds
-// reports.create and their saved language is `userLocale`.
+// reports.view + reports.create (what api/ai/draft.ts asks for) and their saved language is `userLocale`.
 vi.mock('../../../server/auth/principal', async (orig) => {
   const { testPrincipal } = await import('./fake-principal')
   return {
     ...(await orig<object>()),
     authenticate: async () => ({
       ok: true as const,
-      principal: testPrincipal({ org: 'org-a', permissions: ['reports.create'], locale: userLocale }),
+      principal: testPrincipal({ org: 'org-a', permissions: ['reports.view', 'reports.create'], locale: userLocale }),
     }),
   }
 })
@@ -45,23 +46,23 @@ import {
   setLlmProviderFactoryForTests,
   aiGloballyEnabled,
 } from '../../../server/ai/llm'
-import { draftNarrative, analyseGaps } from '../../../server/ai/claude'
+import { analyseGaps } from '../../../server/ai/claude'
 
 function stubProvider(id: 'anthropic' | 'openai_compatible', reply: (req: LlmRequest) => LlmResult, configured = true) {
-  const calls: LlmRequest[] = []
-  const p: LlmProvider = {
-    id,
-    model: id === 'anthropic' ? 'claude-test' : 'qwen-test',
-    label: id,
-    notConfiguredError: id === 'anthropic' ? 'ANTHROPIC_API_KEY not configured' : 'LLM_CN_API_KEY not configured',
-    supports: { pdf: id === 'anthropic', images: true },
-    configured: () => configured,
-    complete: async (req) => {
-      calls.push(req)
-      return reply(req)
+  const { provider, calls } = fakeProvider((req) => reply(req), { id, configured, pdf: id === 'anthropic' })
+  return { p: provider, calls }
+}
+
+/** What the SDK's message stream gives the provider: text deltas, then the final message. */
+function anthropicClient(message: Record<string, unknown>, deltas: string[] = []) {
+  const stream = vi.fn((_params: Record<string, unknown>, _options?: { signal?: AbortSignal }) => ({
+    on(_event: 'text', listener: (delta: string) => void) {
+      for (const d of deltas) listener(d)
+      return this
     },
-  }
-  return { p, calls }
+    finalMessage: async () => ({ model: 'claude-opus-5-5', stop_reason: 'end_turn', stop_details: null, ...message }),
+  }))
+  return { client: { messages: { stream } } as unknown as AnthropicLike, stream }
 }
 
 beforeEach(() => {
@@ -131,7 +132,7 @@ describe('OpenAI-compatible provider (Qwen / DeepSeek)', () => {
     expect(r).toMatchObject({
       ok: true,
       json: { summary: '差距', missingCount: 1 },
-      usage: { tokensIn: 10, tokensOut: 5, cached: 2 },
+      usage: { tokensIn: 8, tokensOut: 5, cached: 2 }, // cache reads are counted apart from fresh input
       provider: 'openai_compatible',
     })
     const [url, init] = fetchImpl.mock.calls[0]
@@ -146,7 +147,7 @@ describe('OpenAI-compatible provider (Qwen / DeepSeek)', () => {
     expect(body.messages[1].content).toBe('a\n\nb') // text-only parts flattened to a string
   })
 
-  it('reports invalid JSON, HTTP errors, PDFs and images without a vision model', async () => {
+  it('reports invalid JSON, HTTP errors, unreadable PDFs and images without a vision model', async () => {
     const bad = createOpenAiCompatibleProvider({
       ...base,
       fetchImpl: async () =>
@@ -217,42 +218,66 @@ describe('OpenAI-compatible provider (Qwen / DeepSeek)', () => {
 
 describe('Anthropic provider', () => {
   it('keeps the model id in one place and supports ANTHROPIC_MODEL override', () => {
-    expect(DEFAULT_ANTHROPIC_MODEL).toBe('claude-sonnet-4-6')
-    expect(anthropicModel({})).toBe('claude-sonnet-4-6')
+    expect(DEFAULT_ANTHROPIC_MODEL).toBe('claude-opus-5-5')
+    expect(anthropicModel({})).toBe('claude-opus-5-5')
     expect(anthropicModel({ ANTHROPIC_MODEL: 'claude-x' })).toBe('claude-x')
   })
 
-  it('forces a tool for json mode, caches the system prompt and returns tool input', async () => {
-    const create = vi.fn(async () => ({
-      model: 'claude-sonnet-4-6',
-      content: [{ type: 'tool_use', id: 't', name: 'submit_ef_match', input: { top_match: { ef_id: 'e1' } } }],
-      usage: { input_tokens: 7, output_tokens: 3, cache_read_input_tokens: 4 },
-    }))
-    const p = createAnthropicProvider({ client: { messages: { create } } as unknown as AnthropicLike })
+  it('asks for structured output (no forced tool, no temperature), caches the system prompt and parses the JSON', async () => {
+    const { client, stream } = anthropicClient({
+      content: [{ type: 'text', text: '{"top_match":{"ef_id":"e1"}}' }],
+      usage: { input_tokens: 7, output_tokens: 3, cache_read_input_tokens: 4, cache_creation_input_tokens: 2 },
+    })
+    const p = createAnthropicProvider({ client })
     const r = await p.complete({
       system: 'SYS',
       cacheSystem: true,
       maxTokens: 50,
-      json: { name: 'submit_ef_match', schema: { type: 'object' } },
+      json: {
+        name: 'submit_ef_match',
+        schema: {
+          type: 'object',
+          properties: { top_match: { type: 'object', properties: { ef_id: { type: 'string', maxLength: 40 } } } },
+        },
+      },
       messages: [{ role: 'user', content: 'x' }],
     })
     expect(r).toMatchObject({
       ok: true,
       json: { top_match: { ef_id: 'e1' } },
-      usage: { tokensIn: 7, tokensOut: 3, cached: 4 },
+      // Cache writes are billed input; cache reads are reported apart.
+      usage: { tokensIn: 9, tokensOut: 3, cached: 4 },
       provider: 'anthropic',
     })
-    const params = (create.mock.calls[0] as unknown as [Record<string, unknown>])[0]
-    expect(params.tool_choice).toEqual({ type: 'tool', name: 'submit_ef_match' })
+    const params = stream.mock.calls[0][0]
+    expect(params).not.toHaveProperty('tool_choice')
+    expect(params).not.toHaveProperty('temperature')
+    expect(params).not.toHaveProperty('tools')
+    expect(params.model).toBe('claude-opus-5-5')
+    // Reasoning counts against max_tokens: a small answer budget still gets room.
+    expect(params.max_tokens).toBeGreaterThanOrEqual(16_000)
     expect(params.system).toEqual([{ type: 'text', text: 'SYS', cache_control: { type: 'ephemeral' } }])
+    expect(params.output_config).toEqual({
+      effort: 'medium',
+      format: {
+        type: 'json_schema',
+        schema: {
+          type: 'object',
+          additionalProperties: false,
+          properties: {
+            top_match: { type: 'object', additionalProperties: false, properties: { ef_id: { type: 'string' } } },
+          },
+        },
+      },
+    })
   })
 
-  it('maps a missing tool call to invalid_json with the model text', async () => {
-    const create = vi.fn(async () => ({
+  it('maps text that is not JSON to invalid_json with the model text', async () => {
+    const { client } = anthropicClient({
       content: [{ type: 'text', text: 'I cannot read this' }],
       usage: { input_tokens: 1, output_tokens: 1 },
-    }))
-    const p = createAnthropicProvider({ client: { messages: { create } } as unknown as AnthropicLike })
+    })
+    const p = createAnthropicProvider({ client })
     expect(
       await p.complete({
         system: 's',
@@ -296,13 +321,7 @@ describe('selection, gating and labelling', () => {
     settingsRow = { org_id: 'org-a', market: 'cn', ai_enabled: true }
     setLlmProviderFactoryForTests(
       (id) =>
-        stubProvider(id, () => ({
-          ok: true,
-          text: '',
-          usage: { tokensIn: 0, tokensOut: 0, cached: 0 },
-          model: 'm',
-          provider: id,
-        })).p,
+        stubProvider(id, () => okResult({ text: '', usage: { tokensIn: 0, tokensOut: 0, cached: 0 }, model: 'm' })).p,
     )
     expect((await aiGate(gateCtx())).locale).toBe('zh')
     expect((await aiGate(gateCtx({ 'accept-language': 'en' }))).locale).toBe('en')
@@ -313,13 +332,13 @@ describe('selection, gating and labelling', () => {
   it('throws 503 ai_not_configured (variable name logged, not returned) when the provider lacks credentials', async () => {
     const { p } = stubProvider(
       'openai_compatible',
-      () => ({
-        ok: true,
-        text: '',
-        usage: { tokensIn: 0, tokensOut: 0, cached: 0 },
-        model: 'm',
-        provider: 'openai_compatible',
-      }),
+      () =>
+        okResult({
+          text: '',
+          usage: { tokensIn: 0, tokensOut: 0, cached: 0 },
+          model: 'm',
+          provider: 'openai_compatible',
+        }),
       false,
     )
     setLlmProviderFactoryForTests(() => p)
@@ -344,34 +363,11 @@ describe('selection, gating and labelling', () => {
   })
 })
 
-describe('_claude task functions route through the provider', () => {
-  it('append the locale instruction and support CN frameworks in drafting', async () => {
-    const { p, calls } = stubProvider('anthropic', () => ({
-      ok: true,
-      text: '草稿',
-      usage: { tokensIn: 1, tokensOut: 2, cached: 0 },
-      model: 'claude-test',
-      provider: 'anthropic',
-    }))
-    const r = await draftNarrative(
-      { framework: 'cn-sse', section: '应对气候变化', data: {}, orgContext: { name: 'X' } },
-      { provider: p, locale: 'zh' },
-    )
-    expect(r).toMatchObject({ ok: true, text: '草稿', model: 'claude-test', provider: 'anthropic' })
-    expect(calls[0].system).toContain('Simplified Chinese (简体中文)')
-    expect(calls[0].system).toContain('CN-SSE')
-    expect(calls[0].messages[0].content).toContain('Framework: CN-SSE')
-  })
-
+describe('task functions route through the provider', () => {
   it('analyseGaps normalises structured output from any provider', async () => {
-    const { p, calls } = stubProvider('openai_compatible', () => ({
-      ok: true,
-      text: '{}',
-      json: { summary: 's' },
-      usage: { tokensIn: 0, tokensOut: 0, cached: 0 },
-      model: 'qwen',
-      provider: 'openai_compatible',
-    }))
+    const { p, calls } = stubProvider('openai_compatible', () =>
+      okResult({ text: '{}', json: { summary: 's' }, model: 'qwen', provider: 'openai_compatible' }),
+    )
     const r = await analyseGaps(
       {
         framework: { id: 'cn-sse', code: 'CN-SSE', name: 'cn-sse' },
@@ -407,13 +403,14 @@ describe('POST /api/ai/draft', () => {
     const anth = stubProvider('anthropic', () => {
       throw new Error('should not be called')
     })
-    const cn = stubProvider('openai_compatible', () => ({
-      ok: true,
-      text: '本公司…',
-      usage: { tokensIn: 3, tokensOut: 4, cached: 0 },
-      model: 'qwen-plus',
-      provider: 'openai_compatible',
-    }))
+    const cn = stubProvider('openai_compatible', () =>
+      okResult({
+        text: '本公司…',
+        usage: { tokensIn: 3, tokensOut: 4, cached: 0 },
+        model: 'qwen-plus',
+        provider: 'openai_compatible',
+      }),
+    )
     setLlmProviderFactoryForTests((id) => (id === 'anthropic' ? anth.p : cn.p))
     settingsRow = { org_id: 'org-a', market: 'cn', ai_enabled: true }
     const res = await draft({ framework: 'cn-sse', section: '应对气候变化' })
@@ -429,13 +426,14 @@ describe('POST /api/ai/draft', () => {
   })
 
   it('global org + Accept-Language zh still answers in Chinese via Anthropic', async () => {
-    const anth = stubProvider('anthropic', () => ({
-      ok: true,
-      text: 'x',
-      usage: { tokensIn: 0, tokensOut: 0, cached: 0 },
-      model: 'claude-test',
-      provider: 'anthropic',
-    }))
+    const anth = stubProvider('anthropic', () =>
+      okResult({
+        text: 'x',
+        usage: { tokensIn: 0, tokensOut: 0, cached: 0 },
+        model: 'claude-test',
+        provider: 'anthropic',
+      }),
+    )
     setLlmProviderFactoryForTests(() => anth.p)
     const res = await draft({ framework: 'gri', section: 'GRI 305' }, { 'accept-language': 'zh-CN,zh;q=0.9' })
     expect(res.statusCode).toBe(200)
@@ -444,13 +442,9 @@ describe('POST /api/ai/draft', () => {
   })
 
   it('accepts the CN framework ids and rejects unknown ones', async () => {
-    const anth = stubProvider('anthropic', () => ({
-      ok: true,
-      text: 'x',
-      usage: { tokensIn: 0, tokensOut: 0, cached: 0 },
-      model: 'c',
-      provider: 'anthropic',
-    }))
+    const anth = stubProvider('anthropic', () =>
+      okResult({ text: 'x', usage: { tokensIn: 0, tokensOut: 0, cached: 0 }, model: 'c', provider: 'anthropic' }),
+    )
     setLlmProviderFactoryForTests(() => anth.p)
     for (const fw of ['cn-csds', 'hkex-esg', 'cass-esg'])
       expect((await draft({ framework: fw, section: 's' })).statusCode).toBe(200)

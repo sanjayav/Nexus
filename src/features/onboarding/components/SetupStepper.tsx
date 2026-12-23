@@ -35,7 +35,7 @@ export default function SetupStepper({
               {!last && (
                 <span
                   aria-hidden
-                  className={`absolute left-[23px] top-[38px] hidden h-[calc(100%-28px)] w-px lg:block ${s.done ? 'bg-[var(--color-signal)]' : 'bg-[var(--border-default)]'}`}
+                  className={`absolute left-[23px] top-[38px] hidden h-[calc(100%-28px)] w-px lg:block ${s.done ? 'bg-[var(--text-primary)]' : 'bg-[var(--border-default)]'}`}
                 />
               )}
               <button
@@ -77,7 +77,7 @@ function StepDot({ index, done, active }: { index: number; done: boolean; active
     'relative z-[1] flex h-[26px] w-[26px] flex-shrink-0 items-center justify-center rounded-full text-caption font-semibold tabular-nums'
   if (done) {
     return (
-      <span aria-hidden className={`${base} bg-[var(--color-signal)] text-[var(--bg-primary)]`}>
+      <span aria-hidden className={`${base} bg-[var(--text-primary)] text-[var(--bg-primary)]`}>
         <Check className="h-3.5 w-3.5" strokeWidth={3} />
       </span>
     )

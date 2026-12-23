@@ -38,7 +38,7 @@ export default function SetupHero({
       <section
         data-testid="setup-complete"
         aria-labelledby="setup-hero-title"
-        className="surface-paper flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6"
+        className="flex flex-col gap-5 border-y border-[var(--border-default)] py-5 sm:flex-row sm:items-center"
       >
         <motion.span
           initial={{ scale: 0.9, opacity: 0 }}
@@ -46,11 +46,11 @@ export default function SetupHero({
           transition={spring.pop}
           className="flex-shrink-0"
         >
-          <SealCheck size={56} ripple />
+          <SealCheck size={40} tone="ink" ripple />
         </motion.span>
         <div className="min-w-0 flex-1">
           {/* Kick-off can happen before every optional step is ticked: say so instead of "complete · 6 of 7". */}
-          <p className="flex flex-wrap items-center gap-x-2 text-caption text-[var(--color-brand)]">
+          <p className="flex flex-wrap items-center gap-x-2 text-caption text-[var(--text-tertiary)]">
             {t(state.completed >= state.total ? 'setup.hero.doneKicker' : 'setup.hero.startedKicker')}{' '}
             <span aria-hidden>·</span> {progress}
           </p>
@@ -85,7 +85,7 @@ export default function SetupHero({
   return (
     <section
       aria-labelledby="setup-hero-title"
-      className="surface-paper flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6"
+      className="flex flex-col gap-5 border-y border-[var(--border-default)] py-5 sm:flex-row sm:items-center"
     >
       <ProgressRing
         value={state.completed}
@@ -99,7 +99,7 @@ export default function SetupHero({
       </ProgressRing>
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-2 text-caption text-[var(--text-tertiary)]">
-          <span className="font-medium text-[var(--color-brand)]">
+          <span className="font-medium text-[var(--text-primary)]">
             {ready ? t('setup.hero.readyTitle') : t('setup.hero.nextStep', { step: t(`setup.steps.${target}.title`) })}
           </span>
           <span aria-hidden>·</span>

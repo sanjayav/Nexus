@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, Check, Copy, Lock, RotateCw, Settings2, Sparkles } from 'lucide-react'
+import { ArrowRight, Check, Copy, Lock, RotateCw, Settings2 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { AiAnomalyListItem } from '../../../lib/api/ai'
@@ -8,7 +8,7 @@ import { errorMessage, isUnconfiguredError } from '../../../lib/http/client'
 import { integrationMissing, useIntegrationStatus } from '../../../lib/integrations'
 import { useOrgMarket } from '../../../lib/queries'
 import { useFmt } from '../../../lib/fmt'
-import { Banner, Button, Section, SkeletonLines, StateBoundary, notify } from '../../../ui'
+import { Banner, Button, DeltaChip, Section, SkeletonLines, StateBoundary, notify } from '../../../ui'
 import { collapseMotion } from '../../../ui/motion'
 import { AiLabel } from '../../../components/AiLabel'
 import { SeverityPill } from './parts'
@@ -161,10 +161,8 @@ function NarrativeRow({
               </span>
             </div>
             {d != null && (
-              <div
-                className={`text-caption font-semibold ${Math.abs(d) > 20 ? 'text-[var(--status-danger)]' : 'text-[var(--text-secondary)]'}`}
-              >
-                {f.delta(d, { percent: true })}
+              <div className="flex justify-end">
+                <DeltaChip delta={{ value: d, percent: true }} />
               </div>
             )}
           </div>
@@ -178,9 +176,7 @@ function NarrativeRow({
             title={
               locked ? (orgOff ? t('anomalyPage.ai.orgOffTitle') : aiNotConfigured) : t('anomalyPage.ai.explainWithAi')
             }
-            icon={
-              locked ? <Lock className="h-3.5 w-3.5" /> : <Sparkles className="h-3.5 w-3.5 text-[var(--color-brand)]" />
-            }
+            icon={locked ? <Lock className="h-3.5 w-3.5" /> : undefined}
           >
             {locked
               ? t('anomalyPage.ai.aiOff')

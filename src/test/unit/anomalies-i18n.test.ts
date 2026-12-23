@@ -56,9 +56,9 @@ describe('anomaly text', () => {
 
   it("names the workflow status in the reader's language in the missing-evidence detail", () => {
     const cases = [
-      { status: 'submitted', en: 'submitted', zh: '已提交' },
-      { status: 'reviewed', en: 'reviewed', zh: '已审核' },
-      { status: 'approved', en: 'approved', zh: '已批准' },
+      { status: 'submitted', en: 'submitted', zh: '待审核' },
+      { status: 'reviewed', en: 'reviewed', zh: '待审批' },
+      { status: 'approved', en: 'approved', zh: '已通过' },
     ]
     for (const c of cases) {
       const row = { ...base, status: c.status }
@@ -71,7 +71,7 @@ describe('anomaly text', () => {
       const zh = detectAnomaliesForAssignment(row, [], undefined, 'zh').find(
         (x) => x.anomaly_type === 'missing_evidence',
       )!
-      expect(zh.detail).toBe(`状态为“${c.zh}”，但记录中没有佐证文件。缺少支持性文件将无法通过审计。`)
+      expect(zh.detail).toBe(`状态为“${c.zh}”，但记录中没有佐证文件。缺少来源文件将无法通过鉴证。`)
       expect(zh.detail).not.toContain(c.status)
       expect(zh.params).toMatchObject({ status: c.zh })
     }

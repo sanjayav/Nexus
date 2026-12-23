@@ -144,6 +144,91 @@ export const ZH_BANNED: ZhRule[] = [
     use: '范围1 / 范围2 / 范围3 (范围1 排放, 范围3 类别 15)',
     why: 'The 指引 writes scopes with Arabic numerals.',
   },
+  // ── Redesign v2 glossary: one word per concept (spec §4) ────────────────
+  {
+    id: 'queue',
+    pattern: /队列/,
+    use: '待办 / 待审核 / 待审批',
+    why: '队列 is engineering vocabulary; OA products list 待办 and 已办.',
+  },
+  {
+    id: 'workflow-word',
+    pattern: /工作流/,
+    use: '流程 / 填报进度',
+    why: '工作流 is a BPM-vendor term; users say 流程.',
+  },
+  {
+    id: 'approve-word',
+    pattern: /批准/,
+    use: '通过 / 审批 / 审批通过 / 签批',
+    why: 'One approval vocabulary: 审核 (first level), 审批 (final), 签批 (board); the result is 已通过.',
+  },
+  {
+    id: 'entity',
+    // 法人实体 / 法人实体识别编码 (LEI) is the established legal term and stays.
+    pattern: /(?<!法人)实体/,
+    use: '单位 (报告主体 for the consolidated reporting entity)',
+    why: '实体 is a calque of “entity”; group structures are 单位 / 二级单位 / 基地.',
+  },
+  { id: 'assign', pattern: /指派/, use: '分配 (noun: 填报任务)', why: 'One verb for assigning work: 分配.' },
+  {
+    id: 'data-point',
+    pattern: /指标项|数据点/,
+    use: '指标 (披露项 is the framework requirement)',
+    why: 'A reported data point is a 指标; a framework requirement is a 披露项.',
+  },
+  {
+    id: 'ai-full-name',
+    pattern: /人工智能/,
+    use: 'AI (AI 助手 · AI 撰写 · AI 提取)',
+    why: 'Feature names use “AI”; only the statutory generated-content label spells out 人工智能.',
+  },
+  { id: 'reporting-cycle', pattern: /报告周期/, use: '报告期', why: 'One word for the reporting period: 报告期.' },
+  { id: 'co2-subscript', pattern: /CO2/, use: 'CO₂ / tCO₂e', why: 'Units carry the subscript everywhere.' },
+  { id: 'account', pattern: /账户/, use: '账号', why: 'A sign-in identity is a 账号; 账户 reads as a bank account.' },
+  { id: 'here', pattern: /此处/, use: '这里', why: '此处 is written-document register; product copy says 这里.' },
+  { id: 'connector', pattern: /连接器/, use: '数据接入', why: '连接器 is integration-vendor jargon.' },
+  { id: 'hash', pattern: /哈希/, use: '内容指纹', why: 'Readers are 董秘 and assurance staff, not engineers.' },
+  { id: 'anchor', pattern: /锚定/, use: '存证', why: 'Mainland trust services call on-chain anchoring 存证.' },
+  {
+    id: 'narrative',
+    pattern: /叙述/,
+    use: '定性披露',
+    why: '叙述性披露 is a calque; the 指引 distinguishes 定量 and 定性披露.',
+  },
+  {
+    id: 'audit-log',
+    pattern: /审计日志/,
+    use: '操作日志',
+    why: 'Enterprise consoles call the activity trail 操作日志.',
+  },
+  {
+    id: 'auditor',
+    pattern: /审计师/,
+    use: '鉴证人员 / 鉴证机构',
+    why: 'ESG reports are assured (鉴证), not audited; the role is 鉴证人员.',
+  },
+  {
+    id: 'mfa',
+    pattern: /多因素|双因素|双重认证|MFA/,
+    use: '两步验证',
+    why: 'Mainland products call it 两步验证.',
+  },
+  { id: 'dashboard', pattern: /仪表盘/, use: '工作台 / 看板', why: 'The landing page is the 工作台.' },
+  {
+    id: 'legacy-roles',
+    pattern: /设施经理|可持续发展官|工厂经理|子公司负责人|站点负责人/,
+    use: '基地负责人 · 二级单位负责人 · 集团可持续发展负责人',
+    why: 'Role names from the retired demo; the system roles are the source of truth.',
+  },
+  { id: 'plant', pattern: /工厂/, use: '基地', why: 'A reporting site is a 基地.' },
+  { id: 'informal-you', pattern: /你/, use: '您', why: 'Enterprise register addresses the user as 您.' },
+  {
+    id: 'opens-with-cannot',
+    pattern: /^无法/,
+    use: '“X 失败，请重试” / “暂时无法 X”',
+    why: 'Opening with 无法 is the mark of translated error copy.',
+  },
 ]
 
 export const ZH_TYPOGRAPHY: ZhRule[] = [
@@ -200,6 +285,14 @@ export const ZH_TYPOGRAPHY: ZhRule[] = [
     pattern: /[  ][（，。：；！？、）]|[（，。：；！？、）][  ]/,
     use: 'no space around full-width punctuation',
     why: 'Full-width punctuation already carries its own spacing.',
+  },
+  {
+    id: 'single-em-dash',
+    // A lone “—” inside a sentence. “——” (the Chinese dash) and a bare “—”
+    // used as an empty-value placeholder are not hits.
+    pattern: /^(?!—$)[^]*?(?<!—)—(?!—)/,
+    use: '： or ， (metadata: ·)',
+    why: 'A single em dash is English punctuation; GB/T 15834 uses —— and product copy prefers ： or ，.',
   },
 ]
 

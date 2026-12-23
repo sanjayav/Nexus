@@ -104,8 +104,8 @@ export default function SideSheet({
             aria-labelledby={titleId}
             {...panelMotion}
             style={mobile ? undefined : { width }}
-            className={`absolute flex flex-col bg-[var(--bg-elevated)] shadow-[var(--shadow-overlay)]
-              ${mobile ? 'inset-x-0 bottom-0 max-h-[92vh] rounded-t-[var(--radius-2xl)]' : 'bottom-2 right-2 top-2 max-w-[calc(100vw-16px)] rounded-[var(--radius-panel)] border border-[var(--border-default)]'}`}
+            className={`absolute flex flex-col border border-[var(--border-default)] bg-[var(--bg-elevated)] shadow-overlay
+              ${mobile ? 'inset-x-0 bottom-0 max-h-[92vh] rounded-t-float border-b-0' : 'bottom-2 right-2 top-2 max-w-[calc(100vw-16px)] rounded-float'}`}
           >
             {mobile && <div aria-hidden className="mx-auto mt-2 h-1 w-10 rounded-full bg-[var(--border-strong)]" />}
             <header className="flex items-start justify-between gap-3 border-b border-[var(--border-subtle)] px-6 py-4">
@@ -120,14 +120,14 @@ export default function SideSheet({
                 onClick={onClose}
                 disabled={busy}
                 aria-label={t('common.close')}
-                className="pressable -mr-2 -mt-1 inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--text-tertiary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                className="pressable -mr-2 -mt-1 inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--text-tertiary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-4 w-4" />
               </button>
             </header>
             <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
             {footer && (
-              <footer className="flex flex-col-reverse gap-2 rounded-b-[inherit] border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-6 py-3 sm:flex-row sm:justify-end">
+              <footer className="flex flex-col-reverse gap-2 rounded-b-[inherit] border-t border-[var(--border-subtle)] px-6 py-3 sm:flex-row sm:justify-end">
                 {footer}
               </footer>
             )}

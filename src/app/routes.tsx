@@ -10,8 +10,10 @@ import { lazy, type ComponentType } from 'react'
  * - `REDIRECTS`: old or alias URLs → their canonical replacement, so
  *   bookmarks and external links keep working.
  *
- * `src/test/unit/routes.test.tsx` checks that every sidebar link is a route,
- * that redirects never chain, and that every page module imports cleanly.
+ * Navigation (shell/navigation.ts) groups these URLs into six destinations
+ * and Settings; it never moves one. `src/test/unit/routes.test.tsx` checks
+ * that every navigation link is a route, that redirects never chain, and that
+ * every page module imports cleanly.
  */
 export const PAGES = {
   // auth (Login, ForgotPassword, ResetPassword are eager — see App.tsx)
@@ -93,6 +95,8 @@ export const APP_ROUTES: RouteDef[] = [
   { path: '/workflow', page: 'Workflow' },
   { path: '/workflow/review', page: 'WorkflowQueue', props: { kind: 'review' } },
   { path: '/workflow/approval', page: 'WorkflowQueue', props: { kind: 'approval' } },
+  { path: '/workflow/sections', page: 'WorkflowQueue', props: { kind: 'sections' } },
+  { path: '/workflow/signatures', page: 'WorkflowQueue', props: { kind: 'signatures' } },
   // reports
   { path: '/reports', page: 'ReportsHome' },
   { path: '/reports/library', page: 'ContentIndex' },
@@ -155,7 +159,7 @@ export const PUBLIC_ROUTES: RouteDef[] = [
 /** Every URL the SPA serves (injected into features via <RouteTableProvider>, src/lib/routeAccess). */
 export const SERVED_PATHS: readonly string[] = [...APP_ROUTES, ...PUBLIC_ROUTES].map((r) => r.path)
 
-/** Old and alias URLs → canonical URL. Targets are always canonical (no chains). */
+/** Old and alias URLs → canonical URL. Targets are always canonical (no chains); the query string and hash carry over (App.tsx). */
 export const REDIRECTS: Record<string, string> = {
   // aliases collapsed to one canonical URL
   '/my-day': '/',

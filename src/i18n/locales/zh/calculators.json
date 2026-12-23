@@ -1,23 +1,23 @@
 {
   "page": {
-    "errorTitle": "无法加载计算器",
+    "errorTitle": "计算器加载失败",
     "title": "计算器",
-    "searchPlaceholder": "搜索计算器或 GRI 代码…",
+    "searchPlaceholder": "搜索计算器或 GRI 编号…",
     "noMatch": "未找到与“{{query}}”匹配的计算器。",
-    "lineItemCount_one": "{{count}} 个指标项",
-    "lineItemCount_other": "{{count}} 个指标项",
+    "lineItemCount_one": "{{count}} 个指标",
+    "lineItemCount_other": "{{count}} 个指标",
     "methodology": "方法学：{{notes}}",
     "listSeparator": "；",
     "andMore_one": "……另有 {{count}} 项",
     "andMore_other": "……另有 {{count}} 项",
     "openGriTree": "打开披露项库",
-    "lead": "将活动数据换算为 tCO₂e。每项结果均列明所用排放因子及其来源。",
+    "lead": "将活动数据换算为 tCO₂e，每项结果均注明所用排放因子及其来源。",
     "efLibrary": "排放因子"
   },
   "placeholderExample": "例如 {{value}}",
   "units": {
     "hours": "小时",
-    "millionTonsCO2e": "百万吨 CO2e",
+    "millionTonsCO2e": "百万吨二氧化碳当量",
     "millionTons": "百万吨",
     "baht": "泰铢",
     "tons": "吨",
@@ -25,7 +25,7 @@
     "millionM": "百万 m³",
     "millionBaht": "百万泰铢",
     "years": "年",
-    "kgco2eUSDInvested": "kgCO2e/USD 投资额",
+    "kgco2eUSDInvested": "kgCO₂e/美元投资额",
     "yesNo": "是/否",
     "passFail": "通过/未通过",
     "count": "数量",
@@ -38,7 +38,7 @@
     "tonnesCO2ePerTonneProduct": "吨二氧化碳当量/吨产品",
     "tonnesGenerated": "吨（产生）",
     "tonnesDiverted": "吨（从处置中转移）",
-    "tonnesDisposed": "吨（进入处置）",
+    "tonnesDisposed": "吨（处置）",
     "megalitres": "百万升",
     "megalitresConsumed": "百万升（消耗）",
     "ratio": "比率",
@@ -51,7 +51,7 @@
     "mEur": "百万欧元",
     "eurMillion": "百万欧元",
     "cnyMillion": "百万元",
-    "unit": "单位",
+    "unit": "计量单位",
     "mmboe": "百万桶油当量",
     "pkm": "人公里"
   },
@@ -60,27 +60,27 @@
     "wriGHGProtocol": "WRI 温室气体核算体系",
     "iso14064": "ISO 14064",
     "operationalControlApproach": "运营控制法",
-    "locationBasedMarketBasedPerGHG": "依据温室气体核算体系范围2 指南，采用基于位置 + 基于市场方法",
+    "locationBasedMarketBasedPerGHG": "依据温室气体核算体系范围2 指南，分别按基于位置和基于市场的方法核算",
     "thailandGridEFTGOEGAT": "泰国电力排放因子：TGO / EGAT",
-    "perGRI4039RateNormalised": "依据 GRI 403-9——比率按每 1,000,000 工作小时标准化",
+    "perGRI4039RateNormalised": "依据 GRI 403-9，比率按每 1,000,000 工时折算",
     "iloOSHMSConvention": "ILO 职业安全健康管理体系（OSH-MS）惯例",
-    "gri4011NewHireAnd": "GRI 401-1——新进员工比率与员工流动率",
+    "gri4011NewHireAnd": "GRI 401-1：新进员工比率与员工流动率",
     "gri4013ReturnToWork": "GRI 401-3 复工留任率",
-    "gri4052RatioOfBasic": "GRI 405-2——女性与男性基本工资和薪酬之比",
-    "gri221CEOCompensationRatio": "GRI 2-21——CEO 薪酬比率",
-    "gri4051GenderAndAge": "GRI 405-1——性别与年龄多元化",
-    "gri3023EnergyIntensityRatio": "GRI 302-3——能源强度比率",
+    "gri4052RatioOfBasic": "GRI 405-2：女性与男性基本工资和薪酬之比",
+    "gri221CEOCompensationRatio": "GRI 2-21：CEO 薪酬比率",
+    "gri4051GenderAndAge": "GRI 405-1：性别与年龄多元化",
+    "gri3023EnergyIntensityRatio": "GRI 302-3：能源强度比率",
     "perMillionTonProductionIntensity": "每百万吨产量强度",
-    "gri3033WaterRecycledAnd": "GRI 303-3——循环和再利用水",
-    "gri3035WaterConsumptionPer": "GRI 303-5——单位产量耗水量",
-    "gri3064WasteDivertedFrom": "GRI 306-4——从处置中转移的废弃物",
-    "gri2011HumanCapitalROI": "GRI 201-1——人力资本投资回报率",
-    "chinaGridEFMEENBS": "中国电力二氧化碳排放因子：生态环境部 / 国家统计局 2023 年数据（2025-12-31 发布）— https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202512/t20251231_1139517.html"
+    "gri3033WaterRecycledAnd": "GRI 303-3：循环和再利用水",
+    "gri3035WaterConsumptionPer": "GRI 303-5：单位产量耗水量",
+    "gri3064WasteDivertedFrom": "GRI 306-4：从处置中转移的废弃物",
+    "gri2011HumanCapitalROI": "GRI 201-1：人力资本投资回报率",
+    "chinaGridEFMEENBS": "中国电力二氧化碳排放因子：生态环境部 / 国家统计局 2023 年数据（2025-12-31 发布）· https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202512/t20251231_1139517.html"
   },
   "registry": {
     "scope-1-fuel": {
-      "title": "范围1——燃料燃烧",
-      "description": "计算固定或移动燃烧产生的直接温室气体排放。排放量 = 活动数据 × 排放因子 × GWP。",
+      "title": "范围1：燃料燃烧",
+      "description": "计算固定源或移动源燃烧产生的直接温室气体排放。排放量 = 活动数据 × 排放因子 × GWP。",
       "inputs": {
         "fuel": {
           "label": "燃料类型",
@@ -88,98 +88,98 @@
           "options": {
             "natural-gas": {
               "label": "天然气",
-              "note": "IPCC 2006 — 56.1 tCO2e/TJ"
+              "note": "IPCC 2006 · 56.1 tCO₂e/TJ"
             },
             "fuel-gas": {
               "label": "燃料气（炼厂）",
-              "note": "IPCC 2006 — 57.6 tCO2e/TJ"
+              "note": "IPCC 2006 · 57.6 tCO₂e/TJ"
             },
             "fuel-oil": {
               "label": "燃料油",
-              "note": "IPCC 2006 — 77.4 tCO2e/TJ"
+              "note": "IPCC 2006 · 77.4 tCO₂e/TJ"
             },
             "diesel": {
               "label": "柴油",
-              "note": "IPCC 2006 — 74.1 tCO2e/TJ"
+              "note": "IPCC 2006 · 74.1 tCO₂e/TJ"
             },
             "lpg": {
               "label": "液化石油气（LPG）",
-              "note": "IPCC 2006 — 63.1 tCO2e/TJ"
+              "note": "IPCC 2006 · 63.1 tCO₂e/TJ"
             },
             "naphtha": {
               "label": "石脑油",
-              "note": "IPCC 2006 — 73.3 tCO2e/TJ"
+              "note": "IPCC 2006 · 73.3 tCO₂e/TJ"
             }
           }
         },
         "activity": {
           "label": "活动数据",
-          "hint": "所消耗燃料的能量含量"
+          "hint": "所耗燃料的热值"
         },
         "gwp": {
           "label": "全球变暖潜势（GWP）",
-          "hint": "对于 CO2e 排放因子，IPCC AR6 默认值为 1"
+          "hint": "CO₂e 排放因子按 IPCC AR6 默认取 1"
         }
       }
     },
     "scope-2-electricity": {
-      "title": "范围2——外购电力",
+      "title": "范围2：外购电力",
       "description": "计算外购电力产生的间接排放。排放量 = kWh × 电力排放因子。",
       "inputs": {
         "grid": {
           "label": "电网 / 采购方式",
           "options": {
             "th-location": {
-              "label": "泰国——基于位置",
-              "note": "TGO 2024 — 0.487 kgCO2/kWh"
+              "label": "泰国：基于位置",
+              "note": "TGO 2024 · 0.487 kgCO₂/kWh"
             },
             "th-market": {
-              "label": "泰国——基于市场（剩余组合）",
+              "label": "泰国：基于市场（剩余组合）",
               "note": "TGO 2024 市场剩余组合"
             },
             "rec-backed": {
-              "label": "有 REC 支持的可再生能源",
-              "note": "持有有效 I-REC 时为零排放"
+              "label": "持有 REC 的可再生电力",
+              "note": "持有有效 I-REC 时按零排放计"
             },
             "ppa-solar": {
-              "label": "企业 PPA——太阳能",
-              "note": "PPA 后的生命周期排放因子"
+              "label": "企业 PPA：太阳能",
+              "note": "签订 PPA 后的生命周期排放因子"
             },
             "cn-location": {
-              "label": "中国——全国平均（基于位置）",
-              "note": "生态环境部 / 国家统计局 2023 年数据（2025-12-31 发布）— 0.5306 kgCO2e/kWh · https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202512/t20251231_1139517.html"
+              "label": "中国：全国平均（基于位置）",
+              "note": "生态环境部 / 国家统计局 2023 年数据（2025-12-31 发布）· 0.5306 kgCO₂e/kWh · https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202512/t20251231_1139517.html"
             },
             "cn-market": {
-              "label": "中国——基于市场（剩余组合）",
-              "note": "生态环境部 / 国家统计局 2023 年数据（2025-12-31 发布）— 0.6096 kgCO2e/kWh · https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202512/t20251231_1139517.html"
+              "label": "中国：基于市场（剩余组合）",
+              "note": "生态环境部 / 国家统计局 2023 年数据（2025-12-31 发布）· 0.6096 kgCO₂e/kWh · https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202512/t20251231_1139517.html"
             },
             "cn-north": {
-              "label": "中国——华北电网",
-              "note": "生态环境部 / 国家统计局 2023 年数据（2025-12-31 发布）— 0.6361 kgCO2e/kWh · https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202512/t20251231_1139517.html"
+              "label": "中国：华北电网",
+              "note": "生态环境部 / 国家统计局 2023 年数据（2025-12-31 发布）· 0.6361 kgCO₂e/kWh · https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202512/t20251231_1139517.html"
             },
             "cn-northeast": {
-              "label": "中国——东北电网",
-              "note": "生态环境部 / 国家统计局 2023 年数据（2025-12-31 发布）— 0.5122 kgCO2e/kWh · https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202512/t20251231_1139517.html"
+              "label": "中国：东北电网",
+              "note": "生态环境部 / 国家统计局 2023 年数据（2025-12-31 发布）· 0.5122 kgCO₂e/kWh · https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202512/t20251231_1139517.html"
             },
             "cn-east": {
-              "label": "中国——华东电网",
-              "note": "生态环境部 / 国家统计局 2023 年数据（2025-12-31 发布）— 0.5500 kgCO2e/kWh · https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202512/t20251231_1139517.html"
+              "label": "中国：华东电网",
+              "note": "生态环境部 / 国家统计局 2023 年数据（2025-12-31 发布）· 0.5500 kgCO₂e/kWh · https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202512/t20251231_1139517.html"
             },
             "cn-central": {
-              "label": "中国——华中电网",
-              "note": "生态环境部 / 国家统计局 2023 年数据（2025-12-31 发布）— 0.5271 kgCO2e/kWh · https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202512/t20251231_1139517.html"
+              "label": "中国：华中电网",
+              "note": "生态环境部 / 国家统计局 2023 年数据（2025-12-31 发布）· 0.5271 kgCO₂e/kWh · https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202512/t20251231_1139517.html"
             },
             "cn-northwest": {
-              "label": "中国——西北电网",
-              "note": "生态环境部 / 国家统计局 2023 年数据（2025-12-31 发布）— 0.5543 kgCO2e/kWh · https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202512/t20251231_1139517.html"
+              "label": "中国：西北电网",
+              "note": "生态环境部 / 国家统计局 2023 年数据（2025-12-31 发布）· 0.5543 kgCO₂e/kWh · https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202512/t20251231_1139517.html"
             },
             "cn-south": {
-              "label": "中国——南方电网",
-              "note": "生态环境部 / 国家统计局 2023 年数据（2025-12-31 发布）— 0.4042 kgCO2e/kWh · https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202512/t20251231_1139517.html"
+              "label": "中国：南方电网",
+              "note": "生态环境部 / 国家统计局 2023 年数据（2025-12-31 发布）· 0.4042 kgCO₂e/kWh · https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202512/t20251231_1139517.html"
             },
             "cn-southwest": {
-              "label": "中国——西南电网",
-              "note": "生态环境部 / 国家统计局 2023 年数据（2025-12-31 发布）— 0.2472 kgCO2e/kWh · https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202512/t20251231_1139517.html"
+              "label": "中国：西南电网",
+              "note": "生态环境部 / 国家统计局 2023 年数据（2025-12-31 发布）· 0.2472 kgCO₂e/kWh · https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202512/t20251231_1139517.html"
             }
           }
         },
@@ -206,13 +206,13 @@
     },
     "injury-rate": {
       "title": "工伤率（每百万工时）",
-      "description": "标准职业健康安全比率 =（案例数 × 1,000,000）÷ 工作工时。",
+      "description": "标准职业健康安全比率 =（事故数 × 1,000,000）÷ 工时数。",
       "inputs": {
         "cases": {
-          "label": "可记录案例数"
+          "label": "可记录事故数"
         },
         "manhours": {
-          "label": "工作工时"
+          "label": "工时数"
         }
       }
     },
@@ -326,10 +326,10 @@
     },
     "hazardous-recycled-pct": {
       "title": "危险废物回收率（%）",
-      "description": "（转移处置的危险废物 ÷ 产生的危险废物）× 100。",
+      "description": "（从处置中转移的危险废物 ÷ 产生的危险废物）× 100。",
       "inputs": {
         "diverted": {
-          "label": "转移处置的危险废物"
+          "label": "从处置中转移的危险废物"
         },
         "generated": {
           "label": "产生的危险废物"
@@ -354,33 +354,23 @@
   },
   "hub": {
     "noneTitle": "暂无适用的计算器",
-    "noneBody": "问卷中暂无配置公式的指标项。上方的范围3 与 PCAF 计算器无需公式即可使用；各指标项的填报方式可在披露库中查看。",
-    "noMatchBody": "可尝试输入 GRI 编码（如 305-2）或指标项中的关键词。",
+    "noneBody": "问卷中暂无已配置公式的指标。上方的范围3 与 PCAF 计算器无需公式即可使用，各指标的填报方式可在披露项库中查看。",
+    "noMatchBody": "可输入 GRI 编号（如 305-2）或指标名称中的关键词。",
     "shown_one": "{{count}} 个计算器",
     "shown_other": "{{count}} 个计算器",
     "inputs": "输入项",
     "open": "打开计算器",
-    "gapTitle_one": "{{count}} 个指标项尚无公式",
-    "gapTitle_other": "{{count}} 个指标项尚无公式",
-    "gapBody": "这些指标项在问卷中标记为计算器模式，但尚未注册对应公式。目前请手动填报。",
-    "moreTitle": "更多计算器",
-    "scope3Title": "范围3 计算器",
-    "pcafTitle": "PCAF 投融资排放",
-    "scope3Lead": "覆盖温室气体核算体系全部 15 个类别的价值链排放，可依据供应商数据、活动数据或支出数据计算。",
-    "scope3Meta_one": "{{count}} 个类别",
-    "scope3Meta_other": "{{count}} 个类别",
-    "pcafLead": "核算贷款与投资的投融资排放，含归因因子与 PCAF 数据质量评分。",
-    "pcafMeta_one": "{{count}} 个资产类别",
-    "pcafMeta_other": "{{count}} 个资产类别",
-    "lineItemsTitle": "指标项计算器",
-    "lineItemsBody": "{{calculators}} 个公式覆盖 {{items}} 个问卷指标项。打开任一指标项即可在数据填报中计算数值。",
-    "lineItemsBodyNone": "与问卷指标项关联的公式将显示在此处。",
-    "jv": "合营企业",
-    "pcafMetaFinanced": "{{year}} 年度融资排放 {{total}} tCO₂e"
+    "gapTitle_one": "{{count}} 个指标尚无公式",
+    "gapTitle_other": "{{count}} 个指标尚无公式",
+    "gapBody": "这些指标在问卷中设为计算器填报，但尚未配置公式，请暂时手动填报。",
+    "lineItemsTitle": "指标计算器",
+    "lineItemsBody": "{{calculators}} 个公式覆盖 {{items}} 个问卷指标。打开任一指标，即可在填报时计算数值。",
+    "lineItemsBodyNone": "与问卷指标关联的公式将显示在这里。",
+    "jv": "合营企业"
   },
   "form": {
     "required": "必填",
-    "fixFields": "请检查标出的字段。",
+    "fixFields": "请检查标红的字段。",
     "requiredError": "请填写此项。",
     "positive": "请输入大于 0 的数值。",
     "number": "请输入数字。",
@@ -430,11 +420,11 @@
     "regionalGrids": "区域电网",
     "nationalMarker": "全国平均值",
     "notPreferred": "非首选",
-    "cnGridFootnote": "由生态环境部、国家统计局发布，仅涵盖二氧化碳。已明确所属区域电网的场所，请采用区域电力平均二氧化碳排放因子。",
-    "cnEmptyTitle": "尚无中国电力二氧化碳排放因子",
+    "cnGridFootnote": "由生态环境部、国家统计局发布，仅涵盖二氧化碳。已明确所属区域电网的基地，请采用区域电力平均二氧化碳排放因子。",
+    "cnEmptyTitle": "暂无中国电力二氧化碳排放因子",
     "cnEmptyBody": "请在初始化设置中导入生态环境部因子包，或在排放因子库中手动添加。",
     "loadErrorTitle": "排放因子加载失败",
-    "loadErrorBody": "为避免使用过期因子，此处暂不显示。请重试。",
+    "loadErrorBody": "为避免使用过期因子，暂不显示，请重试。",
     "openLibrary": "排放因子库",
     "gridTitle": "首选电力排放因子",
     "gridSubtitle": "范围2 外购电力，按区域",

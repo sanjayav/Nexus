@@ -222,7 +222,7 @@ describe('/api/org-webhooks', () => {
     expect(url).toMatch(/^https:\/\/oapi\.dingtalk\.com\/robot\/send\?access_token=abcdef123456&timestamp=\d+&sign=/)
     const payload = JSON.parse(String(init.body))
     expect(payload.markdown.title).toBe('Nexus 测试消息')
-    expect(payload.markdown.text).toContain('钉钉群机器人已连接到 绿源新材料')
+    expect(payload.markdown.text).toContain('钉钉群机器人已接入 绿源新材料')
     expect(rows[0].last_test_ok).toBe(true)
   })
 

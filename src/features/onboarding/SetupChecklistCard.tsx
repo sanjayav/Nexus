@@ -46,7 +46,7 @@ export default function SetupChecklistCard({
           </span>
         </span>
         <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-[var(--border-subtle)]" aria-hidden>
-          <span className="block h-full rounded-full bg-[var(--color-signal)]" style={{ width: `${pct}%` }} />
+          <span className="block h-full rounded-full bg-[var(--text-primary)]" style={{ width: `${pct}%` }} />
         </span>
         {next && (
           <span className="mt-1.5 block truncate text-caption text-[var(--text-tertiary)]">

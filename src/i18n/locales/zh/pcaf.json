@@ -1,20 +1,18 @@
 {
   "page": {
     "title": "PCAF 投资组合",
-    "lockedDescription": "面向金融机构的融资排放追踪。",
-    "breadcrumbCalculators": "计算器",
-    "eyebrow": "PCAF · 范围3 类别 15",
-    "description": "追踪投资组合中的范围3 类别 15 排放。按资产计算归因因子 × 交易对手排放，并给出 PCAF 数据质量评分（1–5）。",
+    "lockedDescription": "面向金融机构的融资排放核算。",
+    "description": "核算投资组合的范围3 类别 15 排放：按资产计算归因因子 × 交易对手排放，并给出 PCAF 数据质量评分（1–5）。",
     "fyOption": "{{year}} 年度",
     "refresh": "刷新",
     "addAsset": "添加资产",
     "loadFailed": "投资组合加载失败",
-    "lockedTitle": "您没有 PCAF 资产的访问权限",
+    "lockedTitle": "暂无权限访问 PCAF 资产",
     "reportingYear": "报告年度",
     "emptyTitle": "{{year}} 年度暂无 PCAF 资产",
-    "emptyBody": "添加上市股权、贷款、债券等持仓，开始核算投融资排放。",
+    "emptyBody": "添加上市股权、贷款、债券等持仓，开始核算融资排放。",
     "refreshFailed": "投资组合刷新失败，当前显示上次加载的数据",
-    "lockedBody": "查看和更新 PCAF 资产需要计算器编辑权限。请联系组织管理员为您分配包含该权限的角色。"
+    "lockedBody": "查看和更新 PCAF 资产需要计算器编辑权限，请联系组织管理员分配含该权限的角色。"
   },
   "kpi": {
     "totalFinanced": "融资排放总量",
@@ -45,21 +43,21 @@
   },
   "sync": {
     "title": "同步至范围3",
-    "description": "将 {{year}} 年度投资组合合计写入一条范围3 类别 15（投资）草稿记录，审核后流转至 ESRS E1-6、GRI 305-3、TCFD 及 SEC 披露。",
-    "noFacilities": "暂无设施",
+    "description": "将 {{year}} 年度投资组合合计写入一条范围3 类别 15（投资）草稿记录，审核通过后计入 ESRS E1-6、GRI 305-3、TCFD 及 SEC 披露。",
+    "noFacilities": "暂无基地",
     "button": "同步至范围3",
     "failed": "同步失败",
-    "success": "已同步 {{total}} CO₂e，加权数据质量评分 {{dq}}。草稿待审核。",
-    "facility": "设施",
+    "success": "已同步 {{total}} CO₂e，加权数据质量评分 {{dq}}，草稿待审核。",
+    "facility": "基地",
     "toast": "已将 {{total}} 同步至范围3 类别 15",
-    "disabledHint": "请先添加资产再同步。",
-    "loadingFacilities": "正在加载设施…"
+    "disabledHint": "请先添加资产。",
+    "loadingFacilities": "正在加载基地…"
   },
   "drawer": {
     "title": "添加 PCAF 资产",
     "pickDifferent": "← 选择其他资产类别",
     "saved": "资产已保存",
-    "intro": "请选择与持仓相符的 PCAF 资产类别，各类别采用不同的归因规则。"
+    "intro": "请选择与持仓相符的 PCAF 资产类别，各类别的归因规则不同。"
   },
   "grid": {
     "searchPlaceholder": "搜索交易对手…",
@@ -80,7 +78,7 @@
     "deleted": "已删除{{name}}",
     "deleteFailed": "资产删除失败",
     "emptyTitle": "暂无资产",
-    "emptyBody": "添加第一项持仓后，可在此查看其归因因子与数据质量。",
+    "emptyBody": "添加第一项持仓后，可在这里查看归因因子与数据质量。",
     "actions": "操作",
     "dqTitle": "PCAF 数据质量评分（1 质量最高 – 5 质量最低）",
     "deleteAria": "删除{{name}}"
@@ -88,13 +86,13 @@
   "calculator": {
     "methodology": "PCAF 方法学",
     "warnings": "警告",
-    "verifyServer": "验证服务器计算",
+    "verifyServer": "服务器复算",
     "saved": "已保存",
     "saveAsset": "保存资产",
     "serverComputeFailed": "服务器计算失败",
     "saveFailed": "保存失败",
-    "counterpartyRequired": "交易对手／借款人名称为必填项",
-    "outstandingRequired": "未偿金额必须大于 0",
+    "counterpartyRequired": "请填写交易对手／借款人名称",
+    "outstandingRequired": "未偿金额须大于 0",
     "result": {
       "attributionFactor": "归因因子",
       "financedS1": "融资排放（范围1）",
@@ -104,8 +102,8 @@
       "dqValue": "DQ {{score}} / 5",
       "rationale": "计算依据"
     },
-    "verified": "服务器计算结果一致",
-    "serverVerified": "已经服务器验证",
+    "verified": "服务器复算结果一致",
+    "serverVerified": "已由服务器复算",
     "choose": "请选择……"
   },
   "assetClasses": {
@@ -125,7 +123,7 @@
         },
         "evic": {
           "label": "交易对手 EVIC",
-          "help": "含现金企业价值（EVIC）。留空则进行估算（数据质量较低）。"
+          "help": "含现金企业价值（EVIC）。留空则按估算值计算（数据质量较低）。"
         },
         "reportedEmissions": {
           "label": "已报告范围1+范围2 排放"
@@ -134,7 +132,7 @@
           "label": "已报告范围3 排放"
         },
         "verifiedByThirdParty": {
-          "label": "排放是否经独立验证？"
+          "label": "排放是否经第三方核查？"
         }
       }
     },
@@ -163,7 +161,7 @@
           "label": "已报告范围3 排放"
         },
         "verifiedByThirdParty": {
-          "label": "排放是否经独立验证？"
+          "label": "排放是否经第三方核查？"
         }
       }
     },
@@ -194,7 +192,7 @@
           "label": "已报告范围3 排放"
         },
         "verifiedByThirdParty": {
-          "label": "排放是否经独立验证？"
+          "label": "排放是否经第三方核查？"
         }
       }
     },
@@ -225,7 +223,7 @@
           "label": "已报告范围3 排放"
         },
         "verifiedByThirdParty": {
-          "label": "排放是否经独立验证？"
+          "label": "排放是否经第三方核查？"
         }
       }
     },
@@ -253,7 +251,7 @@
           "label": "项目年度排放"
         },
         "verifiedByThirdParty": {
-          "label": "排放是否经独立验证？"
+          "label": "排放是否经第三方核查？"
         }
       }
     },
@@ -282,7 +280,7 @@
           "help": "来自水电燃气账单或能效证书（DQ ≤ 2）。"
         },
         "verifiedByThirdParty": {
-          "label": "能耗数据是否经独立验证？"
+          "label": "能耗数据是否经第三方核查？"
         }
       }
     },
@@ -311,7 +309,7 @@
           "help": "如有，取自水电燃气账单（DQ ≤ 2）。"
         },
         "verifiedByThirdParty": {
-          "label": "能耗／物业数据是否经独立验证？"
+          "label": "能耗／物业数据是否经第三方核查？"
         }
       }
     },
@@ -341,7 +339,7 @@
           "help": "无实测值时用于计算排放。"
         },
         "verifiedByThirdParty": {
-          "label": "里程／排放因子是否经独立验证？"
+          "label": "里程／排放因子是否经第三方核查？"
         }
       }
     },
@@ -432,54 +430,54 @@
     }
   },
   "warnings": {
-    "evicEstimatedIssuer": "EVIC 为估算值——请提供发行人 EVIC 以提高数据质量",
-    "evicEstimated": "EVIC 为估算值——请提供实际 EVIC 以提高数据质量",
-    "sectorIssuer": "排放按行业强度估算——请替换为发行人披露数据以达到 DQ ≤3",
-    "sectorBorrower": "排放按行业强度估算——请向借款人索取披露数据以达到 DQ ≤3",
-    "sectorCounterparty": "排放按行业强度估算——请替换为交易对手披露数据以达到 DQ ≤3",
+    "evicEstimatedIssuer": "EVIC 为估算值，请提供发行人 EVIC 以提高数据质量",
+    "evicEstimated": "EVIC 为估算值，请提供实际 EVIC 以提高数据质量",
+    "sectorIssuer": "排放按行业强度估算，请替换为发行人披露数据以达到 DQ ≤3",
+    "sectorBorrower": "排放按行业强度估算，请向借款人索取披露数据以达到 DQ ≤3",
+    "sectorCounterparty": "排放按行业强度估算，请替换为交易对手披露数据以达到 DQ ≤3",
     "sectorEstimate": "排放按行业强度估算",
-    "borrowerValueUnknown": "借款人权益 + 债务未知——采用贷款 × 8 作为代理值。请提供实际资产负债表数据以达到 DQ ≤3。",
-    "investeeValueUnknown": "被投企业权益 + 债务未知——采用投资额 × 8 作为代理值",
-    "creValueMissing": "缺少物业价值——采用贷款 × 1.4 作为代理值（假设 LTV 约 70%）",
-    "creFloorArea": "按建筑面积强度估算——请提供实测能耗数据以达到 DQ ≤2",
+    "borrowerValueUnknown": "借款人权益 + 债务未知，采用贷款 × 8 作为代理值。请提供实际资产负债表数据以达到 DQ ≤3。",
+    "investeeValueUnknown": "被投企业权益 + 债务未知，采用投资额 × 8 作为代理值",
+    "creValueMissing": "缺少物业价值，采用贷款 × 1.4 作为代理值（假设 LTV 约 70%）",
+    "creFloorArea": "按建筑面积强度估算，请提供实测能耗数据以达到 DQ ≤2",
     "creNoData": "请提供实测排放，或建筑面积 + 建筑类型",
-    "totalValueMissing": "总价值缺失或为零——归因因子设为 0；请提供企业价值或物业价值",
-    "attrCapped": "归因因子 {{value}} 超过 1.5，已按上限 1.5 处理——未偿金额可能超过总价值",
-    "attrNegative": "归因因子为负——未偿金额／总价值必须 ≥0",
-    "vehicleValueMissing": "缺少车辆价值——采用贷款 × 1.15 作为代理值",
-    "distanceUnknown": "年行驶里程未知——采用该动力系统的车队平均值",
-    "projectStackUnknown": "项目资本结构未知——采用贷款 × 1.3 作为代理值",
+    "totalValueMissing": "总价值缺失或为零，归因因子设为 0；请提供企业价值或物业价值",
+    "attrCapped": "归因因子 {{value}} 超过 1.5，已按上限 1.5 处理；未偿金额可能超过总价值",
+    "attrNegative": "归因因子为负，未偿金额／总价值须 ≥0",
+    "vehicleValueMissing": "缺少车辆价值，采用贷款 × 1.15 作为代理值",
+    "distanceUnknown": "年行驶里程未知，采用该动力系统的车队平均值",
+    "projectStackUnknown": "项目资本结构未知，采用贷款 × 1.3 作为代理值",
     "projectTypeEstimate": "项目排放按项目类型强度估算",
-    "mortgageValueMissing": "缺少物业价值——采用贷款 × 1.25 作为代理值（LTV 约 80%）",
+    "mortgageValueMissing": "缺少物业价值，采用贷款 × 1.25 作为代理值（LTV 约 80%）",
     "householdEstimate": "家庭排放按国家住宅排放强度估算",
-    "floorAreaMissing": "缺少建筑面积——采用典型 100 m² 住户",
-    "gdpMissing": "缺少 GDP-PPP——以未偿金额作为分母（归因因子约为 1，数据质量评分预计较低）",
-    "countryEstimate": "国家排放按单位 GDP 强度表估算——请替换为 NDC 清单数据"
+    "floorAreaMissing": "缺少建筑面积，按典型住户 100 m² 计算",
+    "gdpMissing": "缺少 GDP-PPP，以未偿金额作为分母（归因因子约为 1，数据质量评分预计较低）",
+    "countryEstimate": "国家排放按单位 GDP 强度表估算，请替换为 NDC 清单数据"
   },
   "rationale": {
-    "awaitingInputs": "等待输入",
+    "awaitingInputs": "待填写数据",
     "reported": "已报告排放 × 归因因子（{{attr}}）",
     "measuredAnnual": "实测年度排放 × 归因因子（{{attr}}）",
     "measuredHousehold": "实测家庭排放 × 归因因子（{{attr}}）",
     "projectAnnual": "项目年度排放 × 归因因子（{{attr}}）",
-    "sectorEstRevenue": "行业强度（{{intensity}} kgCO2e/USD 收入，{{sector}}）× 估算收入 × 归因因子",
-    "sectorEstRevenueNoSector": "行业强度（{{intensity}} kgCO2e/USD 收入）× 估算收入 × 归因因子",
-    "sectorRevenueProxy": "行业强度（{{intensity}} kgCO2e/USD，{{sector}}）× 收入代理值 × 归因因子",
-    "floorArea": "建筑面积 {{area}} m² × {{intensity}} kgCO2e/m²（{{type}}）× 归因因子",
-    "noData": "无实测排放且无建筑面积——无法计算建筑排放",
-    "typicalHousehold": "典型 100 m² × {{intensity}} kgCO2e/m²（{{type}}）× 归因因子",
-    "distance": "{{km}} km × {{ef}} kgCO2e/km（{{type}}）× 归因因子",
-    "fleetAverage": "车队平均 {{tons}} tCO2e/年（{{type}}）× 归因因子",
-    "projectType": "项目类型强度（{{intensity}} kgCO2e/USD，{{type}}）× 项目价值 × 归因因子",
-    "reportedCountry": "已报告国家排放 {{mt}} MtCO2e × 归因因子（{{attr}}）",
-    "countryEf": "国家排放因子 {{rate}} tCO2e/USDm（{{type}}）× GDP-PPP × 归因因子"
+    "sectorEstRevenue": "行业强度（{{intensity}} kgCO₂e/USD 收入，{{sector}}）× 估算收入 × 归因因子",
+    "sectorEstRevenueNoSector": "行业强度（{{intensity}} kgCO₂e/USD 收入）× 估算收入 × 归因因子",
+    "sectorRevenueProxy": "行业强度（{{intensity}} kgCO₂e/USD，{{sector}}）× 收入代理值 × 归因因子",
+    "floorArea": "建筑面积 {{area}} m² × {{intensity}} kgCO₂e/m²（{{type}}）× 归因因子",
+    "noData": "无实测排放且无建筑面积，暂无法计算建筑排放",
+    "typicalHousehold": "典型 100 m² × {{intensity}} kgCO₂e/m²（{{type}}）× 归因因子",
+    "distance": "{{km}} km × {{ef}} kgCO₂e/km（{{type}}）× 归因因子",
+    "fleetAverage": "车队平均 {{tons}} tCO₂e/年（{{type}}）× 归因因子",
+    "projectType": "项目类型强度（{{intensity}} kgCO₂e/USD，{{type}}）× 项目价值 × 归因因子",
+    "reportedCountry": "已报告国家排放 {{mt}} MtCO₂e × 归因因子（{{attr}}）",
+    "countryEf": "国家排放因子 {{rate}} tCO₂e/USDm（{{type}}）× GDP-PPP × 归因因子"
   },
   "dq": {
     "title": "数据质量分布",
     "subtitle": "按 PCAF 评分划分的未偿余额占比",
     "level": "DQ {{n}}",
-    "desc1": "经核验的报告排放",
-    "desc2": "未经核验的报告排放",
+    "desc1": "经核查的报告排放",
+    "desc2": "未经核查的报告排放",
     "desc3": "基于实物活动的估算",
     "desc4": "基于营业收入的估算",
     "desc5": "基于资产的估算",

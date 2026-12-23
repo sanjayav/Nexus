@@ -2,8 +2,6 @@
   "page": {
     "title": "PCAF portfolio",
     "lockedDescription": "Financed-emissions tracking for financial institutions.",
-    "breadcrumbCalculators": "Calculators",
-    "eyebrow": "PCAF · Scope 3 Category 15",
     "description": "Track Scope 3 Category 15 emissions across your investment portfolio. Per-asset attribution × counterparty emissions, with PCAF data-quality scores 1–5.",
     "fyOption": "FY {{year}}",
     "refresh": "Refresh",

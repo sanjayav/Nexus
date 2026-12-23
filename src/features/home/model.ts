@@ -6,10 +6,11 @@
  */
 import type { TFunction } from 'i18next'
 import type { HomeDeadline, HomePersona, HomeResponse } from '../../../shared/home'
-import type { Fmt } from '../../lib/fmt'
+import { chem, type Fmt } from '../../lib/fmt'
 import { firstOpen } from '../../lib/routeAccess'
 import { ageTone, waitingPhrase, type AgeTone } from '../../lib/waitingAge'
 import { daysPhrase } from './blocks/dates'
+import type { Completion, SpineStageKey } from '../../lib/journey'
 
 /** Preview rows only colour a waiting age once it is late. */
 const quietUnlessLate = (tone: AgeTone): Exclude<AgeTone, 'neutral'> | undefined =>
@@ -40,6 +41,17 @@ export const HOME_LAYOUT: Record<HomePersona, BlockKey[]> = {
   board: ['signatures', 'summary', 'auditor'],
   auditor: ['auditor', 'summary'],
   viewer: ['summary', 'auditor'],
+}
+
+/** Rows a queue lists under "Needs you"; the queue's own block then stays off the page. */
+export const QUEUE_ROWS = 5
+
+/**
+ * The block whose items "Needs you" already lists row by row. The home leaves
+ * that block out, so no submission appears twice on the page.
+ */
+export function blockListedByLead(action: NextAction | null): BlockKey | null {
+  return action && (action.id === 'review' || action.id === 'approval') && action.preview?.length ? action.id : null
 }
 
 /** Blocks that take the full width of the grid. */
@@ -80,60 +92,7 @@ export function personaSub(t: TFunction, persona: HomePersona, data: HomeRespons
   return t(`home.persona.${persona}.sub`)
 }
 
-export interface Completion {
-  total: number
-  approved: number
-  inReview: number
-  open: number
-  overdue: number
-  mineOnly: boolean
-}
-
-/**
- * Where the year's figures stand, from the widest view this session has:
- * the organisation summary, else the progress heat-map (the caller's units),
- * else the caller's own items.
- */
-export function completion(data: HomeResponse): Completion | null {
-  const s = data.summary?.assignments
-  if (s && s.total > 0)
-    return {
-      total: s.total,
-      approved: s.approved,
-      inReview: s.inReview,
-      open: s.open,
-      overdue: s.overdue,
-      mineOnly: false,
-    }
-  const rows = data.progress?.byFramework ?? []
-  if (rows.length > 0) {
-    const sum = (k: keyof (typeof rows)[number]['counts']) => rows.reduce((n, r) => n + r.counts[k], 0)
-    const total = rows.reduce((n, r) => n + r.total, 0)
-    if (total > 0) {
-      const approved = sum('approved')
-      const inReview = sum('submitted') + sum('reviewed')
-      return {
-        total,
-        approved,
-        inReview,
-        open: total - approved - inReview,
-        overdue: rows.reduce((n, r) => n + r.overdue, 0),
-        mineOnly: false,
-      }
-    }
-  }
-  const m = data.mine?.counts
-  if (m && m.total > 0)
-    return {
-      total: m.total,
-      approved: m.approved,
-      inReview: m.awaitingReview,
-      open: m.open,
-      overdue: m.overdue,
-      mineOnly: true,
-    }
-  return null
-}
+export { completion, type Completion } from '../../lib/journey'
 
 /** The next deadline still ahead (or the most recent one if all have passed). */
 export function nextDeadline(deadlines: HomeDeadline[]): HomeDeadline | null {
@@ -163,6 +122,8 @@ export function pace(
 
 export interface NextAction {
   id: string
+  /** Where this step sits on the cycle spine (lib/journey), so the shell marks the same stage as "your turn". */
+  stage: SpineStageKey
   tone: 'danger' | 'warning' | 'brand' | 'neutral'
   eyebrow: string
   title: string
@@ -171,7 +132,11 @@ export interface NextAction {
   quote?: string
   meta: string[]
   cta: { to: string; label: string } | null
-  /** Up to three more things of the same kind, so the card shows the shape of the work. */
+  /**
+   * More things of the same kind as rows (the first QUEUE_ROWS of a queue, the
+   * owners to chase). A step whose list has its own block below (my to-dos)
+   * carries none, so no item is listed twice.
+   */
   preview?: Array<{ id: string; primary: string; secondary?: string; trail?: string; tone?: 'danger' | 'warning' }>
 }
 
@@ -190,6 +155,7 @@ export function nextAction(data: HomeResponse, can: (to: string) => boolean, t: 
     signature
       ? {
           id: 'sign',
+          stage: 'sign',
           tone: 'brand',
           eyebrow: t('home.next.eyebrow.sign'),
           title: t('home.signatures.version', { report: signature.reportTitle, version: signature.versionLabel }),
@@ -214,11 +180,12 @@ export function nextAction(data: HomeResponse, can: (to: string) => boolean, t: 
     const returned = it.status === 'rejected'
     return {
       id: returned ? 'fix' : 'fill',
+      stage: 'collect',
       tone: returned || it.overdue ? 'danger' : 'brand',
       eyebrow: t(
         returned ? 'home.next.eyebrow.returned' : it.overdue ? 'home.next.eyebrow.overdue' : 'home.next.eyebrow.next',
       ),
-      title: `${it.code} ${it.label}`,
+      title: `${it.code} ${chem(it.label)}`,
       quote:
         returned && it.returnNote
           ? it.returnedBy
@@ -232,40 +199,31 @@ export function nextAction(data: HomeResponse, can: (to: string) => boolean, t: 
           : t('home.mine.noDue'),
       ].filter((x): x is string => !!x),
       cta: link(can, `/my-tasks?open=${encodeURIComponent(it.id)}`, t(returned ? 'home.mine.fix' : 'home.mine.fill')),
-      preview: items
-        .filter((x) => x.id !== it.id && x.status !== 'approved' && x.status !== 'submitted' && x.status !== 'reviewed')
-        .slice(0, 3)
-        .map((x) => ({
-          id: x.id,
-          primary: `${x.code} ${x.label}`,
-          secondary: x.entityName ?? undefined,
-          trail: x.dueDate ? daysPhrase(t, days(x.dueDate)) : t('home.mine.noDue'),
-          tone: x.status === 'rejected' || x.overdue ? ('danger' as const) : undefined,
-        })),
     }
   }
 
   const queue = (stage: 'review' | 'approval'): NextAction | null => {
     const q = stage === 'review' ? data.review : data.approval
     if (!q || q.count === 0) return null
-    const oldest = q.items[0] as (typeof q.items)[number] | undefined
+    const shown = q.items.slice(0, QUEUE_ROWS)
+    const more = q.count - shown.length
     return {
       id: stage,
+      stage: 'review',
       tone: q.ageBuckets.over7d > 0 ? 'warning' : 'brand',
-      eyebrow: t(`home.next.eyebrow.${stage}`),
+      // The title already says what waits and how many; the status line says
+      // only what the rows below cannot: the order, the late ones, the rest.
+      eyebrow:
+        q.ageBuckets.over7d > 0 ? t('home.next.overWeek', { count: q.ageBuckets.over7d }) : t('home.next.oldestFirst'),
       title: t(`home.next.${stage}Title`, { count: q.count }),
-      body: oldest
-        ? t('home.next.oldest', { item: `${oldest.code} ${oldest.label}`, entity: oldest.entityName ?? '—' })
-        : undefined,
       meta: [
-        q.ageBuckets.over7d > 0
-          ? t('home.next.overWeek', { count: q.ageBuckets.over7d })
-          : t('home.queue.sub', { count: q.count }),
-      ],
+        more > 0 ? t('home.next.moreWaiting', { count: more }) : null,
+        q.excludedOwn > 0 ? t('home.queue.excludedOwn', { count: q.excludedOwn }) : null,
+      ].filter((x): x is string => !!x),
       cta: link(can, stage === 'review' ? '/workflow/review' : '/workflow/approval', t(`home.queue.${stage}.open`)),
-      preview: q.items.slice(0, 3).map((x) => ({
+      preview: shown.map((x) => ({
         id: x.id,
-        primary: `${x.code} ${x.label}`,
+        primary: `${x.code} ${chem(x.label)}`,
         secondary: [x.entityName, x.assigneeName].filter(Boolean).join(' · ') || undefined,
         trail: x.ageHours != null ? waitingPhrase(t, x.ageHours) : undefined,
         tone: quietUnlessLate(ageTone(x.ageHours)),
@@ -278,6 +236,7 @@ export function nextAction(data: HomeResponse, can: (to: string) => boolean, t: 
     if (!s || s.kickoffAt) return null
     return {
       id: 'setup',
+      stage: 'plan',
       tone: 'brand',
       eyebrow: t('home.next.eyebrow.setup'),
       title: s.readyForKickoff
@@ -295,6 +254,7 @@ export function nextAction(data: HomeResponse, can: (to: string) => boolean, t: 
     const items = owners.reduce((n, o) => n + o.count, 0)
     return {
       id: 'chase',
+      stage: 'collect',
       tone: 'warning',
       eyebrow: t('home.next.eyebrow.overdue'),
       title: t('home.next.chaseTitle', { count: owners.length }),
@@ -323,6 +283,7 @@ export function nextAction(data: HomeResponse, can: (to: string) => boolean, t: 
     if (!c) return null
     return {
       id: 'chapter',
+      stage: 'write',
       tone: c.status === 'returned' || c.overdue ? 'danger' : 'brand',
       eyebrow: t(c.status === 'returned' ? 'home.next.eyebrow.returned' : 'home.next.eyebrow.chapter'),
       title: `${c.number} ${c.title}`,
@@ -346,11 +307,12 @@ export function nextAction(data: HomeResponse, can: (to: string) => boolean, t: 
     const v = a.published[0] as (typeof a.published)[number] | undefined
     return {
       id: 'assurance',
+      stage: 'publish',
       tone: 'neutral',
       eyebrow: t('home.next.eyebrow.assurance'),
       title: v
         ? t('home.next.verifyTitle', { framework: v.frameworkId.toUpperCase(), version: v.version })
-        : t('home.auditor.open'),
+        : t('home.next.assuranceTitle'),
       body: t('home.next.assuranceBody', { with: a.approvedWithEvidence, total: a.approved }),
       meta: [],
       cta: link(can, '/reports/auditor', t('home.auditor.open')),

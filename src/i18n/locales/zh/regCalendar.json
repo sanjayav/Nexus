@@ -1,10 +1,10 @@
 {
   "title": "监管日历",
-  "subtitle": "您所在市场的披露截止日期",
+  "subtitle": "所在市场的报送截止日期",
   "appliesToYou": "与您相关",
   "perMeeNotice": "按生态环境部年度通知",
   "perNotice": "以年度通知为准",
-  "dueToday": "今天截止",
+  "dueToday": "今日截止",
   "dueIn_other": "{{count}} 天后截止",
   "overdue_other": "已逾期 {{count}} 天",
   "region": {
@@ -18,12 +18,12 @@
     "voluntary": "自愿"
   },
   "empty": {
-    "title": "您所在市场暂无截止日期",
-    "body": "在设置中配置市场与框架后，截止日期将显示在此处。"
+    "title": "所在市场暂无截止日期",
+    "body": "在设置中配置市场与披露框架后，截止日期将显示在这里。"
   },
   "error": {
-    "title": "无法加载监管日历",
-    "body": "截止日期加载完成前不会显示，请勿据此判断没有待办事项。"
+    "title": "监管日历加载失败",
+    "body": "截止日期尚未加载，并不代表没有待办事项。"
   },
   "regionFilter": "按地区筛选",
   "allRegions": "全部地区"

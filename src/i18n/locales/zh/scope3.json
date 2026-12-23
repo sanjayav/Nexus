@@ -1,34 +1,33 @@
 {
   "page": {
     "title": "范围3 计算器",
-    "eyebrow": "范围3 · 温室气体核算体系",
     "categoriesHeading": "类别 1–15",
     "catLabel": "类别 {{n}}",
     "methodsCount_one": "{{count}} 种方法",
     "methodsCount_other": "{{count}} 种方法",
     "method": "方法",
-    "viewInIngestion": "在电子表格中查看",
-    "computeHint": "先计算，再将结果作为草稿保存为活动数据。",
+    "viewInIngestion": "在表格填报中查看",
+    "computeHint": "先计算，再将结果保存为活动数据草稿。",
     "saveToActivity": "保存到活动数据",
     "compute": "计算",
-    "selectPlaceholder": "— 请选择 —",
+    "selectPlaceholder": "请选择",
     "result": "结果",
     "savedAsDraft": "已保存为草稿",
-    "pickFacility": "请先选择设施",
-    "facility": "设施",
-    "noFacilities": "无启用中的设施",
+    "pickFacility": "请先选择基地",
+    "facility": "基地",
+    "noFacilities": "暂无启用的基地",
     "year": "年份",
     "month": "月份",
     "notes": "备注",
-    "notesPlaceholder": "供审核人参考的补充说明（可选）",
+    "notesPlaceholder": "供审核人参考的补充说明（选填）",
     "saveDraft": "保存草稿",
     "enterVendor": "请先输入供应商名称",
     "aiMatcherTitle": "AI 排放因子匹配",
     "vendorName": "供应商名称",
     "vendorPlaceholder": "例如 Acme Steel Co.",
     "region": "地区",
-    "suggestAria": "使用 AI 推荐排放因子",
-    "aiUnavailable": "AI 不可用",
+    "suggestAria": "AI 推荐排放因子",
+    "aiUnavailable": "AI 暂不可用",
     "suggestEf": "AI 推荐排放因子",
     "topMatch": "匹配度最高",
     "alternates_one": "{{count}} 个备选",
@@ -36,25 +35,24 @@
     "altN": "备选 {{n}}",
     "applied": "已应用",
     "useThisEf": "使用此排放因子",
-    "breadcrumbCalculators": "计算器",
-    "methodHint": "按数据质量排序，请选用有数据支撑的最高级方法。",
+    "methodHint": "按数据质量排序，请选用现有数据能支撑的最高级方法。",
     "bestQuality": "数据质量最高",
-    "computeFailed": "无法计算该结果",
+    "computeFailed": "计算失败，请重试",
     "placeholderBlocked": "未找到匹配的排放因子，请先添加后再保存。",
-    "placeholderTitle": "排放因子库中没有匹配的排放因子",
+    "placeholderTitle": "排放因子库中暂无匹配的排放因子",
     "placeholderBody": "该结果使用了 1 kgCO₂e/单位 的占位值，不得用于披露。请先在排放因子库中添加因子，再重新计算。",
     "yearRange": "请输入 2000 至 2100 之间的年份。",
-    "loadingFacilities": "正在加载设施……",
-    "saveTrace": "保存时记录计算器 {{calc}} 及方法 {{method}}，以便审计追溯。",
-    "saveSheetBody": "将创建一条 {{value}} 的活动数据草稿，供审核人审核。",
+    "loadingFacilities": "正在加载基地……",
+    "saveTrace": "保存时一并记录计算器 {{calc}} 和方法 {{method}}，便于追溯核查。",
+    "saveSheetBody": "将新增一条 {{value}} 的活动数据草稿，待审核。",
     "savedToast": "已将 {{value}} 保存为活动数据草稿",
-    "aiMatcherBody": "输入供应商名称，AI 将从排放因子库中选出最接近的因子。",
-    "aiOrgDisabled": "贵组织已关闭 AI 功能，管理员可在设置中开启。",
-    "aiNotConfigured": "本组织尚未接入 AI 排放因子匹配。管理员可在“设置 → 集成”中接入 AI 服务。",
+    "aiMatcherBody": "输入供应商名称，AI 从排放因子库中选出最接近的因子。",
+    "aiOrgDisabled": "本组织已关闭 AI 功能，管理员可在“设置”中开启。",
+    "aiNotConfigured": "本组织尚未接入 AI 排放因子匹配，管理员可在“设置 → 集成”中接入 AI 服务。",
     "efApplied": "已应用排放因子：{{name}}",
     "confidence": "匹配置信度",
     "gridEfApplied": "电力排放因子已设为 {{value}}",
-    "lead": "选择类别，按现有数据选用质量最高的方法，再输入数据。每项结果均注明所依据的排放因子。",
+    "lead": "选择类别，按现有数据选用质量最高的方法并填写数据。每项结果均注明所用排放因子。",
     "saveHint": "保存后将新增一条待审核的活动数据草稿。"
   },
   "calcs": {
@@ -67,7 +65,7 @@
           "name": "供应商特定法",
           "inputs": {
             "supplier_emissions": {
-              "label": "供应商报告的 tCO2e"
+              "label": "供应商报告的 tCO₂e"
             }
           }
         },
@@ -101,7 +99,7 @@
     "scope3_cat02": {
       "name": "资本货物",
       "shortName": "类别 2 资本货物",
-      "description": "报告公司在报告期内购置的长期资本资产的“从摇篮到大门”排放。",
+      "description": "报告公司在报告期内购置的长期资本资产“从摇篮到大门”的排放。",
       "methods": {
         "activity_based": {
           "name": "资产数量 × 排放因子",
@@ -133,7 +131,7 @@
       "description": "范围1 和范围2 所消耗燃料的上游（从油井到油箱）排放，以及外购电力的输配电损耗。",
       "methods": {
         "wtt_fuel": {
-          "name": "WTT——外购燃料",
+          "name": "WTT：外购燃料",
           "inputs": {
             "fuel": {
               "label": "燃料类型"
@@ -162,7 +160,7 @@
     "scope3_cat04": {
       "name": "上游运输和配送",
       "shortName": "类别 4 上游运输配送",
-      "description": "由报告公司付费的、从一级供应商处购入产品的运输以及设施之间的运输。",
+      "description": "由报告公司付费的运输：从一级供应商购入产品的运输，以及自有设施之间的运输。",
       "methods": {
         "distance_based": {
           "name": "基于距离法（运输方式 × 重量 × 距离）",
@@ -402,7 +400,7 @@
       "description": "报告公司售出的商品和服务在其寿命期内最终使用所产生的直接和间接排放。",
       "methods": {
         "direct_use_energy": {
-          "name": "直接使用——耗能产品",
+          "name": "直接使用：耗能产品",
           "inputs": {
             "units_sold": {
               "label": "售出数量"
@@ -419,7 +417,7 @@
           }
         },
         "direct_use_fuel": {
-          "name": "直接使用——耗燃料产品",
+          "name": "直接使用：耗燃料产品",
           "inputs": {
             "units_sold": {
               "label": "售出数量"
@@ -483,7 +481,7 @@
     "scope3_cat13": {
       "name": "下游租赁资产",
       "shortName": "类别 13 下游租赁",
-      "description": "报告公司拥有并出租给其他实体、且尚未计入范围1 或范围2 的资产的运营。",
+      "description": "报告公司拥有并出租给其他单位、且尚未计入范围1 或范围2 的资产的运营。",
       "methods": {
         "asset_based": {
           "name": "承租方范围1/2 归因",
@@ -518,7 +516,7 @@
     "scope3_cat14": {
       "name": "特许经营",
       "shortName": "类别 14 特许经营",
-      "description": "未计入范围1 或范围2 的特许经营运营——由加盟商报告的排放（范围1 + 范围2）。",
+      "description": "未计入范围1 或范围2 的特许经营运营，即加盟商报告的排放（范围1 + 范围2）。",
       "methods": {
         "franchisee_reported": {
           "name": "加盟商报告（范围1 + 范围2）",
@@ -547,7 +545,7 @@
     "scope3_cat15": {
       "name": "投资",
       "shortName": "类别 15 投资",
-      "description": "投资（包括股权、债务、项目融资）的运营——按 PCAF 计算的融资排放。",
+      "description": "投资（包括股权、债务、项目融资）的运营，即按 PCAF 核算的融资排放。",
       "methods": {
         "equity_share": {
           "name": "股权比例归因",
@@ -632,21 +630,21 @@
     "vehicle_light": "轻型车辆",
     "vehicle_heavy": "重型车辆",
     "machinery_general": "通用机械",
-    "it_equipment_server": "IT 设备——服务器",
-    "it_equipment_laptop": "IT 设备——笔记本电脑",
+    "it_equipment_server": "IT 设备：服务器",
+    "it_equipment_laptop": "IT 设备：笔记本电脑",
     "natural_gas": "天然气",
     "diesel": "柴油",
     "petrol": "汽油",
     "lpg": "液化石油气（LPG）",
     "coal": "煤炭",
     "fuel_oil": "燃料油",
-    "road_lcv": "公路——轻型商用车",
-    "road_hgv": "公路——重型货车",
+    "road_lcv": "公路：轻型商用车",
+    "road_hgv": "公路：重型货车",
     "rail": "铁路",
-    "sea_container": "海运——集装箱",
-    "sea_bulk": "海运——散货",
-    "air_freight_short": "航空货运——短途",
-    "air_freight_long": "航空货运——长途",
+    "sea_container": "海运：集装箱",
+    "sea_bulk": "海运：散货",
+    "air_freight_short": "航空货运：短途",
+    "air_freight_long": "航空货运：长途",
     "inland_waterway": "内河航运",
     "mixed_msw": "混合城市生活垃圾",
     "organic_food": "有机 / 食物垃圾",
@@ -656,15 +654,15 @@
     "incineration": "焚烧",
     "recycling": "回收利用",
     "composting": "堆肥",
-    "flight_short_haul": "航班——短途",
-    "flight_medium_haul": "航班——中途",
-    "flight_long_haul": "航班——长途",
+    "flight_short_haul": "航班：短途",
+    "flight_medium_haul": "航班：中途",
+    "flight_long_haul": "航班：长途",
     "rail_intercity": "城际铁路",
     "rail_metro": "城市轨道交通",
-    "car_petrol": "汽车——汽油",
-    "car_diesel": "汽车——柴油",
-    "car_hybrid": "汽车——混合动力",
-    "car_ev": "汽车——纯电动",
+    "car_petrol": "汽车：汽油",
+    "car_diesel": "汽车：柴油",
+    "car_hybrid": "汽车：混合动力",
+    "car_ev": "汽车：纯电动",
     "bus_coach": "公交 / 长途客车",
     "taxi": "出租车",
     "motorcycle": "摩托车",
@@ -694,13 +692,13 @@
   },
   "notes": {
     "illustrativeSpend": "示意性基于支出的排放因子；正式使用时请替换为 USEEIO v2.0 / EXIOBASE。",
-    "pcafEquityShare": "PCAF 股权比例法——资本 × 排放 ÷ EVIC。",
+    "pcafEquityShare": "PCAF 股权比例法：资本 × 排放 ÷ EVIC。",
     "pcafProjectFinance": "PCAF 项目融资归因。",
     "defraCommute": "DEFRA 式通勤排放因子。",
     "surveyCommute": "基于调查：根据具有代表性的员工通勤模式样本推算平均排放因子。",
     "usePhase": "产品预期寿命期内的使用阶段排放。",
     "fuelProducts": "适用于耗燃料产品（车辆、发电机）。",
-    "productLca": "请依据 ecoinvent 或 PCR 使用产品特定的 LCA（ISO 14040）。",
+    "productLca": "请采用基于 ecoinvent 或 PCR 的产品 LCA（ISO 14040）。",
     "cradleToGate": "示意性“从摇篮到大门”排放因子；请结合制造商 LCA 进行细化。",
     "downstreamProcessing": "示意性下游加工排放因子；如有客户 LCA，请据此细化。",
     "defraPkm": "DEFRA 2024 式人公里排放因子。",
@@ -709,9 +707,9 @@
     "buildingAverages": "无计量数据时，请使用建筑类型平均值。",
     "warmEol": "EPA WARM 式。回收为负值，反映所避免的原生材料生产。",
     "warmWaste": "示意性 EPA WARM 式排放因子；净负值反映回收所避免的环境负担。",
-    "wttFuel": "WTT 排放因子——DEFRA 式近似值。请替换为区域性 DEFRA / 温室气体核算体系数值。",
+    "wttFuel": "WTT 排放因子为 DEFRA 式近似值，请替换为区域性 DEFRA / 温室气体核算体系数值。",
     "tndLoss": "示意性输配电损耗比例；如有 IEA 电网特定数值，请优先使用。",
-    "efFallback": "数据库中无匹配的排放因子记录；使用 1 kgCO2e/unit 占位值。"
+    "efFallback": "排放因子库中无匹配记录，暂按 1 kgCO₂e/unit 占位计算。"
   },
   "breakdown": {
     "attribution_share": "归因比例",
@@ -735,9 +733,9 @@
     "rank": "数据质量第 {{n}} 级"
   },
   "result": {
-    "step1": "选择与现有数据相符的方法。",
+    "step1": "选择现有数据适用的方法。",
     "step2": "输入数据后点击“计算”。",
-    "step3": "计算结果及所用排放因子将显示在此处。"
+    "step3": "计算结果及所用排放因子将显示在这里。"
   },
   "provenance": {
     "title": "所用排放因子",
@@ -751,15 +749,15 @@
   "factorKind": {
     "ef": "排放因子",
     "factor": "支出因子",
-    "wtt": "上游（井到油箱）因子",
+    "wtt": "上游（油井到油箱）因子",
     "processing_ef": "加工因子",
-    "treatment_ef": "处置因子"
+    "treatment_ef": "处理因子"
   },
   "denominator": {
     "pkm": "人·公里",
     "tkm": "吨·公里",
     "t": "吨",
-    "unit": "单位",
+    "unit": "计量单位",
     "USD": "美元",
     "night": "间夜",
     "kWh": "kWh"

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Plus, RefreshCw, Search, Sparkles } from 'lucide-react'
+import { Plus, RefreshCw, Search } from 'lucide-react'
 import { Button, EmptyState, Input, SegmentedControl, Skeleton, StateBoundary, StatusPill, notify } from '../../../ui'
 import { formatCitedValue } from '../../../../shared/reports/format'
 import type { CitationStatus } from '../../../../shared/reports/lifecycle'
@@ -8,6 +8,7 @@ import { compareCodes } from '../../../lib/itemOrder'
 import type { CitationDto, SectionDto, SourceDto } from '../api'
 import { useReportSources, useSectionMutations } from '../queries'
 import { chipView, errorMessage } from '../present'
+import { chem, useFmt } from '../../../lib/fmt'
 
 const CITATION_TONE: Record<CitationStatus, 'success' | 'warning' | 'danger'> = {
   ok: 'success',
@@ -40,6 +41,7 @@ export default function DataPanel({
   onInsert: (s: SourceDto) => void
 }) {
   const { t, i18n } = useTranslation()
+  const f = useFmt()
   const zh = i18n.language.startsWith('zh')
   const sources = useReportSources(reportId, section?.key ?? null)
   const { accept } = useSectionMutations(reportId)
@@ -64,7 +66,7 @@ export default function DataPanel({
   }, [sources.data, q, scope])
 
   const mine = section ? citations.filter((c) => c.sectionId === section.id) : []
-  const label = (s: SourceDto) => (zh ? s.lineItemZh || s.lineItem : s.lineItem)
+  const label = (s: SourceDto) => chem(zh ? s.lineItemZh || s.lineItem : s.lineItem)
 
   const acceptValue = async (c: CitationDto) => {
     try {
@@ -187,12 +189,7 @@ export default function DataPanel({
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 text-caption text-[var(--text-tertiary)]">
                       <span className="font-mono">{s.code}</span>
-                      {s.suggested && (
-                        <span className="inline-flex items-center gap-0.5 text-[var(--color-brand)]">
-                          <Sparkles className="h-3 w-3" aria-hidden />
-                          {t('reports.data.suggested')}
-                        </span>
-                      )}
+                      {s.suggested && <span className="text-[var(--color-accent)]">{t('reports.data.suggested')}</span>}
                     </div>
                     <div className="text-small leading-5 text-[var(--text-primary)]">{label(s)}</div>
                     {s.entityName && (
@@ -222,7 +219,7 @@ export default function DataPanel({
                 </div>
                 {s.approved && s.approvedByName && (
                   <div className="mt-1 text-caption text-[var(--text-tertiary)]">
-                    {t('reports.data.approvedBy', { name: s.approvedByName, date: (s.approvedAt ?? '').slice(0, 10) })}
+                    {t('reports.data.approvedBy', { name: s.approvedByName, date: f.date(s.approvedAt) })}
                   </div>
                 )}
               </li>

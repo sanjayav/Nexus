@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { AlertTriangle, Check, FileText, Paperclip, Plug, ShieldCheck } from 'lucide-react'
+import { AlertTriangle, Check, FileText, Paperclip, Plug } from 'lucide-react'
 import type { QuestionAssignment } from '../../../lib/api/assignments'
 import { useFmt } from '../../../lib/fmt'
 import type { QueueKind } from './kinds'
@@ -35,10 +35,9 @@ export default function FourEyes({ a, kind }: { a: QuestionAssignment; kind: Que
   const evidence = a.evidence_ids ?? []
 
   return (
-    <section className="surface-paper p-5 sm:p-6" aria-labelledby={`four-eyes-${a.id}`}>
+    <section className="border-b border-[var(--border-default)] pb-5" aria-labelledby={`four-eyes-${a.id}`}>
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <h3 id={`four-eyes-${a.id}`} className="type-h3 text-[var(--text-primary)] inline-flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-[var(--color-brand)]" aria-hidden />
+        <h3 id={`four-eyes-${a.id}`} className="type-h3 text-[var(--text-primary)]">
           {t('workflowQueue.fourEyes.title')}
         </h3>
         <span className="text-caption text-[var(--text-tertiary)]">{t(`workflowQueue.fourEyes.position_${kind}`)}</span>
@@ -53,7 +52,7 @@ export default function FourEyes({ a, kind }: { a: QuestionAssignment; kind: Que
                   s.state === 'done'
                     ? 'border-transparent bg-[var(--status-success-soft)] text-[var(--status-success)]'
                     : s.state === 'you'
-                      ? 'border-[var(--color-signal)] bg-[var(--bg-primary)] text-[var(--color-brand)] shadow-[0_0_0_3px_var(--color-brand-soft)]'
+                      ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-primary)]'
                       : 'border-dashed border-[var(--border-strong)] bg-[var(--bg-primary)] text-[var(--text-quaternary)]'
                 }`}
                 aria-hidden
@@ -76,7 +75,7 @@ export default function FourEyes({ a, kind }: { a: QuestionAssignment; kind: Que
                 {t(`workflowQueue.fourEyes.step.${s.key}`)}
               </div>
               <div
-                className={`text-small truncate ${s.state === 'you' ? 'font-medium text-[var(--color-brand)]' : s.state === 'done' ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}
+                className={`text-small truncate ${s.state === 'you' ? 'font-medium text-[var(--text-primary)]' : s.state === 'done' ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}
                 title={s.who}
               >
                 {s.who}
@@ -92,7 +91,7 @@ export default function FourEyes({ a, kind }: { a: QuestionAssignment; kind: Que
         {t('workflowQueue.lineage.enteredVia', { mode })}
       </p>
 
-      <div className="mt-5 pt-5 border-t border-[var(--border-subtle)]">
+      <div className="mt-4 border-t border-[var(--border-subtle)] pt-4">
         <h3 className="text-caption text-[var(--text-tertiary)] mb-2">
           {t('workflowQueue.detail.evidence', { count: evidence.length })}
         </h3>
@@ -102,16 +101,13 @@ export default function FourEyes({ a, kind }: { a: QuestionAssignment; kind: Que
             {t('workflowQueue.detail.noEvidence')}
           </p>
         ) : (
-          <ul className="grid gap-1.5 sm:grid-cols-2">
+          <ul className="divide-y divide-[var(--border-subtle)]">
             {evidence.map((e) => {
               const connector = e.startsWith('connector:')
               const Icon = connector ? Plug : e.startsWith('ev_') ? Paperclip : FileText
               const name = connector ? e.split(':')[1] : e.replace(/^ev_/, '')
               return (
-                <li
-                  key={e}
-                  className="flex items-center gap-2 h-9 px-3 rounded-[var(--radius-md)] bg-[var(--bg-secondary)] min-w-0"
-                >
+                <li key={e} className="flex h-8 min-w-0 items-center gap-2">
                   <Icon className="w-3.5 h-3.5 flex-shrink-0 text-[var(--text-tertiary)]" aria-hidden />
                   <span className="text-caption text-[var(--text-tertiary)] flex-shrink-0">
                     {connector ? t('workflowQueue.detail.connector') : t('workflowQueue.detail.file')}

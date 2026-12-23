@@ -1,4 +1,4 @@
-import { Bug, Globe2, HardDrive, KeyRound, Mail, MessageSquare, Sparkles, Users, type LucideIcon } from 'lucide-react'
+import { Bug, Cpu, Globe2, HardDrive, KeyRound, Mail, MessageSquare, Users, type LucideIcon } from 'lucide-react'
 import type { DataRegion, HealthResponse } from '../../../lib/api/system'
 
 /** Above this the database is reachable but slow — a warning, not a failure. */
@@ -19,7 +19,7 @@ export const SERVICE_ICON: Record<ServiceKey, LucideIcon> = {
   email: Mail,
   storage: HardDrive,
   sso: KeyRound,
-  ai: Sparkles,
+  ai: Cpu,
   realtime: Users,
   sentry: Bug,
   sms: MessageSquare,

@@ -46,7 +46,7 @@ export function Field({ label, hint, error, required, labelAside, id, className 
       {(label || labelAside) && (
         <div className="mb-1.5 flex items-baseline justify-between gap-3">
           {label && (
-            <label htmlFor={childId} className="text-small font-medium text-[var(--text-primary)]">
+            <label htmlFor={childId} className="text-small font-medium text-[var(--text-secondary)]">
               {label}
               {required && (
                 <span aria-hidden className="ml-0.5 text-[var(--status-danger)]">
@@ -73,25 +73,26 @@ export function Field({ label, hint, error, required, labelAside, id, className 
 }
 
 /**
- * Shared control styling (input, select, textarea). 36 px tall (40 at `lg`),
- * hairline border, leaf focus ring, red border when invalid.
+ * Shared control styling (input, select, textarea). 32 px tall (28 at `sm`,
+ * 44 at `lg` for auth forms), hairline border, lapis focus ring, red border
+ * when invalid. Flat: no shadow.
  */
 export function controlClass({
   size = 'md',
   invalid = false,
   withIcon = false,
 }: { size?: 'sm' | 'md' | 'lg'; invalid?: boolean; withIcon?: boolean } = {}) {
-  const h = size === 'sm' ? 'h-8 text-small' : size === 'lg' ? 'h-11 text-body' : 'h-9 text-body sm:text-small'
+  const h = size === 'sm' ? 'h-7 text-small' : size === 'lg' ? 'h-11 text-body' : 'h-8 text-body sm:text-small'
   return [
-    'w-full px-3 rounded-[var(--radius-md)] bg-[var(--bg-primary)] text-[var(--text-primary)]',
-    'border shadow-[var(--btn-secondary-shadow)] placeholder:text-[var(--text-quaternary)]',
+    'w-full px-2.5 rounded-control bg-[var(--bg-primary)] text-[var(--text-primary)]',
+    'border placeholder:text-[var(--text-quaternary)]',
     'transition-[border-color,box-shadow] duration-micro ease-out',
-    'focus:outline-none focus-visible:outline-none focus:border-[var(--border-focus)] focus:shadow-[0_0_0_3px_var(--color-brand-soft)]',
+    'focus:outline-none focus-visible:outline-none focus:border-[var(--border-focus)] focus:shadow-[0_0_0_3px_var(--color-accent-tint)]',
     'disabled:cursor-not-allowed disabled:bg-[var(--bg-secondary)] disabled:text-[var(--text-tertiary)]',
     invalid
       ? 'border-[var(--status-danger)] focus:border-[var(--status-danger)] focus:shadow-[0_0_0_3px_var(--status-danger-soft)]'
-      : 'border-[var(--border-default)] hover:border-[var(--border-strong)]',
-    withIcon ? 'pl-9' : '',
+      : 'border-[var(--border-strong)] hover:border-[var(--text-quaternary)]',
+    withIcon ? 'pl-8' : '',
     h,
   ].join(' ')
 }
@@ -115,7 +116,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           rows={rows}
           className={
             controlClass({ invalid: Boolean(error) }).replace(/\bh-\d+\b/g, '') +
-            ' min-h-[88px] py-2 leading-[22px] resize-y'
+            ' min-h-[88px] py-1.5 leading-[var(--lh-body)] resize-y'
           }
           {...props}
         />

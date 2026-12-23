@@ -346,7 +346,7 @@ test.describe('UAT · personas', () => {
         if (p.forbidden.expect === 'forbidden')
           await expect(page.getByTestId('forbidden-page')).toBeVisible({ timeout: 15_000 })
         else if (p.forbidden.expect === 'not-found')
-          await expect(main(page).getByRole('heading', { level: 1, name: /Page not found|页面未找到/ })).toBeVisible({
+          await expect(main(page).getByRole('heading', { level: 1, name: /Page not found|页面不存在/ })).toBeVisible({
             timeout: 15_000,
           })
         else await expect(page).toHaveURL(/\/console$/, { timeout: 15_000 })

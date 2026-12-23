@@ -12,16 +12,17 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 /*
- * Buttons — quiet, tactile, Linear/Vercel-flavoured.
+ * Buttons — flat, quiet. Sizes: xs 24 · sm 28 · md 32 (default) · lg 36 · xl 44
+ * (auth and other single-purpose forms).
  *   · primary   — ink (paper-white in dark). The ONE primary action per view.
- *   · brand     — leaf green. Rare: brand moments (sign-in, "Request full platform").
+ *   · brand     — same ink as primary; kept so existing call sites need no change.
  *   · secondary — white with a hairline; most actions.
  *   · outline   — like secondary with no fill (toolbars on tinted wells).
  *   · ghost     — no chrome; tertiary actions and icon buttons.
  *   · danger    — soft red → solid red on hover. Destructive only.
- *   · link      — inline text action in the brand green.
+ *   · link      — inline text action in the lapis accent.
  *
- * Press: scale(0.97) over 160 ms. Colour: 120 ms. Never bounces.
+ * No shadows and no movement: colour changes in 120 ms, press dims the button.
  */
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (

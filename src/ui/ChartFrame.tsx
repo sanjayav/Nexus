@@ -3,19 +3,27 @@ import { ResponsiveContainer } from 'recharts'
 import { useTranslation } from 'react-i18next'
 import { useFmt } from '../lib/fmt'
 import StateBoundary from './StateBoundary'
+import { EMPTY } from '../lib/fmt'
 import { Skeleton } from './Skeleton'
 
 /**
  * ChartFrame — the Nexus wrapper around a Recharts chart.
  *
  * Style rules (applied through `useChartTheme()`):
- *   · horizontal gridlines only, 1 px --chart-grid, no axis lines
+ *   · horizontal gridlines only, 1 px --chart-grid; the category axis is one
+ *     hairline baseline, the value axis has no line
  *   · ticks 11 px (12 px in zh), tabular, --chart-axis
- *   · token colours: scopes are an emerald ordinal scale (s1 → s3), actuals
- *     are ink, targets dashed emerald, risk/gap in --chart-risk
+ *   · values on marks (`ct.valueLabel`) and in the tooltip use the figure face;
+ *     a bar with no value carries no label
+ *   · no data: the plot keeps its height and shows its gridlines with one
+ *     line of text (`ChartEmpty`), not an illustration
+ *   · token colours: scopes are an ordinal lapis scale (s1 → s3), actuals and
+ *     targets are ink (targets dashed), risk/gap in --chart-risk; categorical
+ *     series use `seriesPalette` (lapis, ochre, sage, ink, then their tints)
  *   · direct end-of-line labels (`endLabel`) instead of detached legends
- *   · area fills 12 % → 0 % (`<AreaGradient/>`), bars with 4 px top radius
- *   · tooltip = paper card, 12 px caption, 16 px tabular value
+ *   · area fills 8 % → 0 % (`<AreaGradient/>`), bars with 2 px top radius
+ *   · tooltip = floating layer (radius 14, the one shadow), 12 px caption, tabular value
+ *   · the frame is flat: one hairline border, no shadow
  *
  *   const ct = useChartTheme()
  *   <ChartFrame title={t('…')} subtitle="tCO₂e" height={260} empty={!rows.length} loading={loading}>
@@ -39,19 +47,27 @@ export const chartColors = {
   target: 'var(--chart-target)',
   risk: 'var(--chart-risk)',
   band: 'var(--chart-band)',
-  c4: 'var(--chart-c4)',
-  c5: 'var(--chart-c5)',
-  c6: 'var(--chart-c6)',
-  c7: 'var(--chart-c7)',
+  c1: 'var(--chart-1)',
+  c2: 'var(--chart-2)',
+  c3: 'var(--chart-3)',
+  c4: 'var(--chart-4)',
+  c5: 'var(--chart-5)',
+  c6: 'var(--chart-6)',
+  c7: 'var(--chart-7)',
+  other: 'var(--chart-8)',
   grid: 'var(--chart-grid)',
   axis: 'var(--chart-axis)',
 } as const
 
-/** Ordered categorical series (scope scale first, then extras). */
+/**
+ * Ordered categorical series: lapis, ochre, sage, ink, then a tint of each.
+ * Use `chartColors.other` for the remainder bucket and `s1`–`s3` only for
+ * the three emission scopes.
+ */
 export const seriesPalette = [
-  chartColors.s1,
-  chartColors.s2,
-  chartColors.s3,
+  chartColors.c1,
+  chartColors.c2,
+  chartColors.c3,
   chartColors.c4,
   chartColors.c5,
   chartColors.c6,
@@ -140,19 +156,48 @@ export default function ChartFrame({
         loading={loading}
         error={error}
         onRetry={onRetry}
-        empty={empty}
         compact
         skeleton={<Skeleton className="w-full" height={height} rounded="lg" />}
-        emptyState={{ art: 'noData', title: emptyTitle ?? t('ui.chart.noData'), body: emptyBody, density: 'compact' }}
       >
-        <div style={{ height }} className="w-full min-w-0 [&_.recharts-cartesian-axis-tick_text]:tabular-nums">
-          <ResponsiveContainer width="100%" height="100%">
-            {children}
-          </ResponsiveContainer>
-        </div>
+        {empty ? (
+          <ChartEmpty height={height} title={emptyTitle ?? t('ui.chart.noData')} body={emptyBody} />
+        ) : (
+          <div style={{ height }} className="w-full min-w-0 [&_.recharts-cartesian-axis-tick_text]:tabular-nums">
+            <ResponsiveContainer width="100%" height="100%">
+              {children}
+            </ResponsiveContainer>
+          </div>
+        )}
       </StateBoundary>
       {footnote && <div className="mt-3 text-caption text-[var(--text-tertiary)]">{footnote}</div>}
     </figure>
+  )
+}
+
+/**
+ * The plot with nothing to draw: the same height, three faint gridlines over
+ * a hairline baseline, and what is missing in one or two lines of text.
+ */
+export function ChartEmpty({ height, title, body }: { height: number; title: ReactNode; body?: ReactNode }) {
+  return (
+    <div
+      role="status"
+      data-chart-empty
+      style={{ height }}
+      className="relative flex w-full min-w-0 flex-col items-center justify-center border-b border-[var(--border-default)] px-6 text-center"
+    >
+      <div className="pointer-events-none absolute inset-0 flex flex-col justify-between pb-8" aria-hidden>
+        {[0, 1, 2].map((i) => (
+          <span key={i} className="block h-px w-full bg-[var(--chart-grid)]" />
+        ))}
+      </div>
+      <p className="relative bg-[var(--bg-primary)] px-3 text-small font-medium text-[var(--text-primary)]">{title}</p>
+      {body && (
+        <p className="relative mt-1 max-w-[44ch] bg-[var(--bg-primary)] px-3 text-caption text-[var(--text-tertiary)]">
+          {body}
+        </p>
+      )}
+    </div>
   )
 }
 
@@ -175,7 +220,7 @@ export function useChartTheme() {
     return {
       margin: { top: 8, right: 16, bottom: 0, left: 0 },
       grid: { stroke: chartColors.grid, vertical: false, strokeDasharray: undefined as string | undefined },
-      xAxis: { axisLine: false, tickLine: false, tick, tickMargin: 8, minTickGap: 12 },
+      xAxis: { axisLine: { stroke: 'var(--border-default)' }, tickLine: false, tick, tickMargin: 8, minTickGap: 12 },
       yAxis: {
         axisLine: false,
         tickLine: false,
@@ -186,18 +231,35 @@ export function useChartTheme() {
       },
       series: {
         isAnimationActive: true,
-        animationDuration: 600,
+        animationDuration: 400,
         animationEasing: 'ease-out' as const,
         strokeWidth: 2,
         dot: false,
         activeDot: { r: 4, strokeWidth: 2, stroke: 'var(--bg-primary)' },
       },
       bar: {
-        radius: [4, 4, 0, 0] as [number, number, number, number],
+        radius: [2, 2, 0, 0] as [number, number, number, number],
         isAnimationActive: true,
-        animationDuration: 500,
+        animationDuration: 400,
         animationEasing: 'ease-out' as const,
       },
+      /**
+       * Props for a `<LabelList>` on a bar: the value in the figure face,
+       * small and grey. A bar with no value (zero, null) gets no label, so an
+       * empty category never reads "0.0 tCO₂e".
+       */
+      valueLabel: (format: (v: number) => string = (v) => f.compact(v)) => ({
+        formatter: (v: unknown) => {
+          const n = typeof v === 'number' ? v : f.toNumber(v as string | null | undefined)
+          return n == null || n === 0 ? '' : format(n).replace(/ /g, '\u00A0')
+        },
+        style: {
+          fill: 'var(--text-secondary)',
+          fontFamily: 'var(--font-figure)',
+          fontSize: 12,
+          fontVariantNumeric: 'tabular-nums lining-nums',
+        },
+      }),
       tooltip: (o: TooltipOpts = {}) => ({
         cursor: { stroke: 'var(--border-strong)', strokeDasharray: '3 3', fill: 'var(--bg-hover)' },
         content: (p: TooltipContentProps) => <ChartTooltip {...p} {...o} />,
@@ -224,7 +286,7 @@ export function ChartTooltip({ active, label, payload, unit, format, labelFormat
   const f = useFmt()
   if (!active || !payload || payload.length === 0) return null
   return (
-    <div className="rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--bg-elevated)] shadow-[var(--shadow-overlay)] px-3 py-2.5 min-w-[140px]">
+    <div className="rounded-float border border-[var(--border-default)] bg-[var(--bg-elevated)] shadow-overlay px-3 py-2.5 min-w-[140px]">
       {label != null && label !== '' && (
         <div className="text-caption text-[var(--text-tertiary)] mb-1.5">
           {labelFormat ? labelFormat(label) : String(label)}
@@ -241,10 +303,10 @@ export function ChartTooltip({ active, label, payload, unit, format, labelFormat
                 <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: color }} aria-hidden />
                 <span className="truncate">{p.name}</span>
               </span>
-              <span className="text-[16px] leading-5 font-semibold tabular-nums text-[var(--text-primary)] whitespace-nowrap">
-                {n == null ? '—' : format ? format(n) : f.number(n)}
+              <span className="font-figure text-body tabular-nums text-[var(--text-primary)] whitespace-nowrap">
+                {n == null ? EMPTY : format ? format(n) : f.number(n)}
                 {unit && (
-                  <span className="text-caption text-[var(--text-tertiary)] font-medium ml-1">{f.unit(unit)}</span>
+                  <span className="ml-1 font-sans text-caption text-[var(--text-tertiary)]">{f.unit(unit)}</span>
                 )}
               </span>
             </li>
@@ -255,8 +317,8 @@ export function ChartTooltip({ active, label, payload, unit, format, labelFormat
   )
 }
 
-/** 12 % → 0 % vertical area fill. Place inside the chart's <defs>. */
-export function AreaGradient({ id, color, from = 0.12 }: { id: string; color: string; from?: number }) {
+/** 8 % → 0 % vertical area fill under a line. Place inside the chart's <defs>. */
+export function AreaGradient({ id, color, from = 0.08 }: { id: string; color: string; from?: number }) {
   return (
     <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stopColor={color} stopOpacity={from} />
@@ -285,7 +347,7 @@ export function endLabel(
   return function EndLabel(props: EndLabelProps) {
     if (props.index !== lastIndex || props.x == null || props.y == null) return <g />
     return (
-      <text x={Number(props.x) + 8} y={Number(props.y)} dy={4} fill={color} fontSize={11} fontWeight={600}>
+      <text x={Number(props.x) + 8} y={Number(props.y)} dy={4} fill={color} fontSize={11} fontWeight={500}>
         {name}
       </text>
     )

@@ -1,20 +1,29 @@
-import { createContext, createElement, useContext, useEffect, useState, type ReactNode } from 'react'
+import {
+  createContext,
+  createElement,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react'
 
 /**
- * Density preference — a user-level toggle that swaps the spacing scale across
- * the app. We *only* expose this as a `data-density="…"` attribute on
- * `<html>`; visual rules live in CSS so individual components stay unaware:
+ * Density preference — a user-level toggle for table row height. It is only a
+ * `data-density="…"` attribute on `<html>`; the rules live in CSS
+ * (`.data-table` in index.css), so components stay unaware:
  *
- *   :root[data-density="compact"]     .card-premium { padding: 1.25rem; }
- *   :root[data-density="comfortable"] .card-premium { padding: 2rem; }
+ *   compact (default)  36 px rows
+ *   comfortable        44 px rows
  *
- * Default is `comfortable` — generous breathing room is the recommended
- * Big-4-brochure feel. Power users who want to fit more on screen can flip
- * the toggle from Settings → Display.
+ * A choice the user made in Settings → Language & display is stored and wins
+ * over the default; nothing is written until they choose.
  */
 export type Density = 'comfortable' | 'compact'
 
 const STORAGE_KEY = 'aeiforo_density'
+export const DEFAULT_DENSITY: Density = 'compact'
 
 type DensityContextValue = {
   density: Density
@@ -31,21 +40,26 @@ export function DensityProvider({ children }: { children: ReactNode }) {
     } catch {
       /* ignore — localStorage unavailable */
     }
-    return 'comfortable'
+    return DEFAULT_DENSITY
   })
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
       document.documentElement.setAttribute('data-density', density)
     }
-    try {
-      localStorage.setItem(STORAGE_KEY, density)
-    } catch {
-      /* ignore */
-    }
   }, [density])
 
-  return createElement(Ctx.Provider, { value: { density, setDensity: setDensityState } }, children)
+  const setDensity = useCallback((next: Density) => {
+    setDensityState(next)
+    try {
+      localStorage.setItem(STORAGE_KEY, next)
+    } catch {
+      /* ignore — localStorage unavailable */
+    }
+  }, [])
+
+  const value = useMemo(() => ({ density, setDensity }), [density, setDensity])
+  return createElement(Ctx.Provider, { value }, children)
 }
 
 export function useDensity(): DensityContextValue {

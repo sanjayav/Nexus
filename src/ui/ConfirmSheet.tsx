@@ -3,7 +3,7 @@ import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, 
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Loader2, X } from 'lucide-react'
-import { dur, ease, spring } from './motion'
+import { dur, ease } from './motion'
 import { useIsBelowLg } from '../lib/breakpoints'
 
 /**
@@ -153,13 +153,7 @@ export default function ConfirmSheet({
 
   const panelMotion = reduce
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
-    : isMobile
-      ? { initial: { y: '100%' }, animate: { y: 0 }, exit: { y: '100%' } }
-      : {
-          initial: { opacity: 0, scale: 0.97, y: 8 },
-          animate: { opacity: 1, scale: 1, y: 0 },
-          exit: { opacity: 0, scale: 0.98, y: 4 },
-        }
+    : { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: 4 } }
 
   return createPortal(
     <AnimatePresence>
@@ -170,7 +164,7 @@ export default function ConfirmSheet({
         >
           <motion.div
             className="absolute inset-0"
-            style={{ background: 'var(--bg-overlay)', backdropFilter: 'blur(2px)' }}
+            style={{ background: 'var(--bg-overlay)' }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -185,10 +179,10 @@ export default function ConfirmSheet({
             aria-labelledby={titleId}
             aria-describedby={description ? descId : undefined}
             {...panelMotion}
-            transition={isMobile ? spring.gentle : { duration: dur.base, ease: ease.out }}
+            transition={{ duration: dur.base, ease: ease.out }}
             className={`relative w-full ${size === 'lg' ? 'lg:max-w-[640px]' : 'lg:max-w-[480px]'} max-h-[92vh] overflow-y-auto
-              bg-[var(--bg-elevated)] border border-[var(--border-default)] shadow-[var(--shadow-overlay)]
-              rounded-t-[var(--radius-2xl)] lg:rounded-[var(--radius-2xl)] pb-[env(safe-area-inset-bottom)]`}
+              bg-[var(--bg-elevated)] border border-[var(--border-default)] shadow-overlay
+              rounded-t-float lg:rounded-float pb-[env(safe-area-inset-bottom)]`}
           >
             {isMobile && <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-[var(--border-strong)]" aria-hidden />}
             <button
@@ -223,7 +217,7 @@ export default function ConfirmSheet({
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') void confirm()
                     }}
-                    className="mt-1.5 w-full h-10 px-3 rounded-[var(--radius-md)] bg-[var(--bg-primary)] border border-[var(--border-default)] text-body text-[var(--text-primary)] font-mono focus:border-[var(--border-focus)] outline-none"
+                    className="mt-1.5 w-full h-9 px-3 rounded-control bg-[var(--bg-primary)] border border-[var(--border-default)] text-body text-[var(--text-primary)] font-mono focus:border-[var(--border-focus)] outline-none"
                     autoComplete="off"
                     spellCheck={false}
                   />
@@ -241,7 +235,7 @@ export default function ConfirmSheet({
                 type="button"
                 onClick={cancel}
                 disabled={busy}
-                className="inline-flex items-center justify-center h-10 px-4 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-primary)] text-small font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] hover:border-[var(--border-strong)] transition-colors disabled:opacity-50 whitespace-nowrap"
+                className="inline-flex items-center justify-center h-9 px-4 rounded-control border border-[var(--border-default)] bg-[var(--bg-primary)] text-small font-medium text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] hover:border-[var(--border-strong)] transition-colors disabled:opacity-50 whitespace-nowrap"
               >
                 {cancelLabel ?? t('ui.confirm.cancel')}
               </button>
@@ -251,10 +245,10 @@ export default function ConfirmSheet({
                 onClick={() => void confirm()}
                 disabled={!canConfirm}
                 aria-busy={busy || undefined}
-                className={`inline-flex items-center justify-center gap-2 h-10 px-4 rounded-[var(--radius-md)] text-small font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap ${
+                className={`inline-flex items-center justify-center gap-2 h-9 px-4 rounded-control text-small font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap ${
                   destructive
                     ? 'bg-[var(--btn-danger-bg)] text-[var(--btn-danger-fg)] hover:bg-[var(--btn-danger-bg-hover)]'
-                    : 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)] hover:bg-[var(--btn-primary-bg-hover)] shadow-[var(--btn-primary-shadow)]'
+                    : 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)] hover:bg-[var(--btn-primary-bg-hover)]'
                 }`}
               >
                 {busy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />}

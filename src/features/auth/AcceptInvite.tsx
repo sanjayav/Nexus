@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, Building2, Loader2, Lock, Mail, User } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import AuthShell from './components/AuthShell'
 import AuthField from './components/AuthField'
 import AuthHeading from './components/AuthHeading'
@@ -14,7 +14,7 @@ import type { InvitationLookup } from '../../lib/api/tenancy'
 import { ApiError } from '../../lib/http/client'
 import { hasPermission } from '../../lib/rbac'
 import { useFmt } from '../../lib/fmt'
-import { ButtonLink } from '../../ui'
+import { Button, ButtonLink } from '../../ui'
 
 /**
  * /register?token=… — accept an invitation. Shows what the invitation is for
@@ -106,9 +106,9 @@ export default function AcceptInvite() {
           <AuthHeading title={t('invite.accept.signedInTitle', { email: user.email })}>
             {t('invite.accept.signedInBody', { invited: inv.email })}
           </AuthHeading>
-          <button type="button" className="btn-primary h-11 w-full" onClick={logout}>
+          <Button type="button" size="xl" fullWidth onClick={logout}>
             {t('invite.accept.signOut')}
-          </button>
+          </Button>
         </div>
       </AuthShell>
     )
@@ -144,16 +144,13 @@ export default function AcceptInvite() {
         <div className="space-y-6">
           <AuthHeading
             id="form-title"
-            kicker={<p className="kicker">{t('invite.accept.kicker')}</p>}
+            kicker={<p className="text-small text-[var(--text-secondary)]">{t('invite.accept.kicker')}</p>}
             title={t('invite.accept.title', { org: orgName })}
           >
             {t('invite.accept.subtitle', { role: roleName })}
           </AuthHeading>
-          <dl className="surface-muted grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-[var(--radius-xl)] px-4 py-3 text-small">
-            <dt className="inline-flex items-center gap-1.5 text-[var(--text-tertiary)]">
-              <Building2 className="h-3.5 w-3.5" aria-hidden />
-              {t('invite.accept.org')}
-            </dt>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 border-y border-[var(--border-default)] py-3 text-small">
+            <dt className="text-[var(--text-tertiary)]">{t('invite.accept.org')}</dt>
             <dd className="text-[var(--text-primary)]">{orgName}</dd>
             <dt className="text-[var(--text-tertiary)]">{t('invite.accept.role')}</dt>
             <dd className="text-[var(--text-primary)]">{roleName}</dd>
@@ -167,7 +164,6 @@ export default function AcceptInvite() {
             <AuthField
               id="invite-email"
               type="email"
-              icon={Mail}
               label={t('invite.accept.email')}
               value={inv.email}
               readOnly
@@ -176,7 +172,6 @@ export default function AcceptInvite() {
             <AuthField
               id="invite-name"
               type="text"
-              icon={User}
               label={t('invite.accept.name')}
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -187,7 +182,6 @@ export default function AcceptInvite() {
               <AuthField
                 id="invite-password"
                 type="password"
-                icon={Lock}
                 label={t('invite.accept.password')}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -200,7 +194,6 @@ export default function AcceptInvite() {
             <AuthField
               id="invite-confirm"
               type="password"
-              icon={Lock}
               label={t('invite.accept.confirm')}
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
@@ -223,22 +216,9 @@ export default function AcceptInvite() {
                 <p className="mt-1 text-caption text-[var(--status-danger)]">{errs.consent}</p>
               )}
             </div>
-            <button
-              type="submit"
-              disabled={busy}
-              aria-busy={busy}
-              className="btn-primary h-11 w-full text-[14px]"
-              data-testid="invite-accept"
-            >
-              {busy ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-              ) : (
-                <>
-                  <span>{t('invite.accept.submit')}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden />
-                </>
-              )}
-            </button>
+            <Button type="submit" size="xl" fullWidth loading={busy} data-testid="invite-accept">
+              {t('invite.accept.submit')}
+            </Button>
           </form>
         </div>
       )}

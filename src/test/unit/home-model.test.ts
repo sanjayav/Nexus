@@ -6,7 +6,15 @@
  */
 import { describe, expect, it } from 'vitest'
 import type { TFunction } from 'i18next'
-import { completion, greetingKey, nextAction, nextDeadline, pace } from '../../features/home/model'
+import {
+  QUEUE_ROWS,
+  blockListedByLead,
+  completion,
+  greetingKey,
+  nextAction,
+  nextDeadline,
+  pace,
+} from '../../features/home/model'
 import { fmt } from '../../lib/fmt'
 import type { HomeItem, HomeResponse, HomeQueue } from '../../../shared/home'
 
@@ -146,7 +154,8 @@ describe('home model', () => {
     expect(a.tone).toBe('danger')
     expect(a.quote).toBe('Missing invoice')
     expect(a.cta?.to).toBe('/my-tasks?open=r1')
-    expect(a.preview?.map((p) => p.id)).toEqual(['o1', 'n1'])
+    // The rest of the user's items are listed by the "My to-dos" block, not repeated here.
+    expect(a.preview).toBeUndefined()
   })
 
   it('approver: approvals before reviews; nothing waiting means all clear', () => {
@@ -160,6 +169,36 @@ describe('home model', () => {
         fmt,
       ),
     ).toBeNull()
+  })
+
+  it('a queue is listed once: its rows sit under the action and its block is named as listed', () => {
+    const q = { ...queue('review', 7), excludedOwn: 2, ageBuckets: { under2d: 6, d2to7: 0, over7d: 1 } }
+    const a = nextAction(base({ persona: 'reviewer', review: q }), all, t, fmt)
+    expect(a?.preview?.map((r) => r.id)).toEqual(q.items.slice(0, QUEUE_ROWS).map((i) => i.id))
+    // The status line carries what the rows cannot: the late count, the rest, the four-eyes note.
+    expect(a?.eyebrow).toBe('home.next.overWeek')
+    expect(a?.meta).toEqual(['home.next.moreWaiting', 'home.queue.excludedOwn'])
+    expect(a?.body).toBeUndefined()
+    expect(blockListedByLead(a)).toBe('review')
+
+    const calm = nextAction(base({ persona: 'approver', approval: queue('approval', 2) }), all, t, fmt)
+    expect(calm).toMatchObject({ eyebrow: 'home.next.oldestFirst', meta: [] })
+    expect(blockListedByLead(calm)).toBe('approval')
+
+    // Any other step lists nothing from a queue, so every block stays.
+    const mine = {
+      counts: { open: 1, returned: 0, overdue: 0, dueThisWeek: 1, awaitingReview: 0, approved: 0, total: 1 },
+      items: [item()],
+    }
+    expect(blockListedByLead(nextAction(base({ mine }), all, t, fmt))).toBeNull()
+    expect(blockListedByLead(null)).toBeNull()
+  })
+
+  it('auditor: the row is titled by what is ready, never by its own button', () => {
+    const auditor = { approved: 12, approvedWithEvidence: 9, published: [], assuranceOpen: 0 }
+    const a = nextAction(base({ persona: 'auditor', auditor }), all, t, fmt)
+    expect(a).toMatchObject({ id: 'assurance', title: 'home.next.assuranceTitle', cta: { label: 'home.auditor.open' } })
+    expect(a?.title).not.toBe(a?.cta?.label)
   })
 
   it('report owner is sent to chase overdue owners first, by scrolling to the list', () => {
@@ -206,5 +245,28 @@ describe('home model', () => {
       nextAction(base({ persona: 'board', signatures: [{ ...sig, signedByMe: false }] }), all, t, fmt),
     ).toMatchObject({ id: 'sign', cta: { to: '/reports/r1?panel=signoff' } })
     expect(nextAction(base({ persona: 'board', signatures: [{ ...sig, signedByMe: true }] }), all, t, fmt)).toBeNull()
+  })
+})
+
+describe('next action stage (shared with the shell’s cycle spine)', () => {
+  it('names the spine stage of every kind of step', () => {
+    const mine = {
+      counts: { open: 1, returned: 0, overdue: 0, dueThisWeek: 1, awaitingReview: 0, approved: 0, total: 1 },
+      items: [item()],
+    }
+    expect(nextAction(base({ mine }), all, t, fmt)?.stage).toBe('collect')
+    expect(nextAction(base({ persona: 'reviewer', review: queue('review', 2) }), all, t, fmt)?.stage).toBe('review')
+    expect(nextAction(base({ persona: 'approver', approval: queue('approval', 1) }), all, t, fmt)?.stage).toBe('review')
+    expect(
+      nextAction(
+        base({
+          persona: 'admin',
+          setup: { completed: 1, total: 7, readyForKickoff: false, kickoffAt: null, steps: [] },
+        }),
+        all,
+        t,
+        fmt,
+      )?.stage,
+    ).toBe('plan')
   })
 })

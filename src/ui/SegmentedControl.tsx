@@ -60,7 +60,7 @@ export default function SegmentedControl<V extends string = string>({
         role="radiogroup"
         aria-label={ariaLabel}
         onKeyDown={onKeyDown}
-        className={`${fullWidth ? 'flex w-full' : 'inline-flex'} items-center gap-0.5 rounded-[var(--radius-md)] bg-[var(--bg-tertiary)] p-[3px] ${className}`}
+        className={`${fullWidth ? 'flex w-full' : 'inline-flex'} items-center gap-0.5 rounded-control bg-[var(--bg-tertiary)] p-0.5 ${className}`}
       >
         {options.map((o) => {
           const active = o.value === value
@@ -75,7 +75,7 @@ export default function SegmentedControl<V extends string = string>({
               disabled={o.disabled}
               tabIndex={active ? 0 : -1}
               onClick={() => onChange(o.value)}
-              className={`relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] font-medium transition-colors duration-micro ease-out cursor-pointer disabled:cursor-not-allowed disabled:opacity-40
+              className={`relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-[var(--radius-xs)] font-medium transition-colors duration-micro ease-out cursor-pointer disabled:cursor-not-allowed disabled:opacity-40
                 ${size === 'sm' ? 'h-6 px-2 text-caption' : 'h-7 px-3 text-small'} ${fullWidth ? 'flex-1' : ''}
                 ${active ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'}`}
             >
@@ -84,7 +84,7 @@ export default function SegmentedControl<V extends string = string>({
                   layoutId="segment-thumb"
                   transition={spring.snappy}
                   aria-hidden
-                  className="absolute inset-0 rounded-[6px] bg-[var(--bg-primary)] shadow-[var(--nav-active-ring)]"
+                  className="absolute inset-0 rounded-[var(--radius-xs)] border border-[var(--border-default)] bg-[var(--bg-primary)]"
                 />
               )}
               {o.icon && <span className="relative inline-flex [&>svg]:h-3.5 [&>svg]:w-3.5">{o.icon}</span>}

@@ -16,14 +16,14 @@ export default function Signup() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   return (
-    <AuthShell hero="trial">
-      <div className="space-y-6">
+    <AuthShell width="wide">
+      <div className="space-y-5">
         <SignupSteps step={1} />
         <AuthHeading id="signup-title" title={t('auth.signup.title', { days: TRIAL_DAYS })}>
           {t('auth.signup.subtitle')}
         </AuthHeading>
         <SignupForm onPending={(p) => void navigate('/signup/verify', { state: p })} />
-        <div className="space-y-2 border-t border-[var(--border-subtle)] pt-5 text-small text-[var(--text-secondary)]">
+        <div className="space-y-1.5 border-t border-[var(--border-default)] pt-4 text-small text-[var(--text-secondary)]">
           <p>
             {t('auth.signup.haveAccount')}{' '}
             <Link to="/login" className="font-medium text-[var(--text-link)] hover:underline underline-offset-4">

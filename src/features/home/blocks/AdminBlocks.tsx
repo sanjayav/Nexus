@@ -23,7 +23,6 @@ export function SetupBlock({ setup, can }: { setup: HomeSetup; can: (to: string)
   return (
     <HomeCard
       id="home-setup"
-      tone={complete ? undefined : 'brand'}
       title={t('home.setup.title')}
       subtitle={subtitle}
       link={
@@ -117,20 +116,20 @@ export function AccessBlock({ access, can }: { access: HomeAccess; can: (to: str
     >
       {access.admins <= 1 && (
         <p
-          className="mb-4 flex items-start gap-2 rounded-[var(--radius-lg)] bg-[var(--status-warning-soft)] px-3.5 py-2.5 text-small text-[var(--text-primary)]"
+          className="mb-4 flex items-start gap-2 border-l-2 border-[var(--status-warning)] pl-3 text-small text-[var(--text-primary)]"
           role="note"
         >
           <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0 text-[var(--status-warning)]" aria-hidden />
           {t('home.access.singleAdmin')}
         </p>
       )}
-      <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+      <ul className="grid grid-cols-2 gap-x-6 sm:grid-cols-3">
         {tiles.map((x) => {
           const body = (
             <>
               <span className="block type-caption text-[var(--text-tertiary)]">{x.label}</span>
               <span
-                className={`block type-h1 type-figure ${x.warn && (x.value ?? 0) > 0 && x.id !== 'admins' ? 'text-[var(--status-warning)]' : 'text-[var(--text-primary)]'}`}
+                className={`block type-figure ${x.warn && (x.value ?? 0) > 0 && x.id !== 'admins' ? 'text-[var(--status-warning)]' : 'text-[var(--text-primary)]'}`}
               >
                 {x.value ?? '—'}
               </span>
@@ -142,12 +141,12 @@ export function AccessBlock({ access, can }: { access: HomeAccess; can: (to: str
               {x.to ? (
                 <Link
                   to={x.to}
-                  className="block h-full rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] px-3.5 py-3 hover:bg-[var(--bg-hover)] transition-colors duration-micro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]"
+                  className="block h-full border-t border-[var(--border-subtle)] py-2.5 transition-colors duration-micro ease-out hover:bg-[var(--bg-hover)]"
                 >
                   {body}
                 </Link>
               ) : (
-                <div className="h-full rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] px-3.5 py-3">{body}</div>
+                <div className="h-full border-t border-[var(--border-subtle)] py-2.5">{body}</div>
               )}
             </li>
           )

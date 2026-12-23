@@ -4,7 +4,7 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { makeFakeSql, mockReq, mockRes, type FakeSql } from './fake-sql'
-import type { LlmProvider, LlmRequest } from '../../../server/ai/providers/types'
+import { fakeProvider, okResult } from '../node/ai-fakes'
 
 let fakeSql: FakeSql
 let anomaly: Record<string, unknown>
@@ -25,35 +25,17 @@ vi.mock('../../../server/auth/principal', async (orig) => {
 })
 
 import { setLlmProviderFactoryForTests } from '../../../server/ai/llm'
+import { gapQuestionHash } from '../../../server/ai/repo'
 
-const calls: LlmRequest[] = []
-const provider: LlmProvider = {
-  id: 'anthropic',
-  model: 'claude-test',
-  label: 'stub',
-  notConfiguredError: 'x not configured',
-  supports: { pdf: true, images: true },
-  configured: () => true,
-  complete: async (req) => {
-    calls.push(req)
-    return req.json
-      ? {
-          ok: true,
-          text: '',
-          json: { summary: '摘要', missingCount: 0, missingItems: [], recommendedNextSteps: [] },
-          usage: { tokensIn: 1, tokensOut: 1, cached: 0 },
-          model: 'claude-test',
-          provider: 'anthropic',
-        }
-      : {
-          ok: true,
-          text: '同比上升 22%。',
-          usage: { tokensIn: 1, tokensOut: 1, cached: 0 },
-          model: 'claude-test',
-          provider: 'anthropic',
-        }
-  },
-}
+const { provider, calls } = fakeProvider((req) =>
+  req.json
+    ? okResult({
+        json: { summary: '摘要', missingCount: 0, missingItems: [], recommendedNextSteps: [] },
+        usage: { tokensIn: 1, tokensOut: 1, cached: 0 },
+        model: 'claude-test',
+      })
+    : okResult({ text: '同比上升 22%。', usage: { tokensIn: 1, tokensOut: 1, cached: 0 }, model: 'claude-test' }),
+)
 
 beforeEach(() => {
   calls.length = 0
@@ -133,8 +115,8 @@ describe('narrate-anomaly cache is per locale', () => {
   })
 })
 
-describe('analyze-gaps cache lookup includes the locale', () => {
-  it('filters the cache by locale and persists it', async () => {
+describe('analyze-gaps cache lookup includes the locale and the question', () => {
+  it('filters the cache by locale and question and persists both', async () => {
     const { default: handler } = await import('../../../api/ai/analyze-gaps')
     const res = mockRes()
     await handler(
@@ -149,9 +131,13 @@ describe('analyze-gaps cache lookup includes the locale', () => {
     const lookup = fakeSql.calls.find((c) => c.q.startsWith('SELECT g.id, g.summary'))!
     expect(lookup.q).toContain("COALESCE(to_jsonb(g) ->> 'locale', 'en') = $?")
     expect(lookup.values).toContain('zh')
+    expect(lookup.q).toContain("to_jsonb(g) ->> 'question_hash' = $?")
+    const hash = gapQuestionHash('缺什么？', undefined)
+    expect(lookup.values).toContain(hash)
     const ins = fakeSql.calls.find((c) => c.q.startsWith('INSERT INTO ai_gap_analyses'))!
     expect(ins.values).toContain('zh')
     expect(ins.values).toContain('anthropic')
+    expect(ins.values).toContain(hash)
     // API-key actor is not written into the users FK column.
     expect(ins.values).not.toContain('apikey:test')
     expect(res.body).toMatchObject({ ai_generated: true, locale: 'zh', analysis: { summary: '摘要' } })

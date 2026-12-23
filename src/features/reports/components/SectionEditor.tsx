@@ -282,8 +282,8 @@ const SectionEditor = forwardRef<
         onMouseUp={rememberCaret}
         onBlur={rememberCaret}
         className={[
-          'rounded-[var(--radius-lg)] text-lead text-[var(--text-primary)] outline-none transition-[background-color,box-shadow] duration-fast',
-          '[&_p]:mb-4 [&_p:last-child]:mb-0 [&_h3]:mb-2 [&_h3]:mt-6 [&_h3]:font-semibold',
+          'rounded-[var(--radius-lg)] font-serif text-lead text-[var(--text-primary)] outline-none transition-[background-color,box-shadow] duration-fast',
+          '[&_p]:mb-4 [&_p:last-child]:mb-0 [&_h3]:mb-2 [&_h3]:mt-6 [&_h3]:font-sans [&_h3]:font-semibold',
           editing
             ? '-mx-4 min-h-48 bg-[var(--bg-primary)] px-4 py-3 ring-1 ring-[var(--border-focus)]'
             : empty

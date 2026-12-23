@@ -24,19 +24,19 @@ export default function HubLead({ model }: { model: HubModel }) {
   const label = (s: HubStage) => t(`workflowPage.stage.${s}`)
 
   return (
-    <section aria-labelledby="hub-lead" className="surface-paper overflow-hidden">
-      <div className="p-6 sm:p-7">
+    <section aria-labelledby="hub-lead" className="border-y border-[var(--border-default)]">
+      <div className="py-5">
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div className="min-w-0">
-            <h2 id="hub-lead" className="text-small font-medium text-[var(--text-secondary)]">
+            <h2 id="hub-lead" className="text-caption text-[var(--text-tertiary)]">
               {t('workflowPage.approvedShare')}
             </h2>
             <NumberTicker
               value={Math.round(model.approvedPct)}
               format="percent"
-              className="mt-1 block type-figure text-[length:var(--fs-display-xl)] leading-tight text-[var(--text-primary)]"
+              className="type-display type-figure mt-1 block text-[var(--text-primary)]"
             />
-            <p className="mt-1 text-lead text-[var(--text-secondary)] max-w-[60ch] text-pretty">
+            <p className="mt-1 max-w-[60ch] text-pretty text-body text-[var(--text-secondary)]">
               {t('workflowPage.approvedSentence', { count: model.counts.approved, total: model.total })}
             </p>
           </div>
@@ -56,7 +56,7 @@ export default function HubLead({ model }: { model: HubModel }) {
         </div>
 
         <SplitBar
-          className="mt-6"
+          className="mt-5"
           height={12}
           total={model.total}
           aria-label={STAGES.map((s) => `${label(s)} ${f.number(model.counts[s])}`).join(', ')}
@@ -73,7 +73,7 @@ export default function HubLead({ model }: { model: HubModel }) {
           const to = QUEUE[s]
           const open = to && can(to) ? to : null
           return (
-            <motion.li key={s} {...stagger.item} className="bg-[var(--bg-primary)] px-5 py-4 min-w-0">
+            <motion.li key={s} {...stagger.item} className="min-w-0 bg-[var(--bg-panel)] px-4 py-3">
               <span className="flex items-center gap-1.5 text-caption text-[var(--text-tertiary)] min-w-0">
                 <span
                   className="w-2 h-2 rounded-full flex-shrink-0"
@@ -83,7 +83,7 @@ export default function HubLead({ model }: { model: HubModel }) {
                 <span className="truncate">{label(s)}</span>
               </span>
               <span className="mt-1.5 flex items-baseline gap-2">
-                <span className="type-h1 type-figure text-[var(--text-primary)]">{f.number(model.counts[s])}</span>
+                <span className="type-figure text-[var(--text-primary)]">{f.number(model.counts[s])}</span>
                 <span className="text-caption tabular-nums text-[var(--text-tertiary)]">
                   {f.percent(share(model.counts[s]))}
                 </span>
@@ -91,7 +91,7 @@ export default function HubLead({ model }: { model: HubModel }) {
               {open && model.counts[s] > 0 && (
                 <Link
                   to={open}
-                  className="mt-1 inline-flex items-center gap-1 text-caption font-medium text-[var(--color-brand)] hover:underline underline-offset-2"
+                  className="mt-1 inline-flex items-center gap-1 text-caption text-[var(--text-link)] hover:underline underline-offset-4"
                 >
                   {t('workflowPage.openQueue')} <ArrowRight className="h-3 w-3" aria-hidden />
                 </Link>

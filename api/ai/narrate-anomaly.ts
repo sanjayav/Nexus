@@ -4,7 +4,8 @@ import { httpError } from '../../server/http/errors.js'
 import { log, describeError } from '../../server/http/log.js'
 import { uuid } from '../../server/http/validate.js'
 import { narrateAnomaly, type AnomalyNarrationContext } from '../../server/ai/claude.js'
-import { aiGate, aiLabel, aiProviderFailed } from '../../server/ai/llm.js'
+import { aiGate, aiLabel, aiResultError } from '../../server/ai/llm.js'
+import { withAi } from '../../server/ai/session.js'
 import {
   anomalyFacility,
   findAnomaly,
@@ -29,7 +30,8 @@ import {
  * GET /api/ai/narrate-anomaly — the organisation's stored anomalies with
  * facility name and cached narrative metadata (no model call).
  *
- * Both gated `analytics.view`; narration is limited to 30 per minute per org.
+ * Both gated `analytics.view`. Gate, limits, budget and audit for the
+ * narration: server/ai/session.ts (a stored narrative calls no model).
  */
 
 const narrateBody = z.object({
@@ -67,8 +69,8 @@ export default route({ auth: 'session', permission: 'analytics.view' })
   .post({
     body: narrateBody,
     handler: async (ctx) => {
+      // The gate applies to stored narratives too: AI off means no AI content.
       const gate = await aiGate(ctx)
-      await ctx.rateLimit({ key: `ai-narrate:${ctx.orgId}`, windowSeconds: 60, max: 30 })
       const { anomalyId, regenerate } = ctx.body
       const sql = ctx.sql
       const orgId = ctx.orgId
@@ -138,38 +140,41 @@ export default route({ auth: 'session', permission: 'analytics.view' })
       }
 
       // 4. The org's model, in the caller's language.
-      const result = await narrateAnomaly(narration, { provider: gate.provider, locale: gate.locale })
-      if (!result.ok || !result.text) throw aiProviderFailed(result.error)
+      return withAi(ctx, { feature: 'anomaly_narrative' }, async (ai) => {
+        ai.about('anomaly', anomalyId)
+        const result = await narrateAnomaly(narration, { provider: ai.provider, locale: ai.locale })
+        if (!result.ok || !result.text) throw aiResultError(result)
 
-      // 5. Persist so later reads are cache hits.
-      const generatedAt = new Date().toISOString()
-      const model = result.model ?? gate.provider.model
-      const narrative: AnomalyNarrative = {
-        text: result.text,
-        generatedAt,
-        model,
-        tokensIn: result.tokensIn ?? 0,
-        tokensOut: result.tokensOut ?? 0,
-        locale: gate.locale,
-      }
-      try {
-        await saveAnomalyNarrative(sql, orgId, anomalyId, narrative)
-      } catch (err) {
-        // ai_narrative_locale not migrated on this database — store without it.
-        log.warn('anomaly_narrative_locale_column_missing', { requestId: ctx.requestId, ...describeError(err) })
-        await saveAnomalyNarrative(sql, orgId, anomalyId, narrative, { legacyColumns: true })
-      }
-
-      return {
-        narrative: result.text,
-        generatedAt,
-        cached: false,
-        usage: {
+        // 5. Persist so later reads are cache hits.
+        const generatedAt = new Date().toISOString()
+        const model = result.model ?? ai.provider.model
+        const narrative: AnomalyNarrative = {
+          text: result.text,
+          generatedAt,
+          model,
           tokensIn: result.tokensIn ?? 0,
           tokensOut: result.tokensOut ?? 0,
-          cached: result.cached ?? 0,
-        },
-        ...aiLabel(gate.locale, result),
-      }
+          locale: gate.locale,
+        }
+        try {
+          await saveAnomalyNarrative(sql, orgId, anomalyId, narrative)
+        } catch (err) {
+          // ai_narrative_locale not migrated on this database — store without it.
+          log.warn('anomaly_narrative_locale_column_missing', { requestId: ctx.requestId, ...describeError(err) })
+          await saveAnomalyNarrative(sql, orgId, anomalyId, narrative, { legacyColumns: true })
+        }
+
+        return {
+          narrative: result.text,
+          generatedAt,
+          cached: false,
+          usage: {
+            tokensIn: result.tokensIn ?? 0,
+            tokensOut: result.tokensOut ?? 0,
+            cached: result.cached ?? 0,
+          },
+          ...ai.label(result),
+        }
+      })
     },
   })

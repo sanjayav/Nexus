@@ -4,7 +4,7 @@ type Variant = 'paper' | 'muted' | 'outlined' | 'flat' | 'hero' | 'brand' | 'rai
 
 interface CardProps extends HTMLAttributes<HTMLDivElement> {
   variant?: Variant
-  /** Interactive card: border + shadow lift on hover (pointer devices only). */
+  /** Interactive card: the border darkens on hover (pointer devices only). */
   hover?: boolean
   /** `sm`=12px, `md`=16px (default), `lg`=20px, `xl`=24px. Follows the 4pt grid. */
   padding?: 'none' | 'sm' | 'md' | 'lg' | 'xl'
@@ -23,17 +23,18 @@ const variantClass: Record<Variant, string> = {
   raised: 'surface-raised',
   muted: 'surface-muted',
   outlined: 'surface-outlined',
-  hero: 'surface-hero',
-  brand: 'surface-brand',
+  // `hero` and `brand` are retired looks; they render as paper and ink.
+  hero: 'surface-paper',
+  brand: 'surface-ink',
   ink: 'surface-ink',
   flat: '',
 }
 
 /**
- * Card — a bordered surface for ONE self-contained object (a KPI group, a
- * report, a queue). Hairline border, resting shadow, 12 px radius. Pages are
- * not made of cards: use <Section> for page regions and cards only for
- * things a user can point at.
+ * Card — a flat bordered surface for ONE self-contained object (a report, a
+ * queue, a connector). Hairline border, 10 px radius, no shadow. Pages are
+ * not made of cards and a card never sits inside a card: use <Section> for
+ * page regions and `variant="flat"` (no chrome) for groups inside a card.
  *
  *   <Card padding="none">
  *     <CardHeader title="Awaiting review" description="Oldest first" actions={<Button size="sm">Open</Button>} />
@@ -66,7 +67,7 @@ export interface CardHeaderProps {
   className?: string
 }
 
-/** Card header: 15/22 title, one quiet line, actions right. */
+/** Card header: 14/22 semibold title, one quiet line, actions right. */
 export function CardHeader({ title, description, icon, actions, divided = true, className = '' }: CardHeaderProps) {
   return (
     <div
@@ -93,7 +94,7 @@ export function CardBody({ children, className = '' }: { children: ReactNode; cl
 export function CardFooter({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
     <div
-      className={`flex items-center justify-between gap-3 border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-5 py-3 text-small text-[var(--text-tertiary)] rounded-b-[inherit] ${className}`}
+      className={`flex items-center justify-between gap-3 border-t border-[var(--border-subtle)] px-5 py-3 text-small text-[var(--text-tertiary)] rounded-b-[inherit] ${className}`}
     >
       {children}
     </div>

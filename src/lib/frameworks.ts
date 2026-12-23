@@ -22,7 +22,7 @@ export interface Framework {
   description: string
   version: string // '2016', 'v2024', etc.
   status: FrameworkStatus
-  color: string // CSS variable or hex for the accent chip
+  color: string // Family colour for the framework's glyph and picker tile (see FAMILY_COLOR)
   coverage: string[] // Themes / pillars ('Emissions', 'Energy', 'Water')
   questionCount?: number // Approx. line items
   /** Simplified Chinese name / body / description, shown when the UI language is zh. */
@@ -32,6 +32,22 @@ export interface Framework {
   /** Simplified Chinese version label (only where the English one has words, e.g. "2024 (trial)"). */
   versionZh?: string
 }
+
+/**
+ * Framework colours. One muted tone per family of standards, not one hue per
+ * framework: the code (GRI, ISSB S2, SSE) identifies a framework, the tone
+ * only says where it comes from. All four carry white text at AA (≥ 6:1).
+ */
+const FAMILY_COLOR = {
+  /** International standards: GRI, ISSB, TCFD, CDP. Lapis. */
+  global: '#2343C4',
+  /** European Union: ESRS / CSRD topical standards, EU Taxonomy. Ink. */
+  europe: '#55524C',
+  /** United States: SEC, California SB 253 / SB 261. Sage. */
+  americas: '#2F6B5B',
+  /** Mainland China and Hong Kong: SSE, CSDS, HKEX, CASS. Ochre. */
+  china: '#8A5A14',
+} as const
 
 export const FRAMEWORKS: Framework[] = [
   {
@@ -44,7 +60,7 @@ export const FRAMEWORKS: Framework[] = [
     version: '2021 · topic standards 2016–2020',
     versionZh: '2021 · 议题标准 2016–2020',
     status: 'active',
-    color: 'var(--color-brand)',
+    color: FAMILY_COLOR.global,
     coverage: ['Universal', 'Economic', 'Environmental', 'Social'],
     questionCount: 2003,
     nameZh: 'GRI 标准',
@@ -63,7 +79,7 @@ export const FRAMEWORKS: Framework[] = [
     version: 'Set 1 (2023)',
     versionZh: '第一套（2023）',
     status: 'active',
-    color: '#2563EB',
+    color: FAMILY_COLOR.europe,
     coverage: ['Transition plan', 'Physical risk', 'Mitigation', 'Adaptation', 'Financed emissions'],
     questionCount: 84,
     nameZh: 'CSRD ESRS E1——气候变化',
@@ -81,7 +97,7 @@ export const FRAMEWORKS: Framework[] = [
     version: 'Set 1 (2023)',
     versionZh: '第一套（2023）',
     status: 'active',
-    color: '#0EA5E9',
+    color: FAMILY_COLOR.europe,
     coverage: ['Air', 'Water', 'Soil', 'Substances of concern'],
     questionCount: 31,
     nameZh: 'CSRD ESRS E2——污染',
@@ -98,7 +114,7 @@ export const FRAMEWORKS: Framework[] = [
     version: 'Set 1 (2023)',
     versionZh: '第一套（2023）',
     status: 'active',
-    color: '#06B6D4',
+    color: FAMILY_COLOR.europe,
     coverage: ['Withdrawal', 'Consumption', 'Discharge', 'Water stress'],
     questionCount: 29,
     nameZh: 'CSRD ESRS E3——水和海洋资源',
@@ -115,7 +131,7 @@ export const FRAMEWORKS: Framework[] = [
     version: 'Set 1 (2023)',
     versionZh: '第一套（2023）',
     status: 'active',
-    color: '#10B981',
+    color: FAMILY_COLOR.europe,
     coverage: ['Sites', 'Species', 'Restoration', 'Transition plan'],
     questionCount: 30,
     nameZh: 'CSRD ESRS E4——生物多样性和生态系统',
@@ -132,7 +148,7 @@ export const FRAMEWORKS: Framework[] = [
     version: 'Set 1 (2023)',
     versionZh: '第一套（2023）',
     status: 'active',
-    color: '#84CC16',
+    color: FAMILY_COLOR.europe,
     coverage: ['Inflows', 'Products', 'Waste', 'Circularity'],
     questionCount: 37,
     nameZh: 'CSRD ESRS E5——资源利用和循环经济',
@@ -150,7 +166,7 @@ export const FRAMEWORKS: Framework[] = [
     version: 'Set 1 (2023)',
     versionZh: '第一套（2023）',
     status: 'active',
-    color: '#F97316',
+    color: FAMILY_COLOR.europe,
     coverage: ['Headcount', 'Diversity', 'H&S', 'Training', 'Pay'],
     questionCount: 78,
     nameZh: 'CSRD ESRS S1——自有员工',
@@ -167,7 +183,7 @@ export const FRAMEWORKS: Framework[] = [
     version: 'Set 1 (2023)',
     versionZh: '第一套（2023）',
     status: 'active',
-    color: '#EAB308',
+    color: FAMILY_COLOR.europe,
     coverage: ['Due diligence', 'Severe incidents', 'Remediation'],
     questionCount: 30,
     nameZh: 'CSRD ESRS S2——价值链工人',
@@ -184,7 +200,7 @@ export const FRAMEWORKS: Framework[] = [
     version: 'Set 1 (2023)',
     versionZh: '第一套（2023）',
     status: 'active',
-    color: '#A855F7',
+    color: FAMILY_COLOR.europe,
     coverage: ['Engagement', 'Grievances', 'Impact metrics'],
     questionCount: 28,
     nameZh: 'CSRD ESRS S3——受影响社区',
@@ -201,7 +217,7 @@ export const FRAMEWORKS: Framework[] = [
     version: 'Set 1 (2023)',
     versionZh: '第一套（2023）',
     status: 'active',
-    color: '#EC4899',
+    color: FAMILY_COLOR.europe,
     coverage: ['Safety', 'Privacy', 'Marketing'],
     questionCount: 27,
     nameZh: 'CSRD ESRS S4——消费者和终端用户',
@@ -218,7 +234,7 @@ export const FRAMEWORKS: Framework[] = [
     version: 'Set 1 (2023)',
     versionZh: '第一套（2023）',
     status: 'active',
-    color: '#64748B',
+    color: FAMILY_COLOR.europe,
     coverage: ['Anti-corruption', 'Whistleblower', 'Political', 'Payments'],
     questionCount: 32,
     nameZh: 'CSRD ESRS G1——商业行为',
@@ -234,7 +250,7 @@ export const FRAMEWORKS: Framework[] = [
       'Investor-grade general sustainability disclosures: governance, strategy, risk, metrics across all topics.',
     version: '2023',
     status: 'active',
-    color: '#B91C1C',
+    color: FAMILY_COLOR.global,
     coverage: ['Governance', 'Strategy', 'Risk mgmt', 'Metrics'],
     questionCount: 33,
     nameZh: 'ISSB IFRS S1——可持续相关财务信息披露一般要求',
@@ -250,7 +266,7 @@ export const FRAMEWORKS: Framework[] = [
       'Investor-grade climate disclosures harmonised with TCFD, mandatory in UK and several jurisdictions from 2025.',
     version: '2023',
     status: 'active',
-    color: '#DC2626',
+    color: FAMILY_COLOR.global,
     coverage: ['Governance', 'Strategy', 'Risk mgmt', 'Metrics', 'Industry-specific'],
     questionCount: 58,
     nameZh: 'ISSB IFRS S2——气候相关披露',
@@ -265,7 +281,7 @@ export const FRAMEWORKS: Framework[] = [
     description: 'Four-pillar framework: Governance, Strategy, Risk Management, Metrics & Targets.',
     version: '2017',
     status: 'active',
-    color: '#D97706',
+    color: FAMILY_COLOR.global,
     coverage: ['Governance', 'Strategy', 'Risk mgmt', 'Metrics'],
     questionCount: 27,
     nameZh: 'TCFD 建议',
@@ -281,7 +297,7 @@ export const FRAMEWORKS: Framework[] = [
       'Annual disclosure questionnaire across governance, risks, opportunities, targets, emissions, energy, verification, carbon pricing, and engagement.',
     version: '2024',
     status: 'active',
-    color: '#7C3AED',
+    color: FAMILY_COLOR.global,
     coverage: ['Governance', 'Risks', 'Targets', 'Emissions', 'Energy', 'Verification'],
     questionCount: 91,
     nameZh: 'CDP 气候变化问卷 2024',
@@ -297,7 +313,7 @@ export const FRAMEWORKS: Framework[] = [
       'Final 2024 SEC rule: material climate risks, governance, targets, Scope 1+2 (where material), severe-weather financial-statement impacts.',
     version: '2024',
     status: 'active',
-    color: '#1E40AF',
+    color: FAMILY_COLOR.americas,
     coverage: ['Risks', 'Governance', 'Targets', 'GHG (stayed)', 'Financial statements'],
     questionCount: 24,
     nameZh: 'SEC 气候披露规则',
@@ -314,13 +330,13 @@ export const FRAMEWORKS: Framework[] = [
       'Scopes 1+2 from FY2026, Scope 3 from FY2027, with phased third-party assurance for $1bn+ revenue entities doing business in California.',
     version: '2023',
     status: 'active',
-    color: '#0D9488',
+    color: FAMILY_COLOR.americas,
     coverage: ['Scope 1', 'Scope 2', 'Scope 3', 'Assurance'],
     questionCount: 13,
     nameZh: '加州 SB 253（气候企业数据问责法案）',
     bodyZh: '加州空气资源委员会',
     descriptionZh:
-      '适用于在加州开展业务、年收入超过 10 亿美元的实体：自 2026 会计年度起披露范围1 和范围2 排放，自 2027 会计年度起披露范围3 排放，并分阶段引入第三方鉴证。',
+      '适用于在加州开展业务、年收入超过 10 亿美元的企业：自 2026 会计年度起披露范围1 和范围2 排放，自 2027 会计年度起披露范围3 排放，并分阶段引入第三方鉴证。',
   },
   {
     id: 'ca-sb261',
@@ -331,13 +347,13 @@ export const FRAMEWORKS: Framework[] = [
       'Biennial climate-related financial risk report aligned with TCFD for $500m+ revenue entities doing business in California.',
     version: '2023',
     status: 'active',
-    color: '#15803D',
+    color: FAMILY_COLOR.americas,
     coverage: ['Physical', 'Transition', 'Mitigation', 'TCFD alignment'],
     questionCount: 13,
     nameZh: '加州 SB 261（气候相关财务风险）',
     bodyZh: '加州空气资源委员会',
     descriptionZh:
-      '适用于在加州开展业务、年收入超过 5 亿美元的实体：每两年发布一次与 TCFD 一致的气候相关财务风险报告。',
+      '适用于在加州开展业务、年收入超过 5 亿美元的企业：每两年发布一次与 TCFD 一致的气候相关财务风险报告。',
   },
   {
     id: 'eu-taxonomy',
@@ -349,7 +365,7 @@ export const FRAMEWORKS: Framework[] = [
     version: 'Reg 2020/852',
     versionZh: '条例 (EU) 2020/852',
     status: 'active',
-    color: '#0369A1',
+    color: FAMILY_COLOR.europe,
     coverage: ['Turnover', 'CapEx', 'OpEx', 'DNSH', 'Safeguards'],
     questionCount: 27,
     nameZh: '欧盟分类法一致性',
@@ -366,7 +382,7 @@ export const FRAMEWORKS: Framework[] = [
     version: '2024 (trial)',
     versionZh: '2024（试行）',
     status: 'active',
-    color: '#C8102E',
+    color: FAMILY_COLOR.china,
     coverage: ['Double materiality', 'Climate', 'Environment', 'Social', 'Governance'],
     questionCount: 90,
     nameZh: '上市公司自律监管指引——可持续发展报告（试行）',
@@ -384,7 +400,7 @@ export const FRAMEWORKS: Framework[] = [
     version: '2024 · Climate (trial)',
     versionZh: '2024 · 气候（试行）',
     status: 'active',
-    color: '#9F1239',
+    color: FAMILY_COLOR.china,
     coverage: ['Governance', 'Strategy', 'IRO mgmt', 'Metrics & targets', 'GHG'],
     questionCount: 40,
     nameZh: '企业可持续披露准则',
@@ -402,7 +418,7 @@ export const FRAMEWORKS: Framework[] = [
     version: 'Appendix C2',
     versionZh: '附录 C2',
     status: 'active',
-    color: '#0E7490',
+    color: FAMILY_COLOR.china,
     coverage: ['Board statement', 'Climate', 'Environmental (A1–A3)', 'Social (B1–B8)'],
     questionCount: 74,
     nameZh: '香港联交所《环境、社会及管治守则》（附录 C2）',
@@ -419,7 +435,7 @@ export const FRAMEWORKS: Framework[] = [
       'Chinese ESG / CSR reporting guideline widely used by state-owned and listed companies, organised into governance, environment, social and value creation.',
     version: '5.0',
     status: 'active',
-    color: '#B45309',
+    color: FAMILY_COLOR.china,
     coverage: ['Governance', 'Environment', 'Social', 'Value creation'],
     questionCount: 38,
     nameZh: '中国企业社会责任报告指南（CASS-ESG 5.0）',

@@ -1,6 +1,4 @@
 {
-  "breadcrumbReports": "Reports",
-  "breadcrumb": "iXBRL filing",
   "title": "iXBRL preview · FY{{year}}",
   "summary": "{{concepts}} concepts · {{contexts}} contexts · {{units}} units · {{warnings}} warnings",
   "emptyDescription": "Generate an inline XBRL draft for filing or validator review.",

@@ -9,7 +9,6 @@ import { Plus, Users } from 'lucide-react'
 import type { QuestionAssignment } from '../../lib/api/assignments'
 import { useFramework } from '../../lib/frameworks'
 import JargonTooltip from '../../components/JargonTooltip'
-import JourneyBar from '../../components/JourneyBar'
 import { FrameworkBadge } from '../../components/FrameworkBadge'
 import SavedViewsBar from '../../components/SavedViewsBar'
 import { Button, EmptyState, PageHeader, SkeletonLedger, SkeletonTable, StateBoundary } from '../../ui'
@@ -139,7 +138,6 @@ export default function AssignmentManager() {
   return (
     <>
       <PageHeader
-        journey={<JourneyBar variant="compact" highlight="assign" />}
         title={t('assignments.title')}
         meta={<FrameworkBadge size="md" />}
         description={

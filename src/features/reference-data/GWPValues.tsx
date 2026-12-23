@@ -63,7 +63,6 @@ export default function GWPValues() {
   return (
     <>
       <PageHeader
-        breadcrumbs={[{ label: t('gwp.breadcrumbAdmin') }, { label: t('gwp.title') }]}
         title={t('gwp.title')}
         description={t('gwp.subtitle')}
         actions={

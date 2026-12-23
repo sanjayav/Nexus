@@ -8,7 +8,7 @@ export function useIsDark(): boolean {
   useEffect(() => {
     const el = document.documentElement
     const obs = new MutationObserver(() => setDark(read()))
-    obs.observe(el, { attributes: true, attributeFilter: ['data-color-mode', 'data-theme'] })
+    obs.observe(el, { attributes: true, attributeFilter: ['data-color-mode'] })
     return () => obs.disconnect()
   }, [])
   return dark

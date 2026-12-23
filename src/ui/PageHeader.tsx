@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { dur, ease, STAGGER } from './motion'
+import { dur, ease } from './motion'
 
 export interface Breadcrumb {
   label: string
@@ -11,7 +11,12 @@ export interface Breadcrumb {
 }
 
 interface PageHeaderProps {
-  eyebrow?: string
+  /**
+   * Plain context line above the title (a date, the reporting period). Rendered
+   * in sentence case, never as an uppercase kicker. A node is allowed for a
+   * mono indicator code beside the text.
+   */
+  eyebrow?: ReactNode
   /** Uniform top-of-page breadcrumb trail (e.g. Work / Tasks / Overdue). */
   breadcrumbs?: Breadcrumb[]
   title: string
@@ -19,25 +24,31 @@ interface PageHeaderProps {
   description?: ReactNode
   subtitle?: ReactNode
   actions?: ReactNode
-  /** Small items after the title (status pill, framework badge). */
+  /** Small items after the title (status, framework badge). */
   meta?: ReactNode
+  /**
+   * Optional quiet row under the title: facts about the page separated by
+   * middots (period · framework · owner · last updated). Strings, or nodes.
+   */
+  metaRow?: ReactNode[]
   /** Optional strip above the title (e.g. the reporting-pipeline JourneyBar). */
   journey?: ReactNode
   /** Content below the title block (filters, underline Tabs). */
   children?: ReactNode
-  /** 'default' — h1 (26/32). 'hero' — display (36/40) on the leaf contour wash. */
+  /** 'default' — h1 (28/34). 'hero' — the same title with a 16 px lead paragraph. */
   variant?: 'default' | 'hero'
   /** Hairline under the header (pair with underline tabs in `children`). */
   divided?: boolean
 }
 
 /**
- * PageHeader — the anchor of every page and its ONLY entrance stagger
- * (PageTransition lifts the page 6 px). Breadcrumb, eyebrow, title,
- * description and actions arrive 30 ms apart.
+ * PageHeader — the anchor of every page. The title is set in the display
+ * face (serif in Latin locales, sans under zh) on the plain page surface: no
+ * wash, no contour motif, no uppercase kicker. The block fades in once
+ * (180 ms, 4 px); nothing staggers.
  *
- * Anatomy: [breadcrumbs] · [eyebrow] · title + meta | actions · description
- * (max 65ch) · children (tabs / filters). 32 px below before content.
+ * Anatomy: [breadcrumbs] · [eyebrow] · title + meta | actions · [metaRow] ·
+ * description (max 65ch) · children (tabs / filters). 32 px below before content.
  */
 export default function PageHeader({
   eyebrow,
@@ -47,6 +58,7 @@ export default function PageHeader({
   subtitle,
   actions,
   meta,
+  metaRow,
   journey,
   children,
   variant = 'default',
@@ -56,32 +68,18 @@ export default function PageHeader({
   const reduce = useReducedMotion()
   const sub = description ?? subtitle
   const hero = variant === 'hero'
-
-  let step = 0
-  const enter = () => {
-    const i = step++
-    return reduce
-      ? {}
-      : {
-          initial: { opacity: 0, y: 6 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: dur.base, ease: ease.out, delay: 0.03 + i * STAGGER },
-        }
-  }
+  const facts = (metaRow ?? []).filter((f) => f !== null && f !== undefined && f !== false && f !== '')
 
   return (
-    <div
-      className={[
-        hero
-          ? 'backdrop-mesh -mx-4 -mt-6 mb-8 px-4 pb-8 pt-8 sm:-mx-6 sm:px-6 lg:-mx-10 lg:-mt-8 lg:px-10 lg:pt-10 rounded-t-[var(--radius-panel)]'
-          : 'mb-8',
-        divided && !hero ? 'border-b border-[var(--border-subtle)]' : '',
-      ].join(' ')}
+    <motion.div
+      initial={reduce ? false : { opacity: 0, y: 4 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: dur.fast, ease: ease.out }}
+      className={['mb-8', divided ? 'border-b border-[var(--border-default)]' : ''].join(' ')}
     >
       {breadcrumbs && breadcrumbs.length > 0 && (
-        <motion.nav
+        <nav
           aria-label={t('components.breadcrumb')}
-          {...enter()}
           className="mb-3 flex flex-wrap items-center gap-1 text-small text-[var(--text-tertiary)]"
         >
           {breadcrumbs.map((b, i) => {
@@ -89,7 +87,10 @@ export default function PageHeader({
             return (
               <span key={`${b.label}-${i}`} className="inline-flex items-center gap-1 whitespace-nowrap">
                 {b.to && !last ? (
-                  <Link to={b.to} className="rounded-[4px] transition-colors hover:text-[var(--text-primary)]">
+                  <Link
+                    to={b.to}
+                    className="rounded-[var(--radius-xs)] transition-colors hover:text-[var(--text-primary)]"
+                  >
                     {b.label}
                   </Link>
                 ) : (
@@ -101,43 +102,48 @@ export default function PageHeader({
               </span>
             )
           })}
-        </motion.nav>
+        </nav>
       )}
-      {journey && (
-        <motion.div {...enter()} className="mb-6">
-          {journey}
-        </motion.div>
-      )}
+      {journey && <div className="mb-6">{journey}</div>}
       <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-6">
         <div className="min-w-0 flex-1">
-          {eyebrow && (
-            <motion.span {...enter()} className="kicker mb-2 block">
-              {eyebrow}
-            </motion.span>
-          )}
-          <motion.div {...enter()} className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 className={`${hero ? 'type-display' : 'type-h1'} text-[var(--text-primary)] text-balance`}>{title}</h1>
+          {eyebrow && <span className="mb-1.5 block text-small text-[var(--text-tertiary)]">{eyebrow}</span>}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <h1 className="type-h1 text-[var(--text-primary)] text-balance">{title}</h1>
             {meta && <div className="flex items-center gap-2">{meta}</div>}
-          </motion.div>
+          </div>
+          {facts.length > 0 && (
+            <ul
+              data-page-meta
+              className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-small text-[var(--text-tertiary)]"
+            >
+              {facts.map((fact, i) => (
+                <li key={i} className="inline-flex items-center gap-2 whitespace-nowrap">
+                  {i > 0 && (
+                    <span aria-hidden className="text-[var(--text-quaternary)]">
+                      ·
+                    </span>
+                  )}
+                  {fact}
+                </li>
+              ))}
+            </ul>
+          )}
           {sub && (
-            <motion.p
-              {...enter()}
+            <p
               className={`max-w-[65ch] text-[var(--text-secondary)] text-pretty ${hero ? 'mt-3 text-lead' : 'mt-2 type-body'}`}
             >
               {sub}
-            </motion.p>
+            </p>
           )}
         </div>
         {actions && (
-          <motion.div
-            {...enter()}
-            className="flex flex-shrink-0 flex-wrap items-center gap-2 [&>*]:flex-1 sm:[&>*]:flex-initial"
-          >
+          <div className="flex flex-shrink-0 flex-wrap items-center gap-2 [&>*]:flex-1 sm:[&>*]:flex-initial">
             {actions}
-          </motion.div>
+          </div>
         )}
       </div>
       {children && <div className={divided ? 'mt-5' : 'mt-6'}>{children}</div>}
-    </div>
+    </motion.div>
   )
 }

@@ -2,7 +2,6 @@
   "view": {
     "unableToLoad": "The auditor view didn't load",
     "readOnly": "Auditor access · read-only",
-    "eyebrow": "Auditor view · sustainability performance data",
     "intro": "Read-only: the figures approved in this reporting cycle, the same approvals reports cite. Select one to see its lineage, with each content hash recomputed in your browser.",
     "noEvents": "No events yet.",
     "system": "System",

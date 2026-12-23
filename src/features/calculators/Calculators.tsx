@@ -6,15 +6,14 @@ import SetupGuard from '../../components/SetupGuard'
 import { Button, PageHeader, SkeletonCard, StateBoundary } from '../../ui'
 import { useQuestionnaireTree } from './queries'
 import { useCalculatorCatalog } from './hub/catalog'
-import ToolCards from './hub/ToolCards'
 import LineItemCalculators from './hub/LineItemCalculators'
 import CoverageGap from './hub/CoverageGap'
 
 /**
- * /calculators — the calculator hub. Leads with the two standalone
- * calculators (Scope 3 value chain, PCAF financed emissions), then the
- * formulas attached to questionnaire line items, then the Calculator-mode
- * items that still have no formula. China-market orgs see the MEE grid
+ * /calculators — the activity-data calculators: the formulas attached to
+ * questionnaire line items, then the Calculator-mode items that still have no
+ * formula. The Scope 3 and PCAF calculators are the neighbouring tabs of the
+ * Collect hub (app/hubs), so the page does not repeat them as cards. China-market orgs see the MEE grid
  * factors next to the line-item calculators.
  */
 export default function Calculators() {
@@ -43,8 +42,6 @@ export default function Calculators() {
       />
 
       <div className="space-y-10">
-        <ToolCards />
-
         <StateBoundary
           loading={tree.isPending}
           error={tree.error}

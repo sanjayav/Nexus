@@ -52,7 +52,7 @@ export function formatCitedValue(value: string, unit: string | null | undefined,
 
 /** zh placeholder for a citation that is not (or no longer) approved. Never exported. */
 export function pendingPlaceholder(label: string, language: ReportLanguage): string {
-  return language === 'zh' ? `【待审定数据：${label}】` : `[Pending approval: ${label}]`
+  return language === 'zh' ? `【待审批数据：${label}】` : `[Pending approval: ${label}]`
 }
 
 /** Normalise a Postgres numeric / JS number into the decimal string the snapshot stores. */

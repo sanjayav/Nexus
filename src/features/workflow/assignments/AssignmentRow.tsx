@@ -102,7 +102,7 @@ function AssignmentRow({
       <td className="whitespace-nowrap tabular-nums">
         {a.due_date ? (
           <div className={overdue ? 'text-[var(--status-danger)]' : ''}>
-            <div className={overdue ? 'font-medium' : ''}>{f.date(a.due_date, { style: 'short' })}</div>
+            <div className={overdue ? 'font-medium' : ''}>{f.tableDate(a.due_date)}</div>
             {overdue && <div className="text-caption">{t('assignments.table.daysLate', { count: daysLate(a) })}</div>}
           </div>
         ) : (

@@ -25,8 +25,8 @@ export interface FactMeta {
 }
 
 function periodText(p: IxPeriod, f: Fmt, t: (k: string, o?: Record<string, unknown>) => string): string {
-  if (p.kind === 'instant' && p.instant) return t('ixbrl.facts.asAt', { date: f.date(p.instant) })
-  if (p.kind === 'duration') return t('ixbrl.facts.range', { from: f.date(p.start), to: f.date(p.end) })
+  if (p.kind === 'instant' && p.instant) return t('ixbrl.facts.asAt', { date: f.tableDate(p.instant) })
+  if (p.kind === 'duration') return t('ixbrl.facts.range', { from: f.tableDate(p.start), to: f.tableDate(p.end) })
   return '—'
 }
 

@@ -9,7 +9,7 @@
   },
   "tenants": {
     "title": "租户管理",
-    "intro": "开通租户、跟进开通进度，并处理需关注的租户。此处不显示任何租户 ESG 数据。",
+    "intro": "开通租户、跟进开通进度，并处理需关注的租户。这里不显示任何租户 ESG 数据。",
     "new": "新建租户",
     "filter": "筛选租户",
     "search": "按企业名称、统一社会信用代码或租户 ID 搜索",
@@ -24,8 +24,8 @@
     "membersValue_other": "{{count}} 名成员 · {{pending}} 份待接受",
     "emptyTitle": "暂无租户",
     "emptyBody": "新建首个租户，开始组织开通。",
-    "noMatch": "没有符合条件的租户",
-    "errorTitle": "无法加载租户列表。"
+    "noMatch": "暂无符合条件的租户",
+    "errorTitle": "租户列表加载失败，请重试。"
   },
   "cols": {
     "region": "部署区域",
@@ -51,7 +51,7 @@
   },
   "health": {
     "ok": "良好",
-    "no_active_admin": "无活跃管理员",
+    "no_active_admin": "无已启用的管理员",
     "invites_expired": "有邀请已过期",
     "setup_stalled": "开通停滞超过 7 天"
   },
@@ -60,7 +60,7 @@
     "intro": "一步完成：创建组织、角色和集团主体，并邀请首位管理员。",
     "sections": {
       "org": "组织信息",
-      "hosting": "部署区域与套餐",
+      "hosting": "部署区域与版本",
       "admin": "首位管理员"
     },
     "market": "市场",
@@ -72,7 +72,7 @@
     "uscc": "统一社会信用代码（选填）",
     "usccHint": "租户管理员可在开通时补充。",
     "region": "数据存储地域",
-    "plan": "套餐",
+    "plan": "版本",
     "seats": "席位上限",
     "seatsHint": "留空表示不限。",
     "seatsInvalid": "请输入整数。",
@@ -88,7 +88,7 @@
     "emailTaken": "该邮箱已注册 Nexus 账号。",
     "regionUnavailable": "当前部署未配置该地域。",
     "failed": "租户创建失败，请重试。",
-    "metaFailed": "无法加载地域和披露框架。",
+    "metaFailed": "地域和披露框架加载失败，请重试。",
     "mobileHint": "建议在电脑上完成。",
     "doneTitle": "租户已创建",
     "sendLink": "请将邀请链接发送给 {{email}}，链接将于 {{date}} 失效。",
@@ -125,7 +125,7 @@
   },
   "support": {
     "heading": "支持访问",
-    "intro": "仅在租户管理员批准后，只读查看该租户的配置（不含 ESG 数据）。每次查看都会记入其操作记录。",
+    "intro": "须经租户管理员同意，方可只读查看该租户的配置（不含 ESG 数据）。每次查看都会记入对方的操作日志。",
     "reason": "原因",
     "reasonPlaceholder": "如：协助配置披露框架",
     "duration": "时长",
@@ -133,15 +133,15 @@
     "hours_other": "{{count}} 小时",
     "request": "申请访问",
     "requested": "已向租户管理员发送申请。",
-    "waiting": "等待租户管理员批准（申请 {{minutes}} 分钟）。",
-    "activeUntil": "访问已批准，有效期至 {{time}}。",
+    "waiting": "等待租户管理员同意（申请 {{minutes}} 分钟）。",
+    "activeUntil": "访问已获同意，有效期至 {{time}}。",
     "open": "查看配置",
     "snapshot": "配置（只读）",
     "entities_other": "{{count}} 个单位",
     "members_other": "{{count}} 名成员",
     "status": {
-      "pending": "待批准",
-      "approved": "已批准",
+      "pending": "待同意",
+      "approved": "已同意",
       "denied": "已拒绝",
       "revoked": "已结束"
     }
@@ -162,7 +162,7 @@
     "tenant_resend_admin_invite": "重新发送管理员邀请",
     "support_request": "申请支持访问",
     "support_read": "查看配置",
-    "support_approve_by_tenant": "租户批准支持访问",
+    "support_approve_by_tenant": "租户同意支持访问",
     "support_deny_by_tenant": "租户拒绝支持访问",
     "support_revoke_by_tenant": "租户结束支持访问",
     "tenant_self_serve_signup": "自助注册",
@@ -191,7 +191,7 @@
   },
   "convert": {
     "title": "转为正式版",
-    "body": "立即结束试用：恢复编辑权限，并通过邮件通知该组织的管理员。适用于客户在申请流程之外已确认的情况。",
+    "body": "立即结束试用：恢复编辑权限，并邮件通知该组织的管理员。适用于客户已在申请流程之外确认的情况。",
     "tier": "内部版本",
     "seats": "席位上限",
     "unlimited": "不限",
@@ -200,7 +200,7 @@
   },
   "extend": {
     "title": "延长试用",
-    "body": "在试用结束日期上增加天数（如已结束则从今天起算），并重新发送到期提醒。",
+    "body": "在试用结束日期上增加天数（已结束的从今天起算），并重新发送到期提醒。",
     "days": "延长",
     "daysOption_other": "{{count}} 天",
     "reason": "原因",
@@ -211,7 +211,7 @@
   "requests": {
     "title": "正式版申请",
     "intro": "申请开通正式版的组织。联系客户后，可转为正式版、延长试用或拒绝申请。",
-    "errorTitle": "无法加载申请列表。",
+    "errorTitle": "申请列表加载失败，请重试。",
     "filter": "筛选申请",
     "filters": {
       "open": "待处理",
@@ -228,7 +228,7 @@
     },
     "empty": {
       "open": "暂无待处理申请",
-      "openBody": "新的申请会显示在这里，并通过邮件发送至销售邮箱。",
+      "openBody": "新申请将显示在这里，并邮件发送至销售邮箱。",
       "other": "暂无申请"
     },
     "requester": "申请人",

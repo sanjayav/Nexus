@@ -197,7 +197,7 @@ export default function ProvisionSheet({
                 readOnly
                 value={done.url}
                 aria-label={t('console.provision.inviteLink')}
-                className="h-9 min-w-0 flex-1 rounded-md border border-[var(--border-default)] bg-[var(--bg-secondary)] px-2 font-mono text-caption"
+                className="h-8 min-w-0 flex-1 rounded-control border border-[var(--border-default)] bg-[var(--bg-secondary)] px-2 font-mono text-caption"
                 onFocus={(e) => e.currentTarget.select()}
                 data-testid="provision-invite-url"
               />

@@ -1,8 +1,4 @@
 {
-  "breadcrumb": {
-    "data": "Data",
-    "current": "Emission factors"
-  },
   "title": "Emission factors",
   "description": {
     "prefix": "Live factors from DEFRA 2024, EPA 2024,",

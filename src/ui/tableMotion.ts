@@ -14,7 +14,7 @@ import { dur, ease } from './motion'
 export const rowVariants: Variants = {
   initial: { opacity: 0, y: 4 },
   enter: { opacity: 1, y: 0, transition: { duration: dur.base, ease: ease.out } },
-  exit: { opacity: 0, x: 24, transition: { duration: dur.fast, ease: ease.out } },
+  exit: { opacity: 0, transition: { duration: dur.fast, ease: ease.out } },
 }
 
 export const rowMotion = {
@@ -34,7 +34,7 @@ export const stickyTh = 'sticky top-0 z-[1]'
 
 /** Text input / select / textarea look shared by admin forms. */
 export const inputClass =
-  'w-full h-10 px-3 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-primary)] text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none transition-colors focus:border-[var(--border-focus)] focus:ring-2 focus:ring-[var(--color-brand)]/15 disabled:opacity-50 disabled:cursor-not-allowed'
+  'w-full h-8 px-2.5 rounded-control border border-[var(--border-strong)] bg-[var(--bg-primary)] text-body text-[var(--text-primary)] placeholder:text-[var(--text-quaternary)] outline-none transition-colors focus:border-[var(--border-focus)] focus:shadow-[0_0_0_3px_var(--color-accent-tint)] disabled:opacity-50 disabled:cursor-not-allowed'
 
 /** Field label (sentence case, no tracking — CJK-safe). */
 export const labelClass = 'block text-small font-medium text-[var(--text-secondary)] mb-1.5'

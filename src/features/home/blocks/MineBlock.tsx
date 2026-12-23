@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Paperclip } from 'lucide-react'
 import { ButtonLink, StatusPill } from '../../../ui'
 import ReturnedNote from '../../../components/shared/ReturnedNote'
-import { useFmt } from '../../../lib/fmt'
+import { chem, useFmt } from '../../../lib/fmt'
 import type { HomeItem, HomeMine } from '../../../../shared/home'
 import HomeCard, { CardEmpty } from './HomeCard'
 import { daysPhrase } from './dates'
@@ -119,7 +119,7 @@ function MineRow({ item, can, today }: { item: HomeItem; can: (to: string) => bo
       <div className="flex-1 min-w-0">
         <p className="text-small font-medium text-[var(--text-primary)] break-words">
           <span className="font-mono text-[var(--text-tertiary)] mr-1.5">{item.code}</span>
-          {item.label}
+          {chem(item.label)}
         </p>
         <p className="type-caption text-[var(--text-tertiary)] mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
           {item.entityName && <span>{item.entityName}</span>}

@@ -135,8 +135,8 @@ export default function FileDropZone({
         aria-hidden
         className={`flex flex-shrink-0 items-center justify-center text-[var(--text-secondary)] [&>svg]:h-4 [&>svg]:w-4 ${
           stack
-            ? 'h-10 w-10 rounded-full bg-[var(--bg-primary)] shadow-[var(--shadow-card)]'
-            : 'h-9 w-9 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-primary)] group-hover:text-[var(--color-brand-strong)]'
+            ? 'h-10 w-10 rounded-full border border-[var(--border-default)] bg-[var(--bg-primary)]'
+            : 'h-9 w-9 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-primary)] group-hover:text-[var(--text-primary)]'
         }`}
       >
         {busy ? <Loader2 className="animate-spin" /> : (icon ?? <Upload />)}

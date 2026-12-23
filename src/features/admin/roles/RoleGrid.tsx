@@ -30,7 +30,7 @@ export default function RoleGrid({
         <motion.li
           key={r.id}
           {...stagger.item}
-          className="surface-paper group relative flex flex-col transition-[border-color,box-shadow] duration-150 hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-raised)]"
+          className="surface-paper group relative flex flex-col transition-colors duration-micro hover:border-[var(--border-strong)]"
         >
           <button
             type="button"

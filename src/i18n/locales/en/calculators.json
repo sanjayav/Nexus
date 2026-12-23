@@ -363,20 +363,10 @@
     "gapTitle_one": "{{count}} line item has no formula yet",
     "gapTitle_other": "{{count}} line items have no formula yet",
     "gapBody": "Marked as Calculator mode in the questionnaire, but no typed formula is registered. Enter these values manually for now.",
-    "moreTitle": "More calculators",
-    "scope3Title": "Scope 3 calculators",
-    "pcafTitle": "PCAF financed emissions",
-    "scope3Lead": "Value-chain emissions across all 15 GHG Protocol categories, from supplier data down to spend.",
-    "scope3Meta_one": "{{count}} category",
-    "scope3Meta_other": "{{count}} categories",
-    "pcafLead": "Financed emissions for loans and investments, with attribution and PCAF data-quality scores.",
-    "pcafMeta_one": "{{count}} asset class",
-    "pcafMeta_other": "{{count}} asset classes",
     "lineItemsTitle": "Line-item calculators",
     "lineItemsBody": "{{calculators}} formulas fill {{items}} questionnaire line items. Open one to calculate the value in data entry.",
     "lineItemsBodyNone": "Formulas attached to questionnaire line items appear here.",
-    "jv": "JV",
-    "pcafMetaFinanced": "{{total}} tCO₂e financed in FY{{year}}"
+    "jv": "JV"
   },
   "form": {
     "required": "required",

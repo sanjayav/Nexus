@@ -1,6 +1,6 @@
-/** Persona home (api/dashboard/home.ts). */
+/** Persona home (api/dashboard/home.ts): read by My Day, the shell's cycle spine and badges, My tasks and the review queue. */
 import type { HomeResponse } from '../../../shared/home'
-import { request } from '../../lib/http/client'
+import { request } from '../http/client'
 
 export const home = {
   get: () => request<HomeResponse>('/dashboard/home'),

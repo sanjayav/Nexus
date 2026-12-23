@@ -61,7 +61,7 @@ export default function Settings() {
           variants={crossfadeVariants}
           initial="initial"
           animate="enter"
-          className="min-w-0 pb-16 focus:outline-none"
+          className="min-w-0 max-w-[760px] pb-16 focus:outline-none"
         >
           {tab === 'organisation' && <OrganisationSettings canEdit={canEditOrg} onOpenTab={openTab} />}
           {tab === 'market' && <MarketSettings canEdit={canEditOrg} />}

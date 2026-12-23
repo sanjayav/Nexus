@@ -4,8 +4,9 @@ import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react'
 /**
  * DataTable — styling helpers for real <table> markup (keeps semantics,
  * sorting and keyboard behaviour in the page). Built on `.data-table`
- * (index.css): 36 px sentence-case header, 44 px rows (36 in compact
- * density), hairlines, tabular figures, hover + selected rows.
+ * (index.css): quiet 32 px sentence-case header, 36 px hairline rows (44 in
+ * comfortable density), no zebra, right-aligned tabular numerals (`numeric`),
+ * hover + selected rows. The frame is flat: one hairline border, no shadow.
  *
  *   <TableFrame toolbar={<TableToolbar search={…} filters={…} actions={…} />} footer={…}>
  *     <Table>
@@ -31,12 +32,12 @@ export function TableFrame({
 }) {
   return (
     <div className={`table-frame ${className}`}>
-      {toolbar && <div className="border-b border-[var(--border-subtle)] px-3 py-2.5">{toolbar}</div>}
+      {toolbar && <div className="border-b border-[var(--border-default)] px-3 py-2">{toolbar}</div>}
       <div className="overflow-x-auto" style={maxHeight ? { maxHeight, overflowY: 'auto' } : undefined}>
         {children}
       </div>
       {footer && (
-        <div className="flex items-center justify-between gap-3 border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-2.5 text-caption text-[var(--text-tertiary)]">
+        <div className="flex items-center justify-between gap-3 border-t border-[var(--border-default)] px-4 py-2 text-caption text-[var(--text-tertiary)]">
           {footer}
         </div>
       )}
@@ -94,7 +95,7 @@ export function Th({
     <button
       type="button"
       onClick={onSort}
-      className={`inline-flex items-center gap-1 rounded-[4px] hover:text-[var(--text-primary)] ${numeric ? 'flex-row-reverse' : ''}`}
+      className={`inline-flex items-center gap-1 rounded-[var(--radius-xs)] hover:text-[var(--text-primary)] ${numeric ? 'flex-row-reverse' : ''}`}
     >
       {children}
       {sort === 'asc' ? (

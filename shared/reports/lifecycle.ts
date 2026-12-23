@@ -5,7 +5,7 @@
  * report-domain spec:
  *
  *   Section  未开始 → 撰写中 → 待审阅 → 已退回 / 已定稿
- *     S1  every citation is pinned to an approved value (no 【待审定数据】)
+ *     S1  every citation is pinned to an approved value (no 【待审批数据】)
  *     S3  the section has content
  *     S6  no stale citation (source reopened, re-approved or removed)
  *     S7  four-eyes: the finaliser did not edit the section since it was last

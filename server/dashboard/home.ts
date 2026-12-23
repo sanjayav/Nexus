@@ -6,7 +6,7 @@ import { resolveScope, type CollectionScope } from '../collection/scope.js'
 import { loadOrgSettings, resolveRequestLocale } from '../tenancy/orgSettings.js'
 import { buildCalendar, todayIn, daysBetween } from '../reports/regulatoryCalendar.js'
 import { computeSetupState } from '../setup/state.js'
-import { primaryRole } from '../../shared/access/index.js'
+import { SECTION_QUEUE_PERMISSIONS, primaryRole } from '../../shared/access/index.js'
 import {
   homePersona,
   ASSIGNMENT_STATUSES,
@@ -203,7 +203,8 @@ export async function buildHome(ctx: SessionContext): Promise<HomeResponse> {
         steps: s.steps.map((x) => ({ key: x.key, done: x.done })),
       }
   }
-  if (has('reports.author')) body.chapters = await loadChapters(sql, t, period, today)
+  // Sections the caller owns or is the reviewer of; the same people the lifecycle lets act on them.
+  if (SECTION_QUEUE_PERMISSIONS.some(has)) body.chapters = await loadChapters(sql, t, period, today)
   if (has('reports.signoff')) body.signatures = await loadSignatures(sql, t)
   if (has('reports.view')) body.summary = await loadSummary(sql, t.org, period, yearFilter, today)
   if (has('audit.view') && (persona === 'auditor' || persona === 'board' || persona === 'viewer')) {

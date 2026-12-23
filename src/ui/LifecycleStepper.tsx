@@ -82,7 +82,7 @@ function Track({
         style={{ left: `${half}%`, right: `${half}%`, top: node / 2 - 1 }}
       >
         <motion.span
-          className="absolute inset-0 rounded-full bg-[var(--color-signal)]"
+          className="absolute inset-0 rounded-full bg-[var(--text-primary)]"
           style={{ transformOrigin: '0% 50%' }}
           initial={reduce ? false : { scaleX: 0 }}
           animate={{ scaleX: fill }}
@@ -107,15 +107,15 @@ function Track({
                 style={{ width: node, height: node }}
                 className={`relative inline-flex flex-shrink-0 items-center justify-center rounded-full border bg-[var(--bg-primary)] ${
                   state === 'done'
-                    ? 'border-[var(--color-signal)] !bg-[var(--color-signal)] text-[var(--btn-brand-fg)]'
+                    ? 'border-[var(--text-primary)] !bg-[var(--text-primary)] text-[var(--bg-primary)]'
                     : state === 'current'
-                      ? 'border-[var(--color-signal)] shadow-[0_0_0_4px_var(--color-brand-soft)]'
+                      ? 'border-[var(--text-primary)]'
                       : 'border-[var(--border-strong)]'
                 }`}
               >
                 {state === 'done' && <Check className={lg ? 'h-3 w-3' : 'h-2.5 w-2.5'} strokeWidth={3} />}
                 {state === 'current' && (
-                  <span className={`rounded-full bg-[var(--color-signal)] ${lg ? 'h-2 w-2' : 'h-1.5 w-1.5'}`} />
+                  <span className={`rounded-full bg-[var(--text-primary)] ${lg ? 'h-2 w-2' : 'h-1.5 w-1.5'}`} />
                 )}
               </span>
               {lg ? (
@@ -123,7 +123,7 @@ function Track({
                   <span
                     className={`mt-2.5 max-w-full truncate px-1 text-small ${
                       state === 'current'
-                        ? 'font-semibold text-[var(--text-primary)]'
+                        ? 'font-medium text-[var(--text-primary)]'
                         : state === 'done'
                           ? 'text-[var(--text-secondary)]'
                           : 'text-[var(--text-tertiary)]'
@@ -201,8 +201,8 @@ function Inline({
                   state === 'done' ? 'bg-[var(--text-primary)] text-[var(--bg-primary)]' : '',
                   state === 'current'
                     ? compact
-                      ? 'bg-[var(--color-signal)] ring-2 ring-[var(--color-brand-soft)]'
-                      : 'border-2 border-[var(--color-signal)] bg-[var(--bg-primary)]'
+                      ? 'bg-[var(--text-primary)] ring-2 ring-[var(--bg-tertiary)]'
+                      : 'border-2 border-[var(--text-primary)] bg-[var(--bg-primary)]'
                     : '',
                   state === 'next'
                     ? compact
@@ -213,7 +213,7 @@ function Inline({
               >
                 {!compact && state === 'done' && <Check className="h-3 w-3" strokeWidth={3} aria-hidden />}
                 {!compact && state === 'current' && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-signal)]" aria-hidden />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--text-primary)]" aria-hidden />
                 )}
               </span>
               <span

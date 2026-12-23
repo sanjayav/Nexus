@@ -29,11 +29,6 @@
     "scope123": "Scope 1+2+3",
     "scope3Only": "Scope 3 only"
   },
-  "breadcrumbs": {
-    "strategy": "Strategy",
-    "climateTargets": "Climate targets"
-  },
-  "eyebrow": "Strategy",
   "title": "Climate targets",
   "subtitleBefore": "Set the decarbonisation goals this workspace reports against. Validated targets feed the dashboard ",
   "subtitleAfter": " tracker and the GRI 305-5 disclosure.",

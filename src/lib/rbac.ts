@@ -21,7 +21,7 @@ import {
 
 export type Permission = string
 
-/** The seven roles the current UI has screens/navigation for. */
+/** The seven roles with their own display name and description in the UI (labels only; navigation is permission-driven). */
 export type PlatformRole =
   | 'platform_admin'
   | 'group_sustainability_officer'
@@ -73,7 +73,11 @@ export const ROLE_CATALOG: Record<PlatformRole, RoleDefinition> = Object.fromEnt
   UI_ROLES.map((s) => [s, def(s)]),
 ) as Record<PlatformRole, RoleDefinition>
 
-/** Roles without dedicated UI yet are shown with the nearest existing persona. */
+/**
+ * Roles without their own label are named after the nearest of the seven.
+ * Used for display and for a few role-flavoured hints; never for what a
+ * session may see or open — that is `canAccessRoute` and app/shell/navigation.ts.
+ */
 const UI_PERSONA: Record<RoleSlug, PlatformRole> = {
   platform_operator: 'platform_admin',
   platform_admin: 'platform_admin',
@@ -91,7 +95,7 @@ const UI_PERSONA: Record<RoleSlug, PlatformRole> = {
 
 type SessionLike = User & { primaryRole?: string | null; homeRoute?: string }
 
-/** UI persona for navigation/labels. Prefers the server's `primaryRole`. */
+/** UI persona for labels. Prefers the server's `primaryRole`. */
 export function resolveRole(user: User | null | undefined): PlatformRole {
   if (!user) return 'data_contributor'
   const u = user as SessionLike

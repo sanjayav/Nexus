@@ -86,9 +86,8 @@ export function ChaptersBlock({ chapters, can }: { chapters: HomeChapter[]; can:
 export function SignaturesBlock({ signatures, can }: { signatures: HomeSignature[]; can: (to: string) => boolean }) {
   const { t } = useTranslation()
   const f = useFmt()
-  const waiting = signatures.filter((s) => !s.signedByMe)
   return (
-    <HomeCard id="home-signatures" tone={waiting.length > 0 ? 'brand' : undefined} title={t('home.signatures.title')}>
+    <HomeCard id="home-signatures" title={t('home.signatures.title')}>
       {signatures.length === 0 ? (
         <CardEmpty title={t('home.signatures.emptyTitle')} body={t('home.signatures.emptyBody')} />
       ) : (
@@ -99,7 +98,7 @@ export function SignaturesBlock({ signatures, can }: { signatures: HomeSignature
             return (
               <li
                 key={s.versionId}
-                className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-4"
+                className="rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--bg-primary)] p-4"
                 data-signature={s.versionId}
               >
                 <p className="text-small font-medium text-[var(--text-primary)] break-words">
@@ -118,7 +117,7 @@ export function SignaturesBlock({ signatures, can }: { signatures: HomeSignature
                       {t('home.signatures.signedByMe')}
                     </StatusPill>
                   ) : to ? (
-                    <ButtonLink to={to} variant="primary" size="lg">
+                    <ButtonLink to={to} variant="primary">
                       {t('home.signatures.sign')}
                     </ButtonLink>
                   ) : null}

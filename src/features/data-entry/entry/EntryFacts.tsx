@@ -25,10 +25,10 @@ export default function EntryFacts({ item, assignment, entity, targetYear }: Pro
   const overdue = assignment?.is_overdue === true
 
   return (
-    <dl className="flex flex-wrap items-center gap-y-2 text-small divide-x divide-[var(--border-subtle)] [&>div]:px-4 [&>div:first-child]:pl-0">
+    <dl className="flex flex-wrap items-center gap-x-6 gap-y-1.5 text-small">
       {item.unit && (
         <Fact icon={<Ruler className="h-3.5 w-3.5" aria-hidden />} label={t('dataEntry.entry.unit')}>
-          {localizeUnit(t, item.unit)}
+          {f.unit(localizeUnit(t, item.unit))}
         </Fact>
       )}
       {item.scope_split && (
@@ -80,8 +80,10 @@ function Fact({
 }) {
   return (
     <div className="flex min-w-0 items-center gap-1.5">
-      {icon && <span className="text-[var(--text-tertiary)]">{icon}</span>}
-      <dt className="whitespace-nowrap text-[var(--text-tertiary)]">{label}</dt>
+      <dt className="flex items-center gap-1.5 whitespace-nowrap text-[var(--text-tertiary)]">
+        {icon}
+        {label}
+      </dt>
       <dd
         className={`truncate font-medium tabular-nums ${danger ? 'text-[var(--status-danger)]' : 'text-[var(--text-primary)]'}`}
       >

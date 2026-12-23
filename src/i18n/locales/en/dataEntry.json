@@ -124,5 +124,17 @@
     "targetFor": "{{year}} target",
     "openSpreadsheet": "Open spreadsheet",
     "loadErrorBody": "The question or your assignment could not be read. Check your connection and try again."
+  },
+  "outline": {
+    "aria": "Your tasks",
+    "title": "Your tasks",
+    "progress": "{{done}} of {{total}} submitted",
+    "state": {
+      "todo": "Not started",
+      "started": "In progress",
+      "returned": "Sent back",
+      "submitted": "Submitted",
+      "approved": "Approved"
+    }
   }
 }

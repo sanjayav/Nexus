@@ -149,7 +149,7 @@ export default function TargetGapChart({
                 offset: 10,
                 fill: chartColors.target,
                 fontSize: 11,
-                fontWeight: 600,
+                fontWeight: 500,
               }}
             />
           </ComposedChart>
@@ -188,9 +188,7 @@ function GapTooltip({
       <Row color={chartColors.ink} name={t('analytics.targetChart.actual')} value={actual} unit={unit} />
       <Row color={chartColors.target} name={t('analytics.targetChart.pathway')} value={pathway} unit={unit} />
       {diff != null && (
-        <div
-          className={`mt-1.5 pt-1.5 border-t border-[var(--border-subtle)] text-caption font-semibold tabular-nums ${diff > 0 ? 'text-[var(--status-danger)]' : 'text-[var(--status-success)]'}`}
-        >
+        <div className="mt-1.5 border-t border-[var(--border-subtle)] pt-1.5 text-caption font-medium tabular-nums text-[var(--text-primary)]">
           {diff > 0
             ? t('analytics.targetChart.above', { value: f.number(diff, { maxFraction: 0 }), unit: f.unit(unit) })
             : t('analytics.targetChart.below', {
@@ -211,10 +209,10 @@ function Row({ color, name, value, unit }: { color: string; name: string; value:
         <span className="w-2 h-2 rounded-full" style={{ background: color }} aria-hidden />
         {name}
       </span>
-      <span className="text-[16px] leading-5 font-semibold tabular-nums text-[var(--text-primary)] whitespace-nowrap">
+      <span className="font-figure text-[16px] leading-5 tabular-nums text-[var(--text-primary)] whitespace-nowrap">
         {value == null ? '—' : f.number(value, { maxFraction: 0 })}
         {value != null && (
-          <span className="text-caption text-[var(--text-tertiary)] font-medium ml-1">{f.unit(unit)}</span>
+          <span className="ml-1 font-sans text-caption text-[var(--text-tertiary)]">{f.unit(unit)}</span>
         )}
       </span>
     </div>

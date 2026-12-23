@@ -57,7 +57,7 @@ const TaskRow = forwardRef<HTMLDivElement, TaskRowProps>(function TaskRow(
       className={`relative ${expanded ? 'bg-[var(--bg-secondary)]' : ''}`}
     >
       {focused && (
-        <span aria-hidden className="absolute left-0 top-2 bottom-2 w-0.5 rounded-full bg-[var(--color-signal)]" />
+        <span aria-hidden className="absolute left-0 top-2 bottom-2 w-0.5 rounded-full bg-[var(--text-primary)]" />
       )}
       <button
         type="button"

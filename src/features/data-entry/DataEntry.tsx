@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Table2 } from 'lucide-react'
@@ -8,19 +8,21 @@ import ValueEntry from '../../components/value-entry/ValueEntry'
 import { itemSectionLabel, itemSubsectionLabel } from '../../components/value-entry/labels'
 import { Button, PageHeader, StateBoundary, StatusPill } from '../../ui'
 import type { QuestionAssignment } from './api'
-import { usePatchAssignmentCache } from '../../lib/queries'
+import { useMyAssignments, usePatchAssignmentCache } from '../../lib/queries'
 import { useEntryContext } from './queries'
-import { entryModeParam } from './entry/model'
+import { entryModeParam, outlineOrder } from './entry/model'
 import EntryFacts from './entry/EntryFacts'
+import EntryOutline from './entry/EntryOutline'
 import EntrySkeleton from './entry/EntrySkeleton'
 
 /** The questionnaire's target column is the 2026 target (`target_fy2026`). */
 const TARGET_YEAR = 2026
 
 /**
- * /data/entry/:questionId — the contributor's screen for one figure: what is
- * asked, for which entity and by when (header), then the shared <ValueEntry>
- * (value, evidence, note, history, linked data, discussion, submit) — the
+ * /data/entry/:questionId — the contributor's screen for one figure. A sticky
+ * outline of their tasks on the left; one centre column with what is asked,
+ * for which entity and by when (header), then the shared <ValueEntry> (value,
+ * evidence, note, history, linked data, discussion, sticky submit bar) — the
  * same surface as the My Tasks panel and the disclosure-editor rail.
  *
  * `?assignment=<id>` picks the assignment (from My Tasks "Open full page");
@@ -33,6 +35,8 @@ export default function DataEntry() {
   const navigate = useNavigate()
   const { t, i18n } = useTranslation()
   const ctx = useEntryContext(questionId, searchParams.get('assignment'))
+  const mine = useMyAssignments()
+  const outline = useMemo(() => outlineOrder(mine.data ?? []), [mine.data])
   const patchCache = usePatchAssignmentCache()
   const onAssignmentChange = useCallback((next: QuestionAssignment) => patchCache(next.id, next), [patchCache])
 
@@ -78,41 +82,59 @@ export default function DataEntry() {
         )
         const crumbs = trail.length > 0 ? trail : [item.gri_code]
         return (
-          <>
-            <PageHeader
-              breadcrumbs={[
-                { label: t('dataEntry.page.backToTasks'), to: '/my-tasks' },
-                ...crumbs.map((label) => ({ label })),
-              ]}
-              eyebrow={`${item.gri_code} · ${role}`}
-              title={itemLabel(item, i18n.language)}
-              meta={assignment ? <StatusPill status={assignment.status} /> : undefined}
-              actions={
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  icon={<Table2 className="h-3.5 w-3.5" aria-hidden />}
-                  onClick={() => void navigate('/data/spreadsheet')}
-                >
-                  {t('dataEntry.page.openSpreadsheet')}
-                </Button>
-              }
-            >
-              <EntryFacts item={item} assignment={assignment} entity={entity} targetYear={TARGET_YEAR} />
-            </PageHeader>
+          <div
+            className={
+              outline.length > 1
+                ? 'grid grid-cols-1 items-start gap-x-12 xl:grid-cols-[256px_minmax(0,760px)] xl:justify-center'
+                : 'mx-auto w-full max-w-[760px]'
+            }
+          >
+            {outline.length > 1 && (
+              <aside className="nx-scroll-quiet hidden max-h-[calc(100dvh-160px)] overflow-y-auto xl:sticky xl:top-6 xl:block">
+                <EntryOutline assignments={outline} currentId={assignment?.id ?? null} />
+              </aside>
+            )}
+            <div className="min-w-0">
+              <PageHeader
+                breadcrumbs={[
+                  { label: t('dataEntry.page.backToTasks'), to: '/my-tasks' },
+                  ...crumbs.map((label) => ({ label })),
+                ]}
+                eyebrow={
+                  <span className="flex items-baseline gap-2">
+                    <span className="type-micro font-mono">{item.gri_code}</span>
+                    <span className="text-caption">{role}</span>
+                  </span>
+                }
+                title={itemLabel(item, i18n.language)}
+                meta={assignment ? <StatusPill status={assignment.status} /> : undefined}
+                actions={
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    icon={<Table2 className="h-3.5 w-3.5" aria-hidden />}
+                    onClick={() => void navigate('/data/spreadsheet')}
+                  >
+                    {t('dataEntry.page.openSpreadsheet')}
+                  </Button>
+                }
+              >
+                <EntryFacts item={item} assignment={assignment} entity={entity} targetYear={TARGET_YEAR} />
+              </PageHeader>
 
-            <ValueEntry
-              key={`${item.id}:${assignment?.id ?? 'none'}`}
-              variant="page"
-              question={item}
-              assignment={assignment}
-              onAssignmentChange={onAssignmentChange}
-              entities={entities}
-              members={members}
-              initialMode={entryModeParam(searchParams.get('mode'))}
-              onPeerClick={(peer) => void navigate(`/data/entry/${peer.questionnaire_item_id}`)}
-            />
-          </>
+              <ValueEntry
+                key={`${item.id}:${assignment?.id ?? 'none'}`}
+                variant="page"
+                question={item}
+                assignment={assignment}
+                onAssignmentChange={onAssignmentChange}
+                entities={entities}
+                members={members}
+                initialMode={entryModeParam(searchParams.get('mode'))}
+                onPeerClick={(peer) => void navigate(`/data/entry/${peer.questionnaire_item_id}`)}
+              />
+            </div>
+          </div>
         )
       }}
     </StateBoundary>
