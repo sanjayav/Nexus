@@ -79,7 +79,7 @@ export default function BrandPanel() {
       aria-label={t('auth.brand.aria')}
       data-testid="brand-panel"
     >
-      <div className="relative flex h-full flex-col justify-end overflow-hidden rounded-float border border-[var(--border-default)] bg-[var(--bg-primary)] shadow-[inset_0_1px_0_color-mix(in_srgb,var(--text-primary)_7%,transparent)]">
+      <div className="auth-panel relative flex h-full flex-col justify-end overflow-hidden rounded-float border border-[var(--border-default)] bg-[var(--bg-primary)]">
         <div className="auth-panel-grid pointer-events-none absolute inset-0" aria-hidden />
         <Suspense fallback={null}>
           <BrandCanvas phase={phase} />

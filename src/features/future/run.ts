@@ -23,7 +23,7 @@ export const STAGE_BEATS: Record<StageKey, readonly number[]> = {
   review: [2200, 2200, 1900, 2000, 2200, 1600],
   write: [1500, 4200, 2000, 4200, 1800],
   sign: [1400, 1400, 1500, 2000, 2200, 1600],
-  publish: [1500, 1700, 1700, 1800, 2000],
+  publish: [1800, 1900, 1900, 2000, 1900, 1700, 1500, 1900, 2400],
 }
 
 export const SPEEDS = [1, 2, 0.5] as const

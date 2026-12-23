@@ -61,7 +61,7 @@ export default function AskComposer({
     <section className={className} data-home-block="ask" aria-label={t('home.ask.region')}>
       <form
         onSubmit={submit}
-        className="rounded-float border border-[var(--border-strong)] bg-[var(--bg-primary)] transition-[border-color,box-shadow] duration-micro ease-out focus-within:border-[var(--border-focus)] focus-within:shadow-[0_0_0_3px_var(--color-accent-tint)]"
+        className="rounded-float border border-[var(--border-strong)] bg-[var(--bg-primary)] shadow-[var(--shadow-card)] transition-[border-color,box-shadow] duration-micro ease-out focus-within:border-[var(--border-focus)] focus-within:shadow-[0_0_0_3px_var(--color-accent-tint)]"
       >
         <label htmlFor="home-ask" className="sr-only">
           {t('home.ask.aria')}

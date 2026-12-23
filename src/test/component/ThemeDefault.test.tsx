@@ -126,7 +126,7 @@ describe('default colour mode', () => {
     await act(async () => {
       await userEvent.click(screen.getByRole('button', { name: 'light' }))
     })
-    expect(meta.content).toBe('#f7f6f3')
+    expect(meta.content).toBe('#f4f6f5')
     meta.remove()
   })
 })

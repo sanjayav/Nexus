@@ -11,6 +11,22 @@
   --auth-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --auth-glow: color-mix(in srgb, var(--color-accent) 16%, transparent);
   --auth-dot: color-mix(in srgb, var(--text-quaternary) 55%, transparent);
+  /* The brand panel in light: a white sheet lifted off the canvas, with a jade
+     wash behind the diagram and in the top corner. */
+  --auth-panel-wash:
+    radial-gradient(46% 34% at 55% 36%, color-mix(in srgb, var(--color-accent-mark) 13%, transparent), transparent 72%),
+    radial-gradient(70% 50% at 100% 0%, color-mix(in srgb, var(--color-accent-mark) 9%, transparent), transparent 70%),
+    linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--bg-app) 70%, transparent));
+  --auth-panel-shadow: 0 1px 2px rgb(16 24 20 / 0.04), 0 24px 48px -28px rgb(16 24 20 / 0.16);
+}
+/* Dark: the sheet is one surface step up and carries only a light top edge. */
+[data-color-mode='dark'] .auth-root {
+  --auth-panel-wash: none;
+  --auth-panel-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 7%, transparent);
+}
+.auth-panel {
+  background-image: var(--auth-panel-wash);
+  box-shadow: var(--auth-panel-shadow);
 }
 
 /* ── Entrance: each direct child rises 8 px and fades, 45 ms apart ───────── */

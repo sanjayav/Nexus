@@ -6,7 +6,9 @@
 
 .bc {
   --bc-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --bc-line: color-mix(in srgb, var(--text-quaternary) 45%, var(--border-strong));
+  /* Light: darker wires and lifted boxes, because white on white has no steps. */
+  --bc-line: color-mix(in srgb, var(--text-quaternary) 78%, var(--border-strong));
+  --bc-box-lift: drop-shadow(0 1px 1px rgb(16 24 20 / 0.06)) drop-shadow(0 6px 10px rgb(16 24 20 / 0.07));
   --bc-accent: var(--color-accent);
   animation: bc-in 700ms ease-out backwards;
 }
@@ -14,6 +16,10 @@
   from {
     opacity: 0;
   }
+}
+[data-color-mode='dark'] .bc {
+  --bc-line: color-mix(in srgb, var(--text-quaternary) 45%, var(--border-strong));
+  --bc-box-lift: none;
 }
 .bc[data-paused='true'] *,
 .bc[data-paused='true'] {
@@ -73,6 +79,7 @@
 }
 .bc-box {
   fill: var(--bg-primary);
+  filter: var(--bc-box-lift);
   stroke: var(--bc-line);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;

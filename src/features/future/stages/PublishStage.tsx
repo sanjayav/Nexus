@@ -1,204 +1,295 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FileCode2, FileText, FileType2, type LucideIcon } from 'lucide-react'
+import { Globe } from 'lucide-react'
+import { SealCheck, SegmentedControl } from '../../../ui'
 import { useFmt } from '../../../lib/fmt'
 import {
-  CONTENTS,
-  EMISSIONS_TOTAL,
-  EXPORT_FORMATS,
-  INDEX_ROWS,
-  KPIS,
+  EXPORT_FILES,
+  FINGERPRINT_SHORT,
   REPORT_PAGES,
-  solarSharePct,
+  REPORT_VIEWS,
+  exportFileName,
+  initialDocLanguage,
+  publicAddress,
+  type DocLanguage,
   type ReportLanguage,
+  type ReportView,
 } from '../mock'
-import { CountUp, Group, Reveal, Tick } from '../parts'
+import { CountUp, Reveal, Tick } from '../parts'
 import { useStage } from '../stage'
+import ReportPage from './publish/ReportPage'
+import './publish/publish.css'
 
-const FORMAT_ICONS: Record<(typeof EXPORT_FORMATS)[number], LucideIcon> = {
-  pdf: FileText,
-  word: FileType2,
-  xbrl: FileCode2,
-}
-const EDITIONS: Record<ReportLanguage, ReadonlyArray<'zh' | 'en'>> = { zh: ['zh'], en: ['en'], both: ['zh', 'en'] }
+/** Beats of the stage (run.ts): five pages are typeset, then the report is exported, packed, published and summed up. */
+const BEAT = { export: 5, filing: 6, publish: 7, done: 8 } as const
+const EDITIONS: Record<ReportLanguage, readonly DocLanguage[]> = { zh: ['zh'], en: ['en'], both: ['zh', 'en'] }
+type StepState = 'pending' | 'active' | 'done'
 
 /**
- * Publish: the finished report as four pages (cover, contents, key figures,
- * framework index), the export formats, and what the run added up to.
+ * Publish: the finale. The agent typesets the report page by page in the
+ * report's own language, exports it, prepares the filing packs and publishes
+ * it against the fingerprint from Sign; the run then adds up what the agent
+ * did and what people decided. Once it has settled the pages can be read with
+ * the page switch (arrow keys work), and a bilingual report in either edition.
  */
 export default function PublishStage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const f = useFmt()
-  const { beat, config, totals } = useStage()
+  const { beat, playing, instant, settled, speed, config, totals } = useStage()
   const whole = (n: number) => f.number(Math.round(n), { precision: 0 })
-  const ltifr = KPIS.find((k) => k.id === 'ltifr')?.current ?? 0
-  const index = INDEX_ROWS.filter((r) => config.frameworks.includes(r.framework)).slice(0, 6)
+
+  const [lang, setLang] = useState<DocLanguage>(() => initialDocLanguage(config, i18n.language))
+  // A page or an edition chosen by hand. While the run plays, the choice lasts until the agent moves on.
+  const [picked, setPicked] = useState<{ view: ReportView; beat: number } | null>(null)
+  const typesetting = REPORT_VIEWS.at(beat)
+  const auto: ReportView = typesetting ?? 'cover'
+  const byHand = picked !== null && (!playing || picked.beat === beat)
+  const view = byHand ? picked.view : auto
+  const assemble = !instant && !settled && !byHand && typesetting !== undefined
+
+  // On a phone the report sits below the stage's header: once the run has brought the stage on screen,
+  // bring the page being typeset fully into view (a no-op wherever it already is).
+  const preview = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!playing) return
+    const id = window.setTimeout(() => {
+      const el = preview.current
+      if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    }, 500)
+    return () => window.clearTimeout(id)
+    // Once, when the stage opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const stepState = (from: number, until: number): StepState =>
+    beat >= until ? 'done' : beat >= from ? 'active' : 'pending'
+  const wait = (ms: number): CSSProperties =>
+    instant || settled ? {} : ({ '--pub-wait': `${Math.round(ms / speed)}ms` } as CSSProperties)
+  const [host, path] = publicAddress(config.year).split('/')
   const editions = EDITIONS[config.language].map((l) => t(`future.languages.${l}`)).join(' + ')
 
-  const summary: ReadonlyArray<{ id: 'disclosures' | 'values' | 'evidence' | 'days'; value: number }> = [
-    { id: 'disclosures', value: totals.disclosures },
-    { id: 'values', value: totals.values },
-    { id: 'evidence', value: totals.evidenceLinked },
-    { id: 'days', value: totals.daysSaved },
-  ]
-
   return (
-    <div className="space-y-6">
-      <Group
-        label={t('future.publish.preview')}
-        aside={
-          <Reveal at={1}>
-            {t('future.publish.pages', { n: REPORT_PAGES })} · {t('future.publish.editions', { languages: editions })}
-          </Reveal>
-        }
-      >
-        <div data-testid="future-preview" className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <Reveal at={0}>
-            <Page label={t('future.publish.cover.aria')} cover>
-              <div className="flex h-full flex-col justify-between">
-                <div>
-                  <p className="text-[11px] leading-4 text-[var(--text-secondary)]">{t('future.mock.org')}</p>
-                  <p className="mt-1 font-display text-[15px] font-semibold leading-[1.25] text-[var(--text-primary)]">
-                    {t('future.publish.cover.title')}
-                  </p>
-                </div>
-                <div>
-                  <span aria-hidden className="block h-px w-full bg-[var(--color-accent-line)]" />
-                  <p className="type-figure mt-2 text-[30px] leading-8 text-[var(--color-accent)]">{config.year}</p>
-                </div>
-              </div>
-            </Page>
-          </Reveal>
+    <div className="pub-stage space-y-3">
+      <div className="pub-layout">
+        <div
+          ref={preview}
+          className="pub-doc min-w-0 scroll-mb-32"
+          data-paused={!playing}
+          style={{ '--pub-k': speed } as CSSProperties}
+          data-testid="future-preview"
+        >
+          <div className="pub-stack">
+            <span aria-hidden className="pub-leaf pub-leaf-2" data-on={beat >= 3} />
+            <span aria-hidden className="pub-leaf pub-leaf-1" data-on={beat >= 1} />
+            <div
+              role="group"
+              aria-label={`${t('future.publish.preview')}: ${t(`future.publish.view.${view}`)}`}
+              className="pub-page"
+            >
+              <ReportPage
+                key={`${view}-${lang}`}
+                view={view}
+                lang={lang}
+                year={config.year}
+                frameworks={config.frameworks}
+                disclosures={totals.disclosures}
+                assemble={assemble}
+              />
+            </div>
+          </div>
+          <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 pr-[10px]">
+            <SegmentedControl<ReportView>
+              size="sm"
+              aria-label={t('future.publish.pagesNav')}
+              value={view}
+              onChange={(next) => setPicked({ view: next, beat })}
+              options={REPORT_VIEWS.map((v) => ({ value: v, label: t(`future.publish.view.${v}`) }))}
+            />
+            {config.language === 'both' && (
+              <SegmentedControl<DocLanguage>
+                size="sm"
+                aria-label={t('future.publish.edition')}
+                value={lang}
+                onChange={(next) => {
+                  setLang(next)
+                  setPicked({ view, beat })
+                }}
+                options={[
+                  { value: 'en', label: t('future.write.docLanguages.en') },
+                  { value: 'zh', label: t('future.write.docLanguages.zh') },
+                ]}
+              />
+            )}
+          </div>
+        </div>
 
-          <Reveal at={1}>
-            <Page label={t('future.publish.contents.title')}>
-              <PageTitle>{t('future.publish.contents.title')}</PageTitle>
-              <ol className="mt-2 space-y-1">
-                {CONTENTS.map((c, i) => (
+        <section aria-label={t('future.publish.delivery')}>
+          <ol data-testid="future-delivery">
+            <Step
+              state={stepState(0, BEAT.export)}
+              name={t('future.publish.step.typeset')}
+              aside={`${t('future.publish.pages', { n: REPORT_PAGES })} · ${editions}`}
+            />
+
+            <Step state={stepState(BEAT.export, BEAT.filing)} at={BEAT.export} name={t('future.publish.step.exported')}>
+              <ul className="mt-1 space-y-0.5">
+                {EXPORT_FILES.map((file, i) => (
                   <li
-                    key={c}
-                    className="flex items-baseline gap-1.5 text-[10px] leading-[14px] text-[var(--text-secondary)]"
+                    key={file.id}
+                    data-on={beat >= BEAT.export}
+                    style={wait(250 + i * 380)}
+                    className="pub-plan flex items-baseline justify-between gap-3 text-caption tabular-nums"
                   >
-                    <span className="truncate">{t(`future.publish.contents.${c}`)}</span>
-                    <span aria-hidden className="min-w-2 flex-1 border-b border-dotted border-[var(--border-strong)]" />
-                    <span className="tabular-nums text-[var(--text-tertiary)]">{4 + i * 14}</span>
-                  </li>
-                ))}
-              </ol>
-            </Page>
-          </Reveal>
-
-          <Reveal at={1} delay={0.12}>
-            <Page label={t('future.publish.kpiPage.title')}>
-              <PageTitle>{t('future.publish.kpiPage.title')}</PageTitle>
-              <dl className="mt-2 space-y-1.5">
-                {(
-                  [
-                    ['emissions', whole(EMISSIONS_TOTAL)],
-                    ['renewable', `${f.number(solarSharePct, { precision: 1 })}%`],
-                    ['ltifr', f.number(ltifr, { precision: 2 })],
-                  ] as const
-                ).map(([k, v]) => (
-                  <div key={k}>
-                    <dd className="type-figure text-[15px] leading-5 text-[var(--text-primary)]">{v}</dd>
-                    <dt className="truncate text-[10px] leading-[14px] text-[var(--text-tertiary)]">
-                      {t(`future.publish.kpiPage.${k}`)}
-                    </dt>
-                  </div>
-                ))}
-              </dl>
-            </Page>
-          </Reveal>
-
-          <Reveal at={1} delay={0.24}>
-            <Page label={t('future.publish.indexPage.title')}>
-              <PageTitle>{t('future.publish.indexPage.title')}</PageTitle>
-              <ul className="mt-2 space-y-1">
-                {index.map((r) => (
-                  <li
-                    key={`${r.framework}-${r.code}`}
-                    className="flex items-baseline justify-between gap-2 text-[10px] leading-[14px]"
-                  >
-                    <span className="truncate text-[var(--text-secondary)]">
-                      {t(`future.frameworks.${r.framework}.code`)} {r.code}
-                    </span>
-                    <span className="flex-shrink-0 tabular-nums text-[var(--text-tertiary)]">
-                      {t('future.publish.indexPage.page', { n: r.page })}
+                    <span className="truncate">{exportFileName(config.year, file.suffix)}</span>
+                    <span className="pub-plan-extra flex-shrink-0 text-[var(--text-tertiary)]">
+                      {f.number(file.mb, { precision: 1 })} MB
                     </span>
                   </li>
                 ))}
               </ul>
-            </Page>
-          </Reveal>
+            </Step>
+
+            <Step state={stepState(BEAT.filing, BEAT.publish)} at={BEAT.filing} name={t('future.publish.step.filing')}>
+              <p
+                data-on={beat >= BEAT.filing}
+                style={{ ...wait(300), textWrap: 'balance' }}
+                className="pub-plan mt-0.5 text-caption"
+              >
+                {config.frameworks.map((id) => t(`future.frameworks.${id}.code`)).join(' · ')}
+              </p>
+            </Step>
+
+            <Step
+              last
+              state={stepState(BEAT.publish, BEAT.done)}
+              at={BEAT.publish}
+              name={t('future.publish.step.published')}
+              aside={
+                beat >= BEAT.publish ? <span className="font-mono text-[11px]">{FINGERPRINT_SHORT}</span> : undefined
+              }
+            >
+              <Reveal
+                at={BEAT.publish}
+                delay={0.2}
+                className="mt-1.5 rounded-control border border-[var(--color-accent-line)] bg-[var(--color-accent-tint)] px-2.5 py-2 text-caption"
+              >
+                <p className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
+                  <Globe
+                    aria-hidden
+                    className="h-3.5 w-3.5 flex-shrink-0 text-[var(--color-accent)]"
+                    strokeWidth={1.5}
+                  />
+                  <span className="min-w-0" style={{ overflowWrap: 'anywhere' }}>
+                    {host}/<wbr />
+                    {path}
+                  </span>
+                </p>
+                <p className="mt-1 flex items-start gap-2 text-[var(--text-secondary)]">
+                  <span className="mt-px h-3.5 w-3.5 flex-shrink-0">
+                    {beat >= BEAT.publish && <SealCheck size={14} delay={instant || settled ? 0 : 0.7 / speed} />}
+                  </span>
+                  <span className="min-w-0">{t('future.publish.verified')}</span>
+                </p>
+              </Reveal>
+              <Reveal at={BEAT.publish} delay={0.4} className="mt-1.5 text-caption text-[var(--text-secondary)]">
+                {t('future.publish.shared')}
+              </Reveal>
+            </Step>
+          </ol>
+        </section>
+      </div>
+
+      <Reveal at={BEAT.done} className="scroll-mb-32">
+        <div data-testid="future-summary" className="pub-outcomes border-t border-[var(--border-default)] pt-2.5">
+          <Outcome label={t('future.publish.summary.agent')} columns={3}>
+            <Figure value={totals.disclosures} label={t('future.publish.summary.disclosures')} format={whole} />
+            <Figure value={totals.values} label={t('future.publish.summary.values')} format={whole} />
+            <Figure value={totals.evidenceLinked} label={t('future.publish.summary.evidence')} format={whole} />
+          </Outcome>
+          <Outcome label={t('future.publish.summary.people')} columns={2}>
+            <Figure value={totals.flagged} label={t('future.publish.summary.decisions')} format={whole} />
+            <Figure value={totals.signOffs} label={t('future.publish.summary.signOffs')} format={whole} />
+          </Outcome>
+          <Outcome label={t('future.publish.summary.daysNote')} columns={1}>
+            <Figure value={totals.daysSaved} label={t('future.publish.summary.days')} format={whole} />
+          </Outcome>
         </div>
-      </Group>
-
-      <Reveal at={2}>
-        <Group label={t('future.publish.exports')}>
-          <ul className="grid gap-px overflow-hidden rounded-control border border-[var(--border-default)] bg-[var(--border-default)] sm:grid-cols-3">
-            {EXPORT_FORMATS.map((id, i) => {
-              const Icon = FORMAT_ICONS[id]
-              return (
-                <li key={id} className="flex items-center gap-3 bg-[var(--bg-primary)] px-3 py-2.5">
-                  <Icon aria-hidden className="h-4 w-4 flex-shrink-0 text-[var(--text-tertiary)]" strokeWidth={1.5} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-small font-medium text-[var(--text-primary)]">
-                      {t(`future.publish.format.${id}.name`)}
-                    </span>
-                    <span className="block truncate text-caption text-[var(--text-tertiary)]">
-                      {t(`future.publish.format.${id}.hint`)}
-                    </span>
-                  </span>
-                  <Tick on={beat >= 2} delay={0.3 + i * 0.3} />
-                  <span className="sr-only">{t('future.publish.ready')}</span>
-                </li>
-              )
-            })}
-          </ul>
-        </Group>
-      </Reveal>
-
-      <Reveal at={3}>
-        <dl
-          data-testid="future-summary"
-          className="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-[var(--border-default)] pt-4 md:grid-cols-4"
-        >
-          {summary.map((s) => (
-            <div key={s.id} data-summary={s.id}>
-              <dd className="type-figure text-[32px] leading-10 text-[var(--text-primary)]">
-                <CountUp value={s.value} format={whole} active={beat >= 3} seconds={1.4} />
-              </dd>
-              <dt className="mt-1 text-small text-[var(--text-secondary)]">
-                {t(`future.publish.summary.${s.id}`)}
-                {s.id === 'days' && (
-                  <span className="block text-caption text-[var(--text-tertiary)]">
-                    {t('future.publish.summary.daysNote')}
-                  </span>
-                )}
-              </dt>
-            </div>
-          ))}
-        </dl>
       </Reveal>
     </div>
   )
 }
 
-/** One page of the report preview, at a paper ratio. */
-function Page({ label, cover = false, children }: { label: string; cover?: boolean; children: ReactNode }) {
+/** One step of the delivery: waiting, running (a turning arc on its ring) or ticked. */
+function Step({
+  state,
+  at,
+  name,
+  aside,
+  last = false,
+  children,
+}: {
+  state: StepState
+  /** The beat the step starts on, so a phone scrolls it into view as it runs. */
+  at?: number
+  name: string
+  aside?: ReactNode
+  last?: boolean
+  children?: ReactNode
+}) {
+  const { t } = useTranslation()
+  const status = state === 'done' ? 'done' : state === 'active' ? 'current' : 'upcoming'
   return (
-    <div
-      role="group"
-      aria-label={label}
-      className={`aspect-[4/5] overflow-hidden rounded-control border border-[var(--border-default)] p-3 ${
-        cover ? 'bg-[var(--color-accent-tint)]' : 'bg-[var(--bg-secondary)]'
-      }`}
+    <li
+      className={`pub-step relative flex scroll-mb-32 gap-3 ${last ? '' : 'pb-3.5'}`}
+      data-state={state}
+      data-beat={at}
     >
-      {children}
-    </div>
+      {!last && <span aria-hidden className="pub-rail" />}
+      <span className="relative mt-px h-[18px] w-[18px] flex-shrink-0">
+        <Tick on={state === 'done'} size={18} />
+        {state === 'active' && (
+          <span
+            aria-hidden
+            className="fr-spin absolute inset-0 rounded-full border-[1.5px] border-transparent border-t-[var(--color-accent)]"
+          />
+        )}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="flex items-baseline justify-between gap-3 text-small">
+          <span
+            className={`font-medium transition-colors duration-base ${
+              state === 'pending' ? 'text-[var(--text-tertiary)]' : 'text-[var(--text-primary)]'
+            }`}
+          >
+            {name}
+            <span className="sr-only"> ({t(`future.run.status.${status}`)})</span>
+          </span>
+          {aside && <span className="text-caption tabular-nums text-[var(--text-tertiary)]">{aside}</span>}
+        </p>
+        {children}
+      </div>
+    </li>
   )
 }
 
-function PageTitle({ children }: { children: ReactNode }) {
-  return <p className="text-[11px] font-semibold leading-4 text-[var(--text-primary)]">{children}</p>
+/** A group of outcome figures: a row of its own columns on a narrow canvas, one flowing strip on a wide one. */
+function Outcome({ label, columns, children }: { label: string; columns: 1 | 2 | 3; children: ReactNode }) {
+  return (
+    <section className="pub-outcome" style={{ '--pub-columns': columns } as CSSProperties}>
+      <h3 className="text-caption font-medium text-[var(--text-tertiary)]">{label}</h3>
+      <dl>{children}</dl>
+    </section>
+  )
+}
+
+function Figure({ value, label, format }: { value: number; label: string; format: (n: number) => string }) {
+  const { beat } = useStage()
+  return (
+    <div className="flex min-w-0 flex-col-reverse justify-end">
+      <dt className="text-caption text-[var(--text-secondary)]">{label}</dt>
+      <dd className="type-figure text-[28px] leading-9 text-[var(--text-primary)]">
+        <CountUp value={value} format={format} active={beat >= BEAT.done} seconds={1.3} />
+      </dd>
+    </div>
+  )
 }

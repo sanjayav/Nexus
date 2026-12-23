@@ -19,7 +19,7 @@ export default function FutureTeaser({ className = '' }: { className?: string })
       to={FUTURE_PATH}
       state={{ hub: 'future' }}
       data-home-future
-      className={`group flex items-center gap-3 rounded-float border border-[var(--color-accent-line)] bg-[var(--color-accent-tint)] px-4 py-3 transition-[border-color,transform] duration-micro ease-out hover:border-[var(--color-accent)] active:scale-[0.99] motion-reduce:active:scale-100 ${className}`}
+      className={`group flex items-center gap-3 rounded-float border border-[var(--color-accent-line)] bg-[var(--color-accent-tint)] px-4 py-3 shadow-[var(--shadow-card)] transition-[border-color,transform] duration-micro ease-out hover:border-[var(--color-accent)] active:scale-[0.99] motion-reduce:active:scale-100 ${className}`}
     >
       <Wand2 aria-hidden className="h-4 w-4 flex-shrink-0 text-[var(--color-accent)]" strokeWidth={1.5} />
       <span className="min-w-0 flex-1">

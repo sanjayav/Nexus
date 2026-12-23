@@ -32,7 +32,7 @@ const variantClass: Record<Variant, string> = {
 
 /**
  * Card — a flat bordered surface for ONE self-contained object (a report, a
- * queue, a connector). Hairline border, 10 px radius, no shadow. Pages are
+ * queue, a connector). Hairline border, 10 px radius, `--shadow-card` (a 1 px lift in light, none in dark). Pages are
  * not made of cards and a card never sits inside a card: use <Section> for
  * page regions and `variant="flat"` (no chrome) for groups inside a card.
  *

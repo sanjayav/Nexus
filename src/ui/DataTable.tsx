@@ -6,7 +6,7 @@ import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react'
  * sorting and keyboard behaviour in the page). Built on `.data-table`
  * (index.css): quiet 32 px sentence-case header, 36 px hairline rows (44 in
  * comfortable density), no zebra, right-aligned tabular numerals (`numeric`),
- * hover + selected rows. The frame is flat: one hairline border, no shadow.
+ * hover + selected rows. The frame is one hairline border and `--shadow-card` (light only).
  *
  *   <TableFrame toolbar={<TableToolbar search={…} filters={…} actions={…} />} footer={…}>
  *     <Table>

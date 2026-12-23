@@ -54,7 +54,7 @@
         var root = document.documentElement
         root.setAttribute('data-color-mode', mode)
         var meta = document.querySelector('meta[name="theme-color"]')
-        if (meta) meta.setAttribute('content', mode === 'light' ? '#f7f6f3' : '#0b0d0c')
+        if (meta) meta.setAttribute('content', mode === 'light' ? '#f4f6f5' : '#0b0d0c')
 
         // Chinese web font: link its stylesheet once the page is (or is about
         // to be) in Chinese. Other languages never request it.
@@ -86,7 +86,7 @@
         color-scheme: dark;
       }
       html[data-color-mode='light'] {
-        background-color: #f7f6f3;
+        background-color: #f4f6f5;
         color-scheme: light;
       }
     </style>
