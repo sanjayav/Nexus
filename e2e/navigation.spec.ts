@@ -62,13 +62,13 @@ for (const lang of ['en', 'zh'] as const) {
       expect(problems, problems.join('\n')).toEqual([])
     })
 
-    test(`the sidebar holds the six destinations and the gear (${lang})`, async ({ page }) => {
+    test(`the sidebar holds the six destinations, the beta preview and the gear (${lang})`, async ({ page }) => {
       await signIn(page, lang)
       const nav = page.locator('aside nav')
       await expect(nav.locator('a[data-nav]')).toHaveText(
         lang === 'zh'
-          ? [/工作台/, /规划/, /数据填报/, /审核审批/, /报告编制/, /数据洞察/]
-          : [/Home/, /Plan/, /Collect/, /Review/, /Report/, /Insights/],
+          ? [/工作台/, /规划/, /数据填报/, /审核审批/, /报告编制/, /数据洞察/, /智能报告.*内测/]
+          : [/Home/, /Plan/, /Collect/, /Review/, /Report/, /Insights/, /Future Reporting.*Beta/],
       )
       await expect(page.locator('aside a[data-nav="settings"]')).toBeVisible()
       // A destination opens its hub: the tab bar sits above the page and the URL is the first tab's.

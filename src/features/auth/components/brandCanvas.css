@@ -1,0 +1,265 @@
+/*
+ * BrandCanvas — "connected ESG data becoming a report", drawn in SVG and moved
+ * with CSS only. Loaded with the canvas (a lazy chunk), never on a phone.
+ * Colours are tokens; the one accent is --color-accent.
+ */
+
+.bc {
+  --bc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --bc-line: color-mix(in srgb, var(--text-quaternary) 45%, var(--border-strong));
+  --bc-accent: var(--color-accent);
+  animation: bc-in 700ms ease-out backwards;
+}
+@keyframes bc-in {
+  from {
+    opacity: 0;
+  }
+}
+.bc[data-paused='true'] *,
+.bc[data-paused='true'] {
+  animation-play-state: paused !important;
+}
+
+/* ── Pointer light: a soft accent pool and the dots it lights ────────────── */
+
+.bc-follow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 380px;
+  height: 380px;
+  margin: -190px 0 0 -190px;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  will-change: transform;
+  -webkit-mask-image: radial-gradient(circle at center, #000 0%, rgb(0 0 0 / 0.55) 38%, transparent 70%);
+  mask-image: radial-gradient(circle at center, #000 0%, rgb(0 0 0 / 0.55) 38%, transparent 70%);
+}
+.bc-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, color-mix(in srgb, var(--bc-accent) 15%, transparent), transparent 68%);
+}
+.bc-lit {
+  position: absolute;
+  left: 190px;
+  top: 190px;
+  width: 2400px;
+  height: 1800px;
+  will-change: transform;
+  background-image: radial-gradient(
+    circle at center,
+    color-mix(in srgb, var(--bc-accent) 85%, transparent) 1px,
+    transparent 1.6px
+  );
+  background-size: 22px 22px;
+}
+
+/* ── Diagram ─────────────────────────────────────────────────────────────── */
+
+.bc-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.bc-svg text {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  fill: var(--text-tertiary);
+  transition: fill 500ms ease;
+}
+.bc-box {
+  fill: var(--bg-primary);
+  stroke: var(--bc-line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.bc-wire {
+  fill: none;
+  stroke: var(--bc-line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: bc-draw 900ms var(--bc-ease) backwards;
+  animation-delay: calc(250ms + var(--i, 0) * 70ms);
+}
+@keyframes bc-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* A short accent trace that travels each wire, then rests. */
+.bc-pulse {
+  fill: none;
+  stroke: var(--bc-accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 9 109;
+  stroke-dashoffset: 9;
+  animation: bc-travel 4200ms cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  animation-delay: calc(1100ms + var(--i, 0) * 520ms);
+}
+@keyframes bc-travel {
+  0% {
+    stroke-dashoffset: 9;
+  }
+  55%,
+  100% {
+    stroke-dashoffset: -100;
+  }
+}
+
+.bc-port {
+  fill: var(--text-quaternary);
+  transition: fill 500ms ease;
+}
+.bc-source,
+.bc-hub,
+.bc-sheet {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: bc-rise 620ms var(--bc-ease) backwards;
+}
+.bc-source {
+  animation-delay: calc(120ms + var(--i, 0) * 55ms);
+}
+.bc-hub {
+  animation-name: bc-pop;
+  animation-delay: 520ms;
+}
+.bc-sheet {
+  animation-delay: 700ms;
+}
+@keyframes bc-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+}
+@keyframes bc-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+/* Hub: an accent trace circles it while figures are being checked. */
+.bc-hub-ring {
+  fill: none;
+  stroke: var(--bc-accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 16 84;
+  opacity: 0;
+  transition: opacity 500ms ease;
+  animation: bc-orbit 2600ms linear infinite;
+}
+@keyframes bc-orbit {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+/* Report sheet. */
+.bc-rule {
+  stroke: var(--border-default);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.bc-row {
+  fill: var(--border-strong);
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  transition: fill 500ms ease;
+  transition-delay: calc(var(--r, 0) * 90ms);
+  animation: bc-write 700ms var(--bc-ease) backwards;
+  animation-delay: calc(900ms + var(--r, 0) * 80ms);
+}
+.bc-bar {
+  fill: var(--border-strong);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: fill 500ms ease;
+  transition-delay: calc(var(--r, 0) * 70ms);
+  animation: bc-grow 700ms var(--bc-ease) backwards;
+  animation-delay: calc(1100ms + var(--r, 0) * 70ms);
+}
+@keyframes bc-write {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes bc-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+.bc-seal {
+  opacity: 0.28;
+  transition: opacity 500ms ease 350ms;
+}
+.bc-seal circle {
+  fill: color-mix(in srgb, var(--bc-accent) 16%, var(--bg-primary));
+  stroke: var(--bc-accent);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.bc-seal path {
+  fill: none;
+  stroke: var(--bc-accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ── Stages: collect (0) → check (1) → draft (2); "all" is the still composition ── */
+
+.bc[data-phase='0'] .bc-source text,
+.bc[data-phase='all'] .bc-source text,
+.bc[data-phase='2'] .bc-sheet text,
+.bc[data-phase='all'] .bc-sheet text {
+  fill: var(--text-primary);
+}
+.bc[data-phase='0'] .bc-port,
+.bc[data-phase='all'] .bc-port {
+  fill: var(--bc-accent);
+}
+.bc[data-phase='1'] .bc-hub-ring {
+  opacity: 1;
+}
+.bc[data-phase='2'] .bc-row,
+.bc[data-phase='2'] .bc-bar {
+  fill: var(--text-tertiary);
+}
+.bc[data-phase='2'] .bc-bar[data-accent],
+.bc[data-phase='all'] .bc-bar[data-accent] {
+  fill: var(--bc-accent);
+}
+.bc[data-phase='2'] .bc-seal,
+.bc[data-phase='all'] .bc-seal {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bc,
+  .bc-wire,
+  .bc-source,
+  .bc-hub,
+  .bc-sheet,
+  .bc-row,
+  .bc-bar {
+    animation: none;
+  }
+  .bc-pulse,
+  .bc-hub-ring {
+    display: none;
+  }
+}

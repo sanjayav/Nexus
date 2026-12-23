@@ -34,6 +34,9 @@ let warmUntil = 0
 const OPEN_DELAY = 450
 const WARM_WINDOW = 600
 
+/** The tooltip grows out of the edge that faces its trigger. */
+const ORIGIN = { top: 'bottom center', bottom: 'top center', left: 'center right', right: 'center left' } as const
+
 export interface TooltipProps {
   content: ReactNode
   /**
@@ -176,7 +179,8 @@ export default function Tooltip({ content, children, side = 'top', shortcut, dis
                   initial="hidden"
                   animate="visible"
                   exit="exit"
-                  className="flex max-w-[280px] items-center gap-2 rounded-control bg-[var(--bg-inverse)] px-2 py-1 text-caption font-medium text-[var(--sidebar-fg)] shadow-overlay"
+                  style={{ transformOrigin: ORIGIN[side] }}
+                  className="flex max-w-[280px] items-center gap-2 rounded-control border border-[var(--tooltip-edge,transparent)] bg-[var(--bg-inverse)] px-2 py-1 text-caption font-medium text-[var(--sidebar-fg)] shadow-overlay"
                 >
                   <span>{content}</span>
                   {shortcut && (

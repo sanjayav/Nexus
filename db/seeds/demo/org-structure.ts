@@ -8,46 +8,35 @@
  */
 import type { Sql } from '../../../server/platform/db.js'
 import { GLOBAL_STORY_DAY, shiftDue } from './dates.js'
+import { GLOBAL_DEMO, GLOBAL_ENTITIES } from './brand.js'
 
 let sql!: Sql
 
-const ORG = '00000000-0000-0000-0000-000000000001'
+const ORG = GLOBAL_DEMO.id
 
 // Fixed entity UUIDs so re-runs don't create duplicates
 const E = {
   group: '00000000-0000-0000-0000-00000000e001',
-  bu_chem: '00000000-0000-0000-0000-00000000e010',
-  bu_poly: '00000000-0000-0000-0000-00000000e011',
-  sub_cth: '00000000-0000-0000-0000-00000000e020',
+  bu_materials: '00000000-0000-0000-0000-00000000e010',
+  bu_polymers: '00000000-0000-0000-0000-00000000e011',
+  sub_uk: '00000000-0000-0000-0000-00000000e020',
   sub_intl: '00000000-0000-0000-0000-00000000e021',
-  sub_poly: '00000000-0000-0000-0000-00000000e022',
-  plant_mtp: '00000000-0000-0000-0000-00000000e030',
-  plant_ray: '00000000-0000-0000-0000-00000000e031',
-  plant_jur: '00000000-0000-0000-0000-00000000e032',
-  plant_tpe: '00000000-0000-0000-0000-00000000e033',
+  sub_polymers: '00000000-0000-0000-0000-00000000e022',
+  plant_north: '00000000-0000-0000-0000-00000000e030',
+  plant_east: '00000000-0000-0000-0000-00000000e031',
+  plant_harbour: '00000000-0000-0000-0000-00000000e032',
+  plant_west: '00000000-0000-0000-0000-00000000e033',
 }
 
 async function main() {
   console.log('▶ Seeding org structure…')
 
   // ── Entities ────────────────────────────────────────
-  const entities = [
-    [E.group, null, 'group', 'Demo Chemicals Group PCL', 'DCG', 'Thailand', null, 'Petrochemicals'],
-    [E.bu_chem, E.group, 'business_unit', 'Chemicals', 'CHEM', 'Thailand', null, null],
-    [E.bu_poly, E.group, 'business_unit', 'Polymers & Specialty', 'POLY', 'Thailand', null, null],
-    [E.sub_cth, E.bu_chem, 'subsidiary', 'Demo Chemicals Thailand', 'DC-TH', 'Thailand', 100, null],
-    [E.sub_intl, E.bu_chem, 'subsidiary', 'Demo Chemicals International (SG)', 'DC-SG', 'Singapore', 80, null],
-    [E.sub_poly, E.bu_poly, 'subsidiary', 'Thai Polyethylene Co.', 'TPE', 'Thailand', 100, null],
-    [E.plant_mtp, E.sub_cth, 'plant', 'Map Ta Phut Olefins Plant', 'MTP-OLE', 'Thailand', null, null],
-    [E.plant_ray, E.sub_cth, 'plant', 'Rayong Aromatics Complex', 'RAY-ARO', 'Thailand', null, null],
-    [E.plant_jur, E.sub_intl, 'plant', 'Jurong Island Terminal', 'JUR-TRM', 'Singapore', null, null],
-    [E.plant_tpe, E.sub_poly, 'plant', 'Rayong Polyethylene Plant', 'TPE-RAY', 'Thailand', null, null],
-  ] as const
-  for (const [id, parent, type, name, code, country, equity, industry] of entities) {
+  for (const { id, parent, type, name, code, country, equity, industry } of GLOBAL_ENTITIES) {
     await sql`
       INSERT INTO org_entities (id, org_id, parent_id, type, name, code, country, equity, industry)
       VALUES (${id}, ${ORG}, ${parent}, ${type}, ${name}, ${code}, ${country}, ${equity}, ${industry})
-      ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, code = EXCLUDED.code, country = EXCLUDED.country, equity = EXCLUDED.equity
+      ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, code = EXCLUDED.code, country = EXCLUDED.country, equity = EXCLUDED.equity, industry = EXCLUDED.industry
     `
     console.log(`  ✓ entity: ${name}`)
   }
@@ -61,9 +50,9 @@ async function main() {
   const members = [
     ['admin@aeiforo.com', 'Jane Mitchell', 'platform_admin', E.group],
     ['so@aeiforo.com', 'Alex Rivera', 'group_sustainability_officer', E.group],
-    ['tl@aeiforo.com', 'Tom Harris', 'subsidiary_lead', E.sub_cth],
-    ['fm@aeiforo.com', 'Sarah Chen', 'plant_manager', E.plant_mtp],
-    ['maya@aeiforo.com', 'Maya Prasert', 'data_contributor', E.plant_ray],
+    ['tl@aeiforo.com', 'Tom Harris', 'subsidiary_lead', E.sub_uk],
+    ['fm@aeiforo.com', 'Sarah Chen', 'plant_manager', E.plant_north],
+    ['maya@aeiforo.com', 'Maya Prasert', 'data_contributor', E.plant_east],
     ['aud@aeiforo.com', 'External Auditor', 'auditor', E.group],
   ] as const
   for (const [email, name, role, entityId] of members) {
@@ -127,10 +116,10 @@ async function main() {
     due: string
     used_mode: string | null
   }> = [
-    // Sarah Chen (fm@) at Map Ta Phut — varied statuses
+    // Sarah Chen (fm@) at the Northern Plant — varied statuses
     {
       q: q_305_1,
-      entityId: E.plant_mtp,
+      entityId: E.plant_north,
       email: 'fm@aeiforo.com',
       name: 'Sarah Chen',
       modes: ['Manual', 'Calculator'],
@@ -141,7 +130,7 @@ async function main() {
     },
     {
       q: q_303_3,
-      entityId: E.plant_mtp,
+      entityId: E.plant_north,
       email: 'fm@aeiforo.com',
       name: 'Sarah Chen',
       modes: ['Manual'],
@@ -152,7 +141,7 @@ async function main() {
     },
     {
       q: q_305_2_loc,
-      entityId: E.plant_mtp,
+      entityId: E.plant_north,
       email: 'fm@aeiforo.com',
       name: 'Sarah Chen',
       modes: ['Manual'],
@@ -163,7 +152,7 @@ async function main() {
     },
     {
       q: q_305_7,
-      entityId: E.plant_mtp,
+      entityId: E.plant_north,
       email: 'fm@aeiforo.com',
       name: 'Sarah Chen',
       modes: ['Manual'],
@@ -174,7 +163,7 @@ async function main() {
     },
     {
       q: q_305_3,
-      entityId: E.plant_mtp,
+      entityId: E.plant_north,
       email: 'fm@aeiforo.com',
       name: 'Sarah Chen',
       modes: ['Manual', 'Calculator'],
@@ -185,7 +174,7 @@ async function main() {
     },
     {
       q: q_305_4,
-      entityId: E.plant_mtp,
+      entityId: E.plant_north,
       email: 'fm@aeiforo.com',
       name: 'Sarah Chen',
       modes: ['Calculator'],
@@ -195,10 +184,10 @@ async function main() {
       used_mode: 'Calculator',
     },
 
-    // Maya Prasert (maya@) at Rayong
+    // Maya Prasert (maya@) at the Eastern Plant
     {
       q: q_305_1,
-      entityId: E.plant_ray,
+      entityId: E.plant_east,
       email: 'maya@aeiforo.com',
       name: 'Maya Prasert',
       modes: ['Manual', 'Calculator'],
@@ -209,7 +198,7 @@ async function main() {
     },
     {
       q: q_305_2_mkt,
-      entityId: E.plant_ray,
+      entityId: E.plant_east,
       email: 'maya@aeiforo.com',
       name: 'Maya Prasert',
       modes: ['Manual'],
@@ -220,7 +209,7 @@ async function main() {
     },
     {
       q: q_305_4,
-      entityId: E.plant_ray,
+      entityId: E.plant_east,
       email: 'maya@aeiforo.com',
       name: 'Maya Prasert',
       modes: ['Calculator'],
@@ -231,7 +220,7 @@ async function main() {
     },
     {
       q: q_305_5,
-      entityId: E.plant_ray,
+      entityId: E.plant_east,
       email: 'maya@aeiforo.com',
       name: 'Maya Prasert',
       modes: ['Manual'],

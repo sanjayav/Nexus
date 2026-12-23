@@ -124,7 +124,7 @@ describe('<AuditorView />', () => {
           period_id: 'p1',
           auditor_name: 'Chen Li',
           auditor_email: 'chen@lrqa.example',
-          auditor_firm: 'LRQA',
+          auditor_firm: 'Example Assurance LLP',
           opinion_type: 'limited',
           isae_reference: 'ISAE 3000 (Revised)',
           signed_by: 'Chen Li',
@@ -140,7 +140,7 @@ describe('<AuditorView />', () => {
     renderPage()
     expect(await screen.findByRole('row', { name: 'Open lineage for E1-6' })).toBeInTheDocument()
     expect(screen.getByText('1 of 2 disclosures')).toBeInTheDocument()
-    expect(screen.getByText('LRQA')).toBeInTheDocument()
+    expect(screen.getByText('Example Assurance LLP')).toBeInTheDocument()
     expect(screen.getAllByText('Signed').length).toBeGreaterThan(0)
     // Only approved figures by default; "All disclosures" shows the rest.
     expect(screen.queryByText('Gross Scope 2 GHG emissions (location-based)')).not.toBeInTheDocument()

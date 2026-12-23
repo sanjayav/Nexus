@@ -17,7 +17,7 @@ const GBK_TEXT = '指标,数值,单位\r\n范围一排放,12.5,吨二氧化碳�
 /** Emissions-import-shaped sheet with a quoted thousands value, as GB18030. */
 const GB18030_SHEET = hex(
   '53636f70652c43617465676f72792c536f757263652c4675656c2c5175616e746974792c556e69740d0a' +
-    '53636f706520322ccde2b9bab5e7c1a62cd2cbb1f6b9a4b3a72cb9facdf8b5e7c1a62c22312c3233342e35222cc7a7cddfcab10d0a' +
+    '53636f706520322ccde2b9bab5e7c1a62cd2cbb1f6b9a4b3a72cb5e7cdf8b5e7c1a62c22312c3233342e35222cc7a7cddfcab10d0a' +
     '53636f706520312cb9ccb6a8c8bcc9d52cb3c9b6bcbbf9b5d82cccecc8bbc6f82c3536302cc1a2b7bdc3d70d0a',
 )
 
@@ -89,7 +89,7 @@ describe('parseCsvBytes', () => {
       Scope: 'Scope 2',
       Category: '外购电力',
       Source: '宜宾工厂',
-      Fuel: '国网电力',
+      Fuel: '电网电力',
       Quantity: '1,234.5',
       Unit: '千瓦时',
     })

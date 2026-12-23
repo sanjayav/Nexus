@@ -3,8 +3,11 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { auth as authApi } from '../../../lib/api/auth'
 import { errorMessage } from '../../../lib/http/client'
+import { KeyRound } from 'lucide-react'
 import { Button } from '../../../ui'
 import AuthField from './AuthField'
+import AuthSubmit, { type SubmitState } from './AuthSubmit'
+import PasswordField from './PasswordField'
 import { AnimatedAlert } from './FormAlert'
 import { useSsoDiscovery } from './useSsoDiscovery'
 
@@ -16,12 +19,13 @@ import { useSsoDiscovery } from './useSsoDiscovery'
 export default function EmailSignIn({
   initialEmail,
   error,
-  busy,
+  state,
   onSubmit,
 }: {
   initialEmail: string
   error: string | null
-  busy: boolean
+  /** The password sign-in in flight: idle, working, or done (a tick before the app opens). */
+  state: SubmitState
   onSubmit: (email: string, password: string) => void
 }) {
   const { t } = useTranslation()
@@ -30,6 +34,7 @@ export default function EmailSignIn({
   const sso = useSsoDiscovery(email)
   const [ssoBusy, setSsoBusy] = useState(false)
   const [ssoError, setSsoError] = useState<string | null>(null)
+  const busy = state !== 'idle'
 
   async function continueWithSso() {
     setSsoError(null)
@@ -47,6 +52,7 @@ export default function EmailSignIn({
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
+    if (busy) return
     onSubmit(email.trim(), password)
   }
   const shown = ssoError ?? error
@@ -61,6 +67,7 @@ export default function EmailSignIn({
         disabled={busy}
         loading={ssoBusy}
         aria-label={t('auth.sso.aria')}
+        icon={<KeyRound className="h-4 w-4 text-[var(--text-tertiary)]" aria-hidden />}
       >
         {t('auth.sso.continueEnterprise')}
       </Button>
@@ -100,15 +107,14 @@ export default function EmailSignIn({
           </div>
         ) : (
           <>
-            <AuthField
+            <PasswordField
               id="password"
-              type="password"
               autoComplete="current-password"
               label={t('login.password')}
               labelAside={
                 <Link
                   to="/forgot-password"
-                  className="rounded-sm text-caption text-[var(--text-link)] underline-offset-4 hover:underline"
+                  className="rounded-sm text-caption text-[var(--text-secondary)] underline-offset-4 transition-colors duration-micro ease-out hover:text-[var(--text-primary)] hover:underline"
                 >
                   {t('login.forgotPassword')}
                 </Link>
@@ -119,9 +125,9 @@ export default function EmailSignIn({
               aria-invalid={shown ? true : undefined}
               aria-describedby={shown ? 'login-error' : undefined}
             />
-            <Button type="submit" size="xl" fullWidth loading={busy}>
+            <AuthSubmit state={state} doneLabel={t('auth.login.done')}>
               {t('login.signIn')}
-            </Button>
+            </AuthSubmit>
           </>
         )}
       </form>

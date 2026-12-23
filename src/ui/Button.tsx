@@ -14,15 +14,16 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 /*
  * Buttons — flat, quiet. Sizes: xs 24 · sm 28 · md 32 (default) · lg 36 · xl 44
  * (auth and other single-purpose forms).
- *   · primary   — ink (paper-white in dark). The ONE primary action per view.
- *   · brand     — same ink as primary; kept so existing call sites need no change.
+ *   · primary   — jade fill, white label. The ONE primary action per view.
+ *   · brand     — same as primary; kept so existing call sites need no change.
  *   · secondary — white with a hairline; most actions.
  *   · outline   — like secondary with no fill (toolbars on tinted wells).
  *   · ghost     — no chrome; tertiary actions and icon buttons.
  *   · danger    — soft red → solid red on hover. Destructive only.
- *   · link      — inline text action in the lapis accent.
+ *   · link      — inline text action in the accent.
  *
- * No shadows and no movement: colour changes in 120 ms, press dims the button.
+ * No drop shadows. Colour changes in 120 ms; a press scales the button to
+ * 0.97 and releases on the same curve (nothing under reduced motion).
  */
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (

@@ -92,7 +92,7 @@ const TREE = [
   question('q2', '305-2', 'Energy indirect (Scope 2) GHG emissions'),
 ]
 const ENTITIES = [
-  entity('g', null, 'group', 'Lvyuan Group'),
+  entity('g', null, 'group', 'Aeiforo Group'),
   entity('s', 'g', 'subsidiary', 'East Subsidiary', 60),
   entity('p1', 's', 'plant', 'Plant One'),
   entity('p2', 'g', 'plant', 'Plant Two'),
@@ -172,7 +172,7 @@ describe('Group rollup page', () => {
     renderPage()
     const table = await screen.findByRole('table', { name: 'Consolidation by entity' })
     // 1000 × 60% + 250 = 850 at group level
-    const groupRow = within(table).getByText('Lvyuan Group').closest('tr') as HTMLElement
+    const groupRow = within(table).getByText('Aeiforo Group').closest('tr') as HTMLElement
     expect(within(groupRow).getByText('850')).toBeInTheDocument()
     expect(within(table).getByText('Plant One')).toBeInTheDocument()
     expect(screen.getByText('1 of 2 approved')).toBeInTheDocument()

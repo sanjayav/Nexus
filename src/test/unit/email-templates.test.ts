@@ -96,7 +96,7 @@ describe('client-facing templates', () => {
     const en = renderSignupCodeEmail('en', { name: 'Ada', company: 'Acme', code: '042917', minutes: 15 })
     expect(en.subject).toBe('042917 is your Nexus verification code')
     expect(en.text).toContain('15 minutes')
-    const zh = renderSignupCodeEmail('zh', { name: '周振华', company: '绿源', code: '042917', minutes: 15 })
+    const zh = renderSignupCodeEmail('zh', { name: '周振华', company: 'Aeiforo', code: '042917', minutes: 15 })
     expect(zh.subject).toBe('Nexus 验证码：042917')
     expect(zh.text).toContain('15 分钟')
     expect(zh.text).toContain('周振华，您好：')
@@ -106,7 +106,7 @@ describe('client-facing templates', () => {
     const zh = renderTrialNoticeEmail('zh', {
       kind: 'd7',
       name: '王静',
-      org: '绿源',
+      org: 'Aeiforo',
       daysLeft: 7,
       trialEndsAt: ENDS,
       requested: false,

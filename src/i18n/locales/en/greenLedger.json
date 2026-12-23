@@ -36,7 +36,7 @@
     "short": {
       "creditsRetired": "Credits retired",
       "ccerRetired": "of which CCER",
-      "gec": "Green certificates (绿证)",
+      "gec": "Green certificates (GEC)",
       "trade": "Green power trades",
       "share": "Renewable share"
     }
@@ -44,7 +44,7 @@
   "tabs": {
     "eac": "Certificates",
     "credit": "Carbon credits",
-    "eacHint": "绿证, green power trading, I-REC and PPAs",
+    "eacHint": "GECs, green power trading, I-REC and PPAs",
     "creditHint": "CCER, CEA and international credits"
   },
   "cols": {
@@ -61,8 +61,8 @@
     "actions": "Actions"
   },
   "instruments": {
-    "gec": "Green electricity certificate (绿证)",
-    "green_power_trade": "Green power trade (绿电交易)",
+    "gec": "Green electricity certificate (GEC)",
+    "green_power_trade": "Green power trade",
     "irec": "I-REC",
     "ppa": "Power purchase agreement",
     "other": "Other instrument"
@@ -88,7 +88,7 @@
   "editRow": "Edit {{label}}",
   "empty": {
     "certTitle": "No certificates for this year",
-    "certBody": "Record 绿证, green power trades, I-RECs or PPAs to bring market-based Scope 2 below the location-based figure.",
+    "certBody": "Record GECs, green power trades, I-RECs or PPAs to bring market-based Scope 2 below the location-based figure.",
     "creditTitle": "No carbon credits for this year",
     "creditBody": "Record CCER and other credits you hold or have retired. Only retired credits count toward the disclosure."
   },
@@ -123,15 +123,15 @@
     "periodInvalid": "The period must end on or after its start.",
     "source": "Energy source",
     "province": "Province or region",
-    "provincePlaceholder": "e.g. 江苏",
+    "provincePlaceholder": "e.g. Jiangsu",
     "supplier": "Supplier or trading centre",
-    "supplierPlaceholder": "e.g. 江苏电力交易中心",
+    "supplierPlaceholder": "e.g. Jiangsu Power Exchange Centre",
     "notes": "Notes",
     "standard": "Standard",
     "tco2e": "Amount (tCO₂e)",
     "tco2eInvalid": "Enter an amount above zero.",
     "project": "Project name",
-    "projectPlaceholder": "e.g. 内蒙古风电项目",
+    "projectPlaceholder": "e.g. Inner Mongolia wind project",
     "registryId": "Registry serial",
     "projectType": "Project type",
     "projectTypePlaceholder": "e.g. wind, forestry",
@@ -172,7 +172,7 @@
     "ccerShare": "CCER makes up {{ccer}} of the {{total}} tCO₂e retired."
   },
   "instrumentsShort": {
-    "gec": "Green certificates (绿证)",
+    "gec": "Green certificates (GEC)",
     "green_power_trade": "Green power trades",
     "irec": "I-REC",
     "ppa": "PPAs",

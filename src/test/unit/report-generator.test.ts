@@ -21,8 +21,8 @@ function content(language: 'zh' | 'en' = 'zh'): ReportContent {
     },
     organisation: {
       id: 'o1',
-      name: '绿源控股集团',
-      legalName: '绿源控股集团股份有限公司',
+      name: 'Aeiforo（中国）控股集团',
+      legalName: 'Aeiforo（中国）控股集团股份有限公司',
       country: 'CN',
       stockCodeA: '600001',
       stockCodeH: null,

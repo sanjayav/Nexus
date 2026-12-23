@@ -6,6 +6,7 @@ import type { ReportingPeriod } from '../../../lib/api/org'
 import { useOrgBrand, useOrgSettings, usePeriods } from '../../../lib/queries'
 import { FRAMEWORKS, useFramework } from '../../../lib/frameworks'
 import { useFmt } from '../../../lib/fmt'
+import { aiProviderLabel } from '../../../lib/aiProviderLabel'
 import { ButtonLink, Skeleton, StateBoundary, StatusPill } from '../../../ui'
 import type { SettingsTab } from './tabModel'
 import { SettingsSection } from '../../../components/settings/primitives'
@@ -60,7 +61,7 @@ export default function OrganisationSettings({
         ? !data.ai.enabled
           ? t('settings.ai.state.off')
           : data.ai.configured
-            ? data.ai.provider_label
+            ? aiProviderLabel(t, data.ai)
             : t('settings.ai.state.notConfigured')
         : null,
       tab: 'ai',

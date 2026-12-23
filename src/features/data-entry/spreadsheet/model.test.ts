@@ -156,7 +156,7 @@ describe('engineSignature / csvRows', () => {
     expect(engineSignature(a)).not.toBe(engineSignature([row({ value: 2 }), a[1]]))
   })
   it('exports a header and one line per row with the entity name', () => {
-    const out = csvRows([row({ value: 3, formula: '=1+2' })], () => 'Rayong')
+    const out = csvRows([row({ value: 3, formula: '=1+2' })], () => 'Eastern Plant')
     expect(out[0]).toEqual([
       'gri_code',
       'line_item',
@@ -168,6 +168,16 @@ describe('engineSignature / csvRows', () => {
       'entity',
       'last_updated',
     ])
-    expect(out[1]).toEqual(['305-1', 'Gross Scope 1 GHG emissions', '', 3, '=1+2', 'in_progress', 'Maya', 'Rayong', ''])
+    expect(out[1]).toEqual([
+      '305-1',
+      'Gross Scope 1 GHG emissions',
+      '',
+      3,
+      '=1+2',
+      'in_progress',
+      'Maya',
+      'Eastern Plant',
+      '',
+    ])
   })
 })

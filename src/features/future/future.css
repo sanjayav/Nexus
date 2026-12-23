@@ -1,0 +1,78 @@
+/*
+ * Future Reporting: the few keyframes the run needs. Loaded with the lazy
+ * route chunk. Colours come from the theme tokens; the global
+ * prefers-reduced-motion guard (src/index.css) stills every animation here.
+ */
+@keyframes fr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.fr-spin {
+  animation: fr-spin 0.7s linear infinite;
+}
+
+@keyframes fr-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    opacity: 0;
+  }
+}
+.fr-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 1px;
+  vertical-align: -0.15em;
+  background: var(--color-accent);
+  animation: fr-blink 1s steps(1) infinite;
+}
+
+/* The line that passes down a document while the agent reads it. */
+@keyframes fr-scan {
+  from {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  12%,
+  88% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(var(--fr-scan-travel, 220px));
+    opacity: 0;
+  }
+}
+.fr-scan {
+  animation: fr-scan 2.2s cubic-bezier(0.45, 0, 0.55, 1) 1 both;
+}
+
+/* A live dot beside the agent's status line. */
+@keyframes fr-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.fr-live {
+  animation: fr-pulse 1.4s ease-in-out infinite;
+}
+.fr-live[data-paused='true'] {
+  animation-play-state: paused;
+}
+
+/* Dotted ground behind the canvas, faded towards the edges. */
+.fr-ground {
+  background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
+  background-size: 18px 18px;
+  mask-image: radial-gradient(120% 90% at 50% 0%, #000 0%, transparent 72%);
+  -webkit-mask-image: radial-gradient(120% 90% at 50% 0%, #000 0%, transparent 72%);
+  opacity: 0.55;
+}

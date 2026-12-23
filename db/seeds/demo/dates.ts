@@ -13,7 +13,7 @@ const DAY_MS = 86_400_000
 
 /** Story day of the global demo organisation (db/seeds/demo/org-structure.ts, client-assignments.ts). */
 export const GLOBAL_STORY_DAY = '2026-05-28'
-/** Story day of the mainland China demo organisation (db/seeds/demo/cn-lvyuan.ts). */
+/** Story day of the mainland China demo organisation (db/seeds/demo/cn-org.ts). */
 export const CN_STORY_DAY = '2026-10-26'
 
 const utcDay = (iso: string): number => {

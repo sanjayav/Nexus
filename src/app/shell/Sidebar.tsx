@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
+import { periodDisplayLabel } from '../../lib/periodLabel'
 import { Check, ChevronsUpDown, PanelLeftClose, PanelLeftOpen, type LucideIcon } from 'lucide-react'
 import { useAuth } from '../../lib/session'
 import { resolveRole, ROLE_CATALOG } from '../../lib/rbac'
@@ -9,12 +10,13 @@ import { systemRole } from '../../../shared/access'
 import { FRAMEWORKS, frameworkName, useFramework } from '../../lib/frameworks'
 import { useOrgBrand } from '../../lib/queries'
 import { useHome } from '../../lib/queries'
-import { visibleDestinations, visibleSettings, type ResolvedDestination } from './navigation'
+import { visibleDestinations, visibleFuture, visibleSettings, type ResolvedDestination } from './navigation'
 import { useCurrentHub, type HubLinkState } from './shellContext'
 import { destinationBadge, useNavBadges } from '../hubs/useNavBadges'
 import SetupGuide from './SetupGuide'
 import AccountMenu from './AccountMenu'
 import Avatar from '../../ui/Avatar'
+import { NexusMark } from '../../ui/NexusLogo'
 import Tooltip from '../../ui/Tooltip'
 import Menu from '../../ui/Menu'
 
@@ -61,6 +63,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const badges = useNavBadges()
   const destinations = visibleDestinations(permissions)
   const settings = visibleSettings(permissions)
+  const future = visibleFuture(permissions)
   const activeKey = hub?.destination.key ?? null
 
   // The footer names the user's own role; a tenant-defined role falls back to the nearest built-in name.
@@ -84,13 +87,17 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
       >
         {collapsed ? (
           <Tooltip content={brand.name} side="right">
-            <span className="inline-flex">
-              <Avatar name={brand.name} shape="square" size="md" />
+            <span className="inline-flex text-[var(--nav-fg-strong)]" data-product-mark>
+              <NexusMark size={22} />
             </span>
           </Tooltip>
         ) : (
           <>
-            <Avatar name={brand.name} shape="square" size="sm" />
+            {/* Product mark, then the workspace it is open on. */}
+            <span className="inline-flex flex-shrink-0 text-[var(--nav-fg-strong)]" data-product-mark>
+              <NexusMark size={20} />
+            </span>
+            <span aria-hidden className="h-4 w-px flex-shrink-0 rotate-[18deg] bg-[var(--border-strong)]" />
             <p
               className="min-w-0 flex-1 truncate text-small font-semibold leading-tight text-[var(--nav-fg-strong)]"
               title={brand.name}
@@ -104,7 +111,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
                 aria-label={t('shell.sidebar.collapse')}
                 className="pressable inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] text-[var(--nav-icon)] transition-colors hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-fg-strong)]"
               >
-                <PanelLeftClose className="h-4 w-4" strokeWidth={1.75} />
+                <PanelLeftClose className="h-4 w-4" strokeWidth={1.5} />
               </button>
             </Tooltip>
           </>
@@ -136,6 +143,22 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
             dataNav={d.key}
           />
         ))}
+        {/* Future Reporting (beta): outside the cycle, so it sits under its own hairline. */}
+        {future && (
+          <div className="!mt-2 border-t border-[var(--nav-divider)] pt-2">
+            <NavItem
+              to={future.path}
+              state={{ hub: 'future' }}
+              icon={future.icon}
+              label={t(future.label)}
+              active={activeKey === 'future'}
+              badge={0}
+              collapsed={collapsed}
+              dataNav="future"
+              tag={t('shell.nav.beta')}
+            />
+          </div>
+        )}
       </nav>
 
       {/* Setup guide (setup owners only) */}
@@ -197,7 +220,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
               aria-label={t('shell.sidebar.expand')}
               className="pressable mx-auto flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] text-[var(--nav-icon)] transition-colors hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-fg-strong)]"
             >
-              <PanelLeftOpen className="h-4 w-4" strokeWidth={1.75} />
+              <PanelLeftOpen className="h-4 w-4" strokeWidth={1.5} />
             </button>
           </Tooltip>
         ) : (
@@ -222,6 +245,7 @@ function NavItem({
   collapsed,
   tour,
   dataNav,
+  tag,
 }: {
   to: string
   state: HubLinkState
@@ -232,13 +256,12 @@ function NavItem({
   collapsed: boolean
   tour?: string
   dataNav: string
+  /** A short marker after the label ("Beta"); an accent dot on the collapsed rail. */
+  tag?: string
 }) {
   const tone = active
     ? 'bg-[var(--nav-active-bg)] font-medium text-[var(--nav-fg-strong)]'
     : 'text-[var(--nav-fg)] hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-fg-strong)]'
-  const iconTone = active
-    ? 'text-[var(--nav-fg-strong)]'
-    : 'text-[var(--nav-icon)] group-hover:text-[var(--nav-fg-strong)]'
   const count = badge > 99 ? '99+' : badge
 
   if (collapsed) {
@@ -251,9 +274,16 @@ function NavItem({
           aria-current={active ? 'page' : undefined}
           data-tour={tour}
           data-nav={dataNav}
-          className={`group relative flex h-9 w-full items-center justify-center rounded-[var(--radius-md)] transition-colors duration-[120ms] ${tone}`}
+          data-rail
+          className={`nx-nav-row group flex h-9 w-full items-center justify-center rounded-[var(--radius-md)] transition-colors duration-[120ms] ${tone}`}
         >
-          <Icon strokeWidth={1.75} className={`h-[18px] w-[18px] ${iconTone}`} />
+          <Icon strokeWidth={1.5} className="nx-nav-icon h-4 w-4" />
+          {tag && (
+            <span
+              aria-hidden
+              className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[var(--color-accent)]"
+            />
+          )}
           {badge > 0 && (
             <span
               className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-medium leading-none tabular-nums ring-2 ring-[var(--bg-app)]"
@@ -274,10 +304,18 @@ function NavItem({
       aria-current={active ? 'page' : undefined}
       data-tour={tour}
       data-nav={dataNav}
-      className={`group flex h-11 items-center gap-2.5 rounded-[var(--radius-md)] px-2 text-small transition-colors duration-[120ms] lg:h-8 ${tone}`}
+      className={`nx-nav-row group flex h-11 items-center gap-2.5 rounded-[var(--radius-md)] px-2 text-small transition-colors duration-[120ms] lg:h-8 ${tone}`}
     >
-      <Icon strokeWidth={1.75} className={`h-4 w-4 flex-shrink-0 transition-colors ${iconTone}`} />
+      <Icon strokeWidth={1.5} className="nx-nav-icon h-4 w-4" />
       <span className="flex-1 truncate">{label}</span>
+      {tag && (
+        <span
+          data-nav-tag
+          className="inline-flex h-[18px] flex-shrink-0 items-center rounded-full border border-[var(--color-accent-line)] bg-[var(--color-accent-tint)] px-1.5 text-[11px] font-medium leading-none text-[var(--color-accent)]"
+        >
+          {tag}
+        </span>
+      )}
       {badge > 0 && (
         <span
           className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1.5 text-[11px] font-medium leading-none tabular-nums"
@@ -304,7 +342,7 @@ function PeriodSwitcher() {
   const { data } = useHome()
   const period = data?.period ?? null
   const choices = FRAMEWORKS.filter((f) => f.status === 'active' && enabled.includes(f.id))
-  const periodLabel = period?.label ?? t('shell.sidebar.noPeriod')
+  const periodLabel = periodDisplayLabel(period?.label, i18n.language) ?? t('shell.sidebar.noPeriod')
 
   return (
     <Menu
@@ -325,7 +363,7 @@ function PeriodSwitcher() {
           label: f.code,
           hint: frameworkName(f, i18n.language).replace(f.code + ': ', ''),
           trailing:
-            f.id === active.id ? <Check aria-hidden className="h-3.5 w-3.5 text-[var(--text-primary)]" /> : undefined,
+            f.id === active.id ? <Check aria-hidden className="h-3.5 w-3.5 text-[var(--color-accent)]" /> : undefined,
           onSelect: () => setActive(f.id),
         })),
       ]}

@@ -19,8 +19,9 @@ export interface CheckProps extends Omit<
 
 /**
  * Check — the selection checkbox for tables and lists (select row / select
- * all / select group). A native input filled with ink, so keyboard,
- * forms and assistive tech behave natively; `indeterminate` is set on the
+ * all / select group). A native input (styled once, globally, in index.css:
+ * accent fill, a tick that draws itself), so keyboard, forms and assistive
+ * tech behave natively; `indeterminate` is set on the
  * DOM node (it has no HTML attribute).
  */
 const Check = forwardRef<HTMLInputElement, CheckProps>(function Check(
@@ -40,7 +41,7 @@ const Check = forwardRef<HTMLInputElement, CheckProps>(function Check(
       checked={checked}
       onChange={(e) => onChange(e.target.checked)}
       aria-label={label}
-      className={`h-4 w-4 flex-shrink-0 cursor-pointer rounded-[var(--radius-xs)] accent-[var(--text-primary)] disabled:cursor-not-allowed ${variant === 'bare' ? className : ''}`}
+      className={variant === 'bare' ? className : undefined}
       {...rest}
     />
   )

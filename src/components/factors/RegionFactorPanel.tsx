@@ -9,7 +9,7 @@ import { ease, staggerDelay } from '../../ui/motion'
 import { StateBoundary, Skeleton } from '../../ui'
 import useEmissionFactors from './useEmissionFactors'
 import { FactorSourceBadge, PreferredMarker } from './FactorSourceBadge'
-import { gridBasis, isCnRegion, isElectricity, regionLabel, sourceKey } from './factorMeta'
+import { factorActivityLabel, gridBasis, isCnRegion, isElectricity, regionLabel, sourceKey } from './factorMeta'
 
 const num = (v: number | string | null | undefined) => {
   const n = typeof v === 'number' ? v : Number(v)
@@ -219,7 +219,10 @@ function RegionalBars({ rows, national }: { rows: PreferredEmissionFactor[]; nat
           const pct = (v / max) * 100
           return (
             <li key={r.id} className="grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)_auto] items-center gap-3">
-              <span className="text-caption text-[var(--text-secondary)] truncate" title={r.fuel_or_activity}>
+              <span
+                className="text-caption text-[var(--text-secondary)] truncate"
+                title={factorActivityLabel(t, r.fuel_or_activity)}
+              >
                 {regionLabel(t, r.region)}
               </span>
               <span className="relative h-2 rounded-full bg-[var(--bg-tertiary)]">

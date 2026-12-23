@@ -3,21 +3,23 @@
  * phone + SMS-code sign-in. Every persona home (src/features/home) can then be
  * opened with a real account in both demo orgs:
  *
- *   Nexus Demo Workspace   ro@aeiforo.com (report_owner) · board@aeiforo.com (board_signatory)
+ *   Aeiforo Group          ro@aeiforo.com (report_owner) · board@aeiforo.com (board_signatory)
  *                          · author@aeiforo.com (section_author)
- *   绿源控股集团            zhang.lei@ (report_owner) · qian.hui@ (board_signatory, +852 mobile)
+ *   Aeiforo（中国）控股集团  zhang.lei@ (report_owner) · qian.hui@ (board_signatory, +852 mobile)
  *                          · he.yun@ (section_author)
  *
- * Phones: every 绿源 user gets a fictional +86 138 0000 01xx number; the
+ * Phones: every Aeiforo（中国） user gets a fictional +86 138 0000 01xx number; the
  * board signatory is a Hong Kong director (+852). Demo only — the demo seed
  * refuses NODE_ENV=production (index.ts).
  */
 import * as bcrypt from 'bcryptjs'
 import type { Sql } from '../../../server/platform/db.js'
 import { setUserRole } from '../../../server/access/roles.js'
+import { CN_DEMO, GLOBAL_DEMO } from './brand.js'
 
-const DEMO_ORG = '00000000-0000-0000-0000-000000000001'
-const CN_ORG = '00000000-0000-0000-0000-0000000c0001'
+const DEMO_ORG = GLOBAL_DEMO.id
+const CN_ORG = CN_DEMO.id
+const cn = (local: string) => `${local}@${CN_DEMO.domain}`
 
 interface Persona {
   id: string
@@ -53,7 +55,7 @@ export const DEMO_PERSONAS: Persona[] = [
   {
     id: '00000000-0000-0000-0000-0000000c0201',
     org: CN_ORG,
-    email: 'zhang.lei@lvyuan.example',
+    email: cn('zhang.lei'),
     name: '张磊',
     role: 'report_owner',
     phone: '+8613800000120',
@@ -61,7 +63,7 @@ export const DEMO_PERSONAS: Persona[] = [
   {
     id: '00000000-0000-0000-0000-0000000c0202',
     org: CN_ORG,
-    email: 'qian.hui@lvyuan.example',
+    email: cn('qian.hui'),
     name: '钱慧',
     role: 'board_signatory',
     phone: '+85251230202',
@@ -69,26 +71,26 @@ export const DEMO_PERSONAS: Persona[] = [
   {
     id: '00000000-0000-0000-0000-0000000c0203',
     org: CN_ORG,
-    email: 'he.yun@lvyuan.example',
+    email: cn('he.yun'),
     name: '何芸',
     role: 'section_author',
     phone: '+8613800000122',
   },
 ]
 
-/** Existing 绿源 users (cn-lvyuan.ts) → fictional mainland mobiles. */
+/** Existing Aeiforo（中国） users (cn-org.ts) → fictional mainland mobiles. */
 export const CN_DEMO_PHONES: Record<string, string> = {
-  'zhou.zhenhua@lvyuan.example': '+8613800000100',
-  'wang.jing@lvyuan.example': '+8613800000101',
-  'li.mingxuan@lvyuan.example': '+8613800000102',
-  'wu.min@lvyuan.example': '+8613800000103',
-  'chen.siyuan@lvyuan.example': '+8613800000104',
-  'liu.yang@lvyuan.example': '+8613800000105',
-  'zhao.xue@lvyuan.example': '+8613800000106',
-  'ma.xiaofeng@lvyuan.example': '+8613800000107',
-  'lin.xiaotong@lvyuan.example': '+8613800000108',
-  'sun.lihua@lvyuan.example': '+8613800000109',
-  'huang.wei@lvyuan.example': '+8613800000110',
+  [cn('zhou.zhenhua')]: '+8613800000100',
+  [cn('wang.jing')]: '+8613800000101',
+  [cn('li.mingxuan')]: '+8613800000102',
+  [cn('wu.min')]: '+8613800000103',
+  [cn('chen.siyuan')]: '+8613800000104',
+  [cn('liu.yang')]: '+8613800000105',
+  [cn('zhao.xue')]: '+8613800000106',
+  [cn('ma.xiaofeng')]: '+8613800000107',
+  [cn('lin.xiaotong')]: '+8613800000108',
+  [cn('sun.lihua')]: '+8613800000109',
+  [cn('huang.wei')]: '+8613800000110',
 }
 
 export async function seedDemoPersonas(sql: Sql, opts: { cn?: boolean } = {}): Promise<void> {

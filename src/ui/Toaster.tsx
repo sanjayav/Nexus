@@ -1,5 +1,6 @@
 import { Toaster as Sonner } from 'sonner'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ConfirmHost } from './ConfirmSheet'
 
 /**
@@ -15,16 +16,18 @@ import { ConfirmHost } from './ConfirmSheet'
  */
 export default function AppToaster() {
   const mode = useResolvedMode()
+  const { t } = useTranslation()
   return (
     <>
       <Sonner
         theme={mode}
+        containerAriaLabel={t('ui.toast.region')}
         position="top-center"
         closeButton
         visibleToasts={4}
         gap={10}
         offset={20}
-        toastOptions={{ className: 'nx-toast', duration: 5000 }}
+        toastOptions={{ className: 'nx-toast', duration: 5000, closeButtonAriaLabel: t('ui.toast.close') }}
       />
       <ConfirmHost />
     </>

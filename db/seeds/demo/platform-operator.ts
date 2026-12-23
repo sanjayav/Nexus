@@ -16,14 +16,15 @@
 import * as bcrypt from 'bcryptjs'
 import type { Sql } from '../../../server/platform/db.js'
 import { PLATFORM_ORG_ID } from '../../../server/tenancy/operator.js'
+import { CN_DEMO, GLOBAL_DEMO } from './brand.js'
 
 export const DEMO_OPERATOR = {
   id: '00000000-0000-0000-0000-0000000a0100',
   email: 'ops@aeiforo.com',
   name: 'Nexus Operations',
 }
-const DEMO_ORG = '00000000-0000-0000-0000-000000000001'
-const CN_ORG = '00000000-0000-0000-0000-0000000c0001'
+const DEMO_ORG = GLOBAL_DEMO.id
+const CN_ORG = CN_DEMO.id
 
 export async function seedPlatformOperator(sql: Sql): Promise<void> {
   const hash = bcrypt.hashSync(process.env.DEMO_PASSWORD || 'demo2026', 10)
@@ -41,13 +42,14 @@ export async function seedPlatformOperator(sql: Sql): Promise<void> {
 
 export async function seedDemoOnboardingState(sql: Sql): Promise<void> {
   await sql`
-    UPDATE organisations SET legal_name = COALESCE(legal_name, 'Nexus Demo Workspace Ltd'), consolidation_method = COALESCE(consolidation_method, 'operational_control'),
+    UPDATE organisations SET legal_name = COALESCE(legal_name, ${GLOBAL_DEMO.legalName}), name_zh = COALESCE(name_zh, ${GLOBAL_DEMO.nameZh}),
+           legal_name_zh = COALESCE(legal_name_zh, ${GLOBAL_DEMO.legalNameZh}), consolidation_method = COALESCE(consolidation_method, 'operational_control'),
            plan = 'enterprise', provisioned_at = COALESCE(provisioned_at, created_at)
     WHERE id = ${DEMO_ORG}
   `
   await sql`
-    UPDATE organisations SET name_zh = COALESCE(name_zh, '绿源控股集团'), legal_name_zh = COALESCE(legal_name_zh, '绿源控股集团股份有限公司'),
-           uscc = COALESCE(uscc, '91310000MA1FL4CT3U'), stock_code_a = COALESCE(stock_code_a, '601888'), stock_code_h = COALESCE(stock_code_h, '02888'),
+    UPDATE organisations SET name_zh = COALESCE(name_zh, ${CN_DEMO.nameZh}), legal_name_zh = COALESCE(legal_name_zh, ${CN_DEMO.legalNameZh}),
+           uscc = COALESCE(uscc, ${CN_DEMO.uscc}), stock_code_a = COALESCE(stock_code_a, ${CN_DEMO.stockCodeA}), stock_code_h = COALESCE(stock_code_h, ${CN_DEMO.stockCodeH}),
            listing_venue = COALESCE(listing_venue, 'sse_main'), consolidation_method = COALESCE(consolidation_method, 'operational_control'),
            plan = 'enterprise', provisioned_at = COALESCE(provisioned_at, created_at)
     WHERE id = ${CN_ORG}

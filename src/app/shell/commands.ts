@@ -12,7 +12,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { canAccessRoute, hasPermission, type Permission } from '../../../shared/access'
-import { routeTitleFor, visibleDestinations, visibleSettings, type DestinationKey } from './navigation'
+import { routeTitleFor, visibleDestinations, visibleFuture, visibleSettings, type DestinationKey } from './navigation'
 
 /**
  * The command palette's catalogue, its recent-navigation memory and the two
@@ -58,10 +58,10 @@ type Perms = readonly string[]
 
 /** One "Go to" command per page the session's navigation holds (a page in two hubs is listed once). */
 export function navigationCommands(perms: Perms): Command[] {
-  const settings = visibleSettings(perms)
+  const extra = [visibleSettings(perms), visibleFuture(perms)].flatMap((d) => d ?? [])
   const seen = new Set<string>()
   const out: Command[] = []
-  for (const d of [...visibleDestinations(perms), ...(settings ? [settings] : [])]) {
+  for (const d of [...visibleDestinations(perms), ...extra]) {
     for (const tab of d.tabs) {
       for (const l of tab.links.length ? tab.links : [tab]) {
         if (seen.has(l.path)) continue

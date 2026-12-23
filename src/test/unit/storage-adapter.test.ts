@@ -165,13 +165,13 @@ describe('SupabaseStorage — REST calls', () => {
 
   it('signs a short-lived download URL, optionally as a named attachment', async () => {
     const { f, seen } = mockFetch(() => json(200, { signedURL: '/object/sign/evidence/org/a/b?token=abc' }))
-    const url = await store(f).signedDownloadUrl('evidence', 'org/a/b', { expiresIn: 60, downloadAs: '国网电费单.pdf' })
+    const url = await store(f).signedDownloadUrl('evidence', 'org/a/b', { expiresIn: 60, downloadAs: '电网电费单.pdf' })
     expect(seen[0]).toMatchObject({ method: 'POST', url: `${URL_}/storage/v1/object/sign/evidence/org/a/b` })
     expect(JSON.parse(String(seen[0].body))).toEqual({ expiresIn: 60 })
     const u = new URL(url)
     expect(u.origin + u.pathname).toBe(`${URL_}/storage/v1/object/sign/evidence/org/a/b`)
     expect(u.searchParams.get('token')).toBe('abc')
-    expect(u.searchParams.get('download')).toBe('国网电费单.pdf')
+    expect(u.searchParams.get('download')).toBe('电网电费单.pdf')
   })
 
   it('signs an upload URL for exactly one key', async () => {

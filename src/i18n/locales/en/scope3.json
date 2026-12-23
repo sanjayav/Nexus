@@ -24,7 +24,7 @@
     "enterVendor": "Enter a vendor name first",
     "aiMatcherTitle": "AI emission-factor matcher",
     "vendorName": "Vendor name",
-    "vendorPlaceholder": "e.g. Acme Steel Co.",
+    "vendorPlaceholder": "e.g. Example Steel Co.",
     "region": "Region",
     "suggestAria": "Suggest emission factor with AI",
     "aiUnavailable": "AI unavailable",

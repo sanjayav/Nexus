@@ -51,7 +51,7 @@ export default function ChoiceCard({
         'relative flex flex-col items-stretch rounded-panel border bg-[var(--bg-primary)] p-3 text-left',
         'transition-[border-color,box-shadow,background-color] duration-micro disabled:cursor-not-allowed disabled:opacity-50',
         checked
-          ? 'border-[var(--text-primary)] ring-1 ring-[var(--text-primary)]'
+          ? 'border-[var(--color-accent)] ring-1 ring-[var(--color-accent)]'
           : 'border-[var(--border-default)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]',
         className,
       ].join(' ')}
@@ -61,7 +61,7 @@ export default function ChoiceCard({
           {icon && (
             <span
               aria-hidden
-              className={`inline-flex flex-shrink-0 [&>svg]:h-4 [&>svg]:w-4 ${checked ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)]'}`}
+              className={`inline-flex flex-shrink-0 [&>svg]:h-4 [&>svg]:w-4 ${checked ? 'text-[var(--color-accent)]' : 'text-[var(--text-tertiary)]'}`}
             >
               {icon}
             </span>
@@ -71,7 +71,7 @@ export default function ChoiceCard({
         {busy ? (
           <Loader2 className="h-4 w-4 flex-shrink-0 animate-spin text-[var(--text-tertiary)]" aria-hidden />
         ) : checked ? (
-          <Check className="h-4 w-4 flex-shrink-0 text-[var(--text-primary)]" aria-hidden />
+          <Check className="h-4 w-4 flex-shrink-0 text-[var(--color-accent)]" aria-hidden />
         ) : null}
       </span>
       {hint && <span className="mt-1 block text-caption text-[var(--text-secondary)]">{hint}</span>}

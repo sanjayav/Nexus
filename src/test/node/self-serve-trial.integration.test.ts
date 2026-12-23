@@ -139,8 +139,8 @@ const codeIn = (m: Mail | undefined) => /\b(\d{6})\b/.exec(m?.subject ?? '')?.[1
 
 const signupBody = (over: Record<string, unknown> = {}) => ({
   name: 'Ada Lovelace',
-  email: 'ada@brightwater.test',
-  company: 'Brightwater Foods',
+  email: 'ada@example-foods.test',
+  company: 'Example Foods',
   password: 'correct-horse-1',
   market: 'global',
   locale: 'en',
@@ -251,7 +251,7 @@ run('self-serve trial (real Postgres)', () => {
       expect(s.code).toMatch(/^\d{6}$/)
       const mail = lastMailTo(s.email)!
       expect(mail.from).toBe('Nexus <nexus@aeiforo.test>')
-      expect(mail.html).toContain('Brightwater Foods')
+      expect(mail.html).toContain('Example Foods')
       const row = await one(
         `SELECT code_hash, payload, expires_at - created_at AS ttl FROM signup_verifications WHERE id = $1`,
         [s.verificationId],
@@ -285,7 +285,7 @@ run('self-serve trial (real Postgres)', () => {
       expect(r.statusCode, JSON.stringify(r.body)).toBe(201)
       expect(r.body.token).toEqual(expect.any(String))
       expect(r.body.user).toMatchObject({
-        email: 'ada@brightwater.test',
+        email: 'ada@example-foods.test',
         name: 'Ada Lovelace',
         primaryRole: 'platform_admin',
         homeRoute: '/setup',
@@ -320,6 +320,29 @@ run('self-serve trial (real Postgres)', () => {
       expect(await one(`SELECT type FROM org_entities WHERE org_id = $1 AND parent_id IS NULL`, [orgId])).toMatchObject(
         { type: 'group' },
       )
+      // The workspace carries the name the person typed, nothing of the demo's, and starts empty.
+      expect(await one(`SELECT name, legal_name FROM organisations WHERE id = $1`, [orgId])).toEqual({
+        name: 'Example Foods',
+        legal_name: null,
+      })
+      expect(await one(`SELECT string_agg(name, '|') AS names FROM org_entities WHERE org_id = $1`, [orgId])).toEqual({
+        names: 'Example Foods',
+      })
+      expect(
+        await one(
+          `SELECT (SELECT count(*) FROM facilities WHERE org_id = $1)::int AS facilities,
+                  (SELECT count(*) FROM question_assignments WHERE org_id = $1)::int AS assignments,
+                  (SELECT count(*) FROM reports WHERE org_id = $1)::int AS reports,
+                  (SELECT count(*) FROM reporting_periods WHERE org_id = $1)::int AS periods,
+                  (SELECT count(*) FROM users WHERE org_id = $1)::int AS users`,
+          [orgId],
+        ),
+      ).toEqual({ facilities: 0, assignments: 0, reports: 0, periods: 0, users: 1 })
+      expect(
+        await one(`SELECT count(*)::int AS n FROM organisations o WHERE id = $1 AND to_jsonb(o)::text ~* 'aeiforo'`, [
+          orgId,
+        ]),
+      ).toEqual({ n: 0 })
       expect(await one(`SELECT role FROM org_members WHERE org_id = $1`, [orgId])).toMatchObject({
         role: 'platform_admin',
       })
@@ -349,7 +372,7 @@ run('self-serve trial (real Postgres)', () => {
     it('the new admin signs in with the password and reaches the setup checklist', async () => {
       const login = await call('auth/login', {
         method: 'POST',
-        body: { email: 'ada@brightwater.test', password: 'correct-horse-1' },
+        body: { email: 'ada@example-foods.test', password: 'correct-horse-1' },
       })
       expect(login.statusCode).toBe(200)
       expect(login.body.user.subscription).toMatchObject({ plan: 'trial', state: 'trial' })
@@ -398,7 +421,7 @@ run('self-serve trial (real Postgres)', () => {
 
   describe('codes: attempts, expiry, resend', () => {
     it('the 5th wrong code expires it; a resend after the cooldown issues a new one that works', async () => {
-      const s = await signUp({ email: 'eve@kestrel.test', company: 'Kestrel Logistics' })
+      const s = await signUp({ email: 'eve@sample-logistics.test', company: 'Sample Logistics' })
       const wrong = s.code === '000001' ? '000002' : '000001'
       for (let i = 1; i <= 4; i++) {
         const r = await call('auth/signup', {
@@ -449,7 +472,7 @@ run('self-serve trial (real Postgres)', () => {
     })
 
     it('an expired code is refused', async () => {
-      const s = await signUp({ email: 'late@kestrel.test', company: 'Late Ltd' })
+      const s = await signUp({ email: 'late@sample-logistics.test', company: 'Late Ltd' })
       await q(`UPDATE signup_verifications SET expires_at = now() - interval '1 second' WHERE id = $1`, [
         s.verificationId,
       ])
@@ -460,7 +483,9 @@ run('self-serve trial (real Postgres)', () => {
       })
       expect(r.statusCode).toBe(410)
       expect(r.body).toMatchObject({ code: 'verification_expired' })
-      expect(await one(`SELECT count(*)::int AS n FROM users WHERE email = 'late@kestrel.test'`)).toMatchObject({
+      expect(
+        await one(`SELECT count(*)::int AS n FROM users WHERE email = 'late@sample-logistics.test'`),
+      ).toMatchObject({
         n: 0,
       })
     })
@@ -488,11 +513,11 @@ run('self-serve trial (real Postgres)', () => {
       const before = Number((await one(`SELECT count(*) AS n FROM organisations`)).n)
       const r = await call('auth/signup', {
         method: 'POST',
-        body: signupBody({ email: 'ADA@brightwater.test', company: 'Another Co' }),
+        body: signupBody({ email: 'ADA@example-foods.test', company: 'Another Co' }),
       })
       expect(r.statusCode).toBe(202)
       expect(Object.keys(r.body).sort()).toEqual(['expiresIn', 'resendIn', 'verificationId'])
-      const mail = lastMailTo('ada@brightwater.test')!
+      const mail = lastMailTo('ada@example-foods.test')!
       expect(mail.subject).toBe('You already have a Nexus account')
       expect(mail.html).toContain('https://nexus.test/login')
       expect(codeIn(mail)).toBe('')
@@ -586,11 +611,11 @@ run('self-serve trial (real Postgres)', () => {
       })
       const sales = outbox.find((m) => m.to.includes('sales@aeiforo.test'))!
       expect(sales.to).toEqual(['sales@aeiforo.test', 'founders@aeiforo.test'])
-      expect(sales.replyTo).toBe('ada@brightwater.test')
-      expect(sales.subject).toBe('Full platform requested · Brightwater Foods')
+      expect(sales.replyTo).toBe('ada@example-foods.test')
+      expect(sales.subject).toBe('Full platform requested · Example Foods')
       expect(sales.html).toContain('&lt;b&gt;Call me&lt;/b&gt;')
       expect(sales.html).toContain('https://nexus.test/console')
-      const confirm = lastMailTo('ada@brightwater.test')!
+      const confirm = lastMailTo('ada@example-foods.test')!
       expect(confirm.subject).toBe('We have received your request for the full Nexus platform')
       expect(confirm.html).toContain('https://nexus.test/settings/workspace-access')
       expect(`${confirm.subject} ${confirm.text}`).not.toMatch(/enterprise|standard|price/i)
@@ -619,12 +644,12 @@ run('self-serve trial (real Postgres)', () => {
       expect(r.statusCode).toBe(200)
       const row = (r.body as Array<{ orgId: string; id: string }>).find((x) => x.orgId === orgId)!
       expect(row).toMatchObject({
-        orgName: 'Brightwater Foods',
+        orgName: 'Example Foods',
         status: 'open',
         seats: 25,
         signupSource: 'self_serve',
         subscriptionState: 'trial_expired',
-        requestedBy: { email: 'ada@brightwater.test', name: 'Ada Lovelace' },
+        requestedBy: { email: 'ada@example-foods.test', name: 'Ada Lovelace' },
         trialStartedAt: expect.any(String),
         trialEndsAt: expect.any(String),
       })
@@ -674,8 +699,8 @@ run('self-serve trial (real Postgres)', () => {
         trialEndsAt: null,
         clientEmailed: true,
       })
-      const mail = lastMailTo('ada@brightwater.test')!
-      expect(mail.subject).toBe('The full Nexus platform is now active for Brightwater Foods')
+      const mail = lastMailTo('ada@example-foods.test')!
+      expect(mail.subject).toBe('The full Nexus platform is now active for Example Foods')
       expect(`${mail.subject} ${mail.text}`).not.toMatch(/enterprise|standard|price/i)
       expect(
         await one(

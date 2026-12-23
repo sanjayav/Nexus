@@ -23,6 +23,7 @@ import {
   type InvitationView,
 } from './tokens.js'
 import { systemRole } from '../../shared/access/index.js'
+import { orgDisplayName } from '../../shared/org/displayName.js'
 
 export interface InviteInput {
   email: string
@@ -123,7 +124,7 @@ export async function resendInvitation(sql: Sql, a: Actor, id: string) {
     name: inv.name,
     locale: inv.locale,
     market: org.market,
-    orgName: org.name,
+    orgName: orgDisplayName(org, inv.locale ?? (org.market === 'cn' ? 'zh' : 'en')),
     inviterName: inviter,
     roleName: roleLabel(inv.locale, inv.roleSlug, inv.roleName, systemRole(inv.roleSlug)?.nameZh),
     url,
@@ -243,7 +244,7 @@ export async function createInvitations(sql: Sql, a: Actor, rows: InviteInput[])
       name: x.name,
       locale: x.locale ?? null,
       market: org.market,
-      orgName: org.name,
+      orgName: orgDisplayName(org, x.locale ?? (org.market === 'cn' ? 'zh' : 'en')),
       inviterName: inviter,
       roleName: roleLabel(
         x.locale ?? (org.market === 'cn' ? 'zh' : 'en'),

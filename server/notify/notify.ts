@@ -96,6 +96,61 @@ export function renderNotification(
   }
 }
 
+/**
+ * What is stored with a notification so it can be shown again in another
+ * language: the base params plus, under reserved keys, the per-locale
+ * overrides and the body variant.
+ */
+const BY_LOCALE = '_by_locale'
+const BODY_VARIANT = '_body'
+
+function storedParams(m: NotifyMessage | undefined): string | null {
+  if (!m) return null
+  if (!m.params && !m.paramsByLocale && !m.bodyVariant) return null
+  return JSON.stringify({
+    ...(m.params ?? {}),
+    ...(m.paramsByLocale ? { [BY_LOCALE]: m.paramsByLocale } : {}),
+    ...(m.bodyVariant ? { [BODY_VARIANT]: m.bodyVariant } : {}),
+  })
+}
+
+/**
+ * A stored notification in the reader's language. The row keeps the text as
+ * it was sent (`subject` / `body`, in `locale`); when the reader's screen is
+ * in another language and the row knows its message key, the text is rendered
+ * again from the key, so the message centre never mixes languages. Rows from
+ * before message keys were stored are returned as sent.
+ */
+export function localiseNotificationRow<T extends Record<string, unknown>>(row: T, locale: Locale): T {
+  const key = typeof row.message_key === 'string' ? row.message_key : null
+  if (!key || row.locale === locale || !hasMessage(`${key}.subject`)) return row
+  const raw: unknown = typeof row.params === 'string' ? safeJson(row.params) : row.params
+  const stored = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {}
+  const { [BY_LOCALE]: byLocale, [BODY_VARIANT]: bodyVariant, ...params } = stored
+  const rendered = renderNotification(
+    {
+      subject: typeof row.subject === 'string' ? row.subject : '',
+      body: typeof row.body === 'string' ? row.body : undefined,
+      message: {
+        key,
+        params: params as MessageParams,
+        paramsByLocale: byLocale && typeof byLocale === 'object' ? byLocale : undefined,
+        bodyVariant: typeof bodyVariant === 'string' ? bodyVariant : undefined,
+      },
+    },
+    locale,
+  )
+  return { ...row, subject: rendered.subject, body: rendered.body ?? null }
+}
+
+function safeJson(text: string): unknown {
+  try {
+    return JSON.parse(text) as unknown
+  } catch {
+    return null
+  }
+}
+
 /** Email HTML in the recipient's language. Pure — exported for tests. */
 export function renderNotificationEmail(
   r: { subject: string; body?: string },
@@ -162,7 +217,7 @@ export async function notify(args: NotifyArgs, deps: { sql?: Sql } = {}): Promis
 
   const emailSentAt = result.ok ? new Date().toISOString() : null
   const emailError = toEmail ? (result.error ?? null) : null
-  const params = args.message?.params ? JSON.stringify(args.message.params) : null
+  const params = storedParams(args.message)
   try {
     try {
       await sql`

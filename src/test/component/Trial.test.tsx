@@ -25,7 +25,7 @@ vi.mock('../../lib/session', async () => {
       user: {
         id: 'u1',
         orgId: 'o1',
-        email: 'ana@brightwater.example',
+        email: 'ana@example-utilities.example',
         name: 'Ana',
         roles: ['platform_admin'],
         permissions: ['admin.org'],
@@ -64,7 +64,7 @@ const OPEN: UpgradeRequestDto = {
   message: 'Rolling out to the group',
   contactPhone: '+86 21 5555 0100',
   createdAt: new Date().toISOString(),
-  requestedBy: { id: 'u1', name: 'Ana Lima', email: 'ana@brightwater.example' },
+  requestedBy: { id: 'u1', name: 'Ana Lima', email: 'ana@example-utilities.example' },
 }
 
 function wrap(ui: ReactNode) {
@@ -256,7 +256,7 @@ describe('<WorkspaceAccessPage />', () => {
                 id: 'm1',
                 user_id: 'u1',
                 entity_id: 'e1',
-                email: 'mei@kestrel.example',
+                email: 'mei@sample-logistics.example',
                 name: 'Mei Chen',
                 role: 'platform_admin',
                 created_at: '2026-01-01',
@@ -265,7 +265,7 @@ describe('<WorkspaceAccessPage />', () => {
                 id: 'm2',
                 user_id: 'u2',
                 entity_id: 'e1',
-                email: 'tom@kestrel.example',
+                email: 'tom@sample-logistics.example',
                 name: 'Tom Ward',
                 role: 'data_contributor',
                 created_at: '2026-01-01',

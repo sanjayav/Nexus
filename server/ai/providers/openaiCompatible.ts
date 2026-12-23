@@ -1,5 +1,6 @@
 import { describeError } from '../../http/log.js'
 import { pdfToModelInput } from '../pdfText.js'
+import { DEFAULT_MAINLAND_PROVIDER_LABEL } from '../../../shared/aiProvider.js'
 import {
   estimateRequestTokens,
   estimateTokens,
@@ -313,7 +314,7 @@ export function createOpenAiCompatibleProvider(
   opts: OpenAiCompatibleOptions = openAiCompatibleOptionsFromEnv(),
 ): LlmProvider {
   const model = opts.model ?? ''
-  const label = opts.label ?? 'Mainland model (OpenAI-compatible)'
+  const label = opts.label ?? DEFAULT_MAINLAND_PROVIDER_LABEL
   const missing = !isHttpsUrl(opts.baseUrl)
     ? 'LLM_CN_BASE_URL'
     : !opts.apiKey

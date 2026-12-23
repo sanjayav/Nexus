@@ -45,7 +45,7 @@
     "title": "发起独立鉴证",
     "intro": "系统将生成一次性上传链接，请复制并发给鉴证人员。对方无需登录即可提交已签署的鉴证报告；鉴证报告将生成内容指纹，并嵌入 {{period}} 报告的下一个发布版本。",
     "firm": "鉴证机构",
-    "firmPlaceholder": "例如：LRQA Group、德勤",
+    "firmPlaceholder": "鉴证机构的注册名称",
     "contactName": "联系人姓名",
     "contactNamePlaceholder": "合伙人 / 签字人",
     "contactEmail": "联系邮箱",

@@ -1,9 +1,11 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { auth as authApi, type AuthUser } from '../../../lib/api/auth'
 import { errorMessage } from '../../../lib/http/client'
 import { AnimatedAlert } from './FormAlert'
-import { Button, CodeInput, controlClass } from '../../../ui'
+import { CodeInput, controlClass } from '../../../ui'
+import AuthSubmit from './AuthSubmit'
+import { successHold } from '../successHold'
 
 /**
  * Step-up after a password or phone sign-in for accounts with two-factor
@@ -23,7 +25,14 @@ export default function MfaStep({
   const [code, setCode] = useState('')
   const [recovery, setRecovery] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [done, setDone] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const codeRef = useRef<HTMLInputElement>(null)
+
+  // The step slides in after the password; the code field is ready to type into.
+  useEffect(() => {
+    codeRef.current?.focus()
+  }, [])
 
   async function verify(value: string) {
     const trimmed = value.trim()
@@ -32,10 +41,13 @@ export default function MfaStep({
     setError(null)
     try {
       const res = await authApi.mfaVerify(tempToken, trimmed)
+      setDone(true)
+      await successHold()
       await onSession(res.token, res.user)
     } catch (e) {
       setError(errorMessage(e) || t('auth.mfa.invalidCode'))
       setCode('')
+      setDone(false)
       setBusy(false)
     }
   }
@@ -48,8 +60,11 @@ export default function MfaStep({
     <form onSubmit={submit} noValidate className="space-y-5" aria-labelledby="form-title" data-testid="mfa-step">
       <AnimatedAlert id="mfa-error" message={error} />
       {recovery ? (
-        <div>
-          <label htmlFor="mfa-recovery" className="mb-1.5 block text-small font-medium text-[var(--text-secondary)]">
+        <div className="auth-field">
+          <label
+            htmlFor="mfa-recovery"
+            className="auth-label mb-1.5 block text-small font-medium text-[var(--text-secondary)]"
+          >
             {t('auth.mfa.recoveryLabel')}
           </label>
           <input
@@ -59,7 +74,7 @@ export default function MfaStep({
             spellCheck={false}
             value={code}
             onChange={(e) => setCode(e.target.value)}
-            className={`${controlClass({ size: 'lg' })} font-mono tracking-[0.08em]`}
+            className={`auth-control ${controlClass({ size: 'lg' })} font-mono tracking-[0.08em]`}
           />
         </div>
       ) : (
@@ -68,6 +83,7 @@ export default function MfaStep({
             {t('auth.mfa.codeLabel')}
           </label>
           <CodeInput
+            ref={codeRef}
             id="mfa-code"
             label={t('auth.mfa.codeLabel')}
             value={code}
@@ -79,9 +95,13 @@ export default function MfaStep({
           />
         </div>
       )}
-      <Button type="submit" size="xl" fullWidth disabled={busy || code.trim().length < 6} loading={busy}>
+      <AuthSubmit
+        state={done ? 'success' : busy ? 'loading' : 'idle'}
+        doneLabel={t('auth.login.done')}
+        disabled={code.trim().length < 6}
+      >
         {t('auth.mfa.verify')}
-      </Button>
+      </AuthSubmit>
       <div className="flex flex-wrap items-center justify-between gap-2 text-small">
         <button
           type="button"

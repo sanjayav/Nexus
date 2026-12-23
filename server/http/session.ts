@@ -15,7 +15,7 @@ import { getDb } from '../platform/db.js'
 import { authenticate, type AuthFailure } from '../auth/principal.js'
 import { readOnlyRefusal } from './readOnly.js'
 import { AppError, httpError, isPgError, pgToAppError, type ExposableError } from './errors.js'
-import { resolveLocale, t as translate, type MessageParams } from '../i18n/messages.js'
+import { resolveLocale, t as translate, uiLanguageOf, type MessageParams } from '../i18n/messages.js'
 import type { PublicContext, SessionContext } from './context.js'
 
 function failure(reason: AuthFailure): AppError {
@@ -38,6 +38,7 @@ export async function orgSession(ctx: PublicContext): Promise<SessionContext> {
   if (!auth.ok) throw failure(auth.reason)
   const p = auth.principal
   const locale = resolveLocale({
+    uiLanguage: uiLanguageOf(ctx.req.headers),
     userLocale: p.locale,
     acceptLanguage: ctx.req.headers['accept-language'],
     market: p.market,

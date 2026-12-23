@@ -10,7 +10,7 @@
  *                              framework catalogues (GRI, ESRS, ISSB, TCFD, CDP,
  *                              SEC, CA, EU Taxonomy, CN-SSE, CN-CSDS, HKEX, CASS),
  *                              connector templates, concept mappings, data standard
- *   4. db:seed:demo          — Nexus Demo Workspace + users, org tree, assignments,
+ *   4. db:seed:demo          — Aeiforo Group + users, org tree, assignments,
  *                              values, and the Chinese demo org (skip with --no-cn)
  *   5. one-off backfills     — period → reporting_year links, data_value.org_id
  *

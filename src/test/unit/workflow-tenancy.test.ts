@@ -128,7 +128,7 @@ function resetDb() {
     [EV_A]: {
       id: EV_A,
       data_value_id: 'dv-a',
-      filename: '国网电费单.pdf',
+      filename: '电网电费单.pdf',
       file_type: 'application/pdf',
       file_bytes: Buffer.from('%PDF-org-a'),
     },
@@ -274,7 +274,7 @@ describe('GET view=evidence-file', () => {
     expect(out.statusCode).toBe(200)
     expect(String(out.body)).toBe('%PDF-org-a')
     expect(out.headers['content-disposition']).toBe(
-      `attachment; filename="download.pdf"; filename*=UTF-8''${encodeURIComponent('国网电费单.pdf')}`,
+      `attachment; filename="download.pdf"; filename*=UTF-8''${encodeURIComponent('电网电费单.pdf')}`,
     )
   })
 

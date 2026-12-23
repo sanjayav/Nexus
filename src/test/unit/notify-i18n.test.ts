@@ -12,7 +12,12 @@ vi.mock('../../../server/notify/email', () => ({
   sendEmail: (p: { to: string; subject: string; html: string; text?: string }) => sendEmail(p),
 }))
 
-import { notify, renderNotification, renderNotificationEmail } from '../../../server/notify/notify'
+import {
+  localiseNotificationRow,
+  notify,
+  renderNotification,
+  renderNotificationEmail,
+} from '../../../server/notify/notify'
 
 let userLocale: string | null = null
 let market: 'global' | 'cn' = 'global'
@@ -105,6 +110,45 @@ describe('renderNotification', () => {
     expect(html).toContain('打开 Nexus')
     expect(html).toContain('可持续发展智能平台')
     expect(html).not.toContain('<b>x</b>')
+  })
+})
+
+describe('localiseNotificationRow', () => {
+  const row = {
+    id: 'n1',
+    subject: '已通过 · GRI 302-1',
+    body: null,
+    message_key: 'notify.status.approved',
+    params: { ref: 'GRI 302-1' },
+    locale: 'zh',
+  }
+  it('shows a stored notification in the reader’s language', () => {
+    expect(localiseNotificationRow(row, 'en').subject).toBe(
+      renderNotification({ subject: '', message: { key: row.message_key, params: row.params } }, 'en').subject,
+    )
+    expect(localiseNotificationRow(row, 'en').subject).not.toMatch(/[\u4e00-\u9fff]/)
+    expect(localiseNotificationRow(row, 'zh')).toBe(row)
+  })
+  it('applies the per-locale params and body variant stored with the row', () => {
+    const stored = {
+      ...row,
+      subject: 'New assignment · GRI 305-1',
+      message_key: 'notify.assignment_created',
+      locale: 'en',
+      params: JSON.stringify({
+        code: 'GRI 305-1',
+        item: 'Direct emissions',
+        due: '$t:common.tbd',
+        _by_locale: { zh: { item: '直接排放' } },
+      }),
+    }
+    const zh = localiseNotificationRow(stored, 'zh')
+    expect(zh.body).toContain('直接排放')
+    expect(zh.body).not.toContain('Direct emissions')
+  })
+  it('leaves rows without a message key as they were sent', () => {
+    const legacy = { subject: 'Hello', body: 'World', message_key: null, params: null, locale: null }
+    expect(localiseNotificationRow(legacy, 'zh')).toBe(legacy)
   })
 })
 

@@ -6,16 +6,21 @@
  * Nexus design system — tokens  ("Ink & Paper")
  *
  * One file, three layers:
- *   1. Fonts (self-hosted, Latin subset; Hanzi always use the system face)
+ *   1. Fonts (self-hosted: Latin subsets here; the Chinese face, Nexus Sans
+ *      SC, is declared in /fonts/nexus-sans-sc.css and loaded only for zh)
  *   2. Tokens — :root is light; [data-color-mode='dark'] overrides;
  *      html:lang(zh) swaps the type ramp for the Chinese one
  *   3. Primitives (surfaces, type, controls, tables) + CJK safety
  *
  * Rules of the system
- *   · Warm paper canvas, white surfaces, ink text. Ink is the action colour
- *     (primary buttons). Lapis is the single accent: links, focus rings,
- *     selection and AI provenance. Leaf green lives in the logo and as the
- *     muted success status only.
+ *   · Dark is the default mode: near-black canvas with a faint green cast,
+ *     graphite surfaces, soft white text. Light is warm paper, white
+ *     surfaces, ink text. Both are first-class.
+ *   · Jade green is the single accent and the brand colour: links, focus
+ *     rings, the active navigation marker, selection, AI provenance, and the
+ *     fill of the one primary action. A four-step ramp per mode: accent
+ *     (text and marks), accent-strong (hover), accent-tint (quiet fill),
+ *     accent-line (border); plus accent-solid for fills that carry white text.
  *   · Status colours are semantic only, never decoration. Year-on-year
  *     deltas are ink with a sign and an arrow, never red/green.
  *   · 1 px hairlines carry structure. Static surfaces have no shadow; the one
@@ -23,16 +28,22 @@
  *   · Three radii: 6 controls · 10 panels · 14 floating layers (+ full for
  *     chips).
  *   · One type ramp (micro 11 → display 40). Page titles and figures are set
- *     in the serif in Latin locales; under zh everything is sans, nothing is
- *     below 12 px, uppercase, italic or tracked, and hierarchy comes from
- *     size and colour (Microsoft YaHei has Regular and Bold only).
+ *     in the serif in Latin locales; under zh everything is sans (Geist for
+ *     Latin and digits, Nexus Sans SC for Han), nothing is below 12 px,
+ *     uppercase, italic or tracked, and headings sit one weight lighter.
  * ═══════════════════════════════════════════════════════════════════════ */
 
 /* ── 1. Fonts ───────────────────────────────────────────────────────────
  * Geist and Geist Mono (Vercel) and Nexus Serif (a renamed subset of Adobe
  * Source Serif 4, opsz + wght), all SIL OFL 1.1 — licences sit next to the
  * files in /public/fonts. Subset to Latin + punctuation + sub/superscripts
- * + arrows/math, so CJK characters never request them. */
+ * + arrows/math, so CJK characters never request them.
+ *
+ * Chinese: "Nexus Sans SC", a renamed subset of Noto Sans SC (OFL 1.1), in
+ * fourteen unicode-range slices (scripts/build-zh-font.py). Its @font-face rules
+ * live in /fonts/nexus-sans-sc.css, which index.html links only when the
+ * page language is zh, so other locales pay nothing. Until it arrives (and
+ * for any character outside the slices) the platform face shows. */
 @font-face {
   font-family: 'Geist';
   font-style: normal;
@@ -42,6 +53,20 @@
   unicode-range:
     U+0000-017F, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0300-0308, U+03BC, U+2000-206F, U+2070-209F, U+20A0-20CF,
     U+2100-214F, U+2190-21FF, U+2212, U+2215, U+2219, U+221E, U+2248, U+2260-2265, U+25A0-25FF, U+FEFF, U+FFFD;
+}
+/* The same Geist file for Chinese pages, minus the dash, curly quotes and
+   ellipsis (U+2014, 2018-201D, 2026): in Chinese text those are full-width
+   and must come from the Han face. Same URL, so no second download. */
+@font-face {
+  font-family: 'Geist zh';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/Geist-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-017F, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0300-0308, U+03BC, U+2000-2013, U+2015-2017, U+201E-2025,
+    U+2027-206F, U+2070-209F, U+20A0-20CF, U+2100-214F, U+2190-21FF, U+2212, U+2215, U+2219, U+221E, U+2248,
+    U+2260-2265, U+25A0-25FF, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: 'Geist Mono';
@@ -68,15 +93,19 @@
 /* ── 2. Tokens (light) ─────────────────────────────────────────────────── */
 :root {
   /* Fonts — the one stack definition (tailwind.config.js reads these).
-     Latin and numerals always come from the Latin face, which is first;
-     Hanzi fall through to the platform face (PingFang on Apple, HarmonyOS /
-     MiSans on those devices, YaHei on Windows, Noto on Linux). */
+     Latin and numerals always come from the Latin face, which is first.
+     Han: Nexus Sans SC (the web font, present only on zh pages), then the
+     platform face, best first per platform: PingFang on Apple, HarmonyOS
+     Sans / MiSans on those devices, YaHei UI on Windows, Noto / Source Han on
+     Linux and Android. The Han faces sit BEFORE the generic system fonts:
+     `-apple-system` would otherwise answer for Han with its own fallback. */
+  --font-latin: 'Geist';
   --font-cjk:
-    'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans CJK SC',
-    'Noto Sans SC';
-  --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', var(--font-cjk), sans-serif;
-  --font-serif: 'Nexus Serif', Georgia, 'Times New Roman', var(--font-cjk), serif;
-  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, var(--font-cjk), monospace;
+    'Nexus Sans SC', 'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Microsoft YaHei UI', 'Microsoft YaHei',
+    'Noto Sans CJK SC', 'Noto Sans SC', 'Source Han Sans SC';
+  --font-sans: var(--font-latin), var(--font-cjk), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Nexus Serif', var(--font-cjk), Georgia, 'Times New Roman', serif;
+  --font-mono: 'Geist Mono', var(--font-cjk), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   /* Page titles: serif in Latin locales, sans under zh (see the zh block). */
   --font-display: var(--font-serif);
   /* Figures: serif numerals in every locale (Hanzi next to them stay sans). */
@@ -102,6 +131,7 @@
   --fs-h1: 28px;
   --lh-h1: 34px;
   --fw-h1: 500;
+  --fw-h2: 600;
   --ls-h1: -0.012em;
   --fs-display: 40px;
   --lh-display: 44px;
@@ -113,26 +143,36 @@
   --text-xs: var(--fs-caption);
   --text-sm: var(--fs-small);
 
-  /* Accent — lapis. Links, focus, selection, AI provenance. */
-  --color-accent: #2343c4;
-  --color-accent-strong: #172b86;
-  --color-accent-tint: #eef1fc;
-  --color-accent-line: rgba(35, 67, 196, 0.22);
-  /* The former brand/signal names resolve to the accent. */
+  /* Accent — jade. Links, focus, the active nav marker, selection, AI
+     provenance. `accent` is text-safe (AA) on every surface; `solid` is the
+     fill that carries white text (primary buttons, selected chips, badges). */
+  --color-accent: #006948;
+  --color-accent-strong: #004a31;
+  --color-accent-hover: var(--color-accent-strong);
+  --color-accent-tint: #e9f5ee;
+  --color-accent-subtle: var(--color-accent-tint);
+  --color-accent-line: rgba(0, 105, 72, 0.24);
+  --color-accent-border: var(--color-accent-line);
+  --color-accent-solid: #006948;
+  --color-accent-solid-hover: #005639;
+  --color-on-accent: #ffffff;
+  /* The green of the logo's link and nodes: a mark, not text, so it can be
+     brighter than the text-safe accent on paper. */
+  --color-accent-mark: #0c8f62;
+  /* The brand/signal names resolve to the accent. */
   --color-brand: var(--color-accent);
   --color-brand-strong: var(--color-accent-strong);
   --color-brand-soft: var(--color-accent-tint);
   --color-brand-line: var(--color-accent-line);
   --color-signal: var(--color-accent);
-  /* Logo green and lime (brand mark only). */
-  --accent-400: #7dbd52;
-  --accent-lime: #aac82a;
 
-  /* Actions — ink primary, red destructive. Flat: no button shadows
-     (`0 0 #0000` so the tokens still compose inside a shadow list). */
-  --btn-primary-bg: #1a1917;
-  --btn-primary-bg-hover: #33312d;
-  --btn-primary-fg: #ffffff;
+  /* Actions — jade primary, red destructive. Flat: the primary carries one
+     inset hairline (`--btn-primary-edge`) and no drop shadow (`0 0 #0000` so
+     the tokens still compose inside a shadow list). */
+  --btn-primary-bg: var(--color-accent-solid);
+  --btn-primary-bg-hover: var(--color-accent-solid-hover);
+  --btn-primary-fg: var(--color-on-accent);
+  --btn-primary-edge: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
   --btn-primary-shadow: 0 0 #0000;
   --btn-secondary-shadow: 0 0 #0000;
   --btn-brand-bg: var(--btn-primary-bg);
@@ -176,7 +216,7 @@
   /* Foreground tokens for content placed ON ink (legacy name: sidebar-*) */
   --sidebar-fg: #f7f6f3;
   --sidebar-fg-muted: #b9b6af;
-  --sidebar-accent: #a9b9ff;
+  --sidebar-accent: #6fdcaa;
   --sidebar-hover-bg: rgba(255, 255, 255, 0.08);
   --sidebar-divider: rgba(255, 255, 255, 0.1);
   --sidebar-edge: rgba(255, 255, 255, 0.06);
@@ -195,6 +235,9 @@
   --border-subtle: #efece7;
   --border-default: #e7e4de;
   --border-strong: #d3cfc7;
+  /* The edge of a form control (input, checkbox, switch track): 3:1 on the
+     surface it sits on (WCAG 1.4.11). Dividers stay hairlines. */
+  --border-control: #8f8b83;
   --border-focus: var(--color-accent);
   --focus-ring: var(--color-accent);
 
@@ -209,9 +252,9 @@
   --status-danger: #b92e1c;
   --status-danger-soft: #fbefec;
   --status-danger-line: rgba(185, 46, 28, 0.22);
-  --status-info: var(--color-accent);
-  --status-info-soft: var(--color-accent-tint);
-  --status-info-line: var(--color-accent-line);
+  --status-info: #2f5a8f;
+  --status-info-soft: #edf3fa;
+  --status-info-line: rgba(47, 90, 143, 0.22);
   --status-neutral: #403d38;
   --status-neutral-soft: #f1efeb;
   --status-neutral-line: #e7e4de;
@@ -221,22 +264,22 @@
   --accent-red-light: var(--status-danger-soft);
   --accent-green-light: var(--status-success-soft);
 
-  /* Charts — ink, lapis and two muted hues (ochre, sage). Scopes 1–3 are an
-     ordinal lapis scale; 1–8 are categorical (8 is "other"). */
-  --chart-s1: #1b2a6b;
-  --chart-s2: #3f5fd6;
-  --chart-s3: #a9b8f0;
+  /* Charts — jade, ochre, slate blue and ink. Scopes 1–3 are an ordinal
+     jade scale; 1–8 are categorical (8 is "other"). */
+  --chart-s1: #00432d;
+  --chart-s2: #1f9268;
+  --chart-s3: #a3d9bf;
   --chart-ink: var(--text-primary);
   --chart-target: var(--text-primary);
   --chart-risk: var(--status-danger);
   --chart-band: rgba(185, 46, 28, 0.08);
-  --chart-1: #2343c4;
+  --chart-1: #0f7c55;
   --chart-2: #b9842c;
-  --chart-3: #3e7c6c;
+  --chart-3: #47688f;
   --chart-4: #3b3a36;
-  --chart-5: #8fa1e6;
+  --chart-5: #7fc7a6;
   --chart-6: #d9bc85;
-  --chart-7: #93bcae;
+  --chart-7: #9db4d0;
   --chart-8: #8a867e;
   --chart-grid: #efece7;
   --chart-axis: var(--text-tertiary);
@@ -277,9 +320,11 @@
   --measure: 700px;
   --row-h: 36px;
 
-  /* Motion (mirrors src/ui/motion.ts): 120 hover · 180 popovers · 240 sheets;
-     opacity and ≤ 8 px translate only. */
+  /* Motion (mirrors src/ui/motion.ts): 120 hover · 180 popovers · 240 sheets.
+     Opacity, a translate of at most 8 px, and a press/entry scale of a few
+     percent. `--ease-in-out` is for marks that move in place (switch thumb). */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms;
   --dur-fast: 180ms;
   --dur-base: 240ms;
@@ -291,57 +336,67 @@
   color-scheme: light;
 }
 
-/* ── Tokens (dark) — ink canvas, graphite surfaces, pale-lapis accent ──── */
+/* ── Tokens (dark) — the default mode ─────────────────────────────────────
+ * Not an inverted light theme: a near-black canvas with a faint green cast
+ * (hue 165, chroma ≤ 0.008), surfaces that step up in lightness instead of
+ * casting shadows, soft white text and a luminous jade accent. Checked:
+ * text-1/2/3 ≥ 4.8:1 on every surface step, quaternary ≥ 3:1 (glyphs only),
+ * status colours ≥ 5.7:1 on surfaces and ≥ 6:1 on their own soft fills,
+ * control edges ≥ 3:1. */
 :root[data-color-mode='dark'] {
-  --color-accent: #8fa6ff;
-  --color-accent-strong: #b3c2ff;
-  --color-accent-tint: #1a2140;
-  --color-accent-line: rgba(143, 166, 255, 0.28);
+  --color-accent: #4ad496;
+  --color-accent-strong: #85e9b6;
+  --color-accent-tint: #0e231a;
+  --color-accent-line: rgba(74, 212, 150, 0.28);
+  --color-accent-solid: #0b6e4b;
+  --color-accent-solid-hover: #0f7c55;
+  --color-on-accent: #ffffff;
+  --color-accent-mark: #4ad496;
 
-  --btn-primary-bg: #ededee;
-  --btn-primary-bg-hover: #ffffff;
-  --btn-primary-fg: #0e0f11;
+  --btn-primary-edge: inset 0 0 0 1px rgba(74, 212, 150, 0.32);
   --btn-danger-bg: #f0806e;
   --btn-danger-bg-hover: #f59c8d;
-  --btn-danger-fg: #0e0f11;
+  --btn-danger-fg: #0b0d0c;
 
-  --bg-app: #0e0f11;
-  --bg-panel: #16171a;
-  --bg-primary: #16171a;
-  --bg-elevated: #1b1c20;
-  --bg-overlay: rgba(0, 0, 0, 0.6);
-  --bg-subtle: #121316;
-  --bg-secondary: #191a1e;
-  --bg-tertiary: #1d1f23;
-  --bg-hover: #1d1f23;
-  --bg-active: #25272c;
+  --bg-app: #0b0d0c;
+  --bg-panel: #121513;
+  --bg-primary: #121513;
+  --bg-elevated: #171a19;
+  --bg-overlay: rgba(0, 0, 0, 0.64);
+  --bg-subtle: #0f1110;
+  --bg-secondary: #151817;
+  --bg-tertiary: #1c1f1d;
+  --bg-hover: #1c1f1d;
+  --bg-active: #242726;
 
-  --nav-fg: #b4b6bb;
-  --nav-fg-strong: #ededee;
-  --nav-fg-muted: #8f9197;
-  --nav-icon: #8f9197;
-  --nav-hover-bg: rgba(255, 255, 255, 0.05);
-  --nav-active-bg: rgba(255, 255, 255, 0.08);
-  --nav-divider: #26282d;
-  --nav-badge-bg: rgba(255, 255, 255, 0.08);
-  --nav-badge-fg: #b4b6bb;
+  --nav-fg: #b1b5b3;
+  --nav-fg-strong: #edefee;
+  --nav-fg-muted: #8e9491;
+  --nav-icon: #8e9491;
+  --nav-hover-bg: rgba(237, 239, 238, 0.05);
+  --nav-active-bg: rgba(237, 239, 238, 0.08);
+  --nav-divider: #202422;
+  --nav-badge-bg: rgba(237, 239, 238, 0.08);
+  --nav-badge-fg: #b1b5b3;
 
-  --bg-inverse: #2a2c31;
-  --sidebar-fg: #ededee;
-  --sidebar-fg-muted: #b4b6bb;
+  --bg-inverse: #2b2f2d;
+  --tooltip-edge: #3a3e3c;
+  --sidebar-fg: #edefee;
+  --sidebar-fg-muted: #b1b5b3;
 
-  --text-primary: #ededee;
-  --text-secondary: #b4b6bb;
-  --text-tertiary: #8f9197;
-  --text-quaternary: #6e7077;
-  --text-inverse: #0e0f11;
+  --text-primary: #edefee;
+  --text-secondary: #b1b5b3;
+  --text-tertiary: #959b98;
+  --text-quaternary: #6d7370;
+  --text-inverse: #0b0d0c;
 
-  --border-subtle: #202227;
-  --border-default: #26282d;
-  --border-strong: #363940;
+  --border-subtle: #1d201f;
+  --border-default: #272b29;
+  --border-strong: #3a3e3c;
+  --border-control: #666c69;
 
   --status-success: #5fc08d;
-  --status-success-soft: #15251d;
+  --status-success-soft: #13241b;
   --status-success-line: rgba(95, 192, 141, 0.26);
   --status-warning: #e3a552;
   --status-warning-soft: #2a2114;
@@ -349,31 +404,35 @@
   --status-danger: #f0806e;
   --status-danger-soft: #2d1a17;
   --status-danger-line: rgba(240, 128, 110, 0.26);
-  --status-neutral: #b4b6bb;
-  --status-neutral-soft: #1d1f23;
-  --status-neutral-line: #26282d;
+  --status-info: #8fb4e8;
+  --status-info-soft: #16202e;
+  --status-info-line: rgba(143, 180, 232, 0.26);
+  --status-neutral: #b1b5b3;
+  --status-neutral-soft: #1c1f1d;
+  --status-neutral-line: #272b29;
 
-  --chart-s1: #c3ceff;
-  --chart-s2: #7089f0;
-  --chart-s3: #3d4e9e;
+  --chart-s1: #b5f0d2;
+  --chart-s2: #4ad496;
+  --chart-s3: #1c7a55;
   --chart-band: rgba(240, 128, 110, 0.1);
-  --chart-1: #8fa6ff;
+  --chart-1: #4ad496;
   --chart-2: #d9a55a;
-  --chart-3: #6fb8a2;
-  --chart-4: #c9cacd;
-  --chart-5: #5b73d6;
+  --chart-3: #8fb4e8;
+  --chart-4: #c9cdcb;
+  --chart-5: #1f8a60;
   --chart-6: #8f6f3a;
-  --chart-7: #3f7f6e;
-  --chart-8: #7c7e85;
-  --chart-grid: #202227;
+  --chart-7: #4f6f9a;
+  --chart-8: #7b817e;
+  --chart-grid: #1d201f;
 
-  --ill-stroke: #6e7077;
-  --ill-fill: #1d1f23;
-  --ill-ink: #ededee;
+  --ill-stroke: #6d7370;
+  --ill-fill: #1c1f1d;
+  --ill-ink: #edefee;
 
-  --shadow-overlay: 0 8px 24px -8px rgb(0 0 0 / 0.5);
+  /* On a near-black canvas a shadow reads only with a light edge above it. */
+  --shadow-overlay: 0 0 0 1px rgb(255 255 255 / 0.03), 0 12px 32px -8px rgb(0 0 0 / 0.7);
 
-  --skeleton-base: #1d1f23;
+  --skeleton-base: #1c1f1d;
   --skeleton-shine: rgba(255, 255, 255, 0.05);
 
   color-scheme: dark;
@@ -381,12 +440,15 @@
 
 /* ── Tokens (zh) — the Chinese type ramp ─────────────────────────────────
  * i18n sets <html lang="zh-CN">. Han text is sans throughout (headings
- * included), never below 12 px, with looser leading (body 1.7). Because
- * Microsoft YaHei ships Regular and Bold only (500 renders Regular, 600
- * renders Bold), each heading step is also a size step and labels lean on
- * colour, so the hierarchy survives when weights collapse. Numerals and
- * Latin keep coming from the Latin faces at the front of each stack. */
+ * included), never below 12 px, with looser leading (body 1.7) and no
+ * tracking. Headings sit one weight lighter than in Latin (a Han glyph
+ * carries far more strokes, so 500 already reads as a title); each heading
+ * step is also a size step, so the hierarchy survives on a platform face
+ * with only Regular and Bold (YaHei) while the web font is still loading.
+ * Latin and numerals keep coming from Geist ('Geist zh' leaves the dash,
+ * curly quotes and ellipsis to the Han face, where they are full-width). */
 html:lang(zh) {
+  --font-latin: 'Geist zh';
   --font-display: var(--font-sans);
   --fs-micro: 12px;
   --lh-micro: 18px;
@@ -400,12 +462,21 @@ html:lang(zh) {
   --lh-h3: 24px;
   --lh-h2: 30px;
   --ls-h2: 0;
+  --fw-h2: 500;
   --fs-h1: 26px;
   --lh-h1: 36px;
-  --fw-h1: 600;
+  --fw-h1: 500;
   --ls-h1: 0;
   --lh-display: 48px;
   --ls-display: 0;
+}
+html:lang(zh) body {
+  letter-spacing: 0;
+  /* Adjacent full-width punctuation closes up (，” → no double gap); the
+     browser uses the font's `halt` data. Line breaking follows GB/T 15834. */
+  text-spacing-trim: normal;
+  line-break: strict;
+  font-kerning: normal;
 }
 
 /* ── Top bar ────────────────────────────────────────────────────────── */
@@ -489,7 +560,7 @@ strong {
   background-color: var(--border-strong);
 }
 
-/* Focus — a lapis ring that follows the element's own radius. */
+/* Focus — an accent ring that follows the element's own radius. */
 *:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
@@ -529,7 +600,7 @@ strong {
   .type-h2 {
     font-size: var(--fs-h2);
     line-height: var(--lh-h2);
-    font-weight: 600;
+    font-weight: var(--fw-h2);
     letter-spacing: var(--ls-h2);
   }
   .type-h3 {
@@ -642,7 +713,7 @@ strong {
     border-radius: var(--radius-panel);
   }
 
-  /* AI provenance — anything a model wrote or suggested: a 2 px lapis rule
+  /* AI provenance — anything a model wrote or suggested: a 2 px accent rule
      on the accent tint. No sparkles, no gradients (see ui/AiMark). */
   .ai-mark {
     border-left: 2px solid var(--color-accent);
@@ -906,7 +977,10 @@ strong {
   .nx-pill[data-variant='dot'][data-tone='neutral'] .nx-pill-dot {
     background: var(--text-quaternary);
   }
-  .nx-pill[data-variant='dot']:is([data-tone='info'], [data-tone='brand']) .nx-pill-dot {
+  .nx-pill[data-variant='dot'][data-tone='info'] .nx-pill-dot {
+    background: var(--status-info);
+  }
+  .nx-pill[data-variant='dot'][data-tone='brand'] .nx-pill-dot {
     background: var(--color-accent);
   }
   [data-tone='success'] {
@@ -921,9 +995,12 @@ strong {
     --pill-fg: var(--status-danger);
     --pill-bg: var(--status-danger-soft);
   }
-  [data-tone='info'],
+  [data-tone='info'] {
+    --pill-fg: var(--status-info);
+    --pill-bg: var(--status-info-soft);
+  }
   [data-tone='brand'] {
-    --pill-fg: var(--color-accent-strong);
+    --pill-fg: var(--color-accent);
     --pill-bg: var(--color-accent-tint);
   }
   [data-tone='neutral'] {
@@ -982,16 +1059,375 @@ strong {
     color: var(--text-tertiary) !important;
   }
 
-  /* Pressable — press feedback without movement (tiles, menu triggers). */
+  /* Pressable — press feedback for anything that is not a <Button> (tiles,
+     icon buttons, menu triggers): it gives a little under the finger. */
   .pressable {
-    transition: opacity var(--dur-micro) var(--ease-out);
+    transition:
+      opacity var(--dur-micro) var(--ease-out),
+      transform var(--dur-micro) var(--ease-out),
+      background-color var(--dur-micro) var(--ease-out),
+      color var(--dur-micro) var(--ease-out);
   }
   .pressable:active:not(:disabled) {
-    opacity: 0.72;
+    opacity: 0.8;
+    transform: scale(0.97);
+  }
+}
+
+/* ── Icons ──────────────────────────────────────────────────────────────
+ * One stroke weight. lucide draws at 2 by default; the system uses 1.5, the
+ * weight that sits with Geist at 13–14 px. An icon that asks for another
+ * weight on purpose (a 2.5 check inside a 16 px box) keeps it: only the
+ * default and the near-default weights are retuned. Sizes: 16 in navigation and controls, 14 inside
+ * compact chips, 20 for a lone glyph in an empty state. */
+svg.lucide:is([stroke-width='2'], [stroke-width='1.75'], [stroke-width='1.8']) {
+  stroke-width: 1.5;
+}
+svg.lucide {
+  flex-shrink: 0;
+}
+
+/* Navigation icons (sidebar rows, rail). Rest: muted. Hover: text colour and
+   a 1 px nudge towards the label. Current page: accent, and the glyph settles
+   into place once when the row becomes current. */
+.nx-nav-icon {
+  color: var(--nav-icon);
+  transition:
+    color var(--dur-micro) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .group:hover > .nx-nav-icon {
+    color: var(--nav-fg-strong);
+    transform: translateX(1px) scale(1.04);
+  }
+}
+.group:active > .nx-nav-icon {
+  transform: scale(0.92);
+}
+[aria-current='page'] > .nx-nav-icon {
+  color: var(--color-accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  [aria-current='page'].group:hover > .nx-nav-icon {
+    color: var(--color-accent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [aria-current='page'] > .nx-nav-icon {
+    animation: nx-icon-in var(--dur-base) var(--ease-out) both;
+  }
+}
+/* The current-page marker: a 2 px accent rule on the row's leading edge. */
+.nx-nav-row {
+  position: relative;
+}
+.nx-nav-row::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: 50%;
+  width: 2px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 0 2px 2px 0;
+  background: var(--color-accent);
+  opacity: 0;
+  transform: scaleY(0.4);
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+.nx-nav-row[aria-current='page']::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+.nx-nav-row[data-rail]::before {
+  left: -8px;
+}
+
+/* ── Checkbox ───────────────────────────────────────────────────────────
+ * Every checkbox in the app: a 16 px box with a 3:1 edge that fills with the
+ * accent and draws its tick left to right (140 ms). Still a native input, so
+ * forms, keyboard and assistive tech are untouched. `.sr-only` inputs (chips
+ * that draw their own mark) are left alone. Zero specificity (:where), so a
+ * size utility on the element still wins. */
+:where(input[type='checkbox']:not(.sr-only)) {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  vertical-align: -3px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-xs);
+  background: var(--bg-primary);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+:where(input[type='checkbox']:not(.sr-only))::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  background: var(--color-on-accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.25 8.4l2.5 2.5 5-5.6'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.25 8.4l2.5 2.5 5-5.6'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 140ms var(--ease-out);
+}
+:where(input[type='checkbox']:not(.sr-only)):hover:not(:disabled) {
+  border-color: var(--text-tertiary);
+}
+:where(input[type='checkbox']:not(.sr-only)):active:not(:disabled) {
+  transform: scale(0.92);
+}
+:where(input[type='checkbox']:not(.sr-only)):is(:checked, :indeterminate) {
+  background: var(--color-accent-solid);
+  border-color: var(--color-accent-solid);
+}
+:where(input[type='checkbox']:not(.sr-only)):checked::after {
+  clip-path: inset(0);
+}
+:where(input[type='checkbox']:not(.sr-only)):indeterminate::after {
+  -webkit-mask: none;
+  mask: none;
+  inset: auto;
+  left: 3px;
+  right: 3px;
+  top: 50%;
+  height: 1.75px;
+  margin-top: -0.875px;
+  border-radius: 1px;
+  clip-path: inset(0);
+}
+:where(input[type='checkbox']:not(.sr-only)):disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+:root {
+  accent-color: var(--color-accent-solid);
+}
+
+/* ── Switch (ui/Switch) ─────────────────────────────────────────────────
+ * 36 × 20 track, 16 px thumb. The thumb slides in 180 ms and stretches 2 px
+ * while pressed, so the control answers before it commits. */
+.nx-switch {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  width: 36px;
+  height: 20px;
+  padding: 2px;
+  border-radius: var(--radius-full);
+  background: var(--border-control);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.nx-switch[aria-checked='true'] {
+  background: var(--color-accent-solid);
+}
+.nx-switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.nx-switch-thumb {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  transform-origin: left center;
+  transition:
+    transform var(--dur-fast) var(--ease-in-out),
+    width var(--dur-micro) var(--ease-out);
+}
+.nx-switch[aria-checked='true'] .nx-switch-thumb {
+  transform: translateX(16px);
+}
+.nx-switch:active:not(:disabled) .nx-switch-thumb {
+  width: 18px;
+}
+.nx-switch[aria-checked='true']:active:not(:disabled) .nx-switch-thumb {
+  transform: translateX(14px);
+}
+
+/* ── Animated marks (ui/AnimatedIcons, ui/NexusLogo) ────────────────────── */
+/* A stroke that draws itself: the path carries pathLength=1. */
+.nx-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nx-draw[data-play] {
+    animation: nx-draw var(--nx-draw-dur, 320ms) var(--ease-out) var(--nx-draw-delay, 0ms) both;
+  }
+  .nx-pop[data-play] {
+    animation: nx-pop 220ms var(--ease-out) var(--nx-draw-delay, 0ms) both;
+  }
+}
+/* Arrow for call-to-action buttons: the head travels 2 px and the shaft
+   grows out behind it when the button (any `.group` ancestor) is hovered. */
+.nx-arrow-shaft {
+  transform-origin: 100% 50%;
+  transform: scaleX(0);
+  opacity: 0;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+.nx-arrow-head {
+  transition: transform var(--dur-fast) var(--ease-out);
+  transform: translateX(-3px);
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.group:hover, a:hover, button:hover) > .nx-arrow .nx-arrow-shaft,
+  :is(.group:hover, a:hover, button:hover) > * > .nx-arrow .nx-arrow-shaft {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  :is(.group:hover, a:hover, button:hover) > .nx-arrow .nx-arrow-head,
+  :is(.group:hover, a:hover, button:hover) > * > .nx-arrow .nx-arrow-head {
+    transform: translateX(0);
+  }
+}
+:is(.group:focus-visible, a:focus-visible, button:focus-visible) .nx-arrow .nx-arrow-shaft {
+  transform: scaleX(1);
+  opacity: 1;
+}
+:is(.group:focus-visible, a:focus-visible, button:focus-visible) .nx-arrow .nx-arrow-head {
+  transform: translateX(0);
+}
+/* Loading mark: three accent dots on the logo's diagonal, pulsing in turn. */
+.nx-loading-dot {
+  animation: nx-loading 900ms var(--ease-in-out) infinite both;
+}
+.nx-loading-dot:nth-child(2) {
+  animation-delay: 120ms;
+}
+.nx-loading-dot:nth-child(3) {
+  animation-delay: 240ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx-loading-dot {
+    animation: none;
+    opacity: 0.7;
+  }
+}
+
+/* The Nexus mark's one-time draw-in: stems, then the link, then the nodes. */
+@media (prefers-reduced-motion: no-preference) {
+  .nexus-mark[data-animated] .nexus-mark-stem {
+    stroke-dasharray: 1;
+    animation: nx-draw 360ms var(--ease-out) 40ms both;
+  }
+  .nexus-mark[data-animated] .nexus-mark-stem-2 {
+    animation-delay: 120ms;
+  }
+  .nexus-mark[data-animated] .nexus-mark-link {
+    stroke-dasharray: 1;
+    animation: nx-draw 380ms var(--ease-in-out) 300ms both;
+  }
+  .nexus-mark[data-animated] .nexus-mark-node {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: nx-pop 240ms var(--ease-out) 260ms both;
+  }
+  .nexus-mark[data-animated] .nexus-mark-node-2 {
+    animation-delay: 620ms;
+  }
+  .nexus-logo[data-animated] .nexus-logo-word {
+    animation: nx-rise 360ms var(--ease-out) 420ms both;
+  }
+}
+
+/* Reduced motion: colour and opacity still change (at once); nothing moves,
+   scales or draws. The global rule above already zeroes every duration. */
+@media (prefers-reduced-motion: reduce) {
+  .pressable:active:not(:disabled),
+  .group:hover > .nx-nav-icon,
+  .group:active > .nx-nav-icon,
+  :where(input[type='checkbox']:not(.sr-only)):active:not(:disabled) {
+    transform: none;
+  }
+  .nx-nav-row::before {
+    transform: none;
+  }
+  .nx-switch:active:not(:disabled) .nx-switch-thumb {
+    width: 16px;
+  }
+  .nx-switch[aria-checked='true']:active:not(:disabled) .nx-switch-thumb {
+    transform: translateX(16px);
+  }
+  .nx-arrow-shaft,
+  .nx-arrow-head {
+    transform: none;
+    opacity: 1;
+  }
+  .nx-arrow-shaft {
+    display: none;
   }
 }
 
 /* ── Keyframes ──────────────────────────────────────────────────────── */
+@keyframes nx-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes nx-icon-in {
+  from {
+    opacity: 0.4;
+    transform: scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes nx-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes nx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes nx-loading {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
 @keyframes nx-shimmer {
   0% {
     background-position: -150% 0;
@@ -1019,8 +1455,7 @@ td > span.inline-flex {
 /* ── CJK safety (zh) ────────────────────────────────────────────────────
  * The zh ramp itself is the token block above. These rules catch what
  * tokens cannot: Han has no case, must not be tracked or slanted, is
- * illegible below 12 px on Windows (YaHei hinting), and labels must not
- * break mid-word (进行/中). */
+ * illegible below 12 px, and labels must not break mid-word (进行/中). */
 html:lang(zh) :is(h1, h2, h3, h4, h5, h6) {
   letter-spacing: 0;
   line-height: 1.4;

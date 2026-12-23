@@ -45,7 +45,7 @@ const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconB
       aria-label={label}
       className={[
         'pressable inline-flex flex-shrink-0 items-center justify-center text-[var(--text-tertiary)]',
-        'transition-[opacity,background-color,color] duration-micro',
+        'transition-[opacity,background-color,color,transform] duration-micro ease-out',
         'hover:bg-[var(--bg-hover)] aria-expanded:bg-[var(--bg-active)] aria-expanded:text-[var(--text-primary)] aria-expanded:opacity-100',
         tone === 'danger' ? 'hover:text-[var(--status-danger)]' : 'hover:text-[var(--text-primary)]',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]',

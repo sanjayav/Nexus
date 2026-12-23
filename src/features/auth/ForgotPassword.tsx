@@ -1,14 +1,15 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, MailCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'framer-motion'
 import { auth as authApi } from '../../lib/api/auth'
 import { errorMessage } from '../../lib/http/client'
-import { Button, ButtonLink } from '../../ui'
+import { ButtonLink } from '../../ui'
 import { dur, ease } from '../../ui/motion'
 import AuthShell from './components/AuthShell'
 import AuthField from './components/AuthField'
 import AuthHeading from './components/AuthHeading'
+import AuthSubmit from './components/AuthSubmit'
 import { AnimatedAlert } from './components/FormAlert'
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -50,10 +51,11 @@ export default function ForgotPassword() {
             key="sent"
             className="space-y-5"
             role="status"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: dur.base, ease: ease.out }}
+            initial={{ opacity: 0, x: 20, filter: 'blur(4px)' }}
+            animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+            transition={{ duration: 0.28, ease: ease.out }}
           >
+            <MailSent />
             <AuthHeading title={t('auth.forgot.checkEmail')}>{t('auth.forgot.sentBody')}</AuthHeading>
             <p className="text-small text-[var(--text-tertiary)]">{t('auth.forgot.spamHint')}</p>
             <ButtonLink
@@ -67,7 +69,11 @@ export default function ForgotPassword() {
             </ButtonLink>
           </motion.div>
         ) : (
-          <motion.div key="form" className="space-y-6" exit={{ opacity: 0, y: -4, transition: { duration: dur.fast } }}>
+          <motion.div
+            key="form"
+            className="auth-stagger space-y-6"
+            exit={{ opacity: 0, x: -20, filter: 'blur(4px)', transition: { duration: dur.fast } }}
+          >
             <AuthHeading id="forgot-title" title={t('auth.forgot.title')}>
               {t('auth.forgot.subtitle')}
             </AuthHeading>
@@ -85,9 +91,7 @@ export default function ForgotPassword() {
                 error={touched && invalid ? t('auth.register.errors.email') : null}
                 placeholder={t('auth.signup.emailPlaceholder')}
               />
-              <Button type="submit" size="xl" fullWidth loading={loading}>
-                {t('auth.forgot.send')}
-              </Button>
+              <AuthSubmit state={loading ? 'loading' : 'idle'}>{t('auth.forgot.send')}</AuthSubmit>
               <ButtonLink
                 to="/login"
                 variant="ghost"
@@ -102,5 +106,17 @@ export default function ForgotPassword() {
         )}
       </AnimatePresence>
     </AuthShell>
+  )
+}
+
+/** The confirmation glyph: a quiet tile in the accent tint, so the page reads as "done" at a glance. */
+function MailSent() {
+  return (
+    <span
+      className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-lg)] border border-[var(--color-accent-line)] bg-[var(--color-accent-tint)] text-[var(--color-accent)]"
+      aria-hidden
+    >
+      <MailCheck className="h-5 w-5" strokeWidth={1.6} />
+    </span>
   )
 }

@@ -9,7 +9,8 @@ import { controlClass } from '../../../ui'
  * (sentence case, never uppercased — CJK safe), optional fixed prefix (a
  * dialling code), optional `inset` control inside the field's right edge
  * (show / hide password), optional trailing slot beside it ("Send code"),
- * inline error.
+ * inline error. On focus the label turns to ink and the ring eases in
+ * (auth.css).
  */
 interface AuthFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'prefix' | 'size'> {
   id: string
@@ -34,9 +35,9 @@ const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(function AuthFiel
   const describedBy = [rest['aria-describedby'], errId, hintId].filter(Boolean).join(' ') || undefined
 
   return (
-    <div>
+    <div className="auth-field">
       <div className={`flex items-baseline justify-between gap-3 ${size === 'md' ? 'mb-1' : 'mb-1.5'}`}>
-        <label htmlFor={id} className="text-small font-medium text-[var(--text-secondary)]">
+        <label htmlFor={id} className="auth-label text-small font-medium text-[var(--text-secondary)]">
           {label}
         </label>
         {labelAside}
@@ -57,7 +58,7 @@ const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(function AuthFiel
             {...rest}
             aria-invalid={error ? true : rest['aria-invalid']}
             aria-describedby={describedBy}
-            className={`${controlClass({ size, invalid: Boolean(error) })} ${size === 'md' ? 'max-sm:!h-11 max-sm:!text-[16px]' : ''} ${prefix ? '!pl-[58px]' : '!pl-3'} ${inset ? '!pr-10' : '!pr-3'} ${className}`}
+            className={`auth-control ${controlClass({ size, invalid: Boolean(error) })} ${size === 'md' ? 'max-sm:!h-11 max-sm:!text-[16px]' : ''} ${prefix ? '!pl-[58px]' : '!pl-3'} ${inset ? '!pr-10' : '!pr-3'} ${className}`}
           />
           {inset && <span className="absolute inset-y-0 right-1 flex items-center">{inset}</span>}
         </div>

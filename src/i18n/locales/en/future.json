@@ -1,0 +1,421 @@
+{
+  "name": "Future Reporting",
+  "beta": "Beta",
+  "note": "Beta · illustrative preview, sample data",
+  "noteLong": "A preview of where Nexus is going. It plays on sample data for a fictional company, Aeiforo Group. Nothing is read from or saved to your organisation.",
+  "teaser": {
+    "body": "Watch an AI agent take a sustainability report from plan to publication.",
+    "cta": "See it run"
+  },
+  "landing": {
+    "title": "Your sustainability report, prepared for you.",
+    "lead": "Pick a year and your frameworks, then watch an AI agent take the report from plan to publication.",
+    "setup": "Run setup",
+    "year": "Reporting year",
+    "frameworks": "Frameworks",
+    "frameworksHint": "One or more. Overlapping disclosures are answered once.",
+    "needFramework": "Choose at least one framework.",
+    "language": "Report language",
+    "focus": "What matters most this year?",
+    "optional": "Optional",
+    "focusPlaceholder": "For example: cutting Scope 2 at the Northern base",
+    "start": "Report for me",
+    "startHint": "About two minutes. Pause, skip or replay at any point.",
+    "cycle": "What you will see"
+  },
+  "frameworks": {
+    "hkex": {
+      "code": "HKEX ESG Code",
+      "name": "Listing Rules, Appendix C2"
+    },
+    "sse": {
+      "code": "SSE / SZSE guidelines",
+      "name": "Sustainability reporting guidelines for A-share issuers"
+    },
+    "gri": {
+      "code": "GRI",
+      "name": "GRI Standards 2021"
+    },
+    "issb": {
+      "code": "ISSB",
+      "name": "IFRS S1 and S2"
+    }
+  },
+  "languages": {
+    "zh": "Chinese",
+    "en": "English",
+    "both": "Bilingual"
+  },
+  "run": {
+    "title": "{{year}} Sustainability Report",
+    "region": "Guided run",
+    "rail": "Stages of the run",
+    "stageOf": "Stage {{n}} of {{total}}",
+    "announce": "Stage {{n}} of {{total}}: {{name}}. {{summary}}",
+    "announceDone": "The run is complete. The report is published.",
+    "why": "Why it matters",
+    "status": {
+      "done": "Done",
+      "current": "In progress",
+      "upcoming": "Not started"
+    },
+    "open": "Go to {{name}}",
+    "controls": {
+      "label": "Run controls",
+      "pause": "Pause",
+      "resume": "Play",
+      "back": "Back",
+      "next": "Next",
+      "skip": "Skip stage",
+      "finish": "Finish",
+      "replay": "Replay",
+      "exit": "Change setup",
+      "speedValue": "{{speed}}×",
+      "speedAria": "Playback speed {{speed}}×. Change speed"
+    },
+    "reduced": "Motion is reduced on this device, so each stage is shown finished. Use Next to move on."
+  },
+  "stages": {
+    "plan": {
+      "name": "Plan",
+      "summary": "Reads the frameworks and builds the plan.",
+      "why": "Overlapping frameworks are answered once, and every disclosure has an owner and a date before collection starts.",
+      "beats": [
+        "Reading the frameworks you chose",
+        "Mapping required disclosures to data points",
+        "Shortlisting material topics",
+        "Assigning owners and due dates",
+        "Plan ready for your confirmation"
+      ]
+    },
+    "collect": {
+      "name": "Collect",
+      "summary": "Pulls figures from systems and documents.",
+      "why": "Every figure arrives with its source attached. Anything unusual is flagged with a proposed fix, and a person confirms it.",
+      "beats": [
+        "Connecting data sources",
+        "Reading an electricity bill",
+        "Filling data points with units and sources",
+        "Comparing each base with last year",
+        "Proposing a fix to the base owner",
+        "Collection complete"
+      ]
+    },
+    "review": {
+      "name": "Review",
+      "summary": "Checks every value before a person sees it.",
+      "why": "Reviewers get checked figures, last year's comparison and the evidence in one place. The decision stays with them.",
+      "beats": [
+        "Running validation checks",
+        "Comparing with last year",
+        "Measuring evidence coverage",
+        "Sending the pack to the reviewer",
+        "Approved by the reviewer",
+        "Review complete"
+      ]
+    },
+    "write": {
+      "name": "Write",
+      "summary": "Drafts the report from approved figures.",
+      "why": "Every number in the draft cites an approved value, and the text stays labelled as AI-generated until an author accepts it.",
+      "beats": [
+        "Outlining the chapter",
+        "Drafting from approved figures",
+        "Drawing the emissions chart",
+        "Drafting the energy section",
+        "Draft ready for the author"
+      ]
+    },
+    "sign": {
+      "name": "Sign",
+      "summary": "Collects approvals and freezes the content.",
+      "why": "The approval chain, the assurance file and a content fingerprint show what was signed and that nothing changed afterwards.",
+      "beats": [
+        "Report owner confirms the draft",
+        "Group review",
+        "Final approval",
+        "Board sign-off",
+        "Assembling the assurance file",
+        "Freezing the content"
+      ]
+    },
+    "publish": {
+      "name": "Publish",
+      "summary": "Typesets, indexes and files the report.",
+      "why": "One approved source produces the designed report, the framework index and the regulatory filings, so the versions cannot drift apart.",
+      "beats": [
+        "Typesetting the report",
+        "Building the pages and the framework index",
+        "Exporting PDF, Word and XBRL",
+        "Summing up the run",
+        "Published"
+      ]
+    }
+  },
+  "mock": {
+    "org": "Aeiforo Group",
+    "bases": {
+      "east": "East China base",
+      "north": "Aeiforo Energy, Northern base"
+    },
+    "people": {
+      "zhou": {
+        "name": "Zhou Yining",
+        "role": "ESG report owner"
+      },
+      "lin": {
+        "name": "Lin Wenqing",
+        "role": "Group ESG manager"
+      },
+      "shen": {
+        "name": "Shen Jiahe",
+        "role": "Chief sustainability officer"
+      },
+      "gu": {
+        "name": "Gu Yanqiu",
+        "role": "Chair, Board ESG Committee"
+      },
+      "he": {
+        "name": "He Jing",
+        "role": "Energy and Environment"
+      },
+      "tang": {
+        "name": "Tang Rui",
+        "role": "Production Safety"
+      }
+    },
+    "topics": {
+      "climate": "Climate change and energy",
+      "safety": "Occupational health and safety",
+      "water": "Water and effluents",
+      "waste": "Waste and circular materials",
+      "supply": "Supply chain responsibility",
+      "ethics": "Business ethics"
+    }
+  },
+  "plan": {
+    "frameworks": "Frameworks read",
+    "disclosures": "{{n}} disclosures",
+    "mapping": "Disclosure map",
+    "required": "Required disclosures",
+    "metrics": "Data points to collect",
+    "reused": "Answered once, reused",
+    "mappingNote": "{{n}} disclosures ask for a figure another framework already needs.",
+    "materiality": "Material topics",
+    "matrixAria": "Materiality matrix: six topics placed by impact and financial materiality",
+    "axisImpact": "Impact",
+    "axisFinancial": "Financial",
+    "priority": "Your priority",
+    "priorityNote": "Kept at the top of the shortlist and carried into the draft.",
+    "owners": "Owners and due dates",
+    "colTopic": "Topic",
+    "colOwner": "Owner",
+    "colDue": "Due",
+    "assigned": "Assigned"
+  },
+  "collect": {
+    "sources": "Data sources",
+    "source": {
+      "erp": {
+        "name": "ERP",
+        "records": "{{n}} ledger rows"
+      },
+      "bills": {
+        "name": "Utility bills",
+        "records": "{{n}} PDF bills"
+      },
+      "hr": {
+        "name": "HR system",
+        "records": "{{n}} employee records"
+      },
+      "sheets": {
+        "name": "Spreadsheets",
+        "records": "{{n}} workbooks"
+      }
+    },
+    "bill": {
+      "title": "Electricity bill",
+      "subtitle": "{{base}} · {{period}}",
+      "aria": "Sample electricity bill with the lines the agent read highlighted",
+      "period": "Billing period",
+      "meter": "Meter",
+      "consumption": "Consumption",
+      "tariff": "Average tariff",
+      "amount": "Amount due",
+      "perKwh": "{{value}} per kWh",
+      "page": "Page 1 of 2",
+      "periodValue": "{{from}} to {{to}}"
+    },
+    "extracted": "Extracted with evidence",
+    "evidence": "Bill, page 1",
+    "values": "Data points",
+    "metric": {
+      "electricity": "Purchased electricity",
+      "gas": "Natural gas",
+      "water": "Water withdrawal",
+      "hazWaste": "Hazardous waste",
+      "headcount": "Employees at year end"
+    },
+    "from": "From {{source}}",
+    "counter": "Values collected",
+    "counterOf": "of {{total}}",
+    "anomaly": {
+      "title": "Unusual value",
+      "headline": "{{base}}: purchased electricity up {{pct}}% on {{prev}}",
+      "detail": "{{reported}} GWh reported against {{previous}} GWh last year.",
+      "chartAria": "Monthly electricity at the Northern base: the last five months are about twice the earlier ones",
+      "cause": "Likely cause",
+      "causeBody": "The meter for the second line was added to the ERP in August while the old feed still reports the same load. {{months}} months are counted twice.",
+      "fix": "Proposed fix",
+      "fixBody": "Remove {{duplicate}} GWh of duplicate readings. Corrected total {{corrected}} GWh, {{pct}}% on last year.",
+      "pending": "Waiting for the base owner",
+      "confirmed": "Confirmed by {{name}}"
+    }
+  },
+  "review": {
+    "checks": "Validation checks",
+    "check": {
+      "units": "Units and conversions are consistent",
+      "boundary": "All 8 bases inside the reporting boundary have reported",
+      "factors": "Emission factors match the published {{year}} versions",
+      "totals": "Base totals reconcile to the Group total",
+      "outliers": "Outliers explained or corrected"
+    },
+    "checked": "{{n}} values checked",
+    "needPerson": "{{n}} sent to a person",
+    "compare": "Against {{prev}}",
+    "colMetric": "Data point",
+    "kpi": {
+      "scope1": "Scope 1 emissions",
+      "scope2": "Scope 2 emissions, location-based",
+      "energy": "Energy consumption",
+      "water": "Water withdrawal",
+      "hazWaste": "Hazardous waste",
+      "ltifr": "Lost-time injury rate"
+    },
+    "evidence": "Evidence coverage",
+    "evidenceBody": "{{linked}} of {{total}} values link to a source document.",
+    "evidenceAria": "{{pct}}% of values have evidence",
+    "approval": "Reviewer decision",
+    "sent": "Review pack sent",
+    "waiting": "Waiting for a decision",
+    "approved": "Approved",
+    "comment": "Confirmed the duplicate meter with the Northern base. Approved for drafting.",
+    "control": "The agent prepares. A person decides."
+  },
+  "write": {
+    "docLanguage": "Draft language",
+    "sources": "Sources",
+    "source": {
+      "scope1": "Scope 1 emissions",
+      "scope2": "Scope 2 emissions",
+      "solar": "Rooftop solar generation"
+    },
+    "approvedValue": "Approved value",
+    "citation": "Source {{n}}",
+    "chartAria": "Bar chart of Scope 1 and 2 emissions for four years, falling each year",
+    "legendScope1": "Scope 1",
+    "legendScope2": "Scope 2",
+    "outline": "Outline",
+    "outlineItems": ["Emissions performance", "Energy use and renewables", "Targets and next steps"],
+    "docLanguages": {
+      "en": "EN",
+      "zh": "中文"
+    }
+  },
+  "document": {
+    "en": {
+      "chapter": "Climate change and energy",
+      "p1": "In {{year}}, Aeiforo Group's Scope 1 and Scope 2 (location-based) greenhouse gas emissions totalled {{total}} tCO₂e, {{pct}}% lower than in {{prev}}. Direct emissions from natural gas and process heat were {{scope1}} tCO₂e[1], and emissions from purchased electricity were {{scope2}} tCO₂e[2].",
+      "p2": "Energy use rose {{energyPct}}% to {{energy}} MWh as the second line at the Northern base reached full output. Rooftop solar on three bases supplied {{solar}} MWh, {{solarPct}}% of the Group's energy[3], keeping the Group on course for 15% renewable electricity by 2030.",
+      "chart": "Scope 1 and 2 emissions, tCO₂e"
+    },
+    "zh": {
+      "chapter": "应对气候变化与能源管理",
+      "p1": "{{year}} 年，Aeiforo 集团范围1 和范围2（基于位置）温室气体排放总量为 {{total}} tCO₂e，较 {{prev}} 年下降 {{pct}}%。其中，天然气及工艺用热产生的直接排放为 {{scope1}} tCO₂e[1]，外购电力产生的间接排放为 {{scope2}} tCO₂e[2]。",
+      "p2": "随着北方基地二号产线达产，能源消耗总量同比上升 {{energyPct}}%，达 {{energy}} MWh。三个基地的屋顶光伏全年发电 {{solar}} MWh，占集团能源消耗的 {{solarPct}}%[3]；集团正按计划推进 2030 年可再生电力占比 15% 的目标。",
+      "chart": "范围1 和范围2 排放量（tCO₂e）"
+    }
+  },
+  "sign": {
+    "chain": "Approval chain",
+    "step": {
+      "prepared": "Prepared",
+      "reviewed": "Reviewed",
+      "approved": "Approved",
+      "signed": "Signed for the Board"
+    },
+    "pending": "Pending",
+    "assurance": "Assurance readiness",
+    "assuranceItem": {
+      "traceable": "Every figure traces to a source document",
+      "history": "Change history is complete for all {{n}} values",
+      "factors": "Emission factors are versioned and cited",
+      "scope": "Limited assurance scope agreed: Scope 1 and 2, energy, water"
+    },
+    "assuranceReady": "Ready for the independent assurance provider",
+    "fingerprint": "Content fingerprint",
+    "fingerprintBody": "Version 1.0 is frozen. Any later change produces a different fingerprint.",
+    "algorithm": "SHA-256",
+    "frozen": "Frozen"
+  },
+  "publish": {
+    "preview": "Report preview",
+    "pages": "{{n}} pages",
+    "editions": "Editions: {{languages}}",
+    "cover": {
+      "title": "Sustainability Report",
+      "aria": "Cover page"
+    },
+    "contents": {
+      "title": "Contents",
+      "about": "About this report",
+      "governance": "Governance",
+      "climate": "Climate change and energy",
+      "environment": "Environment",
+      "people": "People and safety",
+      "index": "Framework index"
+    },
+    "kpiPage": {
+      "title": "Key figures",
+      "emissions": "Scope 1 and 2, tCO₂e",
+      "renewable": "Solar share of energy",
+      "ltifr": "Lost-time injury rate"
+    },
+    "indexPage": {
+      "title": "Framework index",
+      "page": "p. {{n}}"
+    },
+    "exports": "Export formats",
+    "format": {
+      "pdf": {
+        "name": "PDF",
+        "hint": "Designed report"
+      },
+      "word": {
+        "name": "Word",
+        "hint": "Editable copy"
+      },
+      "xbrl": {
+        "name": "XBRL",
+        "hint": "Tagged filing"
+      }
+    },
+    "ready": "Ready",
+    "summary": {
+      "title": "From plan to published report",
+      "body": "This is how a reporting year runs on Nexus: the agent does the legwork, your people make every decision.",
+      "disclosures": "Disclosures covered",
+      "values": "Values collected",
+      "evidence": "Evidence files linked",
+      "days": "Working days saved",
+      "daysNote": "Illustrative estimate"
+    },
+    "cta": {
+      "plan": "Start in Plan",
+      "collect": "Open Collect",
+      "reports": "Open Reports",
+      "assistant": "Open the AI assistant"
+    }
+  }
+}

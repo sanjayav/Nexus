@@ -12,6 +12,7 @@ import type { ReactNode } from 'react'
 import i18n from '../../i18n'
 import { server } from '../server'
 import { TestProviders } from '../providers'
+import { ThemeProvider } from '../../ui/theme'
 import { request } from '../../lib/http/client'
 
 const navigateMock = vi.fn()
@@ -82,7 +83,9 @@ const MAYA = {
 function wrap(ui: ReactNode) {
   return render(
     <MemoryRouter initialEntries={['/login']}>
-      <TestProviders>{ui}</TestProviders>
+      <TestProviders>
+        <ThemeProvider>{ui}</ThemeProvider>
+      </TestProviders>
     </MemoryRouter>,
   )
 }

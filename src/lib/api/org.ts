@@ -105,8 +105,11 @@ function mapMember(m: MemberWire): OrgMember {
 
 /** The tenant's display identity (GET /api/org?view=tenant-brand). */
 export interface OrgBrand {
+  /** Canonical name; `useOrgBrand()` already swaps in `name_zh` for a Chinese UI. */
   name: string
+  name_zh?: string | null
   legal_name: string | null
+  legal_name_zh?: string | null
   thai_name: string | null
   country: string | null
   primary_color: string | null

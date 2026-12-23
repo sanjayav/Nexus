@@ -8,6 +8,7 @@ import { signup } from '../api'
 import { verifyProblem, type SignupProblem } from '../signupErrors'
 import { pendingFromResponse, savePending, type PendingSignup } from '../signupSession'
 import { AnimatedAlert } from './FormAlert'
+import AuthSubmit from './AuthSubmit'
 
 /**
  * Step 2: the 6-digit e-mail code. Auto-submits on the sixth digit (typed or
@@ -138,16 +139,13 @@ export default function VerifyCode({
       <AnimatedAlert id="verify-error" message={message} />
       <AnimatedAlert message={notice} tone="success" />
 
-      <Button
-        type="submit"
-        size="xl"
-        fullWidth
-        disabled={busy || expired || code.length !== SIGNUP_RULES.codeLength}
-        loading={busy}
+      <AuthSubmit
+        state={busy ? 'loading' : 'idle'}
+        disabled={expired || code.length !== SIGNUP_RULES.codeLength}
         data-testid="verify-submit"
       >
         {t('auth.verify.submit')}
-      </Button>
+      </AuthSubmit>
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-small">
         <span className="text-[var(--text-tertiary)]">{t('auth.verify.noCode')}</span>

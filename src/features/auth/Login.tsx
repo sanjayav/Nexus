@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Smartphone } from 'lucide-react'
 import { Button } from '../../ui'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
@@ -10,6 +10,7 @@ import { SSO_FAILURE_PARAM } from '../../lib/session/ssoHandoff'
 import { auth as authApi, type AuthUser } from '../../lib/api/auth'
 import { ApiError, errorMessage } from '../../lib/http/client'
 import { dur, ease } from '../../ui/motion'
+import { successHold } from './successHold'
 import AuthShell from './components/AuthShell'
 import { AnimatedAlert } from './components/FormAlert'
 import AuthHeading from './components/AuthHeading'
@@ -28,6 +29,22 @@ const panel = {
   exit: { opacity: 0, y: -4 },
   transition: { duration: dur.fast, ease: ease.out },
 }
+
+/**
+ * Moving between the steps of signing in (credentials → two-step code): the
+ * next step arrives from the right and the previous one leaves to the left;
+ * going back reverses it. `custom` is the direction of travel (1 forward).
+ */
+const step = {
+  initial: (d: number) => ({ opacity: 0, x: 20 * d, filter: 'blur(4px)' }),
+  animate: { opacity: 1, x: 0, filter: 'blur(0px)', transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] } },
+  exit: (d: number) => ({
+    opacity: 0,
+    x: -20 * d,
+    filter: 'blur(4px)',
+    transition: { duration: dur.fast, ease: ease.out },
+  }),
+} as const
 
 /**
  * /login — every way into Nexus on one page: enterprise SSO (WorkOS), e-mail
@@ -67,6 +84,9 @@ export default function Login() {
         : ssoNotice(params.get(SSO_FAILURE_PARAM), t),
   )
   const [busy, setBusy] = useState(false)
+  const [done, setDone] = useState(false)
+  // The first paint staggers in (CSS); later step changes slide as one piece.
+  const [arriving, setArriving] = useState(true)
   const [demoId, setDemoId] = useState<string | null>(null)
   const phone = method === 'phone' && providers.phone
   const tabs = isZh && providers.phone
@@ -83,9 +103,12 @@ export default function Login() {
     try {
       const res = await authApi.login(email, password)
       if ('mfaRequired' in res && res.mfaRequired) {
+        setArriving(false)
         setMfaToken(res.tempToken)
         return
       }
+      setDone(true)
+      await successHold()
       await finish(res.token, res.user)
     } catch (e) {
       setError(
@@ -95,6 +118,7 @@ export default function Login() {
       )
     } finally {
       setBusy(false)
+      setDone(false)
     }
   }
 
@@ -113,115 +137,131 @@ export default function Login() {
     }
   }
 
-  if (mfaToken) {
-    return (
-      <AuthShell>
-        <div className="space-y-6">
-          <AuthHeading id="form-title" title={t('auth.mfa.title')}>
-            {t('auth.mfa.subtitle')}
-          </AuthHeading>
-          <MfaStep
-            tempToken={mfaToken}
-            onSession={finish}
-            onCancel={() => {
-              setMfaToken(null)
-              setError(null)
-            }}
-          />
-        </div>
-      </AuthShell>
-    )
-  }
-
   return (
     <AuthShell tagline={false}>
-      <div className="space-y-6">
-        <AuthHeading id="form-title" title={t('auth.login.heading')}>
-          {t('auth.shell.tagline')}
-        </AuthHeading>
+      <AnimatePresence mode="wait" initial={false} custom={mfaToken ? 1 : -1}>
+        {mfaToken ? (
+          <motion.div
+            key="mfa"
+            className="space-y-6"
+            variants={step}
+            custom={1}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+          >
+            <AuthHeading id="form-title" title={t('auth.mfa.title')}>
+              {t('auth.mfa.subtitle')}
+            </AuthHeading>
+            <MfaStep
+              tempToken={mfaToken}
+              onSession={finish}
+              onCancel={() => {
+                setMfaToken(null)
+                setError(null)
+              }}
+            />
+          </motion.div>
+        ) : (
+          <motion.div
+            key="signin"
+            className={`space-y-6 ${arriving ? 'auth-stagger' : ''}`}
+            variants={step}
+            custom={-1}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+          >
+            <AuthHeading id="form-title" title={t('auth.login.heading')}>
+              {t('auth.shell.tagline')}
+            </AuthHeading>
 
-        <AnimatedAlert id="login-notice" tone="info" message={notice} />
+            <AnimatedAlert id="login-notice" tone="info" message={notice} />
 
-        {tabs && (
-          <MethodTabs
-            value={method}
-            onChange={(m) => {
-              setMethod(m)
-              setError(null)
-            }}
-          />
-        )}
-
-        <AnimatePresence mode="wait" initial={false}>
-          {phone ? (
-            <motion.div
-              key="phone"
-              {...panel}
-              className="space-y-4"
-              {...(tabs ? { id: methodPanelId('phone'), role: 'tabpanel' } : {})}
-            >
-              <PhoneSignIn
-                onMfa={(tempToken) => {
+            {tabs && (
+              <MethodTabs
+                value={method}
+                onChange={(m) => {
+                  setMethod(m)
                   setError(null)
-                  setMfaToken(tempToken)
                 }}
-                onSession={finish}
               />
-              {!isZh && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="lg"
-                  fullWidth
-                  onClick={() => setMethod('email')}
-                  icon={<ArrowLeft className="h-4 w-4" aria-hidden />}
-                >
-                  {t('auth.cn.backToEmail')}
-                </Button>
-              )}
-            </motion.div>
-          ) : (
-            <motion.div
-              key="email"
-              {...panel}
-              className="space-y-4"
-              {...(tabs ? { id: methodPanelId('email'), role: 'tabpanel' } : {})}
-            >
-              <EmailSignIn
-                initialEmail={params.get('email') ?? ''}
-                error={error}
-                busy={busy}
-                onSubmit={(e, p) => void passwordSignIn(e, p)}
-              />
-              {providers.phone && !isZh && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="lg"
-                  fullWidth
-                  onClick={() => {
-                    setMethod('phone')
-                    setError(null)
-                  }}
-                >
-                  {t('auth.cn.usePhone')}
-                </Button>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
+            )}
 
-        {demo.enabled && (
-          <DemoExplore
-            personas={demo.personas}
-            busyId={demoId}
-            disabled={busy || demoId !== null}
-            onPick={(p) => void demoSignIn(p.id)}
-          />
+            <AnimatePresence mode="wait" initial={false}>
+              {phone ? (
+                <motion.div
+                  key="phone"
+                  {...panel}
+                  className="space-y-4"
+                  {...(tabs ? { id: methodPanelId('phone'), role: 'tabpanel' } : {})}
+                >
+                  <PhoneSignIn
+                    onMfa={(tempToken) => {
+                      setError(null)
+                      setArriving(false)
+                      setMfaToken(tempToken)
+                    }}
+                    onSession={finish}
+                  />
+                  {!isZh && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="lg"
+                      fullWidth
+                      onClick={() => setMethod('email')}
+                      icon={<ArrowLeft className="h-4 w-4" aria-hidden />}
+                    >
+                      {t('auth.cn.backToEmail')}
+                    </Button>
+                  )}
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="email"
+                  {...panel}
+                  className="space-y-4"
+                  {...(tabs ? { id: methodPanelId('email'), role: 'tabpanel' } : {})}
+                >
+                  <EmailSignIn
+                    initialEmail={params.get('email') ?? ''}
+                    error={error}
+                    state={done ? 'success' : busy ? 'loading' : 'idle'}
+                    onSubmit={(e, p) => void passwordSignIn(e, p)}
+                  />
+                  {providers.phone && !isZh && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="lg"
+                      fullWidth
+                      onClick={() => {
+                        setMethod('phone')
+                        setError(null)
+                      }}
+                      icon={<Smartphone className="h-4 w-4" aria-hidden />}
+                    >
+                      {t('auth.cn.usePhone')}
+                    </Button>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <NewHere>
+              {demo.enabled && (
+                <DemoExplore
+                  personas={demo.personas}
+                  busyId={demoId}
+                  disabled={busy || demoId !== null}
+                  onPick={(p) => void demoSignIn(p.id)}
+                />
+              )}
+            </NewHere>
+          </motion.div>
         )}
-
-        <NewHere />
-      </div>
+      </AnimatePresence>
     </AuthShell>
   )
 }

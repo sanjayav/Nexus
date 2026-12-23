@@ -130,16 +130,16 @@ describe('Setup checklist', () => {
     // A global organisation is not asked for China-only identifiers.
     expect(screen.queryByLabelText(/Unified social credit code/)).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Legal name in Chinese')).not.toBeInTheDocument()
-    await userEvent.type(screen.getByLabelText('Legal name'), 'Brightwater Holdings Ltd')
-    await userEvent.type(screen.getByLabelText('Short name'), 'Brightwater')
+    await userEvent.type(screen.getByLabelText('Legal name'), 'Example Holdings Ltd')
+    await userEvent.type(screen.getByLabelText('Short name'), 'Example')
     await userEvent.click(screen.getByRole('radio', { name: /Operational control/ }))
     await userEvent.click(save)
 
     expect(await screen.findByRole('heading', { name: 'Organisation structure', level: 2 })).toBeInTheDocument()
     expect(posted[0]).toMatchObject({
       action: 'profile',
-      name: 'Brightwater',
-      legalName: 'Brightwater Holdings Ltd',
+      name: 'Example',
+      legalName: 'Example Holdings Ltd',
       consolidationMethod: 'operational_control',
     })
     expect(screen.getByTestId('setup-progress')).toHaveTextContent('1 of 7 done')

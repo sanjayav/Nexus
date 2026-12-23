@@ -91,8 +91,8 @@ describe('<FactDetailsPanel />', () => {
     expect(screen.getByText('Gross Scope 1 GHG emissions')).toBeInTheDocument()
     // Dimensions
     expect(screen.getByText('Period FY2026')).toBeInTheDocument()
-    // Scope split chip (exact "scope 1" lowercase from scope_1 token).
-    expect(screen.getByText('scope 1', { exact: true })).toBeInTheDocument()
+    // Scope split chip: the scope_1 token is shown by its label (lib/splitLabel), never raw.
+    expect(screen.getByText('Scope 1', { exact: true })).toBeInTheDocument()
     expect(screen.getByText('Group')).toBeInTheDocument()
     // Fiscal period
     expect(screen.getByText(/2026-01-01.*2026-12-31/)).toBeInTheDocument()

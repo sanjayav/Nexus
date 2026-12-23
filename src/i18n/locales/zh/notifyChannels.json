@@ -7,18 +7,21 @@
   },
   "channels": {
     "dingtalk": {
+      "mark": "钉",
       "name": "钉钉",
       "body": "推送至钉钉群自定义机器人。建议配置加签密钥，便于钉钉校验每条消息。",
       "urlHint": "在群设置中复制机器人 Webhook：https://oapi.dingtalk.com/robot/send?access_token=…",
       "secretLabel": "加签密钥"
     },
     "feishu": {
+      "mark": "飞",
       "name": "飞书",
       "body": "推送至飞书或 Lark 自定义机器人。建议开启签名校验。",
       "urlHint": "复制机器人 Webhook：https://open.feishu.cn/open-apis/bot/v2/hook/…",
       "secretLabel": "签名校验密钥"
     },
     "wecom": {
+      "mark": "企",
       "name": "企业微信",
       "body": "推送至企业微信群机器人。企业微信机器人不支持签名密钥。",
       "urlHint": "复制机器人 Webhook：https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=…",

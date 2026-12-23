@@ -6,6 +6,8 @@ import { buildRollup } from '../../../lib/rollup'
 import { useOrgData } from '../../../lib/queries'
 import { useFramework } from '../../../lib/frameworks'
 import { itemLabel } from '../../../lib/itemLabel'
+import { splitLabel } from '../../../lib/splitLabel'
+import { itemSectionLabel, itemSubsectionLabel } from '../../../components/value-entry/labels'
 import { useFmt } from '../../../lib/fmt'
 import {
   Banner,
@@ -138,10 +140,10 @@ export default function RollupPage() {
                         </h2>
                         <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-[var(--text-tertiary)]">
                           <span>
-                            {question.section} · {question.subsection}
+                            {itemSectionLabel(t, question)} · {itemSubsectionLabel(t, question)}
                           </span>
                           {question.unit && <span>{t('rollup.unit', { unit: f.unit(question.unit) })}</span>}
-                          {question.scope_split && <span>{question.scope_split}</span>}
+                          {question.scope_split && <span>{splitLabel(t, question.scope_split)}</span>}
                         </p>
                       </div>
                       <div className="flex-shrink-0 sm:text-right">

@@ -6,7 +6,7 @@ import type { ConceptPeer, NexusQuestionnaireItem } from '../../../lib/api/colle
 import { getFramework } from '../../../lib/frameworks'
 import { itemLabel } from '../../../lib/itemLabel'
 import { useFmt } from '../../../lib/fmt'
-import { localizeUnit } from '../../../calculators/labels'
+import { splitLabel } from '../../../lib/splitLabel'
 import { StatusPill, Tooltip } from '../../../ui'
 import { crossfadeVariants, iconSwapVariants } from '../../../ui/motion'
 import { parseNumeric } from '../../../components/value-entry/persist'
@@ -50,7 +50,7 @@ export default function DisclosureLine({
   const assignment = state?.assignment ?? null
   const value = assignment?.value ?? null
   const status = assignment?.status ?? 'not_started'
-  const unit = item.unit ? localizeUnit(t, item.unit) : null
+  const unit = item.unit ? f.unit(item.unit) : null
   // The server says who may change this figure now (preparer, editable status).
   const allowEdit = canEdit && !readingMode && !!assignment?.canEdit
 
@@ -120,9 +120,7 @@ export default function DisclosureLine({
         </p>
         <p className="mt-0.5 text-caption tabular-nums text-[var(--text-tertiary)]">
           <span className="font-mono">{item.gri_code}</span>
-          {item.scope_split
-            ? ` · ${t(`disclosureEditor.scope.${item.scope_split}`, { defaultValue: item.scope_split })}`
-            : ''}
+          {item.scope_split ? ` · ${splitLabel(t, item.scope_split)}` : ''}
           {unit ? ` · ${unit}` : ''}
         </p>
       </div>

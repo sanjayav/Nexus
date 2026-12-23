@@ -31,7 +31,7 @@ const FIXTURE: AiEfMatchResponse = {
       notes: null,
     },
     confidence: 0.88,
-    reasoning: 'Acme Steel Co. is unambiguously a steel manufacturer; ecoinvent steel EF is the best match.',
+    reasoning: 'Example Steel Co. is unambiguously a steel manufacturer; ecoinvent steel EF is the best match.',
     alternates: [
       {
         ef: {
@@ -69,7 +69,7 @@ describe('ai.matchEf — response shape', () => {
     server.use(http.post('/api/ai/match-ef', () => HttpResponse.json(FIXTURE)))
 
     const res = await ai.matchEf({
-      vendorName: 'Acme Steel Co.',
+      vendorName: 'Example Steel Co.',
       scope: 3,
       category: 'Cat 1 - Purchased goods',
       region: 'GLOBAL',

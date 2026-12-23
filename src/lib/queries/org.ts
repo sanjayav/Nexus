@@ -1,5 +1,7 @@
 import { useCallback, useMemo } from 'react'
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+import { orgDisplayName, orgLegalName } from '../../../shared/org/displayName'
 import { orgApi, type ActiveReportingYear, type OrgBrand, type OrgEntity, type OrgMember } from '../api/org'
 import { assignmentsApi, type QuestionAssignment } from '../api/assignments'
 import { orgSettings, type OrgMarket, type OrgSettingsResponse } from '../api/orgSettings'
@@ -192,7 +194,7 @@ const BRAND_FALLBACK: OrgBrand = {
   website: null,
 }
 
-/** The tenant's name and brand. Renders the Nexus fallback until loaded (no layout jump). */
+/** The tenant's name and brand, named in the UI language. Renders the Nexus fallback until loaded (no layout jump). */
 export function useOrgBrand(): OrgBrand {
   const q = useQuery({
     queryKey: queryKeys.org.brand(),
@@ -200,7 +202,13 @@ export function useOrgBrand(): OrgBrand {
     staleTime: 30 * 60_000,
     enabled: hasToken(),
   })
-  return useMemo(() => ({ ...BRAND_FALLBACK, ...(q.data ?? {}) }), [q.data])
+  // The registered Chinese names show under a Chinese UI; callers read `name` / `legal_name` either way.
+  const { i18n } = useTranslation()
+  const lng = i18n.language
+  return useMemo(() => {
+    const brand = { ...BRAND_FALLBACK, ...(q.data ?? {}) }
+    return { ...brand, name: orgDisplayName(brand, lng), legal_name: orgLegalName(brand, lng) }
+  }, [q.data, lng])
 }
 
 // ─── Reporting year ────────────────────────────────────────────────────────

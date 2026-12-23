@@ -20,8 +20,8 @@ const U = {
   maya: { sub: '00000000-0000-0000-0000-000000000201', email: 'maya@aeiforo.com', org: DEMO_ORG },
   aud: { sub: '00000000-0000-0000-0000-000000000202', email: 'aud@aeiforo.com', org: DEMO_ORG },
   board: { sub: '00000000-0000-0000-0000-000000000302', email: 'board@aeiforo.com', org: DEMO_ORG },
-  liu: { sub: '00000000-0000-0000-0000-0000000c0105', email: 'liu.yang@lvyuan.example', org: CN_ORG },
-  zhao: { sub: '00000000-0000-0000-0000-0000000c0106', email: 'zhao.xue@lvyuan.example', org: CN_ORG },
+  liu: { sub: '00000000-0000-0000-0000-0000000c0105', email: 'liu.yang@aeiforo-cn.example', org: CN_ORG },
+  zhao: { sub: '00000000-0000-0000-0000-0000000c0106', email: 'zhao.xue@aeiforo-cn.example', org: CN_ORG },
 }
 
 type Q = (text: string, params?: unknown[]) => Promise<Array<Record<string, unknown>>>
@@ -368,7 +368,7 @@ run('E4 persona home + phone sign-in (real Postgres)', () => {
       expect((await send('+852', '5123 0202', '10.0.6.1')).statusCode).toBe(200)
       const ok = await verify('+852', '51230202', '000000', '10.0.6.1')
       expect(ok.statusCode).toBe(200)
-      expect((ok.body.user as { email: string }).email).toBe('qian.hui@lvyuan.example')
+      expect((ok.body.user as { email: string }).email).toBe('qian.hui@aeiforo-cn.example')
     })
 
     it('rate-limits sends per IP', async () => {

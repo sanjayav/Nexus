@@ -1,12 +1,13 @@
 /**
  * Opt-in mainland-China demo organisation:
- *   绿源控股集团 (Lvyuan Holdings Group) — fictional A+H-listed (SSE + HKEX)
- *   new-energy & advanced-manufacturing group, reporting FY2026.
+ *   Aeiforo（中国）控股集团 (Aeiforo China Holdings Group) — fictional A+H-listed
+ *   (SSE + HKEX) new-energy & advanced-manufacturing group, reporting FY2026.
+ *   Names come from ./brand.ts.
  *
  * Creates (idempotently) a SEPARATE org from the default demo workspace:
  *   - organisation row + the shared/access system roles
  *   - entity tree: group → 5 subsidiaries → 1 production base each
- *   - 11 users with Chinese names on the lvyuan.example domain + org_members
+ *   - 11 users with Chinese names on the aeiforo-cn.example domain + org_members
  *   - frameworks cn-sse, cn-csds, hkex-esg, cass-esg, gri enabled
  *   - an active FY2026 reporting period per framework, plus the org's own
  *     FY2026 reporting_year (the year data entry writes into), linked to
@@ -32,11 +33,12 @@ import { ensureSystemRoles, setUserRole } from '../../../server/access/roles.js'
 import * as bcrypt from 'bcryptjs'
 import { syncPeriodReportingYear } from '../../../server/collection/periodYear.js'
 import { CN_STORY_DAY, pastStamp, shiftDue } from './dates.js'
+import { CN_DEMO, CN_ENTITIES } from './brand.js'
 
 const DRY_RUN = process.argv.includes('--dry-run')
 
 // ─── Fixed ids so re-runs update instead of duplicating ──────────────────
-const CN_ORG = '00000000-0000-0000-0000-0000000c0001'
+const CN_ORG = CN_DEMO.id
 
 const E = {
   group: '00000000-0000-0000-0000-0000000ce001',
@@ -52,41 +54,7 @@ const E = {
   base_yb: '00000000-0000-0000-0000-0000000ce024',
 } as const
 
-type EntityType = 'group' | 'business_unit' | 'subsidiary' | 'plant' | 'office'
-const ENTITIES: Array<
-  [
-    id: string,
-    parent: string | null,
-    type: EntityType,
-    name: string,
-    code: string,
-    country: string,
-    equity: number | null,
-    industry: string | null,
-  ]
-> = [
-  [E.group, null, 'group', '绿源控股集团股份有限公司', 'LYHG', 'China', null, 'New energy & advanced manufacturing'],
-  [E.sub_pv, E.group, 'subsidiary', '绿源光伏科技（江苏盐城）', 'LY-PV', 'China', 100, 'Solar PV cells & modules'],
-  [E.sub_wind, E.group, 'subsidiary', '绿源风电（内蒙古乌兰察布）', 'LY-WIND', 'China', 100, 'Wind power generation'],
-  [E.sub_ess, E.group, 'subsidiary', '绿源储能（广东肇庆）', 'LY-ESS', 'China', 100, 'Battery energy storage systems'],
-  [
-    E.sub_mfg,
-    E.group,
-    'subsidiary',
-    '绿源智造（安徽合肥）',
-    'LY-MFG',
-    'China',
-    100,
-    'Power electronics & smart manufacturing',
-  ],
-  [E.sub_mat, E.group, 'subsidiary', '绿源新材料（四川宜宾）', 'LY-MAT', 'China', 70, 'Battery cathode materials'],
-  [E.base_yc, E.sub_pv, 'plant', '盐城光伏电池组件基地', 'YC-PV', 'China', null, null],
-  [E.base_wlcb, E.sub_wind, 'plant', '乌兰察布风电场及升压站', 'WLCB-WF', 'China', null, null],
-  [E.base_zq, E.sub_ess, 'plant', '肇庆储能电池基地', 'ZQ-ESS', 'China', null, null],
-  [E.base_hf, E.sub_mfg, 'plant', '合肥智能制造基地', 'HF-MFG', 'China', null, null],
-  [E.base_yb, E.sub_mat, 'plant', '宜宾正极材料基地', 'YB-CAM', 'China', null, null],
-]
-
+const ENTITIES = CN_ENTITIES.map((e) => [e.id, e.parent, e.type, e.name, e.code, '中国', e.equity, e.industry] as const)
 type MemberRole =
   | 'platform_admin'
   | 'group_sustainability_officer'
@@ -105,7 +73,7 @@ interface DemoUser {
   title: string
 }
 
-const DOMAIN = 'lvyuan.example'
+const DOMAIN = CN_DEMO.domain
 const USERS = [
   {
     id: '00000000-0000-0000-0000-0000000c0100',
@@ -132,7 +100,7 @@ const USERS = [
     role: 'team-lead',
     member: 'subsidiary_lead',
     entityId: E.sub_mat,
-    title: '绿源新材料 EHS 负责人',
+    title: `${CN_DEMO.short} 新材料 EHS 负责人`,
   },
   {
     id: '00000000-0000-0000-0000-0000000c0103',
@@ -141,7 +109,7 @@ const USERS = [
     role: 'team-lead',
     member: 'subsidiary_lead',
     entityId: E.sub_ess,
-    title: '绿源储能 运营副总',
+    title: `${CN_DEMO.short} 储能 运营副总`,
   },
   {
     id: '00000000-0000-0000-0000-0000000c0104',
@@ -273,7 +241,7 @@ const NARR = {
   scenario:
     '采用 NGFS“2050 净零”“延迟转型”“当前政策”三种转型情景，以及 IPCC SSP1-2.6、SSP5-8.5 实体情景，时间节点为 2030 年、2040 年。初步结果：SSP5-8.5 情景下 2040 年极端天气导致的年均停产损失约 1.2 亿元，主要集中于盐城、肇庆基地。\n\n[草稿 — 待补充资产价值口径与 2026 年中期报告对齐说明]',
   rural:
-    '2026 年乡村振兴投入 3,860 万元：在内蒙古察哈尔右翼中旗实施“光伏 + 牧业”项目，为 12 个嘎查村集体年均增收约 260 万元；在四川宜宾开展消费帮扶，采购农副产品 1,250 万元；开设“绿源新能源技工班”，培训农村青年 640 人，其中 410 人实现就业。',
+    '2026 年乡村振兴投入 3,860 万元：在内蒙古察哈尔右翼中旗实施“光伏 + 牧业”项目，为 12 个嘎查村集体年均增收约 260 万元；在四川宜宾开展消费帮扶，采购农副产品 1,250 万元；开设“Aeiforo 新能源技工班”，培训农村青年 640 人，其中 410 人实现就业。',
   pollutants:
     '五大基地均依法取得排污许可证。2026 年主要污染物排放量：化学需氧量 412.6 吨、氨氮 38.6 吨、氮氧化物 286.4 吨、二氧化硫 21.4 吨，均满足许可排放限值。',
   suppliers:
@@ -363,7 +331,7 @@ const PLANS: Plan[] = [
     value: S2.yc,
     unit: 'tCO2e',
     due: '2026-10-25',
-    comment: '620,000 MWh 国网计量电量 × 0.5703',
+    comment: '620,000 MWh 电网结算电量 × 0.5703',
   },
   {
     email: u('赵雪'),
@@ -571,7 +539,7 @@ const PLANS: Plan[] = [
 ]
 
 function printPlan() {
-  console.log(`Org      ${CN_ORG}  绿源控股集团 (Lvyuan Holdings Group)`)
+  console.log(`Org      ${CN_ORG}  ${CN_DEMO.nameZh} (${CN_DEMO.name})`)
   console.log(`Entities ${ENTITIES.length}`)
   for (const [, , type, name, code] of ENTITIES) console.log(`  · ${type.padEnd(11)} ${code.padEnd(8)} ${name}`)
   console.log(`Users    ${USERS.length}`)
@@ -591,7 +559,7 @@ async function main(sql: Sql) {
     return
   }
 
-  console.log('▶ Seeding CN demo org 绿源控股集团 (Lvyuan Holdings Group)…\n')
+  console.log(`▶ Seeding CN demo org ${CN_DEMO.nameZh} (${CN_DEMO.name})…\n`)
 
   // ── Preconditions ───────────────────────────────────────────────────
   const reg = (await sql`
@@ -608,9 +576,9 @@ async function main(sql: Sql) {
   // ── Organisation ────────────────────────────────────────────────────
   await sql`
     INSERT INTO organisations (id, name, slug, industry, country, legal_name, headquarters, website)
-    VALUES (${CN_ORG}, '绿源控股集团 (Lvyuan Holdings Group)', 'lvyuan-cn-demo',
-            'New energy & advanced manufacturing', 'CN',
-            '绿源控股集团股份有限公司', '中国上海', 'https://lvyuan.example')
+    VALUES (${CN_ORG}, ${CN_DEMO.name}, ${CN_DEMO.slug},
+            ${CN_DEMO.industry}, 'CN',
+            ${CN_DEMO.legalName}, ${CN_DEMO.headquarters}, ${CN_DEMO.website})
     ON CONFLICT (id) DO UPDATE SET
       name = EXCLUDED.name, industry = EXCLUDED.industry, country = EXCLUDED.country,
       legal_name = EXCLUDED.legal_name, headquarters = EXCLUDED.headquarters, website = EXCLUDED.website
@@ -815,6 +783,6 @@ async function main(sql: Sql) {
   console.log(`  Sign in as e.g. ${USERS[1].email} (可持续发展办公室) or ${USERS[4].email} (宜宾基地).`)
 }
 
-export async function seedCnLvyuan(db: Sql): Promise<void> {
+export async function seedCnDemoOrg(db: Sql): Promise<void> {
   await main(db)
 }

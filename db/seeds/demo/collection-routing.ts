@@ -1,12 +1,12 @@
 /**
  * Demo collection routing (M6) for the default demo workspace — the CN org
- * sets its own in cn-lvyuan.ts.
+ * sets its own in cn-org.ts.
  *
  *   · an active FY2026 GRI period with a data cut-off (数据截止日), and every
  *     period-less demo assignment linked to it (so approved values are cited
  *     per period like a real tenant);
  *   · a named reviewer per entity subtree (the subsidiary lead reviews the
- *     plants under Demo Chemicals Thailand) and the group sustainability
+ *     plants under Aeiforo Materials UK) and the group sustainability
  *     officer as approver, never the assignee (four-eyes);
  *   · 归口部门 by topic;
  *   · one approval record for every approved item (content-hashed).
@@ -18,7 +18,7 @@ import { backfillApprovals } from '../../../server/collection/approvedValues.js'
 import { syncPeriodReportingYear } from '../../../server/collection/periodYear.js'
 
 const ORG = '00000000-0000-0000-0000-000000000001'
-const SUB_CTH = '00000000-0000-0000-0000-00000000e020'
+const SUB_UK = '00000000-0000-0000-0000-00000000e020'
 const ADMIN = '00000000-0000-0000-0000-000000000100'
 const TL = '00000000-0000-0000-0000-000000000101'
 const SO = '00000000-0000-0000-0000-000000000103'
@@ -43,10 +43,10 @@ export async function seedCollectionRouting(sql: Sql): Promise<{ linked: number;
     RETURNING id
   `) as Array<{ id: string }>
 
-  // Plants under Demo Chemicals Thailand → Tom (subsidiary lead) reviews; Priya (GSO) approves.
+  // Plants under Aeiforo Materials UK → Tom (subsidiary lead) reviews; Priya (GSO) approves.
   const routed = (await sql`
     WITH RECURSIVE sub AS (
-      SELECT id FROM org_entities WHERE id = ${SUB_CTH} AND org_id = ${ORG}
+      SELECT id FROM org_entities WHERE id = ${SUB_UK} AND org_id = ${ORG}
       UNION ALL SELECT e.id FROM org_entities e JOIN sub s ON e.parent_id = s.id
     )
     UPDATE question_assignments qa SET

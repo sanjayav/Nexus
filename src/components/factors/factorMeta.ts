@@ -33,6 +33,35 @@ export function sourceKey(source: string | null | undefined): SourceKey {
   return 'other'
 }
 
+/**
+ * Citations stored with a Chinese document title (the source string is part of
+ * the factor's identity, so it is never rewritten in the database). Each has a
+ * full citation in both languages under `calculators.factors.sourceTitles`.
+ */
+const CITATION_KEYS: Record<string, string> = {
+  'MEE/NBS 关于发布2023年电力二氧化碳排放因子的公告': 'meeNbs2023',
+  'MEE 环办气候函〔2023〕43号 — national grid average emission factor': 'meeGrid2023',
+  'GB/T 32150-2015 / MEE industry GHG accounting guidelines (default parameters, IPCC 2006 method)': 'gbt32150',
+  'Nexus demo — grid average as residual-mix proxy': 'demoResidual',
+}
+
+/** Full citation of a factor's source in the UI language (tooltips, filters). Other publishers keep their published title. */
+export function sourceTitle(t: TFunction, source: string | null | undefined): string {
+  const s = (source ?? '').trim()
+  const key = CITATION_KEYS[s]
+  return key ? t(`calculators.factors.sourceTitles.${key}`, { defaultValue: s }) : s
+}
+
+/** An emission factor's activity name ("Grid electricity", "Diesel") in the UI language; unknown names show as stored. */
+export function factorActivityLabel(t: TFunction, name: string | null | undefined): string {
+  if (!name) return ''
+  const slug = name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_|_$/g, '')
+  return t(`efLibrary.activities.${slug}`, { defaultValue: name })
+}
+
 /** Short publisher name for chips: "MEE" / "生态环境部", "IEA", "DEFRA" … */
 export function sourceShort(t: TFunction, source: string | null | undefined): string {
   const k = sourceKey(source)

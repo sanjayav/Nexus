@@ -193,6 +193,13 @@ describe('member and public routes', () => {
     expect(isTenantMember(operator)).toBe(false)
   })
 
+  it('Future Reporting (a sample-data preview) opens for every tenant role and refuses platform operators', () => {
+    for (const s of TENANT_ROLE_SLUGS) expect(canAccessRoute(SYSTEM_ROLES[s].permissions, '/future'), s).toBe(true)
+    expect(canAccessRoute(['dashboard.view'], '/future')).toBe(true)
+    expect(canAccessRoute(operator, '/future')).toBe(false)
+    expect(canAccessRoute([], '/future')).toBe(false)
+  })
+
   it('admin pages are guarded by the permission their API requires', () => {
     const can = (slug: keyof typeof SYSTEM_ROLES, route: string) =>
       canAccessRoute(SYSTEM_ROLES[slug].permissions, route)

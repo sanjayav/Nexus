@@ -15,10 +15,10 @@ let sql!: Sql
 const ORG = '00000000-0000-0000-0000-000000000001'
 
 const E = {
-  plant_mtp: '00000000-0000-0000-0000-00000000e030',
-  plant_ray: '00000000-0000-0000-0000-00000000e031',
-  plant_jur: '00000000-0000-0000-0000-00000000e032',
-  plant_tpe: '00000000-0000-0000-0000-00000000e033',
+  plant_north: '00000000-0000-0000-0000-00000000e030',
+  plant_east: '00000000-0000-0000-0000-00000000e031',
+  plant_harbour: '00000000-0000-0000-0000-00000000e032',
+  plant_west: '00000000-0000-0000-0000-00000000e033',
   group: '00000000-0000-0000-0000-00000000e001',
 }
 
@@ -45,11 +45,11 @@ interface Plan {
  */
 // Plans use GRI codes that actually exist in the demo seed (2-5..2-30, 302-1, 302-4, 303-x, 305-x, 306-x, 403-x, 405-x).
 const PLANS: Plan[] = [
-  // ── Sarah Chen (fm@) · Plant Manager · Map Ta Phut · 5 new ─────
+  // ── Sarah Chen (fm@) · Plant Manager · Northern Plant · 5 new ─────
   {
     email: 'fm@aeiforo.com',
     name: 'Sarah Chen',
-    entityId: E.plant_mtp,
+    entityId: E.plant_north,
     griPrefix: '302-1',
     status: 'not_started',
     modes: ['Manual', 'Calculator'],
@@ -61,7 +61,7 @@ const PLANS: Plan[] = [
   {
     email: 'fm@aeiforo.com',
     name: 'Sarah Chen',
-    entityId: E.plant_mtp,
+    entityId: E.plant_north,
     griPrefix: '302-4',
     status: 'in_progress',
     modes: ['Calculator'],
@@ -75,7 +75,7 @@ const PLANS: Plan[] = [
   {
     email: 'fm@aeiforo.com',
     name: 'Sarah Chen',
-    entityId: E.plant_mtp,
+    entityId: E.plant_north,
     griPrefix: '306-3',
     status: 'submitted',
     modes: ['Manual'],
@@ -88,7 +88,7 @@ const PLANS: Plan[] = [
   {
     email: 'fm@aeiforo.com',
     name: 'Sarah Chen',
-    entityId: E.plant_mtp,
+    entityId: E.plant_north,
     griPrefix: '306-5',
     status: 'not_started',
     modes: ['Manual'],
@@ -100,7 +100,7 @@ const PLANS: Plan[] = [
   {
     email: 'fm@aeiforo.com',
     name: 'Sarah Chen',
-    entityId: E.plant_mtp,
+    entityId: E.plant_north,
     griPrefix: '403-9',
     status: 'rejected',
     modes: ['Manual'],
@@ -112,11 +112,11 @@ const PLANS: Plan[] = [
     comment: 'Rejected — include contractor hours per GRI 403-9 methodology',
   },
 
-  // ── Maya Prasert (maya@) · Data Contributor · Rayong · 5 new ──
+  // ── Maya Prasert (maya@) · Data Contributor · Eastern Plant · 5 new ──
   {
     email: 'maya@aeiforo.com',
     name: 'Maya Prasert',
-    entityId: E.plant_ray,
+    entityId: E.plant_east,
     griPrefix: '303-4',
     status: 'not_started',
     modes: ['Manual'],
@@ -128,7 +128,7 @@ const PLANS: Plan[] = [
   {
     email: 'maya@aeiforo.com',
     name: 'Maya Prasert',
-    entityId: E.plant_ray,
+    entityId: E.plant_east,
     griPrefix: '302-1',
     status: 'in_progress',
     modes: ['Manual'],
@@ -142,7 +142,7 @@ const PLANS: Plan[] = [
   {
     email: 'maya@aeiforo.com',
     name: 'Maya Prasert',
-    entityId: E.plant_ray,
+    entityId: E.plant_east,
     griPrefix: '306-4',
     status: 'submitted',
     modes: ['Manual'],
@@ -155,7 +155,7 @@ const PLANS: Plan[] = [
   {
     email: 'maya@aeiforo.com',
     name: 'Maya Prasert',
-    entityId: E.plant_ray,
+    entityId: E.plant_east,
     griPrefix: '303-5',
     status: 'not_started',
     modes: ['Manual', 'Calculator'],
@@ -167,7 +167,7 @@ const PLANS: Plan[] = [
   {
     email: 'maya@aeiforo.com',
     name: 'Maya Prasert',
-    entityId: E.plant_ray,
+    entityId: E.plant_east,
     griPrefix: '305-3',
     status: 'submitted',
     modes: ['Manual', 'Calculator'],
@@ -220,7 +220,7 @@ const PLANS: Plan[] = [
     due: '2026-06-15',
     usedMode: 'Manual',
     narrativeBody:
-      'During the reporting period, there were zero material instances of non-compliance with laws or regulations. One minor environmental notice of violation was received at the Rayong Aromatics Complex related to a Q1 stormwater-permit parameter; it was remediated within 30 days with no fines levied. All incidents are tracked via the Group Compliance Register and reported quarterly to the Audit Committee.',
+      'During the reporting period, there were zero material instances of non-compliance with laws or regulations. One minor environmental notice of violation was received at the Aeiforo Eastern Plant related to a Q1 stormwater-permit parameter; it was remediated within 30 days with no fines levied. All incidents are tracked via the Group Compliance Register and reported quarterly to the Audit Committee.',
   },
   {
     email: 'narrator@aeiforo.com',
@@ -247,14 +247,14 @@ const PLANS: Plan[] = [
     due: '2026-05-28',
     usedMode: 'Manual',
     narrativeBody:
-      '76% of the global workforce is covered by collective bargaining agreements, concentrated in manufacturing operations in Thailand, Singapore and Vietnam. Where employees are not covered by a collective agreement, working conditions are determined by the local Employment Act and the Group Code of Conduct, which meets or exceeds ILO fundamental conventions. No known limitations to freedom of association apply in any operating jurisdiction.',
+      '76% of the global workforce is covered by collective bargaining agreements, concentrated in manufacturing operations in the United Kingdom and the Netherlands. Where employees are not covered by a collective agreement, working conditions are determined by the local Employment Act and the Group Code of Conduct, which meets or exceeds ILO fundamental conventions. No known limitations to freedom of association apply in any operating jurisdiction.',
   },
 
   // ── Cross-plant variety — adds to rollup + gives tl/so more to work on ──
   {
     email: 'fm@aeiforo.com',
     name: 'Sarah Chen',
-    entityId: E.plant_tpe,
+    entityId: E.plant_west,
     griPrefix: '305-1',
     status: 'submitted',
     modes: ['Manual', 'Calculator'],
@@ -263,12 +263,12 @@ const PLANS: Plan[] = [
     unit: 'tonnes CO2e',
     due: '2026-06-05',
     usedMode: 'Calculator',
-    comment: 'TPE rollup — co-owned with polymer BU',
+    comment: 'Western Plant rollup — co-owned with the Polymers BU',
   },
   {
     email: 'maya@aeiforo.com',
     name: 'Maya Prasert',
-    entityId: E.plant_jur,
+    entityId: E.plant_harbour,
     griPrefix: '302-1',
     status: 'reviewed',
     modes: ['Manual'],
@@ -289,7 +289,7 @@ const PLANS: Plan[] = [
   {
     email: 'maya@aeiforo.com',
     name: 'Maya Prasert',
-    entityId: E.plant_ray,
+    entityId: E.plant_east,
     griPrefix: '305-1',
     status: 'not_started',
     modes: ['Manual', 'Calculator'],
@@ -301,7 +301,7 @@ const PLANS: Plan[] = [
   {
     email: 'maya@aeiforo.com',
     name: 'Maya Prasert',
-    entityId: E.plant_ray,
+    entityId: E.plant_east,
     griPrefix: '305-2',
     status: 'not_started',
     modes: ['Manual', 'Calculator'],
@@ -313,7 +313,7 @@ const PLANS: Plan[] = [
   {
     email: 'maya@aeiforo.com',
     name: 'Maya Prasert',
-    entityId: E.plant_ray,
+    entityId: E.plant_east,
     griPrefix: '305-4',
     status: 'in_progress',
     modes: ['Calculator'],
@@ -327,7 +327,7 @@ const PLANS: Plan[] = [
   {
     email: 'maya@aeiforo.com',
     name: 'Maya Prasert',
-    entityId: E.plant_ray,
+    entityId: E.plant_east,
     griPrefix: '303-3',
     status: 'not_started',
     modes: ['Manual'],
@@ -339,7 +339,7 @@ const PLANS: Plan[] = [
   {
     email: 'maya@aeiforo.com',
     name: 'Maya Prasert',
-    entityId: E.plant_ray,
+    entityId: E.plant_east,
     griPrefix: '306-1',
     status: 'submitted',
     modes: ['Manual'],
@@ -352,7 +352,7 @@ const PLANS: Plan[] = [
   {
     email: 'maya@aeiforo.com',
     name: 'Maya Prasert',
-    entityId: E.plant_ray,
+    entityId: E.plant_east,
     griPrefix: '403-10',
     status: 'approved',
     modes: ['Manual'],
@@ -363,11 +363,11 @@ const PLANS: Plan[] = [
     usedMode: 'Manual',
   },
 
-  // ── Sarah Chen (plant manager) — +5 extra at Map Ta Phut ────
+  // ── Sarah Chen (plant manager) — +5 extra at the Northern Plant ────
   {
     email: 'fm@aeiforo.com',
     name: 'Sarah Chen',
-    entityId: E.plant_mtp,
+    entityId: E.plant_north,
     griPrefix: '305-1',
     status: 'in_progress',
     modes: ['Calculator'],
@@ -381,7 +381,7 @@ const PLANS: Plan[] = [
   {
     email: 'fm@aeiforo.com',
     name: 'Sarah Chen',
-    entityId: E.plant_mtp,
+    entityId: E.plant_north,
     griPrefix: '305-2',
     status: 'submitted',
     modes: ['Calculator'],
@@ -394,7 +394,7 @@ const PLANS: Plan[] = [
   {
     email: 'fm@aeiforo.com',
     name: 'Sarah Chen',
-    entityId: E.plant_mtp,
+    entityId: E.plant_north,
     griPrefix: '303-3',
     status: 'not_started',
     modes: ['Manual'],
@@ -406,7 +406,7 @@ const PLANS: Plan[] = [
   {
     email: 'fm@aeiforo.com',
     name: 'Sarah Chen',
-    entityId: E.plant_mtp,
+    entityId: E.plant_north,
     griPrefix: '405-1',
     status: 'submitted',
     modes: ['Manual'],
@@ -419,7 +419,7 @@ const PLANS: Plan[] = [
   {
     email: 'fm@aeiforo.com',
     name: 'Sarah Chen',
-    entityId: E.plant_mtp,
+    entityId: E.plant_north,
     griPrefix: '303-5',
     status: 'approved',
     modes: ['Manual'],
@@ -493,7 +493,7 @@ const PLANS: Plan[] = [
   {
     email: 'fm@aeiforo.com',
     name: 'Sarah Chen',
-    entityId: E.plant_jur,
+    entityId: E.plant_harbour,
     griPrefix: '306-3',
     status: 'reviewed',
     modes: ['Manual', 'Calculator'],
@@ -502,12 +502,12 @@ const PLANS: Plan[] = [
     unit: 'tonnes',
     due: '2026-05-28',
     usedMode: 'Calculator',
-    comment: 'Jurong waste total — reviewed by TL, awaiting GSO approval',
+    comment: 'Harbour Terminal waste total — reviewed by TL, awaiting GSO approval',
   },
   {
     email: 'maya@aeiforo.com',
     name: 'Maya Prasert',
-    entityId: E.plant_tpe,
+    entityId: E.plant_west,
     griPrefix: '305-4',
     status: 'reviewed',
     modes: ['Calculator'],

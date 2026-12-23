@@ -44,7 +44,7 @@
     "title": "提交已签署的鉴证报告",
     "intro": "您受邀就一份可持续发展报告出具独立鉴证意见。请填写以下信息并上传已签署的鉴证报告 PDF。文件的 SHA-256 内容指纹将随记录一并存储，鉴证报告将绑定至报告的下一个发布版本。",
     "firm": "机构",
-    "firmPlaceholder": "例如 LRQA、德勤、安永",
+    "firmPlaceholder": "鉴证机构的注册名称",
     "signer": "签字人姓名",
     "signerPlaceholder": "请输入全名",
     "level": "鉴证级别",

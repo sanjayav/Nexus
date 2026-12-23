@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useMemo } from 'react'
 import i18n from '../i18n'
+import { localizeUnit } from './unitLabel'
 
 /**
  * fmt — locale-aware number, unit and date formatting (Intl only).
@@ -47,10 +48,16 @@ function nf(locale: string, opts: Intl.NumberFormatOptions): Intl.NumberFormat {
   return f
 }
 
-/** Subscript digits for chemical units: tCO2e → tCO₂e, CH4 → CH₄. */
+/**
+ * A stored unit as display text in the UI language: unit words are translated
+ * (tonnes → 吨, via lib/unitLabel), chemical digits subscripted (tCO2e → tCO₂e,
+ * CH4 → CH₄) and m2 / m3 written with superscripts.
+ */
 export function unit(u?: string | null): string {
   if (!u) return ''
-  return u.replace(/(CO|CH|N|O|SF|NF)(\d)/g, (_, a: string, d: string) => a + String.fromCharCode(0x2080 + Number(d)))
+  return localizeUnit((key, options) => i18n.t(key, options ?? {}), u)
+    .replace(/(CO|CH|N|O|SF|NF)(\d)/g, (_, a: string, d: string) => a + String.fromCharCode(0x2080 + Number(d)))
+    .replace(/(?<![A-Za-z0-9])m([23])(?![A-Za-z0-9])/g, (_, d: string) => (d === '2' ? 'm²' : 'm³'))
 }
 
 /**

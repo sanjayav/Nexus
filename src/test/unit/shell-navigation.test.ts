@@ -13,11 +13,14 @@ import {
 } from '../../../shared/access'
 import {
   DESTINATIONS,
+  FUTURE,
+  NAV_PATHS,
   SETTINGS,
   isFocusRoute,
   resolveHub,
   routeTitleFor,
   visibleDestinations,
+  visibleFuture,
   visibleSettings,
   type ResolvedDestination,
 } from '../../app/shell/navigation'
@@ -228,6 +231,33 @@ describe('navigation per role', () => {
       'trust',
       'access',
     ])
+  })
+})
+
+describe('Future Reporting (beta)', () => {
+  it('sits outside the six destinations and Settings', () => {
+    expect(DESTINATIONS.map((d) => d.key)).not.toContain(FUTURE.key)
+    expect(FUTURE.tabs.map((t) => t.path)).toEqual(['/future'])
+    expect(NAV_PATHS).toContain('/future')
+  })
+
+  it.each([...TENANT_ROLE_SLUGS])('is offered to %s and opens under the route guard', (slug) => {
+    const perms = permsOf(slug)
+    expect(visibleFuture(perms)?.path).toBe('/future')
+    expect(canAccessRoute(perms, '/future')).toBe(true)
+  })
+
+  it('is offered to a tenant-defined role, and to nobody without permissions', () => {
+    expect(visibleFuture(ESG_READER)?.path).toBe('/future')
+    expect(visibleFuture([])).toBeNull()
+    expect(visibleFuture(['platform.tenants'])).toBeNull()
+  })
+
+  it('is its own hub with a single page, so no tab bar shows', () => {
+    const m = resolveHub('/future', permsOf('data_contributor'))
+    expect([m?.destination.key, m?.tab.id, m?.destination.tabs.length]).toEqual(['future', 'preview', 1])
+    expect(routeTitleFor('/future')).toEqual({ section: 'shell.nav.future', title: 'shell.nav.tabs.futurePreview' })
+    expect(isFocusRoute('/future')).toBe(false)
   })
 })
 

@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
+import { periodDisplayLabel } from '../../../lib/periodLabel'
 import type { ReportingPeriod } from '../../../lib/api/org'
 import { useFmt } from '../../../lib/fmt'
 import { Button, StatusPill } from '../../../ui'
@@ -17,7 +18,7 @@ export default function PeriodList({
   busyId: string | null
   onTransition: (p: ReportingPeriod, status: PeriodStatus) => void
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const f = useFmt()
   return (
     <motion.ul
@@ -38,7 +39,7 @@ export default function PeriodList({
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 id={`period-${p.id}`} className="type-h3 truncate text-[var(--text-primary)]">
-                  {p.label}
+                  {periodDisplayLabel(p.label, i18n.language)}
                 </h3>
                 <StatusPill size="sm" tone={tone.tone} dot={tone.dot}>
                   {t(`periods.status.${p.status}`)}

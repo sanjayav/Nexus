@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { SearchField, SegmentedControl, Select } from '../../../ui'
 import { useFmt } from '../../../lib/fmt'
-import { regionLabel } from '../../../components/factors'
+import { regionLabel, sourceTitle } from '../../../components/factors'
 import { categoryLabel, type ScopeFilter, type VersionView } from './model'
 import type { FactorTableState } from './useFactorTable'
 
@@ -70,7 +70,10 @@ export default function FactorToolbar({ table }: { table: FactorTableState }) {
           aria-label={t('efLibrary.filters.allSources')}
           value={filters.source}
           onChange={(e) => set('source', e.target.value)}
-          options={[all(t('efLibrary.filters.allSources')), ...facets.sources.map((s) => ({ value: s, label: s }))]}
+          options={[
+            all(t('efLibrary.filters.allSources')),
+            ...facets.sources.map((s) => ({ value: s, label: sourceTitle(t, s) })),
+          ]}
         />
         <Select
           size="sm"

@@ -45,7 +45,7 @@
     "title": "Request independent assurance",
     "intro": "A one-shot upload link will be generated. Copy it and send it to your auditor. They can submit their signed statement without a platform login; the statement is hashed and embedded in the next published version of the report for {{period}}.",
     "firm": "Auditor firm",
-    "firmPlaceholder": "e.g. LRQA Group, Deloitte",
+    "firmPlaceholder": "The assurance firm's registered name",
     "contactName": "Contact name",
     "contactNamePlaceholder": "Partner / signing auditor",
     "contactEmail": "Contact email",

@@ -17,7 +17,7 @@
     "global": { "label": "Global", "body": "GRI, ISSB, ESRS and CDP first. Global AI provider and hosting." },
     "cn": {
       "label": "Mainland China",
-      "body": "SSE / SZSE / BSE exchange guidelines first, mainland AI provider, onshore hosting and 绿证 / CCER ledgers."
+      "body": "SSE / SZSE / BSE exchange guidelines first, mainland AI provider, onshore hosting and GEC / CCER ledgers."
     },
     "effects": {
       "global": {
@@ -36,7 +36,7 @@
   },
   "compliance": {
     "title": "Hosting & compliance",
-    "description": "What auditors and regulators will ask for: where the data lives, your ICP filing, the 等保 (MLPS 2.0) level and the cross-border transfer basis under PIPL.",
+    "description": "What auditors and regulators will ask for: where the data lives, your ICP filing, the MLPS 2.0 level and the cross-border transfer basis under PIPL.",
     "mismatchTitle": "Data residency is outside mainland China",
     "mismatchBody": "Mainland workspaces usually keep data onshore. If data leaves the mainland, make sure the cross-border transfer basis below is filed."
   },
@@ -60,11 +60,11 @@
     },
     "icp": {
       "label": "ICP filing number",
-      "hint": "ICP 备案号 or 经营许可证 number for the service domain, shown in the site footer.",
+      "hint": "ICP filing number or operating licence number for the service domain, shown in the site footer.",
       "invalid": "Use the official format, for example 京ICP备12345678号-1 or 沪ICP证123456号."
     },
     "mlps": {
-      "label": "等保 (MLPS 2.0) level",
+      "label": "MLPS 2.0 level",
       "hint": "The classified-protection level the system has been assessed at. SaaS that holds personal data is usually Level 3.",
       "unset": "Not assessed",
       "levels": { "1": "Level 1", "2": "Level 2", "3": "Level 3", "4": "Level 4", "5": "Level 5" }

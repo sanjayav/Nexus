@@ -6,6 +6,7 @@ import type { QuestionAssignment } from '../../../lib/api/assignments'
 import type { NexusQuestionnaireItem } from '../../../lib/api/collection'
 import { getFramework } from '../../../lib/frameworks'
 import { itemLabel } from '../../../lib/itemLabel'
+import { splitLabel } from '../../../lib/splitLabel'
 import { useFmt } from '../../../lib/fmt'
 import { errorMessage } from '../../../lib/http/client'
 import { useAuth } from '../../../lib/session'
@@ -46,9 +47,7 @@ export default function FactDetailsPanel({
 
   const dimensions = [
     t('disclosureEditor.fact.periodFy', { year: reportingYear }),
-    ...(item.scope_split
-      ? [t(`disclosureEditor.fact.scope.${item.scope_split}`, { defaultValue: item.scope_split.replace(/_/g, ' ') })]
-      : []),
+    ...(item.scope_split ? [splitLabel(t, item.scope_split)] : []),
     item.reporting_scope === 'jv' ? t('disclosureEditor.fact.jv') : t('disclosureEditor.fact.group'),
   ]
   const value = assignment?.value

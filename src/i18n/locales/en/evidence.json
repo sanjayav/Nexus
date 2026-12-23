@@ -31,6 +31,7 @@
     "title": "Couldn't load evidence"
   },
   "openNamed": "Open {{code}}",
+  "openDisclosure": "Open disclosure",
   "tableAria": "Disclosures and their evidence",
   "search": "Search by code or wording",
   "viewAria": "Which disclosures to show",

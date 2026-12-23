@@ -9,7 +9,8 @@ import { collapseMotion } from '../../../ui/motion'
  * "Explore the demo workspace" on the sign-in page (GET /api/auth/demo).
  * Opens a list of the demo's personas (role + name); one click starts a
  * read-only demo session for that persona (POST /api/auth/demo). No password
- * exists anywhere in the bundle.
+ * exists anywhere in the bundle. Rendered as a row of the "other ways in"
+ * group on the sign-in page (NewHere), which supplies the border.
  */
 export default function DemoExplore({
   personas,
@@ -26,18 +27,14 @@ export default function DemoExplore({
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   return (
-    <section
-      aria-labelledby="demo-explore-title"
-      data-testid="demo-explore"
-      className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-strong)] bg-[var(--bg-primary)]"
-    >
+    <section aria-labelledby="demo-explore-title" data-testid="demo-explore">
       <button
         type="button"
         aria-expanded={open}
         aria-controls="demo-personas"
         onClick={() => setOpen((o) => !o)}
         data-testid="demo-explore-toggle"
-        className="flex min-h-[44px] w-full items-center gap-3 px-3 py-2.5 text-left transition-colors duration-micro ease-out hover:bg-[var(--bg-hover)]"
+        className="flex min-h-[56px] w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors duration-micro ease-out hover:bg-[var(--bg-hover)] focus-visible:-outline-offset-2"
       >
         <span className="min-w-0 flex-1">
           <span id="demo-explore-title" className="block text-small font-medium text-[var(--text-primary)]">
@@ -68,7 +65,7 @@ export default function DemoExplore({
                       aria-busy={busy}
                       aria-label={t('auth.demo.exploreAs', { name: p.name, role: p.roleLabel })}
                       data-persona-role={p.role ?? ''}
-                      className={`group flex h-10 w-full items-center gap-3 px-3 text-left transition-colors duration-micro ease-out hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-60 ${busy ? 'bg-[var(--bg-hover)]' : ''}`}
+                      className={`group flex h-10 w-full items-center gap-3 px-3.5 text-left focus-visible:-outline-offset-2 transition-colors duration-micro ease-out hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-60 ${busy ? 'bg-[var(--bg-hover)]' : ''}`}
                     >
                       <span className="min-w-0 flex-1 truncate text-small font-medium text-[var(--text-primary)]">
                         {p.roleLabel}

@@ -20,9 +20,9 @@ const run = pgDescribe
 const CN_ORG = '00000000-0000-0000-0000-0000000c0001'
 const DEMO_ORG = '00000000-0000-0000-0000-000000000001'
 const U = {
-  lin: { sub: '00000000-0000-0000-0000-0000000c0108', email: 'lin.xiaotong@lvyuan.example', org: CN_ORG },
-  li: { sub: '00000000-0000-0000-0000-0000000c0102', email: 'li.mingxuan@lvyuan.example', org: CN_ORG },
-  zhou: { sub: '00000000-0000-0000-0000-0000000c0100', email: 'zhou.zhenhua@lvyuan.example', org: CN_ORG },
+  lin: { sub: '00000000-0000-0000-0000-0000000c0108', email: 'lin.xiaotong@aeiforo-cn.example', org: CN_ORG },
+  li: { sub: '00000000-0000-0000-0000-0000000c0102', email: 'li.mingxuan@aeiforo-cn.example', org: CN_ORG },
+  zhou: { sub: '00000000-0000-0000-0000-0000000c0100', email: 'zhou.zhenhua@aeiforo-cn.example', org: CN_ORG },
   demoAdmin: { sub: '00000000-0000-0000-0000-000000000100', email: 'admin@aeiforo.com', org: DEMO_ORG },
 }
 const SUPABASE = 'https://abcdefghijklmnop.supabase.co'
@@ -384,7 +384,7 @@ run('Evidence storage (real Postgres, fake Supabase Storage)', () => {
       const r = await post('lin', {
         action: 'upload-evidence',
         assignment_id: assignmentId,
-        filename: '国网电费单.pdf',
+        filename: '电网电费单.pdf',
         file_type: 'application/pdf',
         content_base64: pdf.toString('base64'),
       })

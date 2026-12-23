@@ -5,7 +5,7 @@ import { useFmt } from '../../lib/fmt'
 import { Badge } from '../../ui'
 import { Callout } from './CalcForm'
 import { FactorSourceBadge } from './FactorSourceBadge'
-import { dataYear, regionLabel } from './factorMeta'
+import { dataYear, factorActivityLabel, regionLabel } from './factorMeta'
 import { localizeNote, type BuiltInFactor } from './breakdown'
 
 /**
@@ -62,7 +62,8 @@ export function LibraryFactorProvenance({ ef }: { ef: EmissionFactorRow }) {
       ),
     },
   ]
-  if (ef.fuel_or_activity) rows.push({ label: t('scope3.provenance.activity'), value: ef.fuel_or_activity })
+  if (ef.fuel_or_activity)
+    rows.push({ label: t('scope3.provenance.activity'), value: factorActivityLabel(t, ef.fuel_or_activity) })
   if (ef.source)
     rows.push({
       label: t('scope3.provenance.source'),

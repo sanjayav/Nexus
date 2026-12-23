@@ -1,8 +1,11 @@
 import { useTranslation } from 'react-i18next'
+import { NexusLogo } from './NexusLogo'
 import { useIsDark } from './useIsDark'
 
 /**
- * Brand assets. The Nexus symbol is a vector and is drawn at any size.
+ * Brand assets. The Nexus symbol is drawn in code (`NexusMark` / `NexusLogo`
+ * in ./NexusLogo); `BRAND_ASSETS.nexusMark` is the same mark as a file, for
+ * places that need a URL (documents, email).
  *
  * The Aeiforo and SmartESG marks exist only as raster artwork
  * (/public/brand/*.png, 159 px and 338 px tall). Scaled down to caption size
@@ -22,23 +25,7 @@ function useDarkSurface(surface: BrandSurface) {
   return surface === 'dark' || (surface === 'auto' && isDark)
 }
 
-/** The Nexus symbol. */
-export function NexusMark({ size = 24, className = '' }: { size?: number; className?: string }) {
-  return (
-    <img
-      src={BRAND_ASSETS.nexusMark}
-      alt=""
-      aria-hidden
-      width={size}
-      height={size}
-      draggable={false}
-      className={`flex-shrink-0 select-none ${className}`}
-      style={{ width: size, height: size }}
-    />
-  )
-}
-
-/** Nexus symbol + product name. */
+/** Nexus mark + product name, at the three lockup sizes. Built on `NexusLogo`. */
 export function NexusWordmark({
   size = 'md',
   surface = 'auto',
@@ -48,23 +35,14 @@ export function NexusWordmark({
   surface?: BrandSurface
   className?: string
 }) {
-  const { t } = useTranslation()
   const dark = useDarkSurface(surface)
-  const dims =
-    size === 'lg'
-      ? { mark: 36, text: 'text-[26px]' }
-      : size === 'sm'
-        ? { mark: 22, text: 'text-[16px]' }
-        : { mark: 28, text: 'text-[19px]' }
+  const px = size === 'lg' ? 34 : size === 'sm' ? 22 : 26
   return (
-    <span className={`inline-flex items-center gap-2.5 ${className}`}>
-      <NexusMark size={dims.mark} />
-      <span
-        className={`${dims.text} font-semibold leading-none tracking-[-0.02em]`}
-        style={{ color: surface === 'auto' ? 'var(--text-primary)' : dark ? '#F3F5F4' : '#121513' }}
-      >
-        {t('ui.brand.product')}
-      </span>
+    <span
+      className={`inline-flex ${className}`}
+      style={{ color: surface === 'auto' ? 'var(--text-primary)' : dark ? '#EDEFEE' : '#1A1917' }}
+    >
+      <NexusLogo size={px} />
     </span>
   )
 }

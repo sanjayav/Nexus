@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import { dataYear, regionLabel, sourceKey } from '../../../components/factors'
+import { dataYear, factorActivityLabel, regionLabel, sourceKey } from '../../../components/factors'
 import { toNumber } from '../../../lib/fmt'
 import type { PreferredEmissionFactor } from '../api'
 
@@ -24,7 +24,7 @@ export function categoryLabel(t: TFunction, c: string | null | undefined): strin
 }
 
 export function activityLabel(t: TFunction, name: string): string {
-  return t(`efLibrary.activities.${slug(name)}`, { defaultValue: name })
+  return factorActivityLabel(t, name)
 }
 
 /** Which versions of each activity group the table lists. */

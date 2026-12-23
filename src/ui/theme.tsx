@@ -3,36 +3,29 @@ import { createContext, useContext, useEffect, useState, ReactNode, useCallback 
 /**
  * Colour mode
  * ───────────
- *  • `colorMode` — user color preference: 'light' | 'auto' | 'dark'
- *    Persisted as the user's intent. Resolved against OS preference when 'auto'.
- *    Applied to <html data-color-mode="…"> (only 'light' | 'dark' — auto resolves).
- *    The light overlay tokens live under `:root[data-color-mode='light']`; the
- *    dark overlay under `:root[data-color-mode='dark']`. The Sidebar reads from
- *    `--bg-inverse`, which stays dark on both modes (premium navigation chrome).
+ *  • `colorMode` — the mode in force: 'light' | 'auto' | 'dark'.
+ *    DARK IS THE DEFAULT. A visitor with no stored choice gets dark, whatever
+ *    the operating system prefers. A stored choice is honoured: light, dark,
+ *    or "auto" (follow the system), which the user must pick themselves.
+ *  • Only an explicit choice is persisted (`setColorMode`); the default is
+ *    never written, so changing the default later reaches everyone who has
+ *    not chosen.
+ *  • Applied to <html data-color-mode="…"> ('light' | 'dark'; auto resolves).
+ *    `:root` holds the light tokens, `:root[data-color-mode='dark']` the dark
+ *    ones. index.html sets the attribute before first paint with the same
+ *    rule (keep the two in step).
  */
 
-export type ColorMode = 'light' | 'auto' | 'dark'
-export type ResolvedColorMode = 'light' | 'dark'
+import {
+  applyColorMode,
+  readStoredColorMode,
+  resolveColorMode,
+  storeColorMode,
+  type ColorMode,
+  type ResolvedColorMode,
+} from './colorMode'
 
-const COLOR_MODE_STORAGE_KEY = 'aeiforo_color_mode'
-const DEFAULT_COLOR_MODE: ColorMode = 'auto'
-
-function readInitialColorMode(): ColorMode {
-  if (typeof window === 'undefined') return DEFAULT_COLOR_MODE
-  try {
-    const stored = window.localStorage.getItem(COLOR_MODE_STORAGE_KEY)
-    if (stored === 'light' || stored === 'dark' || stored === 'auto') return stored
-  } catch {
-    // ignore
-  }
-  return DEFAULT_COLOR_MODE
-}
-
-function resolveColorMode(mode: ColorMode): ResolvedColorMode {
-  if (mode === 'light' || mode === 'dark') return mode
-  if (typeof window === 'undefined' || !window.matchMedia) return 'light'
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-}
+export type { ColorMode, ResolvedColorMode } from './colorMode'
 
 interface ThemeContextValue {
   colorMode: ColorMode
@@ -43,30 +36,25 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [colorMode, setColorModeState] = useState<ColorMode>(readInitialColorMode)
+  const [colorMode, setColorModeState] = useState<ColorMode>(readStoredColorMode)
   const [resolvedColorMode, setResolvedColorMode] = useState<ResolvedColorMode>(() =>
-    resolveColorMode(readInitialColorMode()),
+    resolveColorMode(readStoredColorMode()),
   )
 
   // Apply color mode + listen for OS preference changes when in 'auto'.
   useEffect(() => {
     const resolved = resolveColorMode(colorMode)
     setResolvedColorMode(resolved)
-    document.documentElement.setAttribute('data-color-mode', resolved)
-    try {
-      window.localStorage.setItem(COLOR_MODE_STORAGE_KEY, colorMode)
-    } catch {
-      // ignore
-    }
+    applyColorMode(resolved)
 
     if (colorMode !== 'auto' || typeof window === 'undefined' || !window.matchMedia) {
       return
     }
-    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    const media = window.matchMedia('(prefers-color-scheme: light)')
     const onChange = (e: MediaQueryListEvent) => {
-      const next: ResolvedColorMode = e.matches ? 'dark' : 'light'
+      const next: ResolvedColorMode = e.matches ? 'light' : 'dark'
       setResolvedColorMode(next)
-      document.documentElement.setAttribute('data-color-mode', next)
+      applyColorMode(next)
     }
     // Both modern and legacy listeners — older Safari uses addListener.
     if (media.addEventListener) media.addEventListener('change', onChange)
@@ -77,7 +65,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   }, [colorMode])
 
-  const setColorMode = useCallback((m: ColorMode) => setColorModeState(m), [])
+  const setColorMode = useCallback((m: ColorMode) => {
+    setColorModeState(m)
+    storeColorMode(m)
+  }, [])
 
   return (
     <ThemeContext.Provider value={{ colorMode, resolvedColorMode, setColorMode }}>{children}</ThemeContext.Provider>

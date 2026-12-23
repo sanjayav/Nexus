@@ -56,8 +56,11 @@
       "trust": "日志与存证",
       "activityHistory": "操作日志",
       "auditChain": "存证链",
-      "workspaceAccess": "试用与正式版"
-    }
+      "workspaceAccess": "试用与正式版",
+      "futurePreview": "演示预览"
+    },
+    "future": "智能报告",
+    "beta": "内测"
   },
   "sidebar": {
     "expand": "展开侧边栏",

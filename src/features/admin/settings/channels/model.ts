@@ -18,9 +18,6 @@ export const KIND_GROUPS: { id: string; kinds: string[] }[] = [
   { id: 'discussion', kinds: ['comment', 'mention'] },
 ]
 
-/** Brand initial tiles: monochrome ink, not vendor colours (no logos shipped). */
-export const MARK: Record<ImChannelId, string> = { dingtalk: '钉', feishu: '飞', wecom: '企' }
-
 /** WeCom group robots have no signing secret. */
 export const supportsSecret = (channel: ImChannelId) => channel !== 'wecom'
 

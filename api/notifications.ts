@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { route } from '../server/http/route.js'
 import { q, uuid } from '../server/http/validate.js'
+import { localiseNotificationRow } from '../server/notify/notify.js'
 import {
   listNotifications,
   markAllNotificationsRead,
@@ -46,7 +47,8 @@ export default route({ auth: 'session' })
       const kind = ctx.query.kind ?? null
       const rows = await listNotifications(ctx.sql, ctx.orgId, who, { limit, offset, kind })
       const counts = await notificationCounts(ctx.sql, ctx.orgId, who)
-      return { notifications: rows, unread: counts.unread, total: counts.total, limit, offset }
+      const notifications = rows.map((row) => localiseNotificationRow(row, ctx.locale))
+      return { notifications, unread: counts.unread, total: counts.total, limit, offset }
     },
   })
   .post({

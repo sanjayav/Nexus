@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { periodDisplayLabel } from '../../lib/periodLabel'
 import { Inbox, RefreshCw } from 'lucide-react'
 import { useAuth } from '../../lib/session'
 import { resolvePermissions } from '../../lib/rbac'
@@ -15,6 +16,7 @@ import AskComposer from './lead/AskComposer'
 import NeedsYou from './lead/NeedsYou'
 import DeadlineRunway from './lead/DeadlineRunway'
 import ExecutiveLead from './lead/ExecutiveLead'
+import FutureTeaser from './lead/FutureTeaser'
 
 /**
  * `/` — the persona home. GET /api/dashboard/home decides which blocks the
@@ -100,10 +102,11 @@ export default function MyDay() {
         <AskComposer
           className="mt-6"
           persona={persona}
-          period={data?.period?.label}
+          period={periodDisplayLabel(data?.period?.label, i18n.language)}
           framework={framework?.code ?? null}
         />
       )}
+      {persona !== 'operator' && <FutureTeaser className="mt-4" />}
       <div className="mt-section">
         <StateBoundary
           loading={home.isPending}
