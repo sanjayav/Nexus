@@ -40,7 +40,9 @@
     "noMatchBody": "请更换姓名或角色，或清除筛选后查看全部成员。",
     "noUsersTitle": "暂无成员",
     "noUsersBody": "邀请负责填报、审核和审批数据的成员，并为每人指定角色和负责单位。",
-    "addFirst": "邀请成员"
+    "addFirst": "邀请成员",
+    "noRolesTitle": "暂无角色",
+    "noRolesBody": "新建角色，设定成员可查看和操作的范围。"
   },
   "access": {
     "title": "调整权限",

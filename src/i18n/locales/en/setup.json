@@ -107,7 +107,7 @@
     },
     "industry": "Industry",
     "aShare": "A-share stock code",
-    "aShareHint": "6 digits, e.g. 600519.",
+    "aShareHint": "6 digits, e.g. 60XXXX.",
     "hShare": "H-share stock code",
     "hShareHint": "Shown as {{example}}.",
     "stockInvalid": "Enter a valid stock code.",

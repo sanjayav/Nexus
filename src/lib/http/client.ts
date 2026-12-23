@@ -183,8 +183,9 @@ function emit<K extends HttpEventName>(name: K, payload: HttpEventMap[K]): void 
 // ─── Language ────────────────────────────────────────────────────────────────
 
 /**
- * BCP-47 tag for the UI language, sent as Accept-Language. The server
- * resolves: users.locale → this header → org market default → en.
+ * BCP-47 tag for the UI language. Sent as X-UI-Language (and Accept-Language):
+ * the server answers in the language on screen, ahead of the saved
+ * users.locale, so switching language never leaves server text behind.
  */
 export function currentLanguageTag(): string {
   let lng = i18next.language || ''
@@ -196,6 +197,12 @@ export function currentLanguageTag(): string {
     }
   }
   return lng.startsWith('zh') ? 'zh-CN' : 'en'
+}
+
+/** Request headers that tell the server which language the screen is in. */
+export function languageHeaders(): Record<string, string> {
+  const tag = currentLanguageTag()
+  return { 'Accept-Language': tag, 'X-UI-Language': tag }
 }
 
 // ─── Session refresh ─────────────────────────────────────────────────────────
@@ -219,7 +226,7 @@ export function refreshSession(): Promise<boolean> {
     try {
       const res = await fetch(`${API_BASE}/auth/refresh`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}`, 'Accept-Language': currentLanguageTag() },
+        headers: { Authorization: `Bearer ${token}`, ...languageHeaders() },
       })
       if (res.status === 404 || res.status === 405) {
         refreshUnsupported = true
@@ -352,7 +359,7 @@ async function send(path: string, opts: RequestOptions): Promise<Response> {
   let replayedAfterRefresh = false
   for (let attempt = 0; ; attempt++) {
     const headers = new Headers(extra)
-    headers.set('Accept-Language', currentLanguageTag())
+    for (const [k, v] of Object.entries(languageHeaders())) headers.set(k, v)
     if (typeof body === 'string' && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
     const token = auth ? getToken() : null
     if (token) {

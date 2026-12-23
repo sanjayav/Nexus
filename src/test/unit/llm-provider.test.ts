@@ -73,7 +73,7 @@ beforeEach(() => {
     if (q.startsWith('SELECT org_id, market')) return settingsRow ? [settingsRow] : []
     if (q.includes("->> 'locale'")) return [{ locale: userLocale }]
     if (q.startsWith('SELECT name, industry, country FROM organisations'))
-      return [{ name: '绿源新材料', industry: 'Chemicals', country: 'CN' }]
+      return [{ name: 'Aeiforo 新材料', industry: 'Chemicals', country: 'CN' }]
     return []
   })
 })

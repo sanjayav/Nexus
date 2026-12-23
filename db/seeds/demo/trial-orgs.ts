@@ -3,8 +3,11 @@
  * read-only state and the console's trial columns can be seen locally.
  * NEVER production (db/seeds/demo/index.ts refuses NODE_ENV=production).
  *
- *   trial@brightwater.example   Brightwater Foods      trial, 12 days left (banner)
- *   expired@kestrel.example     Kestrel Logistics      trial ended 3 days ago (read-only)
+ *   trial@aeiforo-labs.example        Aeiforo Labs       trial, 12 days left (banner)
+ *   expired@aeiforo-ventures.example  Aeiforo Ventures   trial ended 3 days ago (read-only)
+ *
+ * They stand in for workspaces created by self-serve sign-up, which always carry the name the
+ * person typed (server/tenancy/provision.ts); like every demo organisation they are Aeiforo entities.
  *
  * Both admins are platform_admin; the password is DEMO_PASSWORD (default
  * "demo2026"). The trial dates are re-anchored to "now" on every run, so the
@@ -14,25 +17,20 @@ import * as bcrypt from 'bcryptjs'
 import type { Sql } from '../../../server/platform/db.js'
 import { ensureSystemRoles, setUserRole } from '../../../server/access/roles.js'
 import { TRIAL_DAYS, TRIAL_SEAT_LIMIT } from '../../../shared/subscription.js'
+import { TRIAL_DEMO } from './brand.js'
 
 export const TRIAL_DEMO_ORGS = [
   {
-    orgId: '00000000-0000-0000-0000-0000000d0001',
+    ...TRIAL_DEMO.active,
     rootId: '00000000-0000-0000-0000-0000000d0002',
     userId: '00000000-0000-0000-0000-0000000d0100',
-    name: 'Brightwater Foods',
-    slug: 'brightwater-foods-demo',
-    email: 'trial@brightwater.example',
     admin: 'Olivia Hart',
     daysLeft: 12,
   },
   {
-    orgId: '00000000-0000-0000-0000-0000000e0001',
+    ...TRIAL_DEMO.expired,
     rootId: '00000000-0000-0000-0000-0000000e0002',
     userId: '00000000-0000-0000-0000-0000000e0100',
-    name: 'Kestrel Logistics',
-    slug: 'kestrel-logistics-demo',
-    email: 'expired@kestrel.example',
     admin: 'Sam Okafor',
     daysLeft: -3,
   },

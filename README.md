@@ -25,7 +25,7 @@ npm run db:reset:local    # drop schema → db/migrations → reference seed →
 npm run dev:all           # Vite http://localhost:5173 + API http://localhost:3000 (Vite proxies /api)
 ```
 
-- `npm run db:seed:local` applies pending migrations and the seeds without dropping anything; `-- --no-cn` skips the 绿源 demo org.
+- `npm run db:seed:local` applies pending migrations and the seeds without dropping anything; `-- --no-cn` skips the Aeiforo China demo org.
 - `scripts/dev-api.ts` serves `api/**` the way Vercel does and re-imports only the route file on each request. Restart `npm run dev:api` after changing anything in `server/` or `shared/`.
 - **Several stacks side by side** (one per engineer or agent): values exported in the shell win over the dotenv files. Give each stack its own database and ports:
   ```bash
@@ -41,7 +41,7 @@ npm run dev:all           # Vite http://localhost:5173 + API http://localhost:30
 | Organisation | Email | Role |
 |---|---|---|
 | Nexus Platform (operator, no tenant data) | `ops@aeiforo.com` | `platform_operator` → `/console` |
-| Nexus Demo Workspace (global, English) | `admin@aeiforo.com` | `platform_admin` |
+| Aeiforo Group (global, English; the public demo) | `admin@aeiforo.com` | `platform_admin` |
 | | `so@aeiforo.com` | `group_sustainability_officer` |
 | | `ro@aeiforo.com` | `report_owner` |
 | | `board@aeiforo.com` | `board_signatory` |
@@ -50,23 +50,23 @@ npm run dev:all           # Vite http://localhost:5173 + API http://localhost:30
 | | `author@aeiforo.com` | `section_author` |
 | | `maya@aeiforo.com` | `data_contributor` |
 | | `aud@aeiforo.com` | `auditor` |
-| Brightwater Foods (self-serve, free trial) | `trial@brightwater.example` | `platform_admin`; trial with 12 days left (trial banner) |
-| Kestrel Logistics (self-serve, trial ended) | `expired@kestrel.example` | `platform_admin`; trial ended 3 days ago, so read-only |
-| 绿源控股集团 (A+H demo, market `cn`, zh UI) | `zhou.zhenhua@lvyuan.example` | `platform_admin` |
-| | `wang.jing@lvyuan.example` | `group_sustainability_officer` |
-| | `zhang.lei@lvyuan.example` | `report_owner` |
-| | `qian.hui@lvyuan.example` | `board_signatory` (mobile +852 5123 0202) |
-| | `li.mingxuan@` / `wu.min@lvyuan.example` | `subsidiary_lead` |
-| | `chen.siyuan@` / `ma.xiaofeng@lvyuan.example` | `plant_manager` |
-| | `he.yun@lvyuan.example` | `section_author` |
-| | `liu.yang@` / `zhao.xue@` / `sun.lihua@` / `lin.xiaotong@lvyuan.example` | `data_contributor` |
-| | `huang.wei@lvyuan.example` | `auditor` |
+| Aeiforo Labs (self-serve, free trial) | `trial@aeiforo-labs.example` | `platform_admin`; trial with 12 days left (trial banner) |
+| Aeiforo Ventures (self-serve, trial ended) | `expired@aeiforo-ventures.example` | `platform_admin`; trial ended 3 days ago, so read-only |
+| Aeiforo China Holdings Group / Aeiforo（中国）控股集团 (Aeiforo China; A+H demo, market `cn`, zh UI) | `zhou.zhenhua@aeiforo-cn.example` | `platform_admin` |
+| | `wang.jing@aeiforo-cn.example` | `group_sustainability_officer` |
+| | `zhang.lei@aeiforo-cn.example` | `report_owner` |
+| | `qian.hui@aeiforo-cn.example` | `board_signatory` (mobile +852 5123 0202) |
+| | `li.mingxuan@` / `wu.min@aeiforo-cn.example` | `subsidiary_lead` |
+| | `chen.siyuan@` / `ma.xiaofeng@aeiforo-cn.example` | `plant_manager` |
+| | `he.yun@aeiforo-cn.example` | `section_author` |
+| | `liu.yang@` / `zhao.xue@` / `sun.lihua@` / `lin.xiaotong@aeiforo-cn.example` | `data_contributor` |
+| | `huang.wei@aeiforo-cn.example` | `auditor` |
 
 Trial dates are relative to the seeding day (`db/seeds/demo/trial-orgs.ts`, `db/seeds/demo/dates.ts`), so "12 days left" holds however old the local database is.
 
-- **Phone sign-in.** Every 绿源 user has a mobile number: +86 138 0000 0100 – 0110 (`CN_DEMO_PHONES` in `db/seeds/demo/personas.ts`), 张磊 +86 138 0000 0120, 何芸 +86 138 0000 0122 and 钱慧 +852 5123 0202. In local development and CI, with no SMS provider, the code is always `000000`, and the login page shows the phone tab because `GET /api/auth/providers` answers `{ phone: true }`.
+- **Phone sign-in.** Every Aeiforo China user has a mobile number: +86 138 0000 0100 – 0110 (`CN_DEMO_PHONES` in `db/seeds/demo/personas.ts`), 张磊 +86 138 0000 0120, 何芸 +86 138 0000 0122 and 钱慧 +852 5123 0202. In local development and CI, with no SMS provider, the code is always `000000`, and the login page shows the phone tab because `GET /api/auth/providers` answers `{ phone: true }`.
 - **Rate limits.** Login allows 10 attempts per minute per IP and 20 per 5 minutes per account; the other limits are in §6. The counters live in `rate_limit_buckets`. Reset them locally with `npm run db:reset:local -- --rate-limits` (empties that table only; no migrations, no seeds).
-- **Public demo.** The Nexus Demo Workspace is the public demo organisation (`organisations.is_public_demo`, migration 0506): the login page offers "Explore the demo workspace", which signs in as any of its nine personas without a password (§7.10). Every session in it is read-only, password sign-ins included, so `admin@aeiforo.com` and the other demo accounts above can look but not change anything. Use 绿源 or the trial organisations to try writes locally.
+- **Public demo.** Aeiforo Group is the public demo organisation (`organisations.is_public_demo`, migration 0506): the login page offers "Explore the demo workspace", which signs in as any of its nine personas without a password (§7.10). Every session in it is read-only, password sign-ins included, so `admin@aeiforo.com` and the other demo accounts above can look but not change anything. Use Aeiforo China or the trial organisations to try writes locally.
 
 **Commands**
 
@@ -81,7 +81,7 @@ Trial dates are relative to the seeding day (`db/seeds/demo/trial-orgs.ts`, `db/
 | `npm run e2e` / `e2e:stack` / `uat:stack` | Playwright (§11) |
 | `npm run check` / `check:full` | typecheck + lint + unit + build + bundle budget + `npm audit --audit-level=high`; `check:full` adds `test:pg` and `e2e:stack` |
 | `npm run db:migrate` / `db:migrate:status` | apply or list `db/migrations` (`-- --dry-run` also works) |
-| `npm run db:seed:reference` / `db:seed:demo` | reference data (production-safe) / demo data (refused in production; `-- --no-cn` skips 绿源) |
+| `npm run db:seed:reference` / `db:seed:demo` | reference data (production-safe) / demo data (refused in production; `-- --no-cn` skips Aeiforo China) |
 | `npm run db:reset:local` / `db:seed:local` | local rebuild, with or without dropping (`-- --rate-limits` empties the limiters only) |
 | `npm run jobs:escalate` / `jobs:trial` | the daily reminder / trial jobs locally (`-- --day YYYY-MM-DD`, `-- --force` / `-- --at YYYY-MM-DD`) |
 | `npm run db:verify-cutover` · `db:relabel-region` · `db:backfill-public-tokens` · `storage:setup` · `storage:backfill` | production cut-over tools (§13) |
@@ -260,7 +260,8 @@ i18n/                 index.ts (lazy per-language bundles), bundles/, zhTerminol
 test/                 unit/, component/ (jsdom + msw), node/ (real handlers, Postgres), setup.ts, server.ts (msw handlers)
 ```
 
-- **`src/ui/`**: Avatar, AvatarStack, Badge, Banner, BrandLockup, BulkActionBar, Button, ButtonLink, Card, ChartFrame, Check, ChoiceCard, CodeInput, ConfirmSheet, DataTable, DeltaBar, DetailList, Dialog, EmptyState, Field, FileDropZone, HashValue, IconButton, IconTile, Illustration, Input, Kbd, LifecycleStepper, Menu, MeterList, MultiSelectFilter, NumberTicker, PageHeader, Progress, ProgressRing, RowActions, SealCheck, SearchField, Section, SectionHeader, SegmentedControl, Select, SideSheet, Skeleton, Sparkline, SplitBar, StatLedger, StatTile, StateBoundary, StatusPill, StepRail, Tabs, ThemeToggle, Toaster, Tooltip; plus `motion.ts`, `theme.tsx`, `toast.ts`, `useCountdown.ts` and `rowFocus.ts`.
+- **`src/ui/`**: Avatar, AvatarStack, Badge, Banner, BrandLockup, BulkActionBar, Button, ButtonLink, Card, ChartFrame, Check, ChoiceCard, CodeInput, ConfirmSheet, DataTable, DeltaBar, DetailList, Dialog, EmptyState, Field, FileDropZone, HashValue, IconButton, IconTile, Illustration, Input, Kbd, LifecycleStepper, Menu, MeterList, MultiSelectFilter, NumberTicker, PageHeader, Progress, ProgressRing, RowActions, SealCheck, SearchField, Section, SectionHeader, SegmentedControl, Select, SideSheet, Skeleton, Sparkline, SplitBar, StatLedger, StatTile, StateBoundary, StatusPill, StepRail, Switch, Tabs, ThemeToggle, Toaster, Tooltip; `NexusLogo.tsx` (`NexusMark`, `NexusLogo`: the product mark, drawn in code) and `AnimatedIcons.tsx` (`AnimatedCheck`, `AnimatedArrow`, `LoadingMark`); plus `motion.ts`, `theme.tsx`, `toast.ts`, `useCountdown.ts` and `rowFocus.ts`.
+- **Look**: dark is the default colour mode (`src/ui/colorMode.ts` and the inline script in `index.html` share one rule: only a stored choice of light, dark or "follow the system" changes it; editing that script means a new CSP hash in `vercel.json`). Jade green is the single accent (`--color-accent*` in `src/index.css`); icons are lucide at a 1.5 stroke. Fonts are self-hosted in `public/fonts`: Geist, Geist Mono, Nexus Serif, and for Chinese Nexus Sans SC (a Noto Sans SC subset, OFL 1.1, fourteen `unicode-range` slices, about 1.9 MB in total of which a Chinese session downloads the two UI slices, 280 KB, and a further 95–165 KB slice only when user content needs a character outside them; other languages download none). Rebuild it with `scripts/build-zh-font.py` when the Chinese text changes a lot.
 - **`src/components/`**: AiLabel, CnFilingFooter, CommentThread, FrameworkBadge, InvitationList, InviteComposer, JargonTooltip, JourneyBar, LanguageSwitch, MfaSection, SavedViewsBar, SetupGuard, StepFrame; `factors/` (emission-factor forms and provenance), `notifications/`, `public/` (PublicFrame, LangSegment), `settings/` (SignOutEverywhere, primitives), `shared/` (ReasonDialog, ReturnedNote, RevokeButton, RolePicker, SaveStatus, ScopeTag, WaitingAge), `value-entry/` (the value-entry panel).
 
 **Conventions** (enforced by `eslint.config.js` and the gate tests)
@@ -272,7 +273,7 @@ test/                 unit/, component/ (jsdom + msw), node/ (real handlers, Pos
 - **Routes**: one canonical URL per page. Add the page to `PAGES` and `APP_ROUTES` in `src/app/routes.tsx`, its permission to `ROUTE_PERMISSIONS` in `shared/access`, and the page to `src/app/shell/navigation.ts` if it belongs in the sidebar. An old URL goes into `REDIRECTS`, pointing straight at a canonical route (`src/test/unit/routes.test.tsx`).
 - Prettier (`.prettierrc.json`: no semicolons, single quotes, trailing commas, width 120) formats everything except `README.md`; `.git-blame-ignore-revs` is for the one-shot reformat commit.
 
-**Canonical routes**: `/` (persona home) · `/my-tasks` · `/inbox` · `/work/calendar` · `/workflow` · `/workflow/review` · `/workflow/approval` · `/reports` · `/reports/:reportId` · `/reports/:reportId/read` · `/reports/library` · `/reports/ixbrl` · `/reports/auditor` · `/reports/ai` · `/disclosure-editor/:frameworkId` · `/data/spreadsheet` · `/data/entry/:questionId` · `/data/evidence` · `/data/connectors[/:id]` · `/data/green-ledger` · `/data/ef-library` · `/data/anomalies` · `/calculators[/scope3|/pcaf]` · `/analytics` · `/aggregator` · `/setup` · `/admin/{assignments,periods,materiality,targets,data-standard,gwp,users,scim,api-keys,system-status,audit,audit-chain}` · `/settings` · `/settings/workspace-access`. Operator: `/console`. Public: `/login`, `/signup`, `/signup/verify`, `/register?token=`, `/forgot-password`, `/reset-password`, `/verify/:token`, `/assure/:token`, `/public/report/:token`. Logged-out visitors to any other path go to `/login`; a signed-in user who may not open a route gets the 403 page (`src/app/RouteGuard.tsx`).
+**Canonical routes**: `/` (persona home) · `/my-tasks` · `/inbox` · `/work/calendar` · `/workflow` · `/workflow/review` · `/workflow/approval` · `/reports` · `/reports/:reportId` · `/reports/:reportId/read` · `/reports/library` · `/reports/ixbrl` · `/reports/auditor` · `/reports/ai` · `/disclosure-editor/:frameworkId` · `/data/spreadsheet` · `/data/entry/:questionId` · `/data/evidence` · `/data/connectors[/:id]` · `/data/green-ledger` · `/data/ef-library` · `/data/anomalies` · `/calculators[/scope3|/pcaf]` · `/analytics` · `/aggregator` · `/setup` · `/admin/{assignments,periods,materiality,targets,data-standard,gwp,users,scim,api-keys,system-status,audit,audit-chain}` · `/settings` · `/settings/workspace-access` · `/future` (Future Reporting, beta: a guided preview of AI-led reporting on sample data only; open to every member, no writes, no AI calls; `src/features/future`). Operator: `/console`. Public: `/login`, `/signup`, `/signup/verify`, `/register?token=`, `/forgot-password`, `/reset-password`, `/verify/:token`, `/assure/:token`, `/public/report/:token`. Logged-out visitors to any other path go to `/login`; a signed-in user who may not open a route gets the 403 page (`src/app/RouteGuard.tsx`).
 
 ## 4. Database and migrations
 
@@ -303,7 +304,7 @@ The schema lives in `db/migrations/NNNN_name.sql`. `npm run db:migrate` (`db/mig
 | `0503_server_hardening` | `users.token_version` (session revocation); `assurance_requests.statement_storage_path`. |
 | `0504_upload_intents` | `storage_upload_intents`: signed direct uploads until they are confirmed; swept after 24 h. |
 | `0505_token_routing` | `public_token_index` (SHA-256 of every public token → organisation, so public links route to the right region; backfilled for the database it runs on) and `sso_exchange_codes` (one-time SSO codes). |
-| `0506_public_demo` | `organisations.is_public_demo`: at most one organisation (partial unique index), always a tenant with no trial end (check constraint). Marks the Nexus Demo Workspace (`00000000-0000-0000-0000-000000000001`) where it exists; the demo seed marks it too. |
+| `0506_public_demo` | `organisations.is_public_demo`: at most one organisation (partial unique index), always a tenant with no trial end (check constraint). Marks Aeiforo Group (`00000000-0000-0000-0000-000000000001`) where it exists; the demo seed marks it too. |
 | `0507_supabase_advisors` | Clears the Supabase advisor warnings: a fixed `search_path` on the four integrity functions (`nexus_hash_field`, `nexus_approval_hash`, `nexus_approvals_guard`, `nexus_guard`) and drops three duplicate indexes left by `0000_baseline`. No data changes. |
 | `0508_ai_platform` | AI as a metered, cited capability: `ai_usage` (one row per AI request: feature, provider, model, tokens, outcome; the daily token budget sums it), `org_settings.ai_daily_token_budget`, `ai_drafts` and `ai_draft_insertions` (drafts with their citations, and the report blocks that hold AI-generated text), `ai_review_summaries` (one per assignment version and language) and `ai_gap_analyses.question_hash` (the cached answer belongs to its question). RLS on every new table. |
 
@@ -315,8 +316,15 @@ The schema lives in `db/migrations/NNNN_name.sql`. `npm run db:migrate` (`db/mig
   - the global emission factors (incl. China MEE / GB/T and refrigerant GWP-100);
   - the framework catalogues (GRI, ESRS, ISSB, TCFD, CDP, SEC, California, EU Taxonomy, CN-SSE, CN-CSDS, HKEX ESG, CASS-ESG);
   - connector templates, concept mappings and the data standard.
-- `npm run db:seed:demo` (`db/seeds/demo/*`) writes the demo operator, the Nexus Demo Workspace, 绿源 (unless `--no-cn`) and the two trial organisations, with users, entity trees, periods, assignments, routing, approvals and draft reports. Dates are relative to the seeding day. It refuses `NODE_ENV=production`. A brand-new empty organisation needs none of it.
-- **Backfills**: `scripts/backfill-period-years.ts` and `scripts/backfill-data-value-org.ts` (dry-run by default; `db:reset:local` runs them), plus the cut-over tools in §13. `scripts/scrub-pttgc.ts` is a historical one-shot clean-up of old demo names.
+- `npm run db:seed:demo` (`db/seeds/demo/*`) writes the demo operator, Aeiforo Group, Aeiforo China (unless `--no-cn`) and the two trial organisations, with users, entity trees, periods, assignments, routing, approvals and draft reports. Dates are relative to the seeding day. It refuses `NODE_ENV=production`. A brand-new empty organisation needs none of it.
+- **Backfills**: `scripts/backfill-period-years.ts` and `scripts/backfill-data-value-org.ts` (dry-run by default; `db:reset:local` runs them), plus the cut-over tools in §13. `npm run db:demo:rebrand` renames the demo workspaces of an existing database (below).
+- **Demo names.** Every demo workspace is a fictional Aeiforo entity and no demo content names a real company: Aeiforo Group (global, with Aeiforo Materials, Aeiforo Polymers and the Northern, Eastern, Western and Harbour sites), Aeiforo China Holdings Group (`name_zh` Aeiforo（中国）控股集团, with its five 二级单位 such as Aeiforo 新材料（四川宜宾）) and the two trial examples, Aeiforo Labs and Aeiforo Ventures. No demo string mixes languages: an organisation has an English pair (`name`, `legal_name`) and a Chinese pair (`name_zh`, `legal_name_zh`), the only localized columns the schema has for tenant content; everything else a tenant types (unit and site names, people, answers, comments, file names, report text) is stored once, so the global demo is written in English and the mainland demo in Chinese. The names live in `db/seeds/demo/brand.ts`; `src/test/node/demo-brand-guard.test.ts` fails on a retired demo name or on a real company name in the seeds, the app, the tests or this file. A workspace created by sign-up or by an operator carries the name that was typed and starts empty (`server/tenancy/provision.ts`).
+- **Renaming an existing database** (`db/seeds/demo/rebrand.ts`). A database seeded before the names changed, production's public demo included, is brought to them by `npm run db:demo:rebrand`. It is a dry run unless `-- --apply` is given:
+  ```bash
+  npm run db:demo:rebrand                                          # prints every value that would change; writes nothing (exit 3 = changes found)
+  npm run db:demo:rebrand -- --apply --operator <you>@aeiforo.com  # one transaction, then a second pass that must find nothing
+  ```
+  It touches only the four demo organisations, by fixed id, and each only when its slug is one the demo has carried (the global one also when it is the public demo); an organisation with one of those ids and another slug is reported and left alone. Inside them it replaces the retired names in every text, JSON and text-array column (sign-in emails of the mainland demo move to `@aeiforo-cn.example`, the trial examples to `trial@aeiforo-labs.example` and `expired@aeiforo-ventures.example`) and sets the identity rows by id (organisation, entity tree, facility coordinates, the fictional stock codes). It never rewrites approval records, the audit trails, the hash chain, frozen report versions, signatures, artefacts, hashes or storage paths; retired names found there are listed as left in place. The transaction ends with a check per table that raises, and so rolls everything back, if a retired name is still in a rewritten column, and it writes one `platform_audit_log` row (`demo.rebranded`) per organisation. `db:seed:demo` runs the same rename first, so re-seeding an old local database renames its rows instead of adding a second set. Target and remote-database rule as for `db:migrate` (`MIGRATE_DATABASE_URL`, else `DATABASE_URL`). `src/test/node/demo-rebrand.integration.test.ts` proves it on a database built under the retired names, with a look-alike customer organisation that must not change.
 
 ## 5. Roles and permissions
 
@@ -495,9 +503,9 @@ Anyone can create an organisation for their company and use the full platform fr
 6. **Expiry.** When the trial ends without conversion, the organisation becomes read-only (§6). Every change answers 402 `trial_expired`; the banner and a read-only notice explain why and point to "Request full platform"; reads, sign-in, the request itself, notifications, language and support access keep working.
 
 ### 7.10 Public demo
-One organisation, the Nexus Demo Workspace, is open to everyone to look around, read-only. Anyone who wants to work with their own data starts a free trial (§7.9) and gets their own organisation.
+One organisation, Aeiforo Group, is open to everyone to look around, read-only. Anyone who wants to work with their own data starts a free trial (§7.9) and gets their own organisation.
 
-1. **Pick a persona** (`/login` → "Explore the demo workspace"). `GET /api/auth/demo` answers `{ enabled, personas: [{ id, name, role, roleLabel }] }`: the demo organisation's active users that have a role, never Nexus staff, most senior role first, labelled in the request language. No email or password is sent to the browser. Locally the nine personas are the Nexus Demo Workspace accounts in §1.
+1. **Pick a persona** (`/login` → "Explore the demo workspace"). `GET /api/auth/demo` answers `{ enabled, personas: [{ id, name, role, roleLabel }] }`: the demo organisation's active users that have a role, never Nexus staff, most senior role first, labelled in the request language. No email or password is sent to the browser. Locally the nine personas are Aeiforo Group accounts in §1.
 2. **Sign in.** `POST /api/auth/demo { userId }` returns a session for that persona (`{ token, expiresAt, user }`, the same session user as a login, with `publicDemo: true`). The token carries `demo: true` and lives 2 hours; refresh keeps it alive for at most 12. A user outside the demo organisation, an inactive user or an operator answers 404 `demo_persona_not_found`; with `PUBLIC_DEMO=off`, 404 `demo_unavailable`. Issuing a session writes nothing to the shared organisation (no last-login, no audit row); the server log records the persona's user id only. Contract: `shared/contracts/auth.ts`.
 3. **Explore.** The persona lands on their home (§7.7) and can open every page their role allows. The shell shows "Demo workspace — read-only. Start your free 90-day trial" instead of the trial banner, and the button goes to `/signup`. Settings hides sign out of all devices; changing the language changes the screen only.
 4. **Try to change something.** The server answers 403 `demo_read_only` (§6), and the app opens a dialog: "Start free trial" (`/signup`) or "Keep exploring".
@@ -543,7 +551,7 @@ The demo organisation never expires and never gets trial notices: 0506 clears it
 ## 9. China edition
 
 **Shipped**
-- **Market `cn`**: set at provisioning or sign-up and in Settings → Market (the 绿源 demo uses it). It gives a zh default locale, the Asia/Shanghai calendar, CNY, the mainland AI provider (`LLM_CN_*`) and the regulatory calendar for SSE/SZSE/BSE/HKEX. New `cn` tenants start with AI off.
+- **Market `cn`**: set at provisioning or sign-up and in Settings → Market (the Aeiforo China demo uses it). It gives a zh default locale, the Asia/Shanghai calendar, CNY, the mainland AI provider (`LLM_CN_*`) and the regulatory calendar for SSE/SZSE/BSE/HKEX. New `cn` tenants start with AI off.
 - **Terminology**: a full zh UI, held to the terminology and typography gate `src/i18n/zhTerminology.ts`. The gate bans terms such as 工作区, 财年/FY, 业务单元, 框架包, 驻留 and 「」, and requires full-width punctuation plus a half-width space between Chinese and Latin text or digits (`src/i18n/zhSpacing.ts`). `src/test/unit/zh-terminology.test.ts` scans every zh string the product ships. Product terms: 组织 (never 工作区), 免费试用, 正式版.
 - **Onboarding**: 统一社会信用代码 validation (GB 32100 check digit), A/H stock codes, consolidation method (运营控制权法 …), the entity levels 集团 → 二级单位 → 基地, 归口部门 on assignments, and 催办 reminders.
 - **Reports**: the SSE guideline outline; titles 《YYYY 年度可持续发展报告》 / 《YYYY 年度环境、社会及管治报告》; board dates in Beijing time; Chinese PDF/DOCX/iXBRL with CSAE 3101 assurance wording; a 繁體中文（香港） edition for HKEX (`shared/zhHant.ts`, OpenCC cn→hk plus HKEX terms such as 持份者, 管治 and 鑒證).
@@ -626,9 +634,9 @@ The suites: `admin-export`, `api-security` (auth, tenancy, grants, four-eyes, fr
 **End-to-end** (`e2e/`, Chromium)
 - `auth`, `health`, `accessibility` (axe, WCAG 2.1 AA critical/serious, with reduced motion), `visual`, `happy-path`;
 - `navigation`: every sidebar and admin route in en and zh, plus every legacy URL;
-- `homes`: every demo persona of both demo orgs, in en and zh; 绿源 users sign in by phone;
+- `homes`: every demo persona of both demo orgs, in en and zh; Aeiforo China users sign in by phone;
 - `route-guard`: a contributor gets the 403 page on an admin URL, and the admin does not;
-- `onboarding-flow`, `collection-flow`, `report-lifecycle` (zh, 绿源) and `self-serve-trial`;
+- `onboarding-flow`, `collection-flow`, `report-lifecycle` (zh, Aeiforo China) and `self-serve-trial`;
 - `public-demo`: a visitor explores as a contributor, is refused a save and starts a trial.
 
 Running them:
@@ -642,7 +650,7 @@ npm run build && npm run uat:stack
 ```
 
 `uat:stack` resets the local database and runs Playwright with `UAT=1` against the production build (`E2E_STACK=1`, one worker). `playwright.config.ts` then defines two projects:
-1. `uat-personas` runs `e2e/uat/personas.spec.ts`: 13 personas — operator, org admin, group sustainability officer, report owner, board signatory, subsidiary lead, plant manager, section author, data contributor, auditor, 绿源 contributor signing in by phone (zh), trial admin and expired-trial admin. Each signs in, sees their home in en and then in zh (with no banned zh terms), opens the page of their core job, is refused a forbidden route (the 403 page; the operator bounced to `/console`; a tenant admin gets the 404 page for `/console`, which does not exist in the tenant app) and signs out. No API call may answer 401/403 on the way and no page may throw. The trial admin sees "12 days left" and no pricing; the expired-trial admin's write gets 402 `trial_expired`. The Nexus Demo Workspace personas sign in with a password and are read-only there (§7.10), so their journeys only read. Three more journeys: a new self-serve sign-up in zh (sign up → code → setup checklist with the trial banner); a public-demo visitor who opens the contributor persona from the demo button, works a Scope 1 figure with the calculator, has the save refused with the read-only dialog (nothing saved) and goes on to sign-up; and sign out of all devices in the Brightwater trial organisation, which ends a second session and opens sign-in with its explanation. A contributor's real submission with evidence runs in `collection-flow` (绿源).
+1. `uat-personas` runs `e2e/uat/personas.spec.ts`: 13 personas — operator, org admin, group sustainability officer, report owner, board signatory, subsidiary lead, plant manager, section author, data contributor, auditor, Aeiforo China contributor signing in by phone (zh), trial admin and expired-trial admin. Each signs in, sees their home in en and then in zh (with no banned zh terms), opens the page of their core job, is refused a forbidden route (the 403 page; the operator bounced to `/console`; a tenant admin gets the 404 page for `/console`, which does not exist in the tenant app) and signs out. No API call may answer 401/403 on the way and no page may throw. The trial admin sees "12 days left" and no pricing; the expired-trial admin's write gets 402 `trial_expired`. Aeiforo Group personas sign in with a password and are read-only there (§7.10), so their journeys only read. Three more journeys: a new self-serve sign-up in zh (sign up → code → setup checklist with the trial banner); a public-demo visitor who opens the contributor persona from the demo button, works a Scope 1 figure with the calculator, has the save refused with the read-only dialog (nothing saved) and goes on to sign-up; and sign out of all devices in the Aeiforo Labs trial organisation, which ends a second session and opens sign-in with its explanation. A contributor's real submission with evidence runs in `collection-flow` (Aeiforo China).
 2. `uat-flows` (after the personas) runs the business flows: `onboarding-flow`, `collection-flow`, `report-lifecycle`, `self-serve-trial` and `route-guard`.
 
 Every step is screenshotted. Results are written as JSON to `UAT_REPORT` (default `test-results/uat.json`) and the persona screenshots to `UAT_SHOTS` (default `test-results/uat-shots`), for the sign-off record.
@@ -745,12 +753,18 @@ This moves production from the current Neon database and `main` to this release 
 **D. Post-deploy checks**
 - `GET /api/health`: `ok: true`, `db.schemaVersion = 0508_ai_platform`, `dataRegions.primary = apac`, `integrations.storage.provider = supabase`, `integrations.email.provider = graph`, region `sin1`.
 - The responses on `/login` carry the CSP and HSTS headers (§6).
-- **The demo accounts stay, read-only.** The old `/api/setup` created demo users in production with the published password `demo2026` (at least `admin@aeiforo.com`). `0506` marks the organisation `00000000-0000-0000-0000-000000000001` (the Nexus Demo Workspace) as the public demo; confirm with the first query below that it holds those users. From then on every session in it is read-only (§7.10), and visitors explore it from the login page without a password. Still rotate every persona's password to a random value nobody keeps (nobody needs it, because the demo button signs in without one), and deactivate any account that should not appear as a persona:
+- **The demo accounts stay, read-only.** The old `/api/setup` created demo users in production with the published password `demo2026` (at least `admin@aeiforo.com`). `0506` marks the organisation `00000000-0000-0000-0000-000000000001` (Aeiforo Group) as the public demo; confirm with the first query below that it holds those users. From then on every session in it is read-only (§7.10), and visitors explore it from the login page without a password. Still rotate every persona's password to a random value nobody keeps (nobody needs it, because the demo button signs in without one), and deactivate any account that should not appear as a persona:
   ```sql
   SELECT u.id, u.email, u.is_active FROM users u JOIN organisations o ON o.id = u.org_id WHERE o.is_public_demo;
-  SELECT id, email, org_id, is_active FROM users WHERE email LIKE '%@lvyuan.example';
+  SELECT id, email, org_id, is_active FROM users WHERE email LIKE '%@aeiforo-cn.example';
   ```
-  Then check that `GET /api/auth/demo` lists the expected personas and that a write from one of them answers 403 `demo_read_only`. Any 绿源 accounts found in production should be deactivated or have their passwords reset. `db:seed:demo` refuses production, so the demo data is never re-created there; set `PUBLIC_DEMO=off` to hide the entry.
+  Rename the demo to the Aeiforo names (§4, "Renaming an existing database") before those checks; the second query above finds the mainland demo accounts only after it. Read the dry run, then apply:
+  ```bash
+  NODE_ENV=production MIGRATE_DATABASE_URL="<SUPA_SESSION_URL>" DATABASE_CA_CERT="$(cat <CA_PEM>)" npm run db:demo:rebrand
+  NODE_ENV=production MIGRATE_DATABASE_URL="<SUPA_SESSION_URL>" DATABASE_CA_CERT="$(cat <CA_PEM>)" npm run db:demo:rebrand -- --apply --operator <you>@aeiforo.com
+  ```
+  The dry run also prints the demo's `logo_url`, which the tool does not change: replace it by hand if it is not an Aeiforo or Nexus mark. A frozen or published report version of the demo that still carries a retired name is listed under "Left as they are"; withdraw it and publish a new version from the renamed draft.
+  Then check that `GET /api/auth/demo` lists the expected personas and that a write from one of them answers 403 `demo_read_only`. Any Aeiforo China accounts found in production should be deactivated or have their passwords reset. `db:seed:demo` refuses production, so the demo data is never re-created there; set `PUBLIC_DEMO=off` to hide the entry.
 - **Grant the first platform operator** (Nexus staff only) with SQL run by an engineer, then enrol TOTP; the console refuses the session until then (403 `operator_mfa_required`):
   ```sql
   INSERT INTO users (id, org_id, email, name, password_hash, locale)

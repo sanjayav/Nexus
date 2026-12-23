@@ -51,7 +51,7 @@ export default function AccountMenu({
           label: <span lang={l.lang}>{l.label}</span>,
           trailing:
             l.code === current.code ? (
-              <Check aria-hidden className="h-3.5 w-3.5 text-[var(--text-primary)]" />
+              <Check aria-hidden className="h-3.5 w-3.5 text-[var(--color-accent)]" />
             ) : undefined,
           onSelect: () => {
             void setUiLanguage(l.code)

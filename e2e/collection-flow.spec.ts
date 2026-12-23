@@ -2,18 +2,18 @@ import { test, expect, type APIRequestContext, type Browser, type Page } from '@
 import { apiSignIn, submitPasswordSignIn } from './support/signIn'
 
 /**
- * One collection pipeline, end to end, in the 绿源 demo org:
+ * One collection pipeline, end to end, in the Aeiforo demo org:
  *   contributor (林晓彤, 肇庆基地) sees and submits only her own item →
- *   the reviewer of that entity (吴敏, 绿源储能) returns it with a note →
+ *   the reviewer of that entity (吴敏, Aeiforo 储能) returns it with a note →
  *   she resubmits → 吴敏 passes review → the group approver (王静) approves.
- *   A sibling subsidiary's reviewer (李明轩, 绿源新材料) never sees it.
+ *   A sibling subsidiary's reviewer (李明轩, Aeiforo 新材料) never sees it.
  *
  * The item is created fresh by the tenant admin, so the spec can be re-run.
  * Needs the seeded local stack (npm run db:reset:local, dev-api + vite):
  *   E2E_DEMO_PASSWORD=demo2026 E2E_BASE_URL=http://localhost:5202 npx playwright test collection-flow
  */
 const PASSWORD = process.env.E2E_DEMO_PASSWORD
-const DOMAIN = 'lvyuan.example'
+const DOMAIN = 'aeiforo-cn.example'
 const who = {
   admin: `zhou.zhenhua@${DOMAIN}`,
   contributor: `lin.xiaotong@${DOMAIN}`,

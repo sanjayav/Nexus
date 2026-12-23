@@ -7,6 +7,7 @@ import { localizeUnit } from '../../../calculators/labels'
 import { itemLabel } from '../../../lib/itemLabel'
 import { useFmt } from '../../../lib/fmt'
 import { PreferredFactorInline } from '../../../components/factors'
+import { itemSectionLabel } from '../../../components/value-entry/labels'
 
 /**
  * One line-item calculator: what it computes, the inputs it asks for, and the
@@ -74,7 +75,7 @@ export default function CalculatorCard({
                 <span className="truncate font-medium text-[var(--text-primary)]">{itemLabel(it, i18n.language)}</span>
                 <span className="hidden min-w-0 flex-1 truncate text-[var(--text-tertiary)] lg:inline">
                   {[
-                    it.section,
+                    itemSectionLabel(t, it),
                     it.unit ? f.unit(localizeUnit(t, it.unit)) : null,
                     it.reporting_scope === 'jv' ? t('calculators.hub.jv') : null,
                   ]

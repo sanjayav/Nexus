@@ -7,8 +7,10 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'outl
 export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 
 export const buttonVariantStyles: Record<ButtonVariant, string> = {
-  primary: 'text-[var(--btn-primary-fg)] bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-bg-hover)]',
-  brand: 'text-[var(--btn-brand-fg)] bg-[var(--btn-brand-bg)] hover:bg-[var(--btn-brand-bg-hover)]',
+  primary:
+    'text-[var(--btn-primary-fg)] bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-bg-hover)] shadow-[var(--btn-primary-edge)]',
+  brand:
+    'text-[var(--btn-brand-fg)] bg-[var(--btn-brand-bg)] hover:bg-[var(--btn-brand-bg-hover)] shadow-[var(--btn-primary-edge)]',
   secondary:
     'bg-[var(--bg-primary)] text-[var(--text-primary)] border border-[var(--border-default)] ' +
     'hover:bg-[var(--bg-hover)] hover:border-[var(--border-strong)]',
@@ -38,7 +40,8 @@ export function buttonClass({
 }: { variant?: ButtonVariant; size?: ButtonSize; fullWidth?: boolean; className?: string } = {}): string {
   return [
     'relative inline-flex items-center justify-center font-medium whitespace-nowrap select-none',
-    'transition-[background-color,color,border-color,opacity] duration-micro ease-out active:opacity-80',
+    // Press: the button gives 3% under the finger and springs back (120 ms, interruptible).
+    'transition-[background-color,color,border-color,opacity,transform] duration-micro ease-out active:scale-[0.97] motion-reduce:active:scale-100',
     'disabled:opacity-45 disabled:pointer-events-none aria-disabled:opacity-45 aria-disabled:pointer-events-none cursor-pointer',
     fullWidth ? 'w-full' : '',
     buttonVariantStyles[variant],

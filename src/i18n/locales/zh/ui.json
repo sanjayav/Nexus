@@ -54,7 +54,9 @@
     "failed": "操作失败，未做任何更改，请重试。"
   },
   "toast": {
-    "undo": "撤销"
+    "undo": "撤销",
+    "region": "消息提示",
+    "close": "关闭"
   },
   "ledger": {
     "noChange": "无变化"
@@ -70,7 +72,8 @@
     "aeiforo": "Aeiforo",
     "smartesg": "SmartESG",
     "smartesgLegal": "SmartESG（司马致信息科技有限公司）",
-    "partnershipShort": "合作伙伴："
+    "partnershipShort": "合作伙伴：",
+    "documentTitle": "Nexus · ESG 报告平台"
   },
   "search": {
     "clear": "清除搜索"

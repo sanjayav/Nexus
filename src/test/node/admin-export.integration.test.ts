@@ -101,7 +101,7 @@ pgDescribe('GET /api/admin/export (real Postgres)', () => {
   it('streams a zip of the organisation with a safe filename and no authentication material', async () => {
     // Another tenant's row that must not appear in the archive.
     await db.q(
-      `INSERT INTO facilities (org_id, name, code, is_active) VALUES ($1, '绿源其他租户厂区', 'CN-OTHER-1', true)`,
+      `INSERT INTO facilities (org_id, name, code, is_active) VALUES ($1, '其他租户厂区', 'CN-OTHER-1', true)`,
       [CN_ORG],
     )
     const out = await exportAs(tokens.admin)
@@ -146,8 +146,8 @@ pgDescribe('GET /api/admin/export (real Postgres)', () => {
       'preferred_framework_id',
       'scim_managed',
     ])
-    expect(data).not.toContain('lvyuan.example')
-    expect(data).not.toContain('绿源其他租户厂区')
+    expect(data).not.toContain('aeiforo-cn.example')
+    expect(data).not.toContain('其他租户厂区')
     const facilities = JSON.parse(files.get('facilities.json')!) as Array<{ org_id?: string }>
     expect(facilities.every((f) => f.org_id === undefined || f.org_id === DEMO_ORG)).toBe(true)
   })

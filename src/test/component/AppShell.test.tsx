@@ -125,9 +125,11 @@ function renderShell(at: string, panel: Parameters<typeof AppShell>[0]['assistan
   )
 }
 
+/** The cycle's destinations in the sidebar (the beta entry under them is asserted on its own). */
 const sidebarLinks = () =>
   within(screen.getByRole('navigation', { name: 'Navigation menu' }))
     .getAllByRole('link')
+    .filter((a) => a.getAttribute('data-nav') !== 'future')
     .map((a) => a.textContent.replace(/\d+$/, ''))
 
 // jsdom has no layout: the palette keeps its highlighted row in view with scrollIntoView.
@@ -160,6 +162,32 @@ describe('sidebar', () => {
     renderShell('/')
     await waitFor(() => expect(sidebarLinks()).toEqual(['Home', 'Collect', 'Report']))
     expect(screen.queryByRole('link', { name: 'Settings' })).toBeNull()
+  })
+
+  it.each(['platform_admin', 'data_contributor', 'auditor'] as const)(
+    'shows %s Future Reporting under the destinations, marked Beta',
+    async (slug) => {
+      signInAs(slug)
+      renderShell('/')
+      const nav = screen.getByRole('navigation', { name: 'Navigation menu' })
+      const link = await within(nav).findByRole('link', { name: /Future Reporting/ })
+      expect(link).toHaveAttribute('href', '/future')
+      expect(link).toHaveAttribute('data-nav', 'future')
+      expect(within(link).getByText('Beta')).toBeInTheDocument()
+      expect(within(nav).getAllByRole('link').at(-1)).toBe(link)
+    },
+  )
+
+  it('marks Future Reporting as the current page and offers it in the palette', async () => {
+    signInAs('data_contributor')
+    renderShell('/future')
+    expect(await screen.findByText('page /future')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Future Reporting/ })).toHaveAttribute('aria-current', 'page')
+    await userEvent.keyboard('{Control>}k{/Control}')
+    const palette = screen.getByRole('dialog', { name: 'Command palette' })
+    await userEvent.type(within(palette).getByRole('textbox'), 'Guided preview')
+    expect(within(palette).getAllByText('Guided preview').length).toBeGreaterThan(0)
+    expect(within(palette).getAllByText('Future Reporting').length).toBeGreaterThan(0)
   })
 
   it('counts what waits in a destination from the home payload', async () => {

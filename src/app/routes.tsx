@@ -74,6 +74,8 @@ export const PAGES = {
   SignupVerify: () => import('../features/auth/SignupVerify'),
   WorkspaceAccess: () => import('../features/subscription/WorkspaceAccessPage'),
   PlatformConsole: () => import('../features/platform/PlatformConsole'),
+  // beta: the guided preview of AI-led reporting (sample data only)
+  FutureReporting: () => import('../features/future/FutureReporting'),
   NotFound: () => import('./NotFound'),
 } satisfies Record<string, () => Promise<{ default: ComponentType<never> }>>
 
@@ -137,6 +139,8 @@ export const APP_ROUTES: RouteDef[] = [
   { path: '/admin/audit-chain', page: 'AuditChain' },
   { path: '/settings', page: 'Settings' },
   { path: '/settings/workspace-access', page: 'WorkspaceAccess' },
+  // beta
+  { path: '/future', page: 'FutureReporting' },
 ]
 
 /**

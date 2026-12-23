@@ -88,7 +88,7 @@ function mockOrg(mine: () => Response | Promise<Response>, onPost?: (body: Recor
       const view = new URL(request.url).searchParams.get('view')
       if (view === 'my-assignments') return mine()
       if (view === 'entities')
-        return HttpResponse.json([{ id: 'e1', name: 'Rayong plant', type: 'site', parent_id: null }])
+        return HttpResponse.json([{ id: 'e1', name: 'Eastern Plant', type: 'site', parent_id: null }])
       return HttpResponse.json([])
     }),
     http.post('/api/org', async ({ request }) => {

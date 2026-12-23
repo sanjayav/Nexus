@@ -107,7 +107,7 @@
     },
     "industry": "所属行业（证监会行业分类）",
     "aShare": "A 股证券代码",
-    "aShareHint": "6 位数字，如 600519。",
+    "aShareHint": "6 位数字，如 60XXXX。",
     "hShare": "H 股证券代码",
     "hShareHint": "显示为 {{example}}。",
     "stockInvalid": "请输入正确的证券代码。",

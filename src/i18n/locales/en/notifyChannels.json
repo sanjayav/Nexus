@@ -7,20 +7,23 @@
   },
   "channels": {
     "dingtalk": {
+      "mark": "D",
       "name": "DingTalk",
-      "body": "Post to a DingTalk group robot (自定义机器人). Add a 加签 secret so DingTalk can verify each message.",
+      "body": "Post to a DingTalk custom group robot. Add a signing secret so DingTalk can verify each message.",
       "urlHint": "Copy the robot's webhook from the group settings: https://oapi.dingtalk.com/robot/send?access_token=…",
-      "secretLabel": "加签 secret"
+      "secretLabel": "Signing secret"
     },
     "feishu": {
+      "mark": "F",
       "name": "Feishu / Lark",
-      "body": "Post to a Feishu or Lark custom bot. Turn on signature verification (签名校验) for extra safety.",
+      "body": "Post to a Feishu or Lark custom bot. Turn on signature verification for extra safety.",
       "urlHint": "Copy the bot's webhook: https://open.feishu.cn/open-apis/bot/v2/hook/…",
-      "secretLabel": "签名校验 secret"
+      "secretLabel": "Signing secret"
     },
     "wecom": {
+      "mark": "W",
       "name": "WeCom",
-      "body": "Post to a WeCom (企业微信) group robot. WeCom robots don't support a signing secret.",
+      "body": "Post to a WeCom group robot. WeCom robots don't support a signing secret.",
       "urlHint": "Copy the robot's webhook: https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=…",
       "secretLabel": "Secret"
     }

@@ -17,7 +17,7 @@ export default function Signup() {
   const navigate = useNavigate()
   return (
     <AuthShell width="wide">
-      <div className="space-y-5">
+      <div className="auth-stagger space-y-5">
         <SignupSteps step={1} />
         <AuthHeading id="signup-title" title={t('auth.signup.title', { days: TRIAL_DAYS })}>
           {t('auth.signup.subtitle')}

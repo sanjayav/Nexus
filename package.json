@@ -38,6 +38,7 @@
     "db:seed:local": "tsx scripts/db-reset-local.ts --no-drop",
     "db:verify-cutover": "tsx scripts/verify-cutover.ts",
     "db:relabel-region": "tsx scripts/relabel-region.ts",
+    "db:demo:rebrand": "tsx scripts/rebrand-demo.ts",
     "db:backfill-public-tokens": "tsx scripts/backfill-public-tokens.ts",
     "storage:setup": "tsx scripts/supabase-setup.ts",
     "storage:backfill": "tsx scripts/backfill-storage.ts",

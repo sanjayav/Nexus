@@ -25,7 +25,7 @@
     "@typescript-eslint/require-await": 2,
     "@typescript-eslint/restrict-plus-operands": 4,
     "@typescript-eslint/restrict-template-expressions": 8,
-    "@typescript-eslint/use-unknown-in-catch-callback-variable": 15,
+    "@typescript-eslint/use-unknown-in-catch-callback-variable": 14,
     "no-console": 21,
     "no-control-regex": 1,
     "no-irregular-whitespace": 3,

@@ -71,7 +71,7 @@ export default function SignupVerify() {
         ) : pending ? (
           <motion.div
             key="verify"
-            className="space-y-6"
+            className="auth-stagger space-y-6"
             exit={{ opacity: 0, y: -4, transition: { duration: dur.fast, ease: ease.out } }}
           >
             <SignupSteps step={2} />

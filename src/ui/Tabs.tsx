@@ -22,7 +22,7 @@ interface TabsProps {
   /**
    * `segmented` (default) — quiet track, for switching views of the same data.
    * `underline` — page-level tabs under a PageHeader: a hairline with a 2 px
-   * ink rule under the active tab. For tabs that are routes, use `TabNav`.
+   * accent rule under the active tab. For tabs that are routes, use `TabNav`.
    */
   variant?: 'segmented' | 'underline'
   /** Accessible name for the tab list. */
@@ -110,7 +110,7 @@ export default function Tabs({
                 onKeyDown={(e) => onKeyDown(e, i)}
                 className={
                   underline
-                    ? `relative -mb-px flex h-10 items-center gap-1.5 whitespace-nowrap text-small font-medium transition-colors duration-micro ease-out cursor-pointer
+                    ? `relative flex h-10 items-center gap-1.5 whitespace-nowrap text-small font-medium transition-colors duration-micro ease-out cursor-pointer
                      ${fullWidth ? 'flex-1 justify-center' : ''} ${isActive ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'}`
                     : `relative flex ${size === 'md' ? 'h-8' : 'h-7'} items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-xs)] px-3 text-small font-medium transition-colors duration-micro ease-out cursor-pointer
                      ${fullWidth ? 'flex-1 justify-center' : ''} ${isActive ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'}`
@@ -122,7 +122,7 @@ export default function Tabs({
                       layoutId="tab-underline"
                       transition={spring.snappy}
                       aria-hidden
-                      className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--text-primary)]"
+                      className="absolute inset-x-0 bottom-0 h-[2px] rounded-t-[1px] bg-[var(--color-accent)]"
                     />
                   ) : (
                     <motion.span

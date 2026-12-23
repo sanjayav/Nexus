@@ -22,6 +22,7 @@ import { subscriptionOf, type PAID_PLANS } from '../../shared/subscription.js'
 import { AppError } from '../http/errors.js'
 import { log } from '../http/log.js'
 import { platformAuditQuery, tenantAuditQuery } from './operator.js'
+import { orgDisplayName } from '../../shared/org/displayName.js'
 
 export interface OrgAdmin {
   id: string
@@ -96,9 +97,7 @@ async function orgFacts(sql: Sql, orgId: string): Promise<OrgFacts | null> {
 }
 
 /** Organisation name as its own people read it. */
-function displayName(o: OrgFacts, locale: string): string {
-  return locale === 'zh' && o.name_zh ? o.name_zh : o.name
-}
+const displayName = (o: OrgFacts, locale: string): string => orgDisplayName(o, locale)
 
 /**
  * After a request is saved: alert Aeiforo sales, confirm to the requester,

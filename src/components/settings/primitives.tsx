@@ -3,6 +3,7 @@ import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Lock } from 'lucide-react'
 import Button from '../../ui/Button'
+import KitSwitch from '../../ui/Switch'
 import { spring, transition } from '../../ui/motion'
 
 /**
@@ -107,29 +108,7 @@ export function Switch({
   label?: string
   id?: string
 }) {
-  return (
-    <button
-      id={id}
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      disabled={disabled}
-      onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-10 flex-shrink-0 items-center rounded-full transition-colors duration-150
-        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)]
-        disabled:opacity-50 disabled:cursor-not-allowed
-        ${checked ? 'bg-[var(--btn-primary-bg)]' : 'bg-[var(--border-strong)]'}`}
-    >
-      <motion.span
-        aria-hidden
-        initial={false}
-        animate={{ x: checked ? 16 : 0 }}
-        transition={spring.snappy}
-        className="ml-[3px] block h-[18px] w-[18px] rounded-full bg-[var(--bg-primary)] ring-1 ring-[var(--border-strong)]"
-      />
-    </button>
-  )
+  return <KitSwitch id={id} checked={checked} onChange={onChange} disabled={disabled} label={label} />
 }
 
 const fieldBase =

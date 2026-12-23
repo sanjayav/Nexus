@@ -499,7 +499,7 @@ pgDescribe('server security follow-up (real Postgres)', () => {
         [CN_ORG],
       )
       await cnQ(
-        `INSERT INTO organisations (id, name, slug, region) VALUES ($1, '绿源区域测试', 'cn-routing-it', 'cn')`,
+        `INSERT INTO organisations (id, name, slug, region) VALUES ($1, '区域路由测试集团', 'cn-routing-it', 'cn')`,
         [CN_ORG],
       )
       await cnQ(
@@ -537,7 +537,7 @@ pgDescribe('server security follow-up (real Postgres)', () => {
       )
       const r = await call('reports', { ip: ip(), query: { view: 'verify', token: VERIFY_TOKEN } })
       expect(r.statusCode, JSON.stringify(r.body)).toBe(200)
-      expect(r.body.organisation).toBe('绿源区域测试')
+      expect(r.body.organisation).toBe('区域路由测试集团')
       const idx = await q(`SELECT kind, org_id FROM public_token_index WHERE token_sha256 = $1`, [sha256(VERIFY_TOKEN)])
       expect(idx).toEqual([{ kind: 'report_verify', org_id: CN_ORG }])
     })
@@ -552,7 +552,7 @@ pgDescribe('server security follow-up (real Postgres)', () => {
       try {
         const r = await call('reports', { ip: ip(), query: { view: 'verify', token: VERIFY_TOKEN } })
         expect(r.statusCode).toBe(200)
-        expect(r.body.organisation).toBe('绿源区域测试')
+        expect(r.body.organisation).toBe('区域路由测试集团')
       } finally {
         await q(`DELETE FROM report_artifacts WHERE verification_token = $1`, [VERIFY_TOKEN])
       }

@@ -10,7 +10,6 @@ import type { ImChannelId, OrgWebhook } from '../../api'
 import { useRemoveOrgWebhook, useTestOrgWebhook, useToggleOrgWebhook } from '../../queries'
 import { ChannelEditor } from './ChannelEditor'
 import { ChannelSummary } from './ChannelSummary'
-import { MARK } from './model'
 
 /** One team-chat platform: connect it, or pause, test, edit and remove its robot. */
 export function ChannelCard({ channel, row }: { channel: ImChannelId; row: OrgWebhook | null }) {
@@ -63,7 +62,7 @@ export function ChannelCard({ channel, row }: { channel: ImChannelId; row: OrgWe
           aria-hidden
           className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--bg-inverse)] text-body font-semibold text-[var(--sidebar-accent)]"
         >
-          {MARK[channel]}
+          {t(`notifyChannels.channels.${channel}.mark`)}
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">

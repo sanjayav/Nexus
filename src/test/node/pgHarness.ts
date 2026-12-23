@@ -32,7 +32,7 @@ export const pgDescribe: SuiteFn = PG_ADMIN_URL
 export type Query = (text: string, params?: unknown[]) => Promise<Array<Record<string, unknown>>>
 
 /**
- * The demo seed makes the Nexus Demo Workspace the read-only public demo
+ * The demo seed makes the Aeiforo Group the read-only public demo
  * (migration 0506). Suites that use it as an ordinary, writable tenant call
  * this right after seeding; public-demo.integration.test.ts keeps the flag.
  */
@@ -51,7 +51,7 @@ export interface TestDb {
  * Sets the test secrets (JWT_SECRET, MFA_ENC_KEY) and clears proxy / SMS /
  * regional overrides so every suite starts from the same environment.
  *
- * The demo seed makes the Nexus Demo Workspace the read-only public demo
+ * The demo seed makes the Aeiforo Group the read-only public demo
  * (migration 0506). Suites that use it as an ordinary writable tenant get it
  * writable unless they pass `publicDemo: true` (public-demo.integration.test.ts).
  */

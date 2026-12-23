@@ -4,7 +4,7 @@
  *
  *   NEXUS_TEST_PG_URL=postgresql://<you>@localhost:5432/postgres npm run test:pg
  *
- * 绿源 (CN demo org, market cn → Chinese prompts): migration 0508; a draft
+ * Aeiforo (CN demo org, market cn → Chinese prompts): migration 0508; a draft
  * grounded in the approved value of the right year, cited and numeral-checked;
  * the draft inserted into a report section as cited, labelled blocks; value
  * explanation and review summary (stored per assignment version); the
@@ -20,11 +20,11 @@ import type { LlmToolCall } from '../../../server/ai/providers/types'
 const CN_ORG = '00000000-0000-0000-0000-0000000c0001'
 const DEMO_ORG = '00000000-0000-0000-0000-000000000001'
 const U = {
-  owner: { sub: '00000000-0000-0000-0000-0000000c0201', email: 'zhang.lei@lvyuan.example', org: CN_ORG },
-  signer: { sub: '00000000-0000-0000-0000-0000000c0202', email: 'qian.hui@lvyuan.example', org: CN_ORG },
-  author: { sub: '00000000-0000-0000-0000-0000000c0203', email: 'he.yun@lvyuan.example', org: CN_ORG },
-  gso: { sub: '00000000-0000-0000-0000-0000000c0101', email: 'wang.jing@lvyuan.example', org: CN_ORG },
-  contributor: { sub: '00000000-0000-0000-0000-0000000c0105', email: 'liu.yang@lvyuan.example', org: CN_ORG },
+  owner: { sub: '00000000-0000-0000-0000-0000000c0201', email: 'zhang.lei@aeiforo-cn.example', org: CN_ORG },
+  signer: { sub: '00000000-0000-0000-0000-0000000c0202', email: 'qian.hui@aeiforo-cn.example', org: CN_ORG },
+  author: { sub: '00000000-0000-0000-0000-0000000c0203', email: 'he.yun@aeiforo-cn.example', org: CN_ORG },
+  gso: { sub: '00000000-0000-0000-0000-0000000c0101', email: 'wang.jing@aeiforo-cn.example', org: CN_ORG },
+  contributor: { sub: '00000000-0000-0000-0000-0000000c0105', email: 'liu.yang@aeiforo-cn.example', org: CN_ORG },
   foreign: { sub: '00000000-0000-0000-0000-000000000100', email: 'admin@aeiforo.com', org: DEMO_ORG },
 }
 type Who = keyof typeof U

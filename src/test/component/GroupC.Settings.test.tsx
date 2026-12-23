@@ -62,7 +62,7 @@ function baseHandlers() {
     http.get('/api/auth/mfa/status', () => HttpResponse.json({ enabled: true, enrolled: true, lastUsedAt: null })),
     http.get('/api/org', ({ request }) => {
       const view = new URL(request.url).searchParams.get('view')
-      if (view === 'tenant-brand') return HttpResponse.json({ name: 'Lvyuan Energy', logoUrl: null })
+      if (view === 'tenant-brand') return HttpResponse.json({ name: 'Aeiforo Energy', logoUrl: null })
       return HttpResponse.json([])
     }),
     http.get('/api/org-settings', () => HttpResponse.json(settingsBody())),

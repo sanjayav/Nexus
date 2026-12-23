@@ -3,10 +3,11 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { auth as authApi } from '../../lib/api/auth'
 import { errorMessage } from '../../lib/http/client'
-import { Button, ButtonLink, SealCheck } from '../../ui'
+import { ButtonLink, SealCheck } from '../../ui'
 import AuthShell from './components/AuthShell'
-import AuthField from './components/AuthField'
 import AuthHeading from './components/AuthHeading'
+import AuthSubmit from './components/AuthSubmit'
+import PasswordField from './components/PasswordField'
 import PasswordRules from './components/PasswordRules'
 import { AnimatedAlert } from './components/FormAlert'
 import { passwordOk } from './passwordPolicy'
@@ -57,7 +58,7 @@ export default function ResetPassword() {
   if (!token) {
     return (
       <AuthShell>
-        <div className="space-y-5">
+        <div className="auth-stagger space-y-5">
           <AuthHeading title={t('auth.reset.invalidLink')}>{t('auth.reset.missingToken')}</AuthHeading>
           <ButtonLink to="/forgot-password" variant="primary" size="xl" fullWidth>
             {t('auth.reset.requestNew')}
@@ -70,21 +71,20 @@ export default function ResetPassword() {
   return (
     <AuthShell>
       {success ? (
-        <div className="space-y-4" role="status">
+        <div className="auth-stagger space-y-4" role="status">
           <SealCheck size={56} ripple />
           <AuthHeading title={t('auth.reset.updated')}>{t('auth.reset.redirecting')}</AuthHeading>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="auth-stagger space-y-6">
           <AuthHeading id="reset-title" title={t('auth.reset.title')}>
             {t('auth.reset.subtitle')}
           </AuthHeading>
           <AnimatedAlert message={error} />
           <form onSubmit={(e) => void submit(e)} noValidate aria-labelledby="reset-title" className="space-y-4">
             <div>
-              <AuthField
+              <PasswordField
                 id="pw"
-                type="password"
                 autoComplete="new-password"
                 label={t('auth.reset.newPassword')}
                 value={password}
@@ -96,9 +96,8 @@ export default function ResetPassword() {
               />
               <PasswordRules id="pw-rules" password={password} />
             </div>
-            <AuthField
+            <PasswordField
               id="pw2"
-              type="password"
               autoComplete="new-password"
               label={t('auth.reset.confirmPassword')}
               value={confirm}
@@ -107,9 +106,7 @@ export default function ResetPassword() {
               required
               error={touched.confirm ? errs.confirm : null}
             />
-            <Button type="submit" size="xl" fullWidth loading={loading}>
-              {t('auth.reset.submit')}
-            </Button>
+            <AuthSubmit state={loading ? 'loading' : 'idle'}>{t('auth.reset.submit')}</AuthSubmit>
           </form>
         </div>
       )}

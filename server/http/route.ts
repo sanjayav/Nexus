@@ -41,7 +41,7 @@ import { getDb } from '../platform/db.js'
 import { consumeRateLimit, type RateLimit } from '../platform/rateLimit.js'
 import { authenticate, type AuthFailure, type Principal } from '../auth/principal.js'
 import { readOnlyRefusal } from './readOnly.js'
-import { resolveLocale, t as translate, type Locale, type MessageParams } from '../i18n/messages.js'
+import { resolveLocale, t as translate, uiLanguageOf, type Locale, type MessageParams } from '../i18n/messages.js'
 import { AppError, httpError, toResponse } from './errors.js'
 import { cors } from './cors.js'
 import { clientIp } from './ip.js'
@@ -252,7 +252,8 @@ async function run<A extends AuthMode>(
     return
   }
 
-  let locale: Locale = resolveLocale({ acceptLanguage: req.headers['accept-language'] })
+  const uiLanguage = uiLanguageOf(req.headers)
+  let locale: Locale = resolveLocale({ uiLanguage, acceptLanguage: req.headers['accept-language'] })
   let zodSource: 'body' | 'query' | undefined
   const path = (() => {
     try {
@@ -315,7 +316,12 @@ async function run<A extends AuthMode>(
         throw authFailureError(auth.reason, bearer.startsWith('Bearer aei_'))
       }
       const p = auth.principal
-      locale = resolveLocale({ userLocale: p.locale, acceptLanguage: req.headers['accept-language'], market: p.market })
+      locale = resolveLocale({
+        uiLanguage,
+        userLocale: p.locale,
+        acceptLanguage: req.headers['accept-language'],
+        market: p.market,
+      })
       if (opts.auth === 'operator') await checkOperator(p)
       const missing = required.filter((x) => !p.permissions.has(x))
       if (missing.length > 0) throw httpError.forbidden('forbidden', { details: { required } })

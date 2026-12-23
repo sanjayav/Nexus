@@ -9,10 +9,14 @@ import type { Transition, Variants } from 'framer-motion'
  *     popovers and small swaps (`fast`), 240 ms sheets, dialogs and list
  *     changes (`base`).
  *   · One curve: ease-out cubic-bezier(.2, .8, .2, 1).
- *   · Opacity and a translate of at most 8 px. Nothing scales, rotates, blurs
- *     or bounces. Two functional exceptions: an indicator that follows the
- *     selection (tabs, segmented thumb) slides to its new place, and a bar
- *     that encodes a value grows to it once.
+ *   · Opacity, a translate of at most 8 px, and a scale of a few percent:
+ *     0.97 on press, 0.96–0.98 → 1 when a floating layer opens. Layers that
+ *     hang from a trigger (menus, popovers, tooltips) scale from that trigger
+ *     (set `transformOrigin`); dialogs scale from their centre. Nothing
+ *     rotates, blurs or bounces, and nothing starts from scale 0. An
+ *     indicator that follows the selection (tabs, segmented thumb, nav
+ *     marker) slides to its new place; a bar that encodes a value grows once.
+ *   · Exits are quicker than entrances.
  *   · What users trigger hundreds of times a day (command palette, keyboard
  *     navigation) gets no motion.
  *
@@ -190,11 +194,11 @@ export const overlayVariants: Variants = {
   exit: { opacity: 0, transition: transition.fast },
 }
 
-/** Centred dialog: fade with an 8 px rise, 240 ms. */
+/** Centred dialog: fades up from 0.97 with a 6 px rise, 240 ms; leaves in 120 ms. Scales from its centre. */
 export const dialogVariants: Variants = {
-  hidden: { opacity: 0, y: 8 },
-  visible: { opacity: 1, y: 0, transition: transition.base },
-  exit: { opacity: 0, y: 4, transition: transition.fast },
+  hidden: { opacity: 0, y: 6, scale: 0.97 },
+  visible: { opacity: 1, y: 0, scale: 1, transition: transition.base },
+  exit: { opacity: 0, scale: 0.98, transition: transition.micro },
 }
 
 /**
@@ -211,17 +215,21 @@ export const sheetVariants = (side: 'right' | 'bottom' | 'left' = 'right'): Vari
   }
 }
 
-/** Menus and popovers: fade with a 4 px drop from the trigger, 180 ms. */
+/**
+ * Menus and popovers: grow from 0.96 out of their trigger in 180 ms. The
+ * caller sets `style.transformOrigin` to the corner nearest the trigger
+ * (as `Menu` does), so the layer opens from where it was asked for.
+ */
 export const popoverVariants: Variants = {
-  hidden: { opacity: 0, y: -4 },
-  visible: { opacity: 1, y: 0, transition: transition.fast },
-  exit: { opacity: 0, transition: transition.micro },
+  hidden: { opacity: 0, scale: 0.96 },
+  visible: { opacity: 1, scale: 1, transition: transition.fast },
+  exit: { opacity: 0, scale: 0.98, transition: transition.micro },
 }
 
-/** Tooltips: a quick fade. */
+/** Tooltips: a 120 ms fade from 0.96, out of the side that faces the trigger. */
 export const tooltipVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: transition.micro },
+  hidden: { opacity: 0, scale: 0.96 },
+  visible: { opacity: 1, scale: 1, transition: transition.micro },
   exit: { opacity: 0, transition: { duration: 0.08 } },
 }
 

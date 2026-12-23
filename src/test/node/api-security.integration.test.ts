@@ -24,7 +24,7 @@ const U = {
   so: { sub: '00000000-0000-0000-0000-000000000103', email: 'so@aeiforo.com' },
   maya: { sub: '00000000-0000-0000-0000-000000000201', email: 'maya@aeiforo.com' },
   aud: { sub: '00000000-0000-0000-0000-000000000202', email: 'aud@aeiforo.com' },
-  zhou: { sub: '00000000-0000-0000-0000-0000000c0100', email: 'zhou.zhenhua@lvyuan.example' },
+  zhou: { sub: '00000000-0000-0000-0000-0000000c0100', email: 'zhou.zhenhua@aeiforo-cn.example' },
 }
 // Seeded demo ids are not RFC-4122 v4, which the API's zod schemas reject
 // (400) before any ownership check — create real ones in beforeAll.
@@ -197,7 +197,7 @@ run('API security (real Postgres)', () => {
     const cnUser = await call('users/index', {
       method: 'POST',
       as: 'zhou',
-      body: { email: 'cn.it@lvyuan.example', name: '测试', password: 'cn-password-1', mode: 'create' },
+      body: { email: 'cn.it@aeiforo-cn.example', name: '测试', password: 'cn-password-1', mode: 'create' },
     })
     expect(cnUser.statusCode).toBe(201)
     CN_USER = (cnUser.body as { id: string }).id
@@ -610,7 +610,7 @@ run('API security (real Postgres)', () => {
           await org('admin', {
             action: 'add-member',
             entity_id: DEMO_GROUP_ENTITY,
-            email: 'cn.it@lvyuan.example',
+            email: 'cn.it@aeiforo-cn.example',
             name: 'z',
             role: 'viewer',
             user_id: CN_USER,
@@ -638,7 +638,7 @@ run('API security (real Postgres)', () => {
             gri_code: qi.gri_code,
             line_item: qi.line_item,
             entity_id: DEMO_GROUP_ENTITY,
-            assignee_email: 'cn.it@lvyuan.example',
+            assignee_email: 'cn.it@aeiforo-cn.example',
             assignee_user_id: CN_USER,
           })
         ).statusCode,
@@ -737,7 +737,7 @@ run('API security (real Postgres)', () => {
       // A renderer input as publishing stores it (report_artifacts.snapshot).
       const input = {
         locale: 'zh',
-        org: { name: '绿源控股集团' },
+        org: { name: 'Aeiforo（中国）控股集团' },
         framework: { id: 'cn-sse', code: 'SSE', name: '可持续发展报告指引' },
         period: { label: '2026 年度', year: 2026 },
         metrics: [

@@ -5,6 +5,7 @@ import { http, HttpResponse } from 'msw'
 import { vi } from 'vitest'
 import { server } from '../server'
 import { TestProviders } from '../providers'
+import { ThemeProvider } from '../../ui/theme'
 
 const navigateMock = vi.fn()
 vi.mock('react-router-dom', async () => {
@@ -18,7 +19,9 @@ function renderSignup() {
   return render(
     <MemoryRouter>
       <TestProviders>
-        <Signup />
+        <ThemeProvider>
+          <Signup />
+        </ThemeProvider>
       </TestProviders>
     </MemoryRouter>,
   )

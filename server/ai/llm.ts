@@ -45,7 +45,7 @@ import type { VercelRequest } from '@vercel/node'
 import type { Sql } from '../platform/db.js'
 import { AppError, httpError } from '../http/errors.js'
 import { publicDemoAiEnabled } from '../auth/principal.js'
-import { resolveLocale, t, type Locale } from '../i18n/messages.js'
+import { resolveLocale, t, uiLanguageOf, type Locale } from '../i18n/messages.js'
 import { loadOrgSettings, type OrgSettings, type AiProviderId } from '../tenancy/orgSettings.js'
 import { createAnthropicProvider } from './providers/anthropic.js'
 import { createOpenAiCompatibleProvider, openAiCompatibleOptionsFromEnv } from './providers/openaiCompatible.js'
@@ -154,6 +154,7 @@ export async function aiGate(ctx: AiGateContext, opts: AiGateOptions = {}): Prom
   }
   const settings = await loadOrgSettings(ctx.sql, ctx.orgId)
   const locale = resolveLocale({
+    uiLanguage: uiLanguageOf(ctx.req.headers),
     userLocale: ctx.principal.locale,
     acceptLanguage: ctx.req.headers['accept-language'],
     market: settings.market,

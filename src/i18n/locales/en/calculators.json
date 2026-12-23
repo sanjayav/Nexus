@@ -53,7 +53,15 @@
     "cnyMillion": "CNY million",
     "unit": "unit",
     "mmboe": "MMboe",
-    "pkm": "pkm"
+    "pkm": "pkm",
+    "litre": "litre",
+    "tonne": "tonne",
+    "tonneKm": "tonne.km",
+    "passengerKm": "passenger.km",
+    "roomNight": "room.night",
+    "hectares": "ha",
+    "tCfc11e": "t CFC-11e",
+    "mmBtu": "mmBtu"
   },
   "footnotes": {
     "ipcc2006": "IPCC 2006",
@@ -435,6 +443,12 @@
     "preferredForRegion": "Preferred for your region",
     "preferred": "Preferred",
     "preferredGridFactor": "Preferred grid factor",
-    "useFactor": "Use this factor"
+    "useFactor": "Use this factor",
+    "sourceTitles": {
+      "meeNbs2023": "MEE/NBS Announcement on the 2023 Electricity CO2 Emission Factors",
+      "meeGrid2023": "MEE Notice Huanban Qihou Han [2023] No. 43: national grid average emission factor",
+      "gbt32150": "GB/T 32150-2015 and MEE industry GHG accounting guidelines (default parameters, IPCC 2006 method)",
+      "demoResidual": "Nexus demo: grid average as residual-mix proxy"
+    }
   }
 }

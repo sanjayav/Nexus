@@ -5,6 +5,7 @@ import { http, HttpResponse } from 'msw'
 import { vi } from 'vitest'
 import { server } from '../server'
 import { TestProviders } from '../providers'
+import { ThemeProvider } from '../../ui/theme'
 
 const navigateMock = vi.fn()
 const signInWithToken = vi.fn(async () => {})
@@ -46,7 +47,9 @@ function renderVerify(state: unknown) {
   return render(
     <MemoryRouter initialEntries={[{ pathname: '/signup/verify', state }]}>
       <TestProviders>
-        <SignupVerify />
+        <ThemeProvider>
+          <SignupVerify />
+        </ThemeProvider>
       </TestProviders>
     </MemoryRouter>,
   )

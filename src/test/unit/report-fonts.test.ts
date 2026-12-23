@@ -71,7 +71,7 @@ describe('report font selection', () => {
 
   it('switches to Noto Sans SC for zh or any CJK content', () => {
     expect(pickReportFontFamily({ locale: 'zh', text: 'Acme', fonts })).toBe('NotoSansSC')
-    expect(pickReportFontFamily({ locale: 'en', text: '绿源控股集团', fonts })).toBe('NotoSansSC')
+    expect(pickReportFontFamily({ locale: 'en', text: 'Aeiforo（中国）控股集团', fonts })).toBe('NotoSansSC')
     expect(pickReportFontFamily({ locale: 'th', text: 'x', fonts: { ...fonts, thai: true } })).toEqual([
       'NotoSansSC',
       'NotoSansThai',
@@ -79,9 +79,9 @@ describe('report font selection', () => {
   })
 
   it('falls back to Helvetica if the font files are missing', () => {
-    expect(pickReportFontFamily({ locale: 'zh', text: '绿源', fonts: { cjk: false, thai: false, dir: null } })).toBe(
-      'Helvetica',
-    )
+    expect(
+      pickReportFontFamily({ locale: 'zh', text: '可持续发展', fonts: { cjk: false, thai: false, dir: null } }),
+    ).toBe('Helvetica')
   })
 
   it('ships static Noto Sans SC TTFs with the function', () => {

@@ -41,7 +41,9 @@
     "noMatchBody": "Try another name or role, or clear the filters to see everyone.",
     "noUsersTitle": "No one here yet",
     "noUsersBody": "Invite the people who collect, review and approve your data. Each gets a role and a unit.",
-    "addFirst": "Invite people"
+    "addFirst": "Invite people",
+    "noRolesTitle": "No roles yet",
+    "noRolesBody": "Create a role to decide what its members can see and do."
   },
   "access": {
     "title": "Edit access",

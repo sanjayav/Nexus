@@ -7,11 +7,11 @@ import { submitPasswordSignIn } from './support/signIn'
  *   1. a newcomer signs up from /login → /signup, verifies the e-mailed code
  *      (000000 in demo mode: no e-mail provider outside production) and lands
  *      on the setup checklist with the trial banner;
- *   2. trial@brightwater.example (12 days left) sees the banner and requests
+ *   2. trial@aeiforo-labs.example (12 days left) sees the banner and requests
  *      the full platform;
- *   3. expired@kestrel.example sees the read-only notice, and a change is
+ *   3. expired@aeiforo-ventures.example sees the read-only notice, and a change is
  *      refused with 402 trial_expired;
- *   4. the operator converts Brightwater's request in the console; after
+ *   4. the operator converts the Aeiforo Labs request in the console; after
  *      signing in again the client has no trial banner.
  *
  *   Needs a freshly seeded database (the requests and conversion change the
@@ -77,7 +77,7 @@ test.describe('self-serve free trial', () => {
   test('a trialling admin sees the banner and requests the full platform', async ({ browser }) => {
     test.setTimeout(90_000)
     const page = await freshPage(browser)
-    await signIn(page, 'trial@brightwater.example')
+    await signIn(page, 'trial@aeiforo-labs.example')
     const banner = page.getByTestId('trial-banner')
     await expect(banner).toBeVisible({ timeout: 20_000 })
     await expect(banner).toContainText('12 days left')
@@ -98,7 +98,7 @@ test.describe('self-serve free trial', () => {
   test('an expired trial is read-only: notice shown, changes refused', async ({ browser }) => {
     test.setTimeout(90_000)
     const page = await freshPage(browser)
-    await signIn(page, 'expired@kestrel.example')
+    await signIn(page, 'expired@aeiforo-ventures.example')
     const banner = page.getByTestId('trial-banner')
     await expect(banner).toHaveAttribute('data-state', 'expired', { timeout: 20_000 })
     await expect(banner).toContainText('Your free trial has ended')
@@ -132,21 +132,21 @@ test.describe('self-serve free trial', () => {
     const op = await freshPage(browser)
     await signIn(op, 'ops@aeiforo.com')
     await expect(op).toHaveURL(/\/console$/)
-    const brightwater = op.locator('[data-tenant="Brightwater Foods"]')
-    await expect(brightwater.getByTestId('trial-badge')).toContainText('12 days left')
+    const labs = op.locator('[data-tenant="Aeiforo Labs"]')
+    await expect(labs.getByTestId('trial-badge')).toContainText('12 days left')
 
     await op.getByRole('tab', { name: /Full-platform requests/ }).click()
     await expect(op.getByTestId('console-requests')).toBeVisible()
-    await op.locator('[data-request="Brightwater Foods"]').click()
+    await op.locator('[data-request="Aeiforo Labs"]').click()
     const sheet = op.getByTestId('request-sheet')
-    await expect(sheet).toContainText('trial@brightwater.example')
+    await expect(sheet).toContainText('trial@aeiforo-labs.example')
     await expect(sheet.getByTestId('convert-seats')).toHaveValue('40')
     await sheet.getByTestId('convert-submit').click()
-    await expect(op.getByText('Brightwater Foods now has the full platform')).toBeVisible({ timeout: 20_000 })
+    await expect(op.getByText('Aeiforo Labs now has the full platform')).toBeVisible({ timeout: 20_000 })
     await op.context().close()
 
     const client = await freshPage(browser)
-    await signIn(client, 'trial@brightwater.example')
+    await signIn(client, 'trial@aeiforo-labs.example')
     await client.goto('/settings/workspace-access')
     await expect(client.getByTestId('trial-status')).toHaveAttribute('data-state', 'full', { timeout: 20_000 })
     await expect(client.getByTestId('trial-banner')).toHaveCount(0)

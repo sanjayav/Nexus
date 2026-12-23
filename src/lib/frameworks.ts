@@ -39,12 +39,12 @@ export interface Framework {
  * only says where it comes from. All four carry white text at AA (≥ 6:1).
  */
 const FAMILY_COLOR = {
-  /** International standards: GRI, ISSB, TCFD, CDP. Lapis. */
-  global: '#2343C4',
+  /** International standards: GRI, ISSB, TCFD, CDP. Jade (the brand accent). */
+  global: '#0B6E4B',
   /** European Union: ESRS / CSRD topical standards, EU Taxonomy. Ink. */
   europe: '#55524C',
-  /** United States: SEC, California SB 253 / SB 261. Sage. */
-  americas: '#2F6B5B',
+  /** United States: SEC, California SB 253 / SB 261. Slate blue. */
+  americas: '#3F5E86',
   /** Mainland China and Hong Kong: SSE, CSDS, HKEX, CASS. Ochre. */
   china: '#8A5A14',
 } as const

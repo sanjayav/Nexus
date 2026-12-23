@@ -1,4 +1,14 @@
-import { BarChart3, ClipboardList, FileText, Home, ListChecks, Route, Settings, type LucideIcon } from 'lucide-react'
+import {
+  BarChart3,
+  ClipboardList,
+  FileText,
+  Home,
+  ListChecks,
+  Route,
+  Settings,
+  Wand2,
+  type LucideIcon,
+} from 'lucide-react'
 import { SECTION_QUEUE_PERMISSIONS, canAccessRoute, hasPermission, type Permission } from '../../../shared/access'
 
 /**
@@ -19,7 +29,7 @@ import { SECTION_QUEUE_PERMISSIONS, canAccessRoute, hasPermission, type Permissi
  * Every path is a route in `app/routes.tsx` (src/test/unit/routes.test.tsx).
  * Labels are i18n keys.
  */
-export type DestinationKey = 'home' | 'plan' | 'collect' | 'review' | 'report' | 'insights' | 'settings'
+export type DestinationKey = 'home' | 'plan' | 'collect' | 'review' | 'report' | 'insights' | 'settings' | 'future'
 
 /** Live counts a link can carry (see hubs/useNavBadges). */
 export type NavBadgeKey = 'myTasks' | 'review' | 'approval' | 'sections' | 'signatures' | 'anomalies'
@@ -244,7 +254,19 @@ export const SETTINGS: Destination = {
   ],
 }
 
-const ALL: readonly Destination[] = [...DESTINATIONS, SETTINGS]
+/**
+ * Future Reporting (beta): a guided preview of AI-led reporting. It is not a
+ * stage of the cycle, so it sits apart from the six destinations, marked as
+ * beta in the sidebar and listed in the palette. Open to every member of the organisation.
+ */
+export const FUTURE: Destination = {
+  key: 'future',
+  label: 'shell.nav.future',
+  icon: Wand2,
+  tabs: [{ id: 'preview', label: 'shell.nav.tabs.futurePreview', path: '/future' }],
+}
+
+const ALL: readonly Destination[] = [...DESTINATIONS, SETTINGS, FUTURE]
 
 /** Every path the navigation links to (route-table gate). */
 export const NAV_PATHS: readonly string[] = [
@@ -337,6 +359,11 @@ export function visibleSettings(perms: Perms): ResolvedDestination | null {
   return resolve(SETTINGS, perms, hiddenDestinations(perms))
 }
 
+/** Future Reporting for a session, or null when it is not a member of an organisation. */
+export function visibleFuture(perms: Perms): ResolvedDestination | null {
+  return resolve(FUTURE, perms, hiddenDestinations(perms))
+}
+
 /** Length of the prefix of a link that owns `pathname` (0 = no match). `/` matches only itself. */
 function matchLength(pathname: string, l: { path: string; match: readonly string[] }): number {
   let best = 0
@@ -390,8 +417,8 @@ function bestMatch(
  * in — wins when it also holds the page; otherwise cycle order decides.
  */
 export function resolveHub(pathname: string, perms: Perms, preferred?: DestinationKey | null): HubMatch | null {
-  const settings = visibleSettings(perms)
-  return bestMatch([...visibleDestinations(perms), ...(settings ? [settings] : [])], pathname, preferred)
+  const extra = [visibleSettings(perms), visibleFuture(perms)].filter((d): d is ResolvedDestination => d !== null)
+  return bestMatch([...visibleDestinations(perms), ...extra], pathname, preferred)
 }
 
 /** Pages that take the whole work surface (editors, readers): the hub tab bar steps aside. */

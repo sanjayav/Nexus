@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Eye, EyeOff } from 'lucide-react'
-import { Button, IconButton, SegmentedControl } from '../../../ui'
+import { IconButton, SegmentedControl } from '../../../ui'
+import AuthSubmit from './AuthSubmit'
 import { ChoiceGroup } from '../../../components/StepFrame'
 import type { SignupLocale, SignupMarket } from '../../../../shared/signup'
 import { signup, type SignupInput } from '../api'
@@ -229,9 +230,9 @@ export default function SignupForm({ onPending }: { onPending: (p: PendingSignup
         )}
       </div>
 
-      <Button type="submit" size="lg" fullWidth loading={busy} className="max-sm:!h-11" data-testid="signup-submit">
+      <AuthSubmit size="lg" state={busy ? 'loading' : 'idle'} className="max-sm:!h-11" data-testid="signup-submit">
         {t('auth.signup.submit')}
-      </Button>
+      </AuthSubmit>
     </form>
   )
 }

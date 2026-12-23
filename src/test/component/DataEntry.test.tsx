@@ -78,7 +78,7 @@ function mockOrg(mine: unknown[] = [assignment()]) {
       const view = new URL(request.url).searchParams.get('view')
       if (view === 'my-assignments') return HttpResponse.json(mine)
       if (view === 'entities')
-        return HttpResponse.json([{ id: 'e1', name: 'Rayong Aromatics Complex', type: 'site', parent_id: null }])
+        return HttpResponse.json([{ id: 'e1', name: 'Aeiforo Eastern Plant', type: 'site', parent_id: null }])
       return HttpResponse.json([])
     }),
   )
@@ -147,7 +147,7 @@ describe('Data entry page', () => {
     renderPage()
     expect(await screen.findByRole('heading', { level: 1, name: 'Gross Scope 1 GHG emissions' })).toBeInTheDocument()
     expect(screen.getAllByText('Sent back').length).toBeGreaterThan(0)
-    expect(screen.getByText('Rayong Aromatics Complex')).toBeInTheDocument()
+    expect(screen.getByText('Aeiforo Eastern Plant')).toBeInTheDocument()
     expect(screen.getByText(/overdue/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'My tasks' })).toHaveAttribute('href', '/my-tasks')
     // The shared entry surface with the controls the end-to-end suite drives.

@@ -78,7 +78,7 @@ beforeEach(() => {
     )
       return rows.filter((r) => r.id === v[0] && r.org_id === v[1])
     if (q.startsWith('SELECT channel, webhook_url_enc')) return rows.filter((r) => r.org_id === v[0])
-    if (q.startsWith('SELECT name FROM organisations')) return [{ name: '绿源新材料' }]
+    if (q.startsWith('SELECT name FROM organisations')) return [{ name: 'Aeiforo 新材料' }]
     if (q.startsWith('UPDATE org_notify_channels SET last_test_at')) {
       const r = rows.find((x) => x.id === v[2])
       if (r) Object.assign(r, { last_test_ok: v[0], last_test_error: v[1] })
@@ -222,7 +222,7 @@ describe('/api/org-webhooks', () => {
     expect(url).toMatch(/^https:\/\/oapi\.dingtalk\.com\/robot\/send\?access_token=abcdef123456&timestamp=\d+&sign=/)
     const payload = JSON.parse(String(init.body))
     expect(payload.markdown.title).toBe('Nexus 测试消息')
-    expect(payload.markdown.text).toContain('钉钉群机器人已接入 绿源新材料')
+    expect(payload.markdown.text).toContain('钉钉群机器人已接入 Aeiforo 新材料')
     expect(rows[0].last_test_ok).toBe(true)
   })
 

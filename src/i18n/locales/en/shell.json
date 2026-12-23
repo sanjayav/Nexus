@@ -56,8 +56,11 @@
       "trust": "Trust",
       "activityHistory": "Activity history",
       "auditChain": "Audit chain",
-      "workspaceAccess": "Trial and plan"
-    }
+      "workspaceAccess": "Trial and plan",
+      "futurePreview": "Guided preview"
+    },
+    "future": "Future Reporting",
+    "beta": "Beta"
   },
   "sidebar": {
     "expand": "Expand sidebar",

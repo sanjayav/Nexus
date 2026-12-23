@@ -63,7 +63,7 @@ export default function HubTabs() {
                     data-hub-tab={item.id}
                     className={`relative flex h-10 flex-shrink-0 items-center gap-1.5 whitespace-nowrap text-small font-medium transition-colors duration-micro ease-out ${
                       active
-                        ? 'text-[var(--text-primary)] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-[var(--text-primary)]'
+                        ? 'text-[var(--text-primary)] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:rounded-t-[1px] after:bg-[var(--color-accent)]'
                         : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'
                     }`}
                   >

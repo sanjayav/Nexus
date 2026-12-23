@@ -5,7 +5,7 @@ import { submitPasswordSignIn } from './support/signIn'
  * Persona homes (M7) on the seeded local stack. Every demo persona of both
  * demo orgs signs in, lands on `/`, sees ITS home in English and Chinese, and
  * every link on the home opens a page without an access-denied response
- * (no 403 from the API, no 404 page). The 绿源 users sign in with their mobile
+ * (no 403 from the API, no 404 page). The Aeiforo China users sign in with their mobile
  * number + SMS code (demo code 000000), which also covers the phone tab.
  *
  *   npm run db:reset:local && npm run dev:all
@@ -72,56 +72,56 @@ const PERSONAS: Persona[] = [
     zh: '鉴证查阅',
   },
   {
-    who: '绿源 tenant admin',
+    who: 'Aeiforo China tenant admin',
     login: { cc: '+86', phone: '13800000100' },
     persona: 'admin',
     en: 'Organisation setup and access',
     zh: '组织开通与成员权限',
   },
   {
-    who: '绿源 approver',
+    who: 'Aeiforo China approver',
     login: { cc: '+86', phone: '13800000101' },
     persona: 'approver',
     en: 'Awaiting my approval',
     zh: '待我审批',
   },
   {
-    who: '绿源 report owner',
+    who: 'Aeiforo China report owner',
     login: { cc: '+86', phone: '13800000120' },
     persona: 'report_owner',
     en: 'Reporting cycle',
     zh: '报告编制进度',
   },
   {
-    who: '绿源 reviewer',
+    who: 'Aeiforo China reviewer',
     login: { cc: '+86', phone: '13800000102' },
     persona: 'reviewer',
     en: 'Awaiting my review',
     zh: '待我审核',
   },
   {
-    who: '绿源 contributor',
+    who: 'Aeiforo China contributor',
     login: { cc: '+86', phone: '13800000105' },
     persona: 'contributor',
     en: 'My to-dos',
     zh: '我的待办',
   },
   {
-    who: '绿源 section author',
+    who: 'Aeiforo China section author',
     login: { cc: '+86', phone: '13800000122' },
     persona: 'author',
     en: 'My chapters',
     zh: '我的章节',
   },
   {
-    who: '绿源 board signatory (HK)',
+    who: 'Aeiforo China board signatory (HK)',
     login: { cc: '+852', phone: '51230202' },
     persona: 'board',
     en: 'Awaiting my signature',
     zh: '待我签批',
   },
   {
-    who: '绿源 auditor',
+    who: 'Aeiforo China auditor',
     login: { cc: '+86', phone: '13800000110' },
     persona: 'auditor',
     en: 'Assurance review',

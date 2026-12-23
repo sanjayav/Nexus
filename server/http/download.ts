@@ -5,7 +5,7 @@
  * validation and works for non-ASCII (e.g. Chinese) file names.
  *
  * Node rejects any header byte outside latin1/visible ASCII with
- * `ERR_INVALID_CHAR`, so writing `filename="国网电费单.pdf"` crashes the
+ * `ERR_INVALID_CHAR`, so writing `filename="电网电费单.pdf"` crashes the
  * request with a 500. RFC 6266 §4.3 / RFC 5987 solve this with two
  * parameters:
  *
@@ -33,7 +33,7 @@ function sanitizeFilename(filename: string): string {
  * keep their base letter; any other run of non-ASCII characters becomes a
  * single `_`. Quotes, backslashes and `%` are replaced so the quoted-string
  * is unambiguous. If nothing usable is left of the stem, use "download" and
- * keep the extension, so `国网电费单.pdf` → `download.pdf`.
+ * keep the extension, so `电网电费单.pdf` → `download.pdf`.
  */
 function asciiFallback(name: string): string {
   const ascii = name

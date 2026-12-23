@@ -209,7 +209,7 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
       >
         {/* Input */}
         <div className="flex h-[52px] items-center gap-3 border-b border-[var(--border-subtle)] px-4">
-          <Search className="h-[18px] w-[18px] flex-shrink-0 text-[var(--text-tertiary)]" strokeWidth={1.75} />
+          <Search className="h-[18px] w-[18px] flex-shrink-0 text-[var(--text-tertiary)]" strokeWidth={1.5} />
           <input
             ref={inputRef}
             value={query}
@@ -282,7 +282,7 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
                     >
                       <Icon
                         className={`h-4 w-4 flex-shrink-0 ${isHot ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)]'}`}
-                        strokeWidth={1.75}
+                        strokeWidth={1.5}
                       />
                       <span className="flex-1 truncate">{labelOf(c)}</span>
                       {hint && <span className="truncate text-caption text-[var(--text-tertiary)]">{hint}</span>}

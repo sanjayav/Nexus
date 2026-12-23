@@ -4,8 +4,9 @@ import { AlertCircle, Info } from 'lucide-react'
 import { collapseMotion } from '../../../ui/motion'
 
 /**
- * Inline message above an auth form. `danger` is announced as an alert; `info`
- * politely. Animates its height so the form below slides instead of jumping.
+ * Inline message above an auth form. `danger` is announced as an alert and
+ * lands with one short shake; `info` politely. Animates its height so the
+ * form below slides instead of jumping.
  */
 export default function FormAlert({
   id,
@@ -30,7 +31,7 @@ export default function FormAlert({
       id={id}
       role={tone === 'danger' ? 'alert' : 'status'}
       aria-live={tone === 'danger' ? 'assertive' : 'polite'}
-      className={`flex items-start gap-2.5 rounded-[var(--radius-lg)] border px-3.5 py-3 text-small ${palette}`}
+      className={`flex items-start gap-2.5 rounded-[var(--radius-lg)] border px-3.5 py-3 text-small ${palette} ${tone === 'danger' ? 'auth-shake' : ''}`}
     >
       <Icon
         className={`mt-0.5 h-4 w-4 flex-shrink-0 ${tone === 'danger' ? '' : 'text-[var(--status-info)]'}`}

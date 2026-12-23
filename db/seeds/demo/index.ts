@@ -8,16 +8,18 @@
  */
 import type { Sql } from '../../../server/platform/db.js'
 import { backfillAssignmentCadence } from '../reference/data-standard.js'
-import { seedNexusDemoOrg } from './nexus-demo-org.js'
+import { seedGlobalDemoOrg } from './global-org.js'
 import { seedOrgStructure } from './org-structure.js'
 import { seedRealisticValues } from './realistic-values.js'
 import { seedClientAssignments } from './client-assignments.js'
-import { seedCnLvyuan } from './cn-lvyuan.js'
+import { seedCnDemoOrg } from './cn-org.js'
 import { seedCollectionRouting } from './collection-routing.js'
 import { seedPlatformOperator, seedDemoOnboardingState } from './platform-operator.js'
 import { seedDemoPersonas } from './personas.js'
 import { seedDemoReports } from './reports.js'
 import { seedTrialOrgs } from './trial-orgs.js'
+import { CN_DEMO, GLOBAL_DEMO } from './brand.js'
+import { rebrandDemoOrgs } from './rebrand.js'
 
 export function assertDemoAllowed(env: Record<string, string | undefined> = process.env): void {
   if (env.NODE_ENV === 'production') {
@@ -33,11 +35,14 @@ export async function seedDemo(sql: Sql, opts: { cn?: boolean; log?: (m: string)
     await fn()
     log(`  ✓ ${name} (${Date.now() - t0} ms)`)
   }
-  await step('Nexus Demo Workspace + 6 demo users', () => seedNexusDemoOrg(sql))
+  // A database seeded under the retired demo names is renamed first, so the steps below find
+  // their rows by id and update them instead of leaving two sets of names. No-op on a new database.
+  await step('demo names (retired names → Aeiforo)', () => rebrandDemoOrgs(sql, { apply: true }))
+  await step(`${GLOBAL_DEMO.name} + 6 demo users`, () => seedGlobalDemoOrg(sql))
   await step('org structure, members, starter assignments', () => seedOrgStructure(sql))
   await step('realistic values', () => seedRealisticValues(sql))
   await step('client demo assignments', () => seedClientAssignments(sql))
-  if (opts.cn !== false) await step('Chinese demo org 绿源控股集团', () => seedCnLvyuan(sql))
+  if (opts.cn !== false) await step(`Chinese demo org ${CN_DEMO.name}`, () => seedCnDemoOrg(sql))
   await step('persona demo users + mobile numbers', () => seedDemoPersonas(sql, { cn: opts.cn }))
   await step('assignment cadence', () => backfillAssignmentCadence(sql))
   await step('collection routing, FY2026 period, approval records', () => seedCollectionRouting(sql))

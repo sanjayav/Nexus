@@ -17,9 +17,9 @@ function parseDisposition(v: string) {
 
 describe('contentDisposition', () => {
   const cjkNames = [
-    '国网电费单.pdf',
+    '电网电费单.pdf',
     'report-CN-SSE-2025年度.docx',
-    '绿源新材料（四川宜宾）ESG报告 2025.pdf',
+    'Aeiforo 新材料（四川宜宾）ESG报告 2025.pdf',
     '审计日志-2026-10-16.csv',
   ]
 
@@ -35,20 +35,20 @@ describe('contentDisposition', () => {
   })
 
   it('the old interpolated header is exactly what crashed (regression guard)', () => {
-    expect(() => validateHeaderValue('Content-Disposition', 'attachment; filename="国网电费单.pdf"')).toThrow(
+    expect(() => validateHeaderValue('Content-Disposition', 'attachment; filename="电网电费单.pdf"')).toThrow(
       /Invalid character/,
     )
   })
 
   it('gives an ASCII fallback that keeps the extension', () => {
-    expect(parseDisposition(contentDisposition('国网电费单.pdf')).ascii).toBe('download.pdf')
+    expect(parseDisposition(contentDisposition('电网电费单.pdf')).ascii).toBe('download.pdf')
     expect(parseDisposition(contentDisposition('report-CN-SSE-2025年度.docx')).ascii).toBe('report-CN-SSE-2025.docx')
     expect(parseDisposition(contentDisposition('Café menu.pdf')).ascii).toBe('Cafe menu.pdf')
   })
 
   it('formats the full header exactly', () => {
-    expect(contentDisposition('国网.pdf')).toBe(
-      `attachment; filename="download.pdf"; filename*=UTF-8''%E5%9B%BD%E7%BD%91.pdf`,
+    expect(contentDisposition('电网.pdf')).toBe(
+      `attachment; filename="download.pdf"; filename*=UTF-8''%E7%94%B5%E7%BD%91.pdf`,
     )
     expect(contentDisposition('audit-log-2026-10-16.csv')).toBe(
       `attachment; filename="audit-log-2026-10-16.csv"; filename*=UTF-8''audit-log-2026-10-16.csv`,

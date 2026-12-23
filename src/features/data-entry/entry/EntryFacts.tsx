@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { CalendarClock, Factory, Ruler, Target } from 'lucide-react'
 import { localizeUnit } from '../../../calculators/labels'
 import { useFmt } from '../../../lib/fmt'
+import { splitLabel } from '../../../lib/splitLabel'
 import type { OrgEntity } from '../../../lib/api/org'
 import type { NexusQuestionnaireItem, QuestionAssignment } from '../api'
 
@@ -31,11 +32,7 @@ export default function EntryFacts({ item, assignment, entity, targetYear }: Pro
           {f.unit(localizeUnit(t, item.unit))}
         </Fact>
       )}
-      {item.scope_split && (
-        <Fact label={t('dataEntry.entry.scope')}>
-          {t(`dataEntry.scope.${item.scope_split}`, { defaultValue: item.scope_split })}
-        </Fact>
-      )}
+      {item.scope_split && <Fact label={t('dataEntry.entry.scope')}>{splitLabel(t, item.scope_split)}</Fact>}
       <Fact label={t('dataEntry.entry.reporting')}>
         {item.reporting_scope === 'jv' ? t('dataEntry.entry.jvParallel') : t('dataEntry.entry.group')}
       </Fact>

@@ -40,6 +40,7 @@ import { announceFullPlatformActive, convertToFullPlatform } from '../../tenancy
 import { log } from '../../http/log.js'
 import { REGIONS } from '../../../shared/regions.js'
 import { validateUscc } from '../../../shared/org/identifiers.js'
+import { orgDisplayName } from '../../../shared/org/displayName.js'
 import { SYSTEM_ROLES } from '../../../shared/access/index.js'
 import { PAID_PLANS, PLANS, TRIAL_EXTENSION_MAX_DAYS } from '../../../shared/subscription.js'
 import { tenantRow, listTenants, type TenantRow } from './queries.js'
@@ -237,7 +238,7 @@ async function provision(ctx: OperatorContext, input: z.output<typeof tenantActi
     name: p.admin.name,
     locale,
     market: p.market,
-    orgName: p.market === 'cn' ? p.nameZh || p.name : p.name,
+    orgName: orgDisplayName({ name: p.name, name_zh: p.nameZh }, locale),
     inviterName: 'Nexus',
     roleName: locale === 'zh' ? SYSTEM_ROLES.platform_admin.nameZh : SYSTEM_ROLES.platform_admin.name,
     url,
@@ -434,7 +435,10 @@ export const tenantActions = {
         name: inv.name,
         locale: inv.locale,
         market: tenant.market,
-        orgName: tenant.name,
+        orgName: orgDisplayName(
+          { name: tenant.name, name_zh: tenant.nameZh },
+          inv.locale ?? (tenant.market === 'cn' ? 'zh' : 'en'),
+        ),
         inviterName: 'Nexus',
         roleName: inv.locale === 'zh' ? SYSTEM_ROLES.platform_admin.nameZh : SYSTEM_ROLES.platform_admin.name,
         url,

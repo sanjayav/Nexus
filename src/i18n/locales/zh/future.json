@@ -1,0 +1,408 @@
+{
+  "name": "智能报告",
+  "beta": "内测",
+  "note": "内测 · 演示预览，使用示例数据",
+  "noteLong": "这是 Nexus 后续能力的演示预览，全程使用虚构公司 Aeiforo 集团的示例数据，不读取也不写入贵组织的任何数据。",
+  "teaser": {
+    "body": "看 AI 如何把一份可持续发展报告从规划做到发布。",
+    "cta": "查看演示"
+  },
+  "landing": {
+    "title": "报告交给 AI，决定权在您。",
+    "lead": "选好报告年度和披露框架，看 AI 把一份报告从规划做到发布。",
+    "setup": "演示设置",
+    "year": "报告年度",
+    "frameworks": "披露框架",
+    "frameworksHint": "可多选。各框架重合的披露项只需填报一次。",
+    "needFramework": "请至少选择一个披露框架。",
+    "language": "报告语言",
+    "focus": "今年最关注什么？",
+    "optional": "选填",
+    "focusPlaceholder": "例如：降低北方基地的范围2 排放",
+    "start": "一键生成报告",
+    "startHint": "全程约两分钟，可随时暂停、跳过或重播。",
+    "cycle": "演示内容"
+  },
+  "frameworks": {
+    "hkex": {
+      "code": "港交所 ESG 守则",
+      "name": "《上市规则》附录 C2"
+    },
+    "sse": {
+      "code": "沪深交易所指引",
+      "name": "上市公司可持续发展报告指引"
+    },
+    "gri": {
+      "code": "GRI",
+      "name": "GRI 标准 2021"
+    },
+    "issb": {
+      "code": "ISSB",
+      "name": "IFRS S1、S2"
+    }
+  },
+  "languages": {
+    "zh": "简体中文",
+    "en": "英文",
+    "both": "中英双语"
+  },
+  "run": {
+    "title": "{{year}} 年可持续发展报告",
+    "region": "演示过程",
+    "rail": "演示阶段",
+    "stageOf": "第 {{n}} / {{total}} 步",
+    "announce": "第 {{n}} 步，共 {{total}} 步：{{name}}。{{summary}}",
+    "announceDone": "演示结束，报告已发布。",
+    "why": "价值所在",
+    "status": {
+      "done": "已完成",
+      "current": "进行中",
+      "upcoming": "未开始"
+    },
+    "open": "查看{{name}}",
+    "controls": {
+      "label": "演示控制",
+      "pause": "暂停",
+      "resume": "播放",
+      "back": "上一步",
+      "next": "下一步",
+      "skip": "跳过本步",
+      "finish": "完成",
+      "replay": "重播",
+      "exit": "修改设置",
+      "speedValue": "{{speed}}×",
+      "speedAria": "当前播放速度 {{speed}}×，点击切换"
+    },
+    "reduced": "设备已开启“减弱动态效果”，各步骤直接显示完成后的结果，点击“下一步”继续。"
+  },
+  "stages": {
+    "plan": {
+      "name": "规划",
+      "summary": "研读披露框架，排出填报计划。",
+      "why": "多个框架重合的披露项只填一次；数据收集开始前，每个披露项都已落实到人、明确截止日期。",
+      "beats": [
+        "正在研读所选披露框架",
+        "正在把披露项对应到指标",
+        "正在筛选重要性议题",
+        "正在分配负责人和截止日期",
+        "计划已就绪，待您确认"
+      ]
+    },
+    "collect": {
+      "name": "填报",
+      "summary": "从业务系统和单据中取数。",
+      "why": "每个数值都带着来源入库；出现异常时给出原因和修正建议，由负责人确认后才生效。",
+      "beats": [
+        "正在接入数据来源",
+        "正在识别电费单",
+        "正在填入指标数值、单位和来源",
+        "正在与上年数据逐基地比对",
+        "正在向基地负责人提出修正建议",
+        "数据收集完成"
+      ]
+    },
+    "review": {
+      "name": "审核",
+      "summary": "数据送审前先全面校验。",
+      "why": "审核人拿到的是校验过的数据、同比结果和佐证材料，一处看全；是否通过，仍由审核人决定。",
+      "beats": [
+        "正在执行智能校验",
+        "正在与上年数据比对",
+        "正在统计佐证材料覆盖率",
+        "正在提交审核",
+        "审核人已通过",
+        "审核完成"
+      ]
+    },
+    "write": {
+      "name": "撰写",
+      "summary": "基于已通过的数据撰写报告。",
+      "why": "正文中的每个数字都标注来源数值；在撰稿人确认采用之前，文稿始终带有 AI 生成标识。",
+      "beats": [
+        "正在拟定章节提纲",
+        "正在基于已通过的数据撰写",
+        "正在绘制排放量图表",
+        "正在撰写能源管理部分",
+        "初稿已就绪，待撰稿人确认"
+      ]
+    },
+    "sign": {
+      "name": "签批",
+      "summary": "完成逐级审批，冻结报告内容。",
+      "why": "审批记录、鉴证资料和内容指纹共同说明：签批的是哪个版本，此后内容未被改动。",
+      "beats": ["报告负责人确认初稿", "集团审核", "终审审批", "董事会签批", "正在整理鉴证资料", "正在冻结内容"]
+    },
+    "publish": {
+      "name": "发布",
+      "summary": "排版、编制索引并导出报告。",
+      "why": "排版成稿、对标索引表和报送文件都出自同一份已签批的内容，各版本始终一致。",
+      "beats": ["正在排版", "正在生成正文和对标索引表", "正在导出 PDF、Word 和 XBRL", "正在汇总本次演示", "已发布"]
+    }
+  },
+  "mock": {
+    "org": "Aeiforo 集团",
+    "bases": {
+      "east": "华东基地",
+      "north": "Aeiforo 能源北方基地"
+    },
+    "people": {
+      "zhou": {
+        "name": "周以宁",
+        "role": "ESG 报告负责人"
+      },
+      "lin": {
+        "name": "林文清",
+        "role": "集团 ESG 经理"
+      },
+      "shen": {
+        "name": "沈嘉禾",
+        "role": "集团可持续发展负责人"
+      },
+      "gu": {
+        "name": "顾砚秋",
+        "role": "董事会 ESG 委员会主席"
+      },
+      "he": {
+        "name": "何静",
+        "role": "能源环保部"
+      },
+      "tang": {
+        "name": "唐睿",
+        "role": "安全生产部"
+      }
+    },
+    "topics": {
+      "climate": "应对气候变化与能源管理",
+      "safety": "职业健康与安全",
+      "water": "水资源与废水管理",
+      "waste": "废弃物与循环利用",
+      "supply": "供应链责任",
+      "ethics": "商业道德"
+    }
+  },
+  "plan": {
+    "frameworks": "已研读的披露框架",
+    "disclosures": "{{n}} 个披露项",
+    "mapping": "披露项对应关系",
+    "required": "应披露项",
+    "metrics": "需收集的指标",
+    "reused": "一次填报、多处引用",
+    "mappingNote": "有 {{n}} 个披露项所需的数据，其他框架同样需要，只填一次即可。",
+    "materiality": "重要性议题",
+    "matrixAria": "重要性矩阵：六个议题按影响重要性和财务重要性分布",
+    "axisImpact": "影响重要性",
+    "axisFinancial": "财务重要性",
+    "priority": "您关注的重点",
+    "priorityNote": "已置于议题清单首位，并将体现在报告正文中。",
+    "owners": "负责人与截止日期",
+    "colTopic": "议题",
+    "colOwner": "负责人",
+    "colDue": "截止日期",
+    "assigned": "已分配"
+  },
+  "collect": {
+    "sources": "数据来源",
+    "source": {
+      "erp": {
+        "name": "ERP 系统",
+        "records": "{{n}} 条台账记录"
+      },
+      "bills": {
+        "name": "水电气单据",
+        "records": "{{n}} 份 PDF 单据"
+      },
+      "hr": {
+        "name": "人力资源系统",
+        "records": "{{n}} 条员工记录"
+      },
+      "sheets": {
+        "name": "电子表格",
+        "records": "{{n}} 个工作簿"
+      }
+    },
+    "bill": {
+      "title": "电费单",
+      "subtitle": "{{base}} · {{period}}",
+      "aria": "电费单示例，AI 识别到的内容已高亮标出",
+      "period": "计费周期",
+      "meter": "电表编号",
+      "consumption": "用电量",
+      "tariff": "平均电价",
+      "amount": "应缴金额",
+      "perKwh": "{{value}}/kWh",
+      "page": "第 1 页，共 2 页",
+      "periodValue": "{{from}} 至 {{to}}"
+    },
+    "extracted": "AI 提取，附佐证材料",
+    "evidence": "电费单第 1 页",
+    "values": "指标数值",
+    "metric": {
+      "electricity": "外购电力",
+      "gas": "天然气",
+      "water": "取水量",
+      "hazWaste": "危险废物",
+      "headcount": "年末员工人数"
+    },
+    "from": "来自 {{source}}",
+    "counter": "已收集数值",
+    "counterOf": "/ {{total}}",
+    "anomaly": {
+      "title": "异常预警",
+      "headline": "{{base}}：外购电力较 {{prev}} 年上升 {{pct}}%",
+      "detail": "本年填报 {{reported}} GWh，上年为 {{previous}} GWh。",
+      "chartAria": "北方基地各月用电量：后五个月约为前七个月的两倍",
+      "cause": "可能原因",
+      "causeBody": "二号产线的电表 8 月录入 ERP 后，原进线电表仍在上报同一负荷，有 {{months}} 个月的用电量被重复计入。",
+      "fix": "修正建议",
+      "fixBody": "剔除重复计入的 {{duplicate}} GWh，修正后全年为 {{corrected}} GWh，同比 {{pct}}%。",
+      "pending": "待基地负责人确认",
+      "confirmed": "{{name}}已确认"
+    }
+  },
+  "review": {
+    "checks": "智能校验",
+    "check": {
+      "units": "单位及换算一致",
+      "boundary": "报告范围内的 8 个基地均已填报",
+      "factors": "排放因子与 {{year}} 年发布版本一致",
+      "totals": "各基地合计与集团总数相符",
+      "outliers": "异常值均已说明或修正"
+    },
+    "checked": "已校验 {{n}} 个数值",
+    "needPerson": "{{n}} 个转人工处理",
+    "compare": "与 {{prev}} 年比较",
+    "colMetric": "指标",
+    "kpi": {
+      "scope1": "范围1 排放",
+      "scope2": "范围2 排放（基于位置）",
+      "energy": "能源消耗总量",
+      "water": "取水量",
+      "hazWaste": "危险废物",
+      "ltifr": "损失工时事故率"
+    },
+    "evidence": "佐证材料覆盖率",
+    "evidenceBody": "{{total}} 个数值中，{{linked}} 个已关联原始单据。",
+    "evidenceAria": "{{pct}}% 的数值已关联佐证材料",
+    "approval": "审核结果",
+    "sent": "审核资料已提交",
+    "waiting": "待审核",
+    "approved": "已通过",
+    "comment": "已与北方基地核实电表重复计入的情况，同意进入报告撰写。",
+    "control": "AI 负责准备，人负责决定。"
+  },
+  "write": {
+    "docLanguage": "文稿语言",
+    "sources": "数据来源",
+    "source": {
+      "scope1": "范围1 排放",
+      "scope2": "范围2 排放",
+      "solar": "屋顶光伏发电量"
+    },
+    "approvedValue": "已通过的数值",
+    "citation": "来源 {{n}}",
+    "chartAria": "近四年范围1 和范围2 排放量柱状图，逐年下降",
+    "legendScope1": "范围1",
+    "legendScope2": "范围2",
+    "outline": "章节提纲",
+    "outlineItems": ["排放表现", "能源使用与可再生能源", "目标与后续计划"],
+    "docLanguages": {
+      "en": "EN",
+      "zh": "中文"
+    }
+  },
+  "document": {
+    "en": {
+      "chapter": "Climate change and energy",
+      "p1": "In {{year}}, Aeiforo Group's Scope 1 and Scope 2 (location-based) greenhouse gas emissions totalled {{total}} tCO₂e, {{pct}}% lower than in {{prev}}. Direct emissions from natural gas and process heat were {{scope1}} tCO₂e[1], and emissions from purchased electricity were {{scope2}} tCO₂e[2].",
+      "p2": "Energy use rose {{energyPct}}% to {{energy}} MWh as the second line at the Northern base reached full output. Rooftop solar on three bases supplied {{solar}} MWh, {{solarPct}}% of the Group's energy[3], keeping the Group on course for 15% renewable electricity by 2030.",
+      "chart": "Scope 1 and 2 emissions, tCO₂e"
+    },
+    "zh": {
+      "chapter": "应对气候变化与能源管理",
+      "p1": "{{year}} 年，Aeiforo 集团范围1 和范围2（基于位置）温室气体排放总量为 {{total}} tCO₂e，较 {{prev}} 年下降 {{pct}}%。其中，天然气及工艺用热产生的直接排放为 {{scope1}} tCO₂e[1]，外购电力产生的间接排放为 {{scope2}} tCO₂e[2]。",
+      "p2": "随着北方基地二号产线达产，能源消耗总量同比上升 {{energyPct}}%，达 {{energy}} MWh。三个基地的屋顶光伏全年发电 {{solar}} MWh，占集团能源消耗的 {{solarPct}}%[3]；集团正按计划推进 2030 年可再生电力占比 15% 的目标。",
+      "chart": "范围1 和范围2 排放量（tCO₂e）"
+    }
+  },
+  "sign": {
+    "chain": "审批记录",
+    "step": {
+      "prepared": "编制",
+      "reviewed": "审核",
+      "approved": "审批",
+      "signed": "董事会签批"
+    },
+    "pending": "待处理",
+    "assurance": "鉴证准备情况",
+    "assuranceItem": {
+      "traceable": "每个数值均可追溯至原始单据",
+      "history": "全部 {{n}} 个数值的修改记录完整",
+      "factors": "排放因子已注明版本和出处",
+      "scope": "有限保证鉴证范围已确定：范围1、范围2、能源、水资源"
+    },
+    "assuranceReady": "可提交第三方鉴证机构",
+    "fingerprint": "内容指纹",
+    "fingerprintBody": "1.0 版已冻结。此后内容如有任何改动，指纹都会随之变化。",
+    "algorithm": "SHA-256",
+    "frozen": "已冻结"
+  },
+  "publish": {
+    "preview": "报告预览",
+    "pages": "共 {{n}} 页",
+    "editions": "版本：{{languages}}",
+    "cover": {
+      "title": "可持续发展报告",
+      "aria": "封面"
+    },
+    "contents": {
+      "title": "目录",
+      "about": "关于本报告",
+      "governance": "可持续发展治理",
+      "climate": "应对气候变化与能源管理",
+      "environment": "环境管理",
+      "people": "员工与安全",
+      "index": "对标索引表"
+    },
+    "kpiPage": {
+      "title": "关键绩效",
+      "emissions": "范围1 和范围2 排放（tCO₂e）",
+      "renewable": "光伏发电占能源消耗比例",
+      "ltifr": "损失工时事故率"
+    },
+    "indexPage": {
+      "title": "对标索引表",
+      "page": "第 {{n}} 页"
+    },
+    "exports": "导出格式",
+    "format": {
+      "pdf": {
+        "name": "PDF",
+        "hint": "排版成稿"
+      },
+      "word": {
+        "name": "Word",
+        "hint": "可编辑文稿"
+      },
+      "xbrl": {
+        "name": "XBRL",
+        "hint": "报送文件"
+      }
+    },
+    "ready": "已就绪",
+    "summary": {
+      "title": "从规划到发布",
+      "body": "这就是在 Nexus 上完成一个报告期的方式：繁琐的事交给 AI，每一个决定都由您的团队作出。",
+      "disclosures": "覆盖披露项",
+      "values": "收集数值",
+      "evidence": "关联佐证材料",
+      "days": "节省工作日",
+      "daysNote": "示例估算"
+    },
+    "cta": {
+      "plan": "去规划",
+      "collect": "去填报",
+      "reports": "查看报告",
+      "assistant": "打开 AI 助手"
+    }
+  }
+}

@@ -12,13 +12,13 @@ import { addEntityBody, removeEntityBody, updateEntityBody } from '../../../shar
 import { firstRow, orgAction, viewQuery, VIEW } from '../kit.js'
 
 export const views = {
-  /** The organisation's display identity (control plane). */
+  /** The organisation's display identity (control plane). Both name forms are returned; the client picks by UI language. */
   'tenant-brand': orgAction({
     permission: VIEW,
     schema: viewQuery('tenant-brand', {}),
     run: async (ctx) => {
       const rows = (await ctx.db`
-        SELECT name, legal_name, thai_name, country, primary_color, secondary_color,
+        SELECT name, name_zh, legal_name, legal_name_zh, thai_name, country, primary_color, secondary_color,
                logo_mark, industry, headquarters, website
         FROM organisations WHERE id = ${ctx.orgId}
       `) as Array<Record<string, unknown>>

@@ -45,7 +45,7 @@
     "title": "Submit your signed statement",
     "intro": "You've been asked to provide an independent assurance opinion on a sustainability report. Fill in the details below and upload your signed statement PDF. A SHA-256 hash of the file will be stored alongside your record and the statement will be bound to the next published version of the report.",
     "firm": "Firm",
-    "firmPlaceholder": "e.g. LRQA, Deloitte, EY",
+    "firmPlaceholder": "The assurance firm's registered name",
     "signer": "Signing auditor name",
     "signerPlaceholder": "Your full name",
     "level": "Level of assurance",

@@ -31,6 +31,7 @@
     "title": "佐证材料加载失败"
   },
   "openNamed": "打开 {{code}}",
+  "openDisclosure": "打开披露项",
   "tableAria": "披露项及其佐证材料",
   "search": "搜索编号或披露项名称",
   "viewAria": "显示哪些披露项",

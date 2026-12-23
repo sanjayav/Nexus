@@ -1,5 +1,5 @@
 /**
- * Tailwind theme for the "Ink & Paper" system. Every value resolves through a
+ * Tailwind theme for the Nexus design system. Every value resolves through a
  * CSS token in src/index.css, so light/dark and the zh type ramp follow the
  * tokens and there is exactly one definition of each stack, size and radius.
  */
@@ -11,7 +11,7 @@ export default {
   darkMode: ['variant', '&:is([data-color-mode="dark"] *)'],
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
-    // Latin face first, then the system CJK faces (no CJK web font).
+    // Latin face first, then the Han faces (Nexus Sans SC on zh pages, then the platform's).
     fontFamily: {
       sans: ['var(--font-sans)'],
       serif: ['var(--font-serif)'],
@@ -28,7 +28,7 @@ export default {
       body: ['var(--fs-body)', { lineHeight: 'var(--lh-body)' }],
       lead: ['var(--fs-lead)', { lineHeight: 'var(--lh-lead)' }],
       h3: ['var(--fs-h3)', { lineHeight: 'var(--lh-h3)', fontWeight: '600' }],
-      h2: ['var(--fs-h2)', { lineHeight: 'var(--lh-h2)', letterSpacing: 'var(--ls-h2)', fontWeight: '600' }],
+      h2: ['var(--fs-h2)', { lineHeight: 'var(--lh-h2)', letterSpacing: 'var(--ls-h2)', fontWeight: 'var(--fw-h2)' }],
       h1: ['var(--fs-h1)', { lineHeight: 'var(--lh-h1)', letterSpacing: 'var(--ls-h1)', fontWeight: 'var(--fw-h1)' }],
       display: [
         'var(--fs-display)',
@@ -92,12 +92,16 @@ export default {
         border: {
           DEFAULT: 'var(--border-default)',
           strong: 'var(--border-strong)',
+          control: 'var(--border-control)',
           subtle: 'var(--border-subtle)',
         },
-        // The single accent (lapis): links, focus, selection, AI provenance.
+        // The single accent (jade): links, focus, selection, AI provenance, the primary action.
         accent: {
           DEFAULT: 'var(--color-accent)',
           strong: 'var(--color-accent-strong)',
+          solid: 'var(--color-accent-solid)',
+          'solid-hover': 'var(--color-accent-solid-hover)',
+          on: 'var(--color-on-accent)',
           tint: 'var(--color-accent-tint)',
           line: 'var(--color-accent-line)',
         },

@@ -1,6 +1,7 @@
 import { Archive, CheckCircle2, Hash, Lock, PlayCircle } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { periodDisplayLabel } from '../../../lib/periodLabel'
 import type { ReportingPeriod } from '../../../lib/api/org'
 import { useFmt } from '../../../lib/fmt'
 import { Button, NumberTicker, StatusPill, Tooltip } from '../../../ui'
@@ -28,7 +29,7 @@ export default function PeriodLead({
   busy: boolean
   onTransition: (status: PeriodStatus) => void
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const f = useFmt()
   const next = NEXT_STATUS[p.status]
   const tone = STATUS_TONE[p.status]
@@ -44,7 +45,7 @@ export default function PeriodLead({
             <p className="text-caption text-[var(--text-tertiary)]">{t('periods.lead.eyebrow')}</p>
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <h2 id={`period-${p.id}`} className="type-h2 text-[var(--text-primary)]">
-                {p.label}
+                {periodDisplayLabel(p.label, i18n.language)}
               </h2>
               <StatusPill tone={tone.tone} dot={tone.dot}>
                 {t(`periods.status.${p.status}`)}

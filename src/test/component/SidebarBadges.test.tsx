@@ -158,7 +158,7 @@ describe('sidebar live badges', () => {
         within(nav)
           .getAllByRole('link')
           .map((a) => a.textContent),
-      ).toEqual(['Home', 'Collect', 'Report']),
+      ).toEqual(['Home', 'Collect', 'Report', 'Future ReportingBeta']),
     )
   })
 })

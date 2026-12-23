@@ -6,6 +6,7 @@ import { http, HttpResponse } from 'msw'
 import i18n from '../../i18n'
 import { server } from '../server'
 import { TestProviders } from '../providers'
+import { ThemeProvider } from '../../ui/theme'
 
 // Mock useNavigate so we can assert navigation without re-rendering.
 const navigateMock = vi.fn()
@@ -20,7 +21,9 @@ function renderLogin(path = '/login') {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <TestProviders>
-        <Login />
+        <ThemeProvider>
+          <Login />
+        </ThemeProvider>
       </TestProviders>
     </MemoryRouter>,
   )
@@ -105,6 +108,58 @@ describe('<Login />', () => {
   it('confirms a sign-out from every device', () => {
     renderLogin('/login?signedOut=all')
     expect(screen.getByRole('status')).toHaveTextContent("You've been signed out on all devices.")
+  })
+
+  it("lets the user reveal the password without changing the field's name", async () => {
+    const user = userEvent.setup()
+    renderLogin()
+    const password = screen.getByLabelText(/^password$/i)
+    expect(password).toHaveAttribute('type', 'password')
+    await user.click(screen.getByRole('button', { name: 'Show what you typed' }))
+    expect(password).toHaveAttribute('type', 'text')
+    await user.click(screen.getByRole('button', { name: 'Hide what you typed' }))
+    expect(password).toHaveAttribute('type', 'password')
+  })
+
+  it('warns when Caps Lock is on while typing the password, and ties the warning to the field', () => {
+    renderLogin()
+    const password = screen.getByLabelText(/^password$/i)
+    const capsOn = { key: 'A', modifierCapsLock: true }
+    fireEvent.keyDown(password, capsOn)
+    const hint = screen.getByTestId('caps-lock-hint')
+    expect(hint).toHaveTextContent('Caps Lock is on')
+    expect(password.getAttribute('aria-describedby')).toContain(hint.id)
+    fireEvent.keyUp(password, { key: 'CapsLock', modifierCapsLock: false })
+    return waitFor(() => expect(screen.queryByTestId('caps-lock-hint')).not.toBeInTheDocument())
+  })
+
+  it('marks the sign-in button busy while the request is in flight, then confirms before moving on', async () => {
+    const user = userEvent.setup()
+    renderLogin()
+    await user.type(screen.getByLabelText(/email/i), 'admin@aeiforo.com')
+    await user.type(screen.getByLabelText(/^password$/i), 'demo2026')
+    const button = screen.getByRole('button', { name: /^sign in$/i })
+    await user.click(button)
+    expect(button).toBeDisabled()
+    expect(await screen.findByText('Signed in')).toBeInTheDocument()
+    expect(button).toHaveAttribute('data-state', 'success')
+    await waitFor(() => expect(navigateMock).toHaveBeenCalled(), { timeout: 3000 })
+  })
+
+  it('switches between the dark and light theme from the page', async () => {
+    const user = userEvent.setup()
+    renderLogin()
+    const before = document.documentElement.getAttribute('data-color-mode')
+    const toggle = screen.getByTestId('auth-theme')
+    expect(toggle).toHaveAccessibleName(before === 'dark' ? 'Switch to Light theme' : 'Switch to Dark theme')
+    await user.click(toggle)
+    await waitFor(() => expect(document.documentElement.getAttribute('data-color-mode')).not.toBe(before))
+  })
+
+  it('keeps the animated brand panel off small screens (it is never fetched there)', () => {
+    renderLogin()
+    expect(screen.queryByTestId('brand-panel')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('brand-canvas')).not.toBeInTheDocument()
   })
 
   describe('sign-in methods follow GET /api/auth/providers', () => {

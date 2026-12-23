@@ -13,7 +13,7 @@
 import { z } from 'zod'
 import type { VercelRequest } from '@vercel/node'
 import type { Sql } from '../platform/db.js'
-import { resolveLocale, type Locale, type Market } from '../i18n/messages.js'
+import { resolveLocale, uiLanguageOf, type Locale, type Market } from '../i18n/messages.js'
 
 export const MARKETS = ['global', 'cn'] as const
 export const RESIDENCY_REGIONS = ['us', 'eu', 'apac', 'cn'] as const
@@ -256,7 +256,7 @@ export async function loadUserLocale(sql: Sql, userId: string | null | undefined
 }
 
 /**
- * Locale for the caller of an HTTP request:
+ * Locale for the caller of an HTTP request: the screen's language (web app) →
  * user.locale → Accept-Language → org market default (zh for cn) → en.
  * Pass `settings` when already loaded to save a query.
  */
@@ -271,6 +271,7 @@ export async function resolveRequestLocale(
     settings ? Promise.resolve(settings) : loadOrgSettings(sql, token.org),
   ])
   return resolveLocale({
+    uiLanguage: uiLanguageOf(req.headers),
     userLocale,
     acceptLanguage: req.headers['accept-language'],
     market: s.market,

@@ -1,5 +1,6 @@
 /**
- * Demo seed — "Nexus Demo Workspace" (org …0001) and its six demo users.
+ * Demo seed — Aeiforo Group (org …0001), the global demo workspace, and its six demo users.
+ * Names come from ./brand.ts; every name in the demo is a fictional Aeiforo entity.
  *
  * NEVER runs in production: db/seed.ts refuses `--demo` when NODE_ENV=production
  * and against any non-local database unless NEXUS_ALLOW_REMOTE_DB=1 (a
@@ -20,8 +21,9 @@ import * as bcrypt from 'bcryptjs'
 import type { Sql } from '../../../server/platform/db.js'
 import { ensureSystemRoles, setUserRole } from '../../../server/access/roles.js'
 import { REFERENCE_FRAMEWORKS } from '../reference/index.js'
+import { GLOBAL_DEMO, GLOBAL_FACILITIES } from './brand.js'
 
-export const DEMO_ORG = '00000000-0000-0000-0000-000000000001'
+export const DEMO_ORG = GLOBAL_DEMO.id
 const DEMO_ADMIN = '00000000-0000-0000-0000-000000000100'
 
 const DEMO_USERS: Array<{ id: string; email: string; name: string; role: string }> = [
@@ -48,8 +50,8 @@ const DEMO_USERS: Array<{ id: string; email: string; name: string; role: string 
   { id: '00000000-0000-0000-0000-000000000202', email: 'aud@aeiforo.com', name: 'External Auditor', role: 'auditor' },
 ]
 
-export async function seedNexusDemoOrg(sql: Sql): Promise<{ users: number }> {
-  await sql`INSERT INTO organisations (id, name, slug, industry, country) VALUES (${DEMO_ORG}, 'Nexus Demo Workspace', 'nexus-demo', 'Sustainability', 'GB') ON CONFLICT DO NOTHING`
+export async function seedGlobalDemoOrg(sql: Sql): Promise<{ users: number }> {
+  await sql`INSERT INTO organisations (id, name, slug, industry, country) VALUES (${DEMO_ORG}, ${GLOBAL_DEMO.name}, ${GLOBAL_DEMO.slug}, ${GLOBAL_DEMO.industry}, ${GLOBAL_DEMO.country}) ON CONFLICT DO NOTHING`
   // The shared, read-only public demo (migration 0506 sets the same flag where the org already exists).
   await sql`UPDATE organisations SET is_public_demo = true, trial_ends_at = NULL WHERE id = ${DEMO_ORG}`
   // A UK-headquartered demo: deadlines count days on the London calendar, as the client's own team
@@ -80,98 +82,8 @@ export async function seedNexusDemoOrg(sql: Sql): Promise<{ users: number }> {
 
   // --- Seed facilities ---
   const ORG = '00000000-0000-0000-0000-000000000001'
-  const facilities = [
-    [
-      '00000000-0000-0000-0000-f00000000001',
-      'Refinery Alpha',
-      'F-ALPHA',
-      'Industrial Zone A',
-      'GB',
-      'refinery',
-      12.6814,
-      101.2778,
-      185000,
-    ],
-    [
-      '00000000-0000-0000-0000-f00000000002',
-      'Olefins Plant Beta',
-      'F-BETA',
-      'Industrial Zone B',
-      'GB',
-      'olefins',
-      12.7105,
-      101.1548,
-      320000,
-    ],
-    [
-      '00000000-0000-0000-0000-f00000000003',
-      'Aromatics Complex Gamma',
-      'F-GAMMA',
-      'Industrial Zone B',
-      'GB',
-      'aromatics',
-      12.7082,
-      101.1601,
-      210000,
-    ],
-    [
-      '00000000-0000-0000-0000-f00000000004',
-      'Polymers Plant Delta',
-      'F-DELTA',
-      'Industrial Zone B',
-      'GB',
-      'polymers',
-      12.695,
-      101.168,
-      160000,
-    ],
-    [
-      '00000000-0000-0000-0000-f00000000005',
-      'Logistics Terminal Epsilon',
-      'F-EPSILON',
-      'Industrial Zone C',
-      'GB',
-      'logistics',
-      13.3611,
-      100.9847,
-      0,
-    ],
-    [
-      '00000000-0000-0000-0000-f00000000006',
-      'Green Chem Plant Zeta',
-      'F-ZETA',
-      'Industrial Zone D',
-      'GB',
-      'green_chem',
-      14.12,
-      100.625,
-      45000,
-    ],
-    [
-      '00000000-0000-0000-0000-f00000000007',
-      'Bioplastics R&D Center',
-      'F-BIO',
-      'Industrial Zone B',
-      'GB',
-      'green_chem',
-      12.688,
-      101.25,
-      12000,
-    ],
-    [
-      '00000000-0000-0000-0000-f00000000008',
-      'Utilities & Power Eta',
-      'F-ETA',
-      'Industrial Zone B',
-      'GB',
-      'utilities',
-      12.7,
-      101.17,
-      0,
-    ],
-  ] as const
-  for (const [id, name, code, location, country, type, lat, lng, vol] of facilities) {
-    await sql`INSERT INTO facilities (id, org_id, name, code, location, country, type, latitude, longitude, production_volume) VALUES (${id}, ${ORG}, ${name}, ${code}, ${location}, ${country}, ${type}, ${lat}, ${lng}, ${vol}) ON CONFLICT DO NOTHING`
+  for (const [id, name, code, location, type, lat, lng, vol] of GLOBAL_FACILITIES) {
+    await sql`INSERT INTO facilities (id, org_id, name, code, location, country, type, latitude, longitude, production_volume) VALUES (${id}, ${ORG}, ${name}, ${code}, ${location}, ${GLOBAL_DEMO.country}, ${type}, ${lat}, ${lng}, ${vol}) ON CONFLICT DO NOTHING`
   }
 
   // --- Market-based Scope 2: the organisation's residual-mix factor ---

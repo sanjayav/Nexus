@@ -6,6 +6,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ai, isAiDisabledError } from '../../../lib/api/ai'
 import { isUnconfiguredError } from '../../../lib/http/client'
+import { aiProviderLabel } from '../../../lib/aiProviderLabel'
 import { integrationMissing, useIntegrationStatus } from '../../../lib/integrations'
 import { useOrgMarket } from '../../../lib/queries'
 import type { DraftTone } from './catalogue'
@@ -64,7 +65,7 @@ export function useAiAvailability(serverSaid: DisabledReason | null): AiAvailabi
   return {
     checking: market.loading || (!orgAi && integrations.loading),
     disabledReason,
-    providerLabel: orgAi?.provider_label || t('aiReport.provider.default'),
+    providerLabel: (orgAi && aiProviderLabel(t, orgAi)) || t('aiReport.provider.default'),
     model: orgAi?.model ?? null,
   }
 }

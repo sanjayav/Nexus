@@ -8,6 +8,7 @@ import {
   normalizeLocale,
   parseAcceptLanguage,
   resolveLocale,
+  uiLanguageOf,
   marketDefaultLocale,
   t,
   hasMessage,
@@ -61,6 +62,16 @@ describe('locale parsing', () => {
     expect(resolveLocale({ userLocale: null, acceptLanguage: 'zh-CN', market: 'global' })).toBe('zh')
     expect(resolveLocale({ userLocale: null, acceptLanguage: undefined, market: 'cn' })).toBe('zh')
     expect(resolveLocale({ userLocale: 'xx', acceptLanguage: 'fr', market: 'global' })).toBe('en')
+  })
+  it('answers in the language on screen ahead of the saved preference', () => {
+    expect(resolveLocale({ uiLanguage: 'en', userLocale: 'zh', acceptLanguage: 'zh-CN', market: 'cn' })).toBe('en')
+    expect(resolveLocale({ uiLanguage: 'zh-CN', userLocale: 'en', market: 'global' })).toBe('zh')
+    expect(resolveLocale({ uiLanguage: 'xx', userLocale: 'zh' })).toBe('zh')
+    expect(uiLanguageOf({ 'x-ui-language': 'zh-CN' })).toBe('zh-CN')
+    expect(uiLanguageOf({ 'x-ui-language': ['en', 'zh'] })).toBe('en')
+    expect(uiLanguageOf({ 'accept-language': 'zh-CN' })).toBeUndefined()
+  })
+  it('names locales for Intl and market defaults', () => {
     expect(marketDefaultLocale('cn')).toBe('zh')
     expect(marketDefaultLocale(null)).toBe('en')
     expect(intlTag('zh')).toBe('zh-CN')

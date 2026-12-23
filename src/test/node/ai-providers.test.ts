@@ -628,15 +628,15 @@ describe('PDF evidence for a provider without PDF input', () => {
       React.createElement(
         Text,
         { key: 'zh', style: { fontFamily: 'NotoSC' } },
-        '国网上海市电力公司 电费单 计费周期 2026年1月 用电量 12,345.6 千瓦时 合计金额 9,876.50 元',
+        '电网上海市电力公司 电费单 计费周期 2026年1月 用电量 12,345.6 千瓦时 合计金额 9,876.50 元',
       ),
-      React.createElement(Text, { key: 'en' }, 'British Gas invoice: consumption 4,321 kWh for January 2026'),
+      React.createElement(Text, { key: 'en' }, 'Example Energy Ltd invoice: consumption 4,321 kWh for January 2026'),
     ])
     const out = pdfToModelInput(pdf)
     expect(out.images).toEqual([])
     expect(out.text).toContain('用电量 12,345.6 千瓦时')
     expect(out.text).toContain('合计金额 9,876.50 元')
-    expect(out.text).toContain('British Gas invoice: consumption 4,321 kWh for January 2026')
+    expect(out.text).toContain('Example Energy Ltd invoice: consumption 4,321 kWh for January 2026')
   }, 60_000)
 
   it('returns the page images of a scan, and nothing for a file it cannot read', () => {

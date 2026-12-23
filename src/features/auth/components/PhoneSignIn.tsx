@@ -13,6 +13,8 @@ import {
 } from '../../../../shared/phone'
 import { Button, controlClass, useCountdown } from '../../../ui'
 import FormAlert from './FormAlert'
+import AuthSubmit from './AuthSubmit'
+import { successHold } from '../successHold'
 
 /**
  * 手机号 + 短信验证码 (api/auth/otp.ts). +86 / +852 / +853, the same
@@ -35,6 +37,7 @@ export default function PhoneSignIn({
   const [touched, setTouched] = useState(false)
   const [sending, setSending] = useState(false)
   const [verifying, setVerifying] = useState(false)
+  const [done, setDone] = useState(false)
   const [cooldownUntil, setCooldownUntil] = useState<number | null>(null)
   const cooldown = useCountdown(cooldownUntil)
   const [sent, setSent] = useState<{ masked: string; demo: boolean } | null>(null)
@@ -104,11 +107,16 @@ export default function PhoneSignIn({
         onMfa(r.tempToken)
         return
       }
-      if ('token' in r) await onSession(r.token, r.user)
+      if ('token' in r) {
+        setDone(true)
+        await successHold()
+        await onSession(r.token, r.user)
+      }
     } catch (err) {
       setError(explain(err))
     } finally {
       setVerifying(false)
+      setDone(false)
     }
   }
 
@@ -120,8 +128,11 @@ export default function PhoneSignIn({
       aria-describedby="sms-status"
       data-testid="phone-sign-in"
     >
-      <div>
-        <label htmlFor="cn-phone" className="mb-1.5 block text-small font-medium text-[var(--text-secondary)]">
+      <div className="auth-field">
+        <label
+          htmlFor="cn-phone"
+          className="auth-label mb-1.5 block text-small font-medium text-[var(--text-secondary)]"
+        >
           {t('auth.cn.phone.label')}
         </label>
         <div className="flex gap-2">
@@ -133,7 +144,7 @@ export default function PhoneSignIn({
               setCc(e.target.value as PhoneCountryCode)
               setSent(null)
             }}
-            className={`${controlClass({ size: 'lg' })} !w-auto flex-shrink-0`}
+            className={`auth-control ${controlClass({ size: 'lg' })} mt-1.5 !w-auto flex-shrink-0`}
           >
             {PHONE_COUNTRY_CODES.map((c) => (
               <option key={c} value={c}>
@@ -203,15 +214,13 @@ export default function PhoneSignIn({
           </FormAlert>
         ) : null}
       </div>
-      <Button
-        type="submit"
-        size="xl"
-        fullWidth
+      <AuthSubmit
+        state={done ? 'success' : verifying ? 'loading' : 'idle'}
+        doneLabel={t('auth.login.done')}
         disabled={unavailable || !valid || code.length !== OTP_RULES.codeLength}
-        loading={verifying}
       >
         {t('auth.cn.phone.submit')}
-      </Button>
+      </AuthSubmit>
     </form>
   )
 }

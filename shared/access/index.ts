@@ -182,7 +182,7 @@ export const ROUTE_ANY_OF: Record<string, readonly Permission[]> = {
  * least one tenant-scope permission. Platform operators (platform permissions
  * only) are refused: these pages describe the signed-in user's own tenant.
  */
-export const MEMBER_ROUTES: readonly string[] = ['/settings/workspace-access']
+export const MEMBER_ROUTES: readonly string[] = ['/settings/workspace-access', '/future']
 
 /** SPA routes rendered without a session (self-serve sign-up and its e-mail verification). */
 export const PUBLIC_APP_ROUTES: readonly string[] = ['/signup', '/signup/verify']

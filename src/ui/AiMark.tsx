@@ -18,7 +18,7 @@ export interface AiMarkProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> 
 
 /**
  * AiMark — the one visual treatment for content a model wrote or suggested:
- * a 2 px lapis rule on the left, on the accent tint. It marks provenance; it
+ * a 2 px accent rule on the left, on the accent tint. It marks provenance; it
  * is not decoration. No sparkles, gradients or glows.
  *
  *   <AiMark label={aiLabel.text} aside={<SourceCount n={3} />}>

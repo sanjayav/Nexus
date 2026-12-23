@@ -24,7 +24,7 @@
     "enterVendor": "请先输入供应商名称",
     "aiMatcherTitle": "AI 排放因子匹配",
     "vendorName": "供应商名称",
-    "vendorPlaceholder": "例如 Acme Steel Co.",
+    "vendorPlaceholder": "例如：示例钢铁有限公司",
     "region": "地区",
     "suggestAria": "AI 推荐排放因子",
     "aiUnavailable": "AI 暂不可用",
@@ -709,7 +709,7 @@
     "warmWaste": "示意性 EPA WARM 式排放因子；净负值反映回收所避免的环境负担。",
     "wttFuel": "WTT 排放因子为 DEFRA 式近似值，请替换为区域性 DEFRA / 温室气体核算体系数值。",
     "tndLoss": "示意性输配电损耗比例；如有 IEA 电网特定数值，请优先使用。",
-    "efFallback": "排放因子库中无匹配记录，暂按 1 kgCO₂e/unit 占位计算。"
+    "efFallback": "排放因子库中无匹配记录，暂按 1 kgCO₂e/计量单位占位计算。"
   },
   "breakdown": {
     "attribution_share": "归因比例",

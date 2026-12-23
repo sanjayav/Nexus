@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { periodDisplayLabel } from '../../../lib/periodLabel'
 import { Copy, MoreHorizontal, RotateCw, X } from 'lucide-react'
 import type { ReportingPeriod } from '../../../lib/api/org'
 import { useFmt } from '../../../lib/fmt'
@@ -179,7 +180,7 @@ export function RequestAssuranceSheet({
   period: ReportingPeriod
   onCreated: () => void
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { request } = useAssuranceMutations()
   const [firm, setFirm] = useState('')
   const [name, setName] = useState('')
@@ -223,7 +224,7 @@ export function RequestAssuranceSheet({
       open={open}
       onOpenChange={onOpenChange}
       title={t('publishing.modal.title')}
-      description={t('publishing.modal.intro', { period: period.label })}
+      description={t('publishing.modal.intro', { period: periodDisplayLabel(period.label, i18n.language) })}
       confirmLabel={t('publishing.modal.create')}
       cancelLabel={t('publishing.modal.cancel')}
       onConfirm={submit}

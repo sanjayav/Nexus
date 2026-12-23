@@ -8,10 +8,13 @@
 // Only display text is localised. Ids, option values, units stored on records
 // and compute()/matches() behaviour are passed through untouched.
 
-import { footnotes as EN_FOOTNOTES, units as EN_UNITS } from '../i18n/locales/en/calculators.json'
+import { footnotes as EN_FOOTNOTES } from '../i18n/locales/en/calculators.json'
 import { notes as EN_SCOPE3_NOTES } from '../i18n/locales/en/scope3.json'
 import type { CalcDescriptor } from './registry'
 import type { Scope3Calculator } from './scope3'
+import { localizeUnit } from '../lib/unitLabel'
+
+export { localizeUnit }
 
 /** Minimal translate signature — accepts the `t` from `useTranslation()`. */
 type TFn = (key: string, options?: Record<string, unknown>) => string
@@ -20,7 +23,6 @@ type TFn = (key: string, options?: Record<string, unknown>) => string
  *  here: a zh session never loads the en chunk, but still needs the lookup). */
 const reverse = (dict: Record<string, string>) => new Map(Object.entries(dict).map(([k, v]) => [v, k]))
 const KEYS = {
-  'calculators.units': reverse(EN_UNITS),
   'calculators.footnotes': reverse(EN_FOOTNOTES),
   'scope3.notes': reverse(EN_SCOPE3_NOTES),
 } as const
@@ -41,25 +43,6 @@ function localizePlaceholder(t: TFn, placeholder: string | undefined): string | 
   const m = /^e\.g\.\s+(.*)$/.exec(placeholder)
   if (!m) return placeholder
   return t('calculators.placeholderExample', { value: m[1], defaultValue: placeholder })
-}
-
-/**
- * Localise a unit ("Million tons", "megalitres", "tCO2e/EUR million"). A known
- * phrase is translated whole; otherwise each "/"-separated part is (so
- * "kgCO2e/m²/yr" → "kgCO2e/m²/年"). Codes like kWh / tCO2e pass through.
- */
-export function localizeUnit(t: TFn, unit: string | undefined | null): string {
-  if (!unit) return unit ?? ''
-  const whole = byEnglish(t, 'calculators.units', unit)
-  if (whole !== unit || !unit.includes('/')) return whole
-  return unit
-    .split('/')
-    .map((part) => {
-      const trimmed = part.trim()
-      const local = byEnglish(t, 'calculators.units', trimmed)
-      return local === trimmed ? part : part.replace(trimmed, local)
-    })
-    .join('/')
 }
 
 /** Localise a methodology footnote or a calculator result note. */

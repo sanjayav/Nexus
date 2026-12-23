@@ -22,7 +22,7 @@ import {
 
 const MSG = {
   title: '新任务：范围一排放数据待填报',
-  body: '绿源新材料（四川宜宾）· 截止 2026-10-23',
+  body: 'Aeiforo 新材料（四川宜宾）· 截止 2026-10-23',
   link: 'https://nexus.example/my-tasks',
 }
 

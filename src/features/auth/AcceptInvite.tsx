@@ -15,6 +15,8 @@ import { ApiError } from '../../lib/http/client'
 import { hasPermission } from '../../lib/rbac'
 import { useFmt } from '../../lib/fmt'
 import { Button, ButtonLink } from '../../ui'
+import AuthSubmit from './components/AuthSubmit'
+import PasswordField from './components/PasswordField'
 
 /**
  * /register?token=… — accept an invitation. Shows what the invitation is for
@@ -117,13 +119,13 @@ export default function AcceptInvite() {
   return (
     <AuthShell>
       {view === 'loading' && (
-        <div className="flex items-center gap-2 py-10 text-[var(--text-secondary)]" role="status">
+        <div className="auth-fade flex items-center gap-2 py-10 text-[var(--text-secondary)]" role="status">
           <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
           <span className="type-body">{t('invite.accept.loading')}</span>
         </div>
       )}
       {view !== 'loading' && view !== 'form' && (
-        <div className="space-y-5 py-4">
+        <div className="auth-stagger space-y-5 py-4">
           <AuthHeading title={t(`invite.accept.states.${view}.title`)}>
             {t(`invite.accept.states.${view}.body`)}
           </AuthHeading>
@@ -141,7 +143,7 @@ export default function AcceptInvite() {
         </div>
       )}
       {view === 'form' && inv && (
-        <div className="space-y-6">
+        <div className="auth-stagger space-y-6">
           <AuthHeading
             id="form-title"
             kicker={<p className="text-small text-[var(--text-secondary)]">{t('invite.accept.kicker')}</p>}
@@ -179,9 +181,8 @@ export default function AcceptInvite() {
               error={touched ? errs.name : null}
             />
             <div>
-              <AuthField
+              <PasswordField
                 id="invite-password"
-                type="password"
                 label={t('invite.accept.password')}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -191,9 +192,8 @@ export default function AcceptInvite() {
               />
               <PasswordRules id="invite-password-rules" password={password} />
             </div>
-            <AuthField
+            <PasswordField
               id="invite-confirm"
-              type="password"
               label={t('invite.accept.confirm')}
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
@@ -207,7 +207,7 @@ export default function AcceptInvite() {
                   type="checkbox"
                   checked={consent}
                   onChange={(e) => setConsent(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 flex-shrink-0 accent-[var(--color-brand)]"
+                  className="mt-0.5 h-4 w-4 flex-shrink-0 accent-[var(--color-accent)]"
                   aria-invalid={touched && !consent ? true : undefined}
                 />
                 <span>{inv.market === 'cn' ? t('invite.accept.consentCn') : t('invite.accept.consent')}</span>
@@ -216,9 +216,9 @@ export default function AcceptInvite() {
                 <p className="mt-1 text-caption text-[var(--status-danger)]">{errs.consent}</p>
               )}
             </div>
-            <Button type="submit" size="xl" fullWidth loading={busy} data-testid="invite-accept">
+            <AuthSubmit state={busy ? 'loading' : 'idle'} data-testid="invite-accept">
               {t('invite.accept.submit')}
-            </Button>
+            </AuthSubmit>
           </form>
         </div>
       )}

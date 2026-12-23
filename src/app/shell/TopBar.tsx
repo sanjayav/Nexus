@@ -94,8 +94,13 @@ export default function TopBar() {
                 : t('shell.topbar.greetingAnon')}
           </span>
         </nav>
-        <span aria-hidden className="mx-2 hidden h-4 w-px flex-shrink-0 bg-[var(--border-default)] md:block" />
-        <CycleSpine condensed={assistant.open} />
+        {/* The guided preview plays its own sample cycle; the workspace's real one would read as part of it. */}
+        {!location.pathname.startsWith('/future') && (
+          <>
+            <span aria-hidden className="mx-2 hidden h-4 w-px flex-shrink-0 bg-[var(--border-default)] md:block" />
+            <CycleSpine condensed={assistant.open} />
+          </>
+        )}
       </div>
 
       {/* Right */}
@@ -129,7 +134,7 @@ export default function TopBar() {
               data-assistant-toggle
               className={BAR_BTN}
             >
-              <PanelRight className="h-4 w-4" strokeWidth={1.75} />
+              <PanelRight className="h-4 w-4" strokeWidth={1.5} />
             </button>
           </Tooltip>
         )}
@@ -301,7 +306,7 @@ function NewMenu() {
             aria-label={t('shell.newMenu.ariaLabel')}
             className="pressable inline-flex h-10 w-10 flex-shrink-0 items-center justify-center gap-1.5 rounded-[var(--radius-md)] bg-[var(--btn-primary-bg)] text-small font-medium text-[var(--btn-primary-fg)] transition-colors duration-[120ms] hover:bg-[var(--btn-primary-bg-hover)] sm:h-8 sm:w-auto sm:pl-2 sm:pr-3"
           >
-            <Plus className="h-4 w-4" strokeWidth={2} />
+            <Plus className="h-4 w-4" strokeWidth={1.5} />
             <span className="hidden sm:inline">{t('shell.newMenu.new')}</span>
           </button>
         </Tooltip>

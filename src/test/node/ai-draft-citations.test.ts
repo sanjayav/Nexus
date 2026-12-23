@@ -136,7 +136,7 @@ describe('resolveDraft', () => {
 describe('draft prompt', () => {
   const base = {
     grounding: { reportingYear: 2026, item: null, sources: SOURCES },
-    org: { name: '绿源新材料', industry: 'Chemicals', country: 'CN' },
+    org: { name: 'Aeiforo 新材料', industry: 'Chemicals', country: 'CN' },
   }
 
   it('lists the citable values with their tokens and wraps user text as untrusted', () => {

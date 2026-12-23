@@ -17,7 +17,7 @@ import { submitPasswordSignIn } from '../support/signIn'
  * Then: a new self-serve sign-up in Chinese; a public-demo visitor working
  * the calculator as the contributor, whose save is refused with the read-only
  * demo dialog (contributor submission itself runs in collection-flow, in
- * 绿源); and sign out of all devices in a trial organisation (the other
+ * Aeiforo China); and sign out of all devices in a trial organisation (the other
  * session is refused).
  *
  * The business flows themselves (provision → set up → invite → assign →
@@ -157,7 +157,7 @@ const PERSONAS: Persona[] = [
   },
   {
     id: 'cn-contributor-phone',
-    who: '绿源 data contributor (mobile + SMS code)',
+    who: 'Aeiforo China data contributor (mobile + SMS code)',
     signIn: { cc: '+86', phone: '13800000105' },
     lands: /\/$/,
     home: 'contributor',
@@ -167,7 +167,7 @@ const PERSONAS: Persona[] = [
   {
     id: 'trial-admin',
     who: 'Trial admin (12 days left)',
-    signIn: { email: 'trial@brightwater.example' },
+    signIn: { email: 'trial@aeiforo-labs.example' },
     lands: /\/(setup)?$/,
     job: {
       path: '/settings/workspace-access',
@@ -182,7 +182,7 @@ const PERSONAS: Persona[] = [
   {
     id: 'expired-trial-admin',
     who: 'Expired trial admin (read-only)',
-    signIn: { email: 'expired@kestrel.example' },
+    signIn: { email: 'expired@aeiforo-ventures.example' },
     lands: /\/(setup)?$/,
     job: {
       path: '/settings/workspace-access',
@@ -467,11 +467,11 @@ test.describe('UAT · personas', () => {
     test.setTimeout(120_000)
     const a = await newPage(browser, 'en')
     // A writable organisation: the public demo refuses sign out of all devices (README §7.10).
-    await signInPassword(a, 'trial@brightwater.example')
+    await signInPassword(a, 'trial@aeiforo-labs.example')
     await expect(a).toHaveURL(/\/$/, { timeout: 20_000 })
     await markTourSeen(a)
     const other = await newPage(browser, 'en')
-    await signInPassword(other, 'trial@brightwater.example')
+    await signInPassword(other, 'trial@aeiforo-labs.example')
     await expect(other).toHaveURL(/\/$/, { timeout: 20_000 })
     const otherToken = await other.evaluate(() => localStorage.getItem('aeiforo_token'))
 

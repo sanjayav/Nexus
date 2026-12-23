@@ -1,15 +1,17 @@
 <!doctype html>
-<html lang="en" data-theme="demo-flat">
+<html lang="en" data-color-mode="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!--
-      Fonts are self-hosted (public/fonts, SIL OFL 1.1): Geist, Geist Mono and
-      Nexus Serif (a Source Serif 4 subset), Latin subsets. No third-party font
-      CDN: Google Fonts is unreachable from mainland China. Hanzi always render
-      in the platform face (PingFang SC / HarmonyOS Sans SC / Microsoft YaHei /
-      Noto Sans CJK SC). Stacks and @font-face live in src/index.css.
+      Fonts are self-hosted (public/fonts, SIL OFL 1.1): Geist, Geist Mono,
+      Nexus Serif (a Source Serif 4 subset) and, for Chinese, Nexus Sans SC (a
+      Noto Sans SC subset in unicode-range slices). No third-party font CDN:
+      Google Fonts is unreachable from mainland China. The Chinese @font-face
+      rules are in /fonts/nexus-sans-sc.css, linked by the script below only
+      when the page language is zh. Stacks live in src/index.css.
     -->
     <link rel="preload" href="/fonts/Geist-latin.woff2" as="font" type="font/woff2" crossorigin />
     <title>Nexus · Sustainability reporting</title>
@@ -17,8 +19,8 @@
       name="description"
       content="Nexus is a bilingual (English / 简体中文) sustainability reporting platform: collect ESG data, review and approve it, and publish reports against GRI, ISSB, ESRS, CDP and China exchange guidelines (SSE, SZSE, BSE, HKEX)."
     />
-    <meta name="theme-color" content="#F7F6F3" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0E0F11" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0b0d0c" />
+    <meta name="color-scheme" content="dark light" />
 
     <!-- Open Graph / social sharing -->
     <meta property="og:type" content="website" />
@@ -38,37 +40,54 @@
       content="Nexus is a bilingual (English / 简体中文) sustainability reporting platform: collect ESG data, review and approve it, and publish reports against GRI, ISSB, ESRS, CDP and China exchange guidelines (SSE, SZSE, BSE, HKEX)."
     />
     <script>
-      // Apply persisted theme + color mode before first paint to avoid flash.
+      // Colour mode before first paint, so there is no flash. Dark is the
+      // default; only a stored choice changes it ('light', 'dark', or 'system'
+      // to follow the OS). Same rule as src/ui/theme.tsx: keep them in step.
       ;(function () {
+        var mode = 'dark'
         try {
-          var t = localStorage.getItem('nexus-theme')
-          if (t === 'glass' || t === 'demo-flat') {
-            document.documentElement.setAttribute('data-theme', t)
-          }
+          var m = localStorage.getItem('aeiforo_color_mode')
+          if (m === 'light') mode = 'light'
+          else if (m === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches)
+            mode = 'light'
         } catch (e) {}
+        var root = document.documentElement
+        root.setAttribute('data-color-mode', mode)
+        var meta = document.querySelector('meta[name="theme-color"]')
+        if (meta) meta.setAttribute('content', mode === 'light' ? '#f7f6f3' : '#0b0d0c')
+
+        // Chinese web font: link its stylesheet once the page is (or is about
+        // to be) in Chinese. Other languages never request it.
+        var linked = false
+        function zhFont() {
+          if (linked) return
+          linked = true
+          var l = document.createElement('link')
+          l.rel = 'stylesheet'
+          l.href = '/fonts/nexus-sans-sc.css'
+          document.head.appendChild(l)
+        }
+        var lng = ''
         try {
-          var m = localStorage.getItem('aeiforo_color_mode') || 'auto'
-          var resolved = m
-          if (m === 'auto') {
-            resolved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-          }
-          if (resolved === 'light' || resolved === 'dark') {
-            document.documentElement.setAttribute('data-color-mode', resolved)
-          }
+          lng = localStorage.getItem('aeiforo_lng') || ''
         } catch (e) {}
+        if (/^zh/i.test(lng || root.lang) || (!lng && /^zh/i.test(navigator.language || ''))) zhFont()
+        if (window.MutationObserver) {
+          new MutationObserver(function () {
+            if (/^zh/i.test(root.lang)) zhFont()
+          }).observe(root, { attributes: true, attributeFilter: ['lang'] })
+        }
       })()
     </script>
     <style>
       /* Canvas colour before the stylesheet loads (= --bg-app in src/index.css). */
       html {
-        background-color: #f7f6f3;
+        background-color: #0b0d0c;
+        color-scheme: dark;
       }
       html[data-color-mode='light'] {
         background-color: #f7f6f3;
-      }
-      html[data-color-mode='dark'] {
-        background-color: #0e0f11;
-        color-scheme: dark;
+        color-scheme: light;
       }
     </style>
   </head>

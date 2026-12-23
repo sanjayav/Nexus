@@ -24,8 +24,8 @@ export function cors(
     res.setHeader('Vary', 'Origin')
   }
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS')
-  // Accept-Language carries the UI language for server-rendered text.
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,Accept-Language')
+  // X-UI-Language (and Accept-Language) carry the UI language for server-rendered text.
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,Accept-Language,X-UI-Language')
   res.setHeader('Access-Control-Expose-Headers', 'X-Request-Id,Retry-After,X-RateLimit-Remaining')
   res.setHeader('Access-Control-Allow-Credentials', 'true')
 }

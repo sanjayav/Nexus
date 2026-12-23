@@ -7,8 +7,8 @@
  * migrations + reference + demo seeds (both demo orgs), runs the checks,
  * drops it. Skipped when NEXUS_TEST_PG_URL is unset.
  *
- * Cast (绿源 demo org): 林晓彤 contributor at 肇庆基地 (under 绿源储能),
- * 吴敏 reviewer of 绿源储能, 李明轩 reviewer of 绿源新材料 (a sibling
+ * Cast (Aeiforo demo org): 林晓彤 contributor at 肇庆基地 (under Aeiforo 储能),
+ * 吴敏 reviewer of Aeiforo 储能, 李明轩 reviewer of Aeiforo 新材料 (a sibling
  * subsidiary), 王静 group approver, 周振华 tenant admin.
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
@@ -21,13 +21,13 @@ const run = pgDescribe
 const CN_ORG = '00000000-0000-0000-0000-0000000c0001'
 const DEMO_ORG = '00000000-0000-0000-0000-000000000001'
 const U = {
-  zhou: { sub: '00000000-0000-0000-0000-0000000c0100', email: 'zhou.zhenhua@lvyuan.example', org: CN_ORG },
-  wang: { sub: '00000000-0000-0000-0000-0000000c0101', email: 'wang.jing@lvyuan.example', org: CN_ORG },
-  li: { sub: '00000000-0000-0000-0000-0000000c0102', email: 'li.mingxuan@lvyuan.example', org: CN_ORG },
-  wu: { sub: '00000000-0000-0000-0000-0000000c0103', email: 'wu.min@lvyuan.example', org: CN_ORG },
-  chen: { sub: '00000000-0000-0000-0000-0000000c0104', email: 'chen.siyuan@lvyuan.example', org: CN_ORG },
-  lin: { sub: '00000000-0000-0000-0000-0000000c0108', email: 'lin.xiaotong@lvyuan.example', org: CN_ORG },
-  ma: { sub: '00000000-0000-0000-0000-0000000c0107', email: 'ma.xiaofeng@lvyuan.example', org: CN_ORG },
+  zhou: { sub: '00000000-0000-0000-0000-0000000c0100', email: 'zhou.zhenhua@aeiforo-cn.example', org: CN_ORG },
+  wang: { sub: '00000000-0000-0000-0000-0000000c0101', email: 'wang.jing@aeiforo-cn.example', org: CN_ORG },
+  li: { sub: '00000000-0000-0000-0000-0000000c0102', email: 'li.mingxuan@aeiforo-cn.example', org: CN_ORG },
+  wu: { sub: '00000000-0000-0000-0000-0000000c0103', email: 'wu.min@aeiforo-cn.example', org: CN_ORG },
+  chen: { sub: '00000000-0000-0000-0000-0000000c0104', email: 'chen.siyuan@aeiforo-cn.example', org: CN_ORG },
+  lin: { sub: '00000000-0000-0000-0000-0000000c0108', email: 'lin.xiaotong@aeiforo-cn.example', org: CN_ORG },
+  ma: { sub: '00000000-0000-0000-0000-0000000c0107', email: 'ma.xiaofeng@aeiforo-cn.example', org: CN_ORG },
   demoAdmin: { sub: '00000000-0000-0000-0000-000000000100', email: 'admin@aeiforo.com', org: DEMO_ORG },
 }
 const E = {

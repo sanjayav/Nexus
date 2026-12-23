@@ -151,7 +151,7 @@ export const handlers = [
         value: 1234.5,
         unit: 'kWh',
         period: 'Q1 2026',
-        supplier: 'British Gas',
+        supplier: 'Example Energy Ltd',
         confidence: 0.92,
         reasoning: 'Found "Total energy consumed: 1234.5 kWh" on page 1.',
         additionalNotes: null,

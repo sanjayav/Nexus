@@ -66,16 +66,34 @@ export function marketDefaultLocale(market: Market | null | undefined): Locale {
   return market === 'cn' ? 'zh' : 'en'
 }
 
+/** Header the web app sends with the language its screen is in (see `uiLanguageOf`). */
+export const UI_LANGUAGE_HEADER = 'x-ui-language'
+
+/** The language of the screen that made this request, when the web app says so. */
+export function uiLanguageOf(headers: Record<string, unknown> | undefined): string | undefined {
+  const raw = headers?.[UI_LANGUAGE_HEADER]
+  const value: unknown = Array.isArray(raw) ? (raw as unknown[])[0] : raw
+  return typeof value === 'string' && value.trim() ? value : undefined
+}
+
 /**
- * Resolution order: user.locale → Accept-Language header → org market default
- * (zh for market 'cn') → en.
+ * Resolution order: the screen's language (web app requests) → user.locale →
+ * Accept-Language header → org market default (zh for market 'cn') → en.
+ *
+ * The screen's language comes first so an answer is always in the language the
+ * person is reading: someone who saved 中文 and then switches the screen to
+ * English gets English errors and labels at once, not a mix. users.locale
+ * still decides everything sent outside a request (e-mail, IM, digests) and
+ * the answer to clients that do not say what they display (API keys, links).
  */
 export function resolveLocale(input: {
+  uiLanguage?: unknown
   userLocale?: unknown
   acceptLanguage?: unknown
   market?: Market | null
 }): Locale {
   return (
+    normalizeLocale(input.uiLanguage) ??
     normalizeLocale(input.userLocale) ??
     parseAcceptLanguage(input.acceptLanguage) ??
     marketDefaultLocale(input.market ?? null)
@@ -404,7 +422,7 @@ const en = {
   'calendar.cn_ets.detail':
     'Covered entities submit the annual emissions report, complete third-party verification and surrender allowances for the compliance year.',
   'calendar.cn_ets.note': 'Per MEE annual notice',
-  'calendar.cn_env_disclosure.title': 'Annual environmental information disclosure for FY{fy} (企业环境信息依法披露)',
+  'calendar.cn_env_disclosure.title': 'Annual statutory environmental information disclosure for FY{fy}',
   'calendar.cn_env_disclosure.detail':
     'Entities in scope of the MEE disclosure measures publish their annual environmental information report for the prior calendar year in the provincial disclosure system.',
   'calendar.cn_env_disclosure.note':

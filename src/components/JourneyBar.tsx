@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { Check, ChevronDown } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { periodDisplayLabel } from '../lib/periodLabel'
 import type { Spine, SpineStage, SpineStageKey } from '../lib/journey'
 import Menu from '../ui/Menu'
 
@@ -26,9 +27,11 @@ export default function JourneyBar({
   hrefFor: (stage: SpineStageKey) => string | null
   compact?: boolean
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
-  const label = spine.period ? t('shell.spine.labelPeriod', { period: spine.period.label }) : t('shell.spine.label')
+  const label = spine.period
+    ? t('shell.spine.labelPeriod', { period: periodDisplayLabel(spine.period.label, i18n.language) })
+    : t('shell.spine.label')
 
   const status = (s: SpineStage): string => {
     if (s.state === 'done') return t('shell.spine.state.done')

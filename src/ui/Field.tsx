@@ -74,7 +74,7 @@ export function Field({ label, hint, error, required, labelAside, id, className 
 
 /**
  * Shared control styling (input, select, textarea). 32 px tall (28 at `sm`,
- * 44 at `lg` for auth forms), hairline border, lapis focus ring, red border
+ * 44 at `lg` for auth forms), a 3:1 edge, accent focus ring, red border
  * when invalid. Flat: no shadow.
  */
 export function controlClass({
@@ -91,7 +91,7 @@ export function controlClass({
     'disabled:cursor-not-allowed disabled:bg-[var(--bg-secondary)] disabled:text-[var(--text-tertiary)]',
     invalid
       ? 'border-[var(--status-danger)] focus:border-[var(--status-danger)] focus:shadow-[0_0_0_3px_var(--status-danger-soft)]'
-      : 'border-[var(--border-strong)] hover:border-[var(--text-quaternary)]',
+      : 'border-[var(--border-control)] hover:border-[var(--text-tertiary)]',
     withIcon ? 'pl-8' : '',
     h,
   ].join(' ')

@@ -1,0 +1,214 @@
+/*
+ * Pre-login pages (sign-in, sign-up, verification, password reset, invitation).
+ * Motion and surface details that belong to this family only; colours come
+ * from the design tokens, so both themes and any accent change are inherited.
+ *
+ * Everything that moves is transform / opacity, runs on the compositor, and is
+ * removed under `prefers-reduced-motion` (the settled composition is shown).
+ */
+
+.auth-root {
+  --auth-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --auth-glow: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  --auth-dot: color-mix(in srgb, var(--text-quaternary) 55%, transparent);
+}
+
+/* ── Entrance: each direct child rises 8 px and fades, 45 ms apart ───────── */
+
+@keyframes auth-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+}
+
+.auth-stagger > * {
+  animation: auth-rise 480ms var(--auth-ease, ease-out) backwards;
+}
+.auth-stagger > :nth-child(1) {
+  animation-delay: 60ms;
+}
+.auth-stagger > :nth-child(2) {
+  animation-delay: 105ms;
+}
+.auth-stagger > :nth-child(3) {
+  animation-delay: 150ms;
+}
+.auth-stagger > :nth-child(4) {
+  animation-delay: 195ms;
+}
+.auth-stagger > :nth-child(5) {
+  animation-delay: 240ms;
+}
+.auth-stagger > :nth-child(6) {
+  animation-delay: 285ms;
+}
+.auth-stagger > :nth-child(n + 7) {
+  animation-delay: 330ms;
+}
+
+@keyframes auth-fade {
+  from {
+    opacity: 0;
+  }
+}
+.auth-fade {
+  animation: auth-fade 600ms ease-out backwards;
+}
+
+/* ── Fields ──────────────────────────────────────────────────────────────── */
+
+.auth-field .auth-label {
+  transition: color 180ms ease;
+}
+.auth-field:focus-within .auth-label {
+  color: var(--text-primary);
+}
+.auth-field .auth-control {
+  transition:
+    border-color 180ms ease,
+    box-shadow 220ms var(--auth-ease, ease-out),
+    background-color 180ms ease;
+}
+.auth-field .auth-control:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 24%, transparent);
+}
+.auth-field .auth-control[aria-invalid='true']:focus {
+  border-color: var(--status-danger);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--status-danger) 22%, transparent);
+}
+
+/* ── Error: one short horizontal shake when the message lands ────────────── */
+
+@keyframes auth-shake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-5px, 0, 0);
+  }
+  45% {
+    transform: translate3d(4px, 0, 0);
+  }
+  70% {
+    transform: translate3d(-2px, 0, 0);
+  }
+  88% {
+    transform: translate3d(1px, 0, 0);
+  }
+}
+.auth-shake {
+  animation: auth-shake 380ms ease-out 60ms;
+}
+
+/* ── Submit button: press, loading and the drawn tick ────────────────────── */
+
+.auth-submit {
+  overflow: hidden;
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out,
+    opacity 160ms ease-out,
+    transform 140ms ease-out;
+}
+.auth-submit:active {
+  transform: scale(0.985);
+}
+/* Busy and done keep full ink: only a button that cannot be used yet is dimmed. */
+.auth-submit[data-state='loading']:disabled,
+.auth-submit[data-state='success']:disabled {
+  opacity: 1;
+}
+
+@keyframes auth-tick {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.auth-tick path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: auth-tick 320ms var(--auth-ease, ease-out) 90ms forwards;
+}
+
+/* ── Other ways in (trial, demo): rows that answer the pointer ───────────── */
+
+@media (hover: hover) and (pointer: fine) {
+  .auth-row:hover .auth-row-arrow {
+    transform: translate3d(3px, 0, 0);
+    color: var(--color-accent);
+  }
+}
+.auth-row-arrow {
+  transition:
+    transform 180ms var(--auth-ease, ease-out),
+    color 180ms ease;
+}
+
+/* ── Phone and tablet: the brand canvas becomes a quiet wash behind the header ── */
+
+.auth-wash {
+  background-image:
+    radial-gradient(60% 100% at 50% 0%, var(--auth-glow), transparent 70%),
+    radial-gradient(circle at center, var(--auth-dot) 1px, transparent 1.5px);
+  background-size:
+    100% 100%,
+    22px 22px;
+  background-position:
+    center top,
+    center top;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+}
+
+/* ── Brand panel (desktop) ───────────────────────────────────────────────── */
+
+.auth-panel-grid {
+  background-image: radial-gradient(circle at center, var(--auth-dot) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(120% 90% at 50% 38%, #000 30%, transparent 78%);
+  mask-image: radial-gradient(120% 90% at 50% 38%, #000 30%, transparent 78%);
+}
+
+/* The three benefits: the hairline above the current one fills while its stage plays. */
+.auth-benefit-bar {
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: var(--color-accent);
+}
+@keyframes auth-benefit-fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+.auth-benefit[data-active='true'] .auth-benefit-bar {
+  animation: auth-benefit-fill var(--auth-phase-ms, 5200ms) linear forwards;
+}
+.auth-benefit .auth-benefit-title,
+.auth-benefit .auth-benefit-body {
+  transition: color 400ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-stagger > *,
+  .auth-fade,
+  .auth-shake,
+  .auth-benefit[data-active='true'] .auth-benefit-bar {
+    animation: none;
+  }
+  .auth-tick path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .auth-submit:active {
+    transform: none;
+  }
+  .auth-row:hover .auth-row-arrow {
+    transform: none;
+  }
+}

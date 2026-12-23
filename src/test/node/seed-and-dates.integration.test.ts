@@ -100,7 +100,7 @@ pgDescribe('calendar dates and demo seed (real Postgres, TZ=Asia/Singapore)', ()
     expect(n.upcoming as number).toBeGreaterThan(n.overdue as number)
   })
 
-  it("deadline day counts follow each demo client's calendar: London for the global demo, Shanghai for 绿源", async () => {
+  it("deadline day counts follow each demo client's calendar: London for the global demo, Shanghai for Aeiforo", async () => {
     const rows = await q(
       `SELECT org_id::text, market, timezone FROM org_settings WHERE org_id = ANY($1::uuid[]) ORDER BY market`,
       [[DEMO_ORG, CN_ORG]],

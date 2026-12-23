@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { BadgeCheck } from 'lucide-react'
-import { sourceKey, sourceShort, dataYear } from './factorMeta'
+import { sourceKey, sourceShort, sourceTitle, dataYear } from './factorMeta'
 
 /**
  * FactorSourceBadge — publisher chip for an emission factor. Official China
@@ -30,7 +30,7 @@ export function FactorSourceBadge({
       className="nx-pill"
       data-tone={official ? 'brand' : 'neutral'}
       data-size={size}
-      title={[source, version].filter(Boolean).join(' · ')}
+      title={[sourceTitle(t, source), version].filter(Boolean).join(' · ')}
     >
       <span className="truncate max-w-[16ch]">{sourceShort(t, source)}</span>
       {year && <span className="tabular-nums opacity-75">{year}</span>}

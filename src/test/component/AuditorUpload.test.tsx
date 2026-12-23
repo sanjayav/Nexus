@@ -98,7 +98,7 @@ describe('<AuditorUpload />', () => {
     mockSubmit(() => HttpResponse.json({ ok: true }))
     renderPage()
     await userEvent.type(screen.getByRole('textbox', { name: /Signing auditor name/ }), 'Chen Li')
-    await userEvent.type(screen.getByRole('textbox', { name: 'Firm' }), 'LRQA')
+    await userEvent.type(screen.getByRole('textbox', { name: 'Firm' }), 'Example Assurance LLP')
     await userEvent.click(screen.getByRole('radio', { name: 'Reasonable assurance' }))
     await userEvent.upload(document.querySelector('input[type="file"]') as HTMLInputElement, pdf())
     expect(await screen.findByText('statement.pdf')).toBeInTheDocument()
@@ -108,7 +108,7 @@ describe('<AuditorUpload />', () => {
       action: 'submit-assurance-statement',
       upload_token: 'tok-123',
       signed_by: 'Chen Li',
-      auditor_firm: 'LRQA',
+      auditor_firm: 'Example Assurance LLP',
       opinion_type: 'reasonable',
     })
     // No object storage on this deployment: the PDF goes inline, never with an upload id.

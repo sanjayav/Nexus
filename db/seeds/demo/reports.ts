@@ -2,11 +2,11 @@
  * Demo reports — one report in progress per demo org, created through the
  * same lifecycle functions the API uses (so every rule and audit row applies):
  *
- *   Nexus Demo Workspace   《2026 Sustainability Report》 on the FY2026 GRI period,
+ *   Aeiforo Group          《2026 Sustainability Report》 on the FY2026 GRI period,
  *                          owner ro@aeiforo.com, signatory board@aeiforo.com,
  *                          climate + about sections assigned to author@aeiforo.com
  *                          with a draft that cites approved figures.
- *   绿源控股集团            《2026 年度环境、社会及管治报告》 on the HKEX ESG period,
+ *   Aeiforo（中国）控股集团  《2026 年度环境、社会及管治报告》 on the HKEX ESG period,
  *                          owner zhang.lei@, signatory qian.hui@, author he.yun@.
  *                          The cn-sse period is left without a report on purpose:
  *                          e2e/report-lifecycle.spec.ts creates it from the UI.
@@ -23,9 +23,10 @@ import {
   type Actor,
 } from '../../../server/reports/lifecycle.js'
 import { loadSources, periodsOfYear } from '../../../server/reports/sources.js'
+import { CN_DEMO, GLOBAL_DEMO } from './brand.js'
 
-const DEMO_ORG = '00000000-0000-0000-0000-000000000001'
-const CN_ORG = '00000000-0000-0000-0000-0000000c0001'
+const DEMO_ORG = GLOBAL_DEMO.id
+const CN_ORG = CN_DEMO.id
 
 interface Plan {
   org: string
@@ -52,16 +53,16 @@ const PLANS: Plan[] = [
       },
       {
         key: 'about',
-        text: 'This report covers the Nexus Demo Workspace group and its operating entities for the calendar year 2026, prepared with reference to the GRI Standards.',
+        text: `This report covers ${GLOBAL_DEMO.name} and its operating entities for the calendar year 2026, prepared with reference to the GRI Standards.`,
       },
     ],
   },
   {
     org: CN_ORG,
     framework: 'hkex-esg',
-    owner: 'zhang.lei@lvyuan.example',
-    signatory: 'qian.hui@lvyuan.example',
-    author: 'he.yun@lvyuan.example',
+    owner: `zhang.lei@${CN_DEMO.domain}`,
+    signatory: `qian.hui@${CN_DEMO.domain}`,
+    author: `he.yun@${CN_DEMO.domain}`,
     drafts: [
       {
         key: 'climate',
@@ -70,7 +71,7 @@ const PLANS: Plan[] = [
       },
       {
         key: 'about',
-        text: '本报告涵盖绿源控股集团及其纳入合并范围的二级单位与生产基地，报告期为 2026 年 1 月 1 日至 2026 年 12 月 31 日。',
+        text: `本报告涵盖 ${CN_DEMO.nameZh}及其纳入合并范围的二级单位与生产基地，报告期为 2026 年 1 月 1 日至 2026 年 12 月 31 日。`,
       },
     ],
   },

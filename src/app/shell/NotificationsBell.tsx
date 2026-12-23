@@ -149,7 +149,7 @@ export default function NotificationsBell() {
         className="pressable relative flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] text-[var(--text-secondary)] transition-colors duration-[120ms] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] aria-expanded:bg-[var(--bg-hover)] aria-expanded:text-[var(--text-primary)] sm:h-8 sm:w-8"
         title={t('components.notifications.title')}
       >
-        <Bell className="h-4 w-4" strokeWidth={1.75} />
+        <Bell className="h-4 w-4" strokeWidth={1.5} />
         {unread > 0 && (
           <motion.span
             key={unread}

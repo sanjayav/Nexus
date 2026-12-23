@@ -93,9 +93,9 @@ export const GRID_FACTORS: GridFactor[] = [
   { id: 'us-srso', name: 'USA — SRSO (Southeast)', region: 'US', ef: 0.4401 },
   { id: 'us-rfcw', name: 'USA — RFCW (Midwest)', region: 'US', ef: 0.6102 },
   { id: 'eu-avg', name: 'EU — Average 2023', region: 'EU', ef: 0.2556 },
-  { id: 'uk', name: 'UK — National Grid', region: 'UK', ef: 0.2074 },
+  { id: 'uk', name: 'UK — national grid average', region: 'UK', ef: 0.2074 },
   { id: 'jp', name: 'Japan — National Average', region: 'JP', ef: 0.4709 },
-  { id: 'in', name: 'India — National Grid', region: 'IN', ef: 0.7082 },
+  { id: 'in', name: 'India — national grid average', region: 'IN', ef: 0.7082 },
   { id: 'au', name: 'Australia — NEM Average', region: 'AU', ef: 0.68 },
   { id: 'sg', name: 'Singapore — Grid', region: 'SG', ef: 0.4085 },
   // MEE 环办气候函〔2023〕43号 — national grid average, 2022 data year (0.5703 tCO2/MWh, CO2 only).

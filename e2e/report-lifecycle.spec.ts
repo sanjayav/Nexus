@@ -2,7 +2,7 @@ import { test, expect, type Browser, type Page } from '@playwright/test'
 import { submitPasswordSignIn } from './support/signIn'
 
 /**
- * The report lifecycle in the 绿源 demo org, in Chinese:
+ * The report lifecycle in the Aeiforo demo org, in Chinese:
  *   report owner 张磊 creates 《2026 年度可持续发展报告》 and assigns chapters →
  *   section author 何芸 writes with data citations; an unapproved citation
  *   blocks 提交审核 until removed → 张磊 finalises (another person) →
@@ -16,7 +16,7 @@ import { submitPasswordSignIn } from './support/signIn'
  *   E2E_DEMO_PASSWORD=demo2026 E2E_BASE_URL=http://localhost:5203 npx playwright test report-lifecycle
  */
 const PASSWORD = process.env.E2E_DEMO_PASSWORD
-const DOMAIN = 'lvyuan.example'
+const DOMAIN = 'aeiforo-cn.example'
 const OWNER = `zhang.lei@${DOMAIN}`
 const AUTHOR = `he.yun@${DOMAIN}`
 const SIGNER = `qian.hui@${DOMAIN}`
@@ -143,7 +143,7 @@ test('author writes with citations; an unapproved citation blocks submit', async
 
   for (const [number, text] of [
     ['4.2', '公司按照双重重要性原则识别并评估可持续发展议题。'],
-    ['1', '本报告涵盖绿源控股集团及纳入合并范围的单位，报告期为 2026 年度。'],
+    ['1', '本报告涵盖 Aeiforo（中国）控股集团及纳入合并范围的单位，报告期为 2026 年度。'],
   ] as const) {
     await openSection(page, number)
     await write(page, text)

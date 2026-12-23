@@ -53,7 +53,15 @@
     "cnyMillion": "百万元",
     "unit": "计量单位",
     "mmboe": "百万桶油当量",
-    "pkm": "人公里"
+    "pkm": "人公里",
+    "litre": "升",
+    "tonne": "吨",
+    "tonneKm": "吨公里",
+    "passengerKm": "人公里",
+    "roomNight": "间夜",
+    "hectares": "公顷",
+    "tCfc11e": "吨 CFC-11 当量",
+    "mmBtu": "百万英热单位"
   },
   "footnotes": {
     "ipcc2006": "IPCC 2006",
@@ -435,6 +443,12 @@
     "preferredForRegion": "所在区域首选",
     "preferred": "首选",
     "preferredGridFactor": "首选电力排放因子",
-    "useFactor": "采用此因子"
+    "useFactor": "采用此因子",
+    "sourceTitles": {
+      "meeNbs2023": "生态环境部、国家统计局《关于发布 2023 年电力二氧化碳排放因子的公告》",
+      "meeGrid2023": "生态环境部环办气候函〔2023〕43 号：全国电网平均排放因子",
+      "gbt32150": "GB/T 32150-2015 及生态环境部行业温室气体核算指南（缺省参数，IPCC 2006 方法）",
+      "demoResidual": "Nexus 演示数据：以电网平均值代替剩余组合"
+    }
   }
 }

@@ -21,6 +21,7 @@ import { findByPublicToken } from '../platform/publicTokens.js'
 import { readStoredBytes } from '../platform/storage.js'
 import { contentHashOf, dateOnly, sha256Hex, type ReportContent } from './lifecycle.js'
 import { versionLabel } from '../../shared/reports/lifecycle.js'
+import { orgDisplayName } from '../../shared/org/displayName.js'
 import { publicReportViewQueries as q, type PublicReport, type VerifyResult } from '../../shared/contracts/reports.js'
 
 /** The context every entry here runs with (server/http/context.ts). */
@@ -48,6 +49,7 @@ interface ArtifactRow {
   anchored_at: string | null
   anchor_calendar_url: string | null
   org_name: string
+  org_name_zh: string | null
   published_by_name: string | null
   period_year: number | null
   label: string | null
@@ -72,7 +74,7 @@ async function artifactByToken(sql: Sql, verificationToken: string): Promise<Art
   const rows = (await sql`
     SELECT ra.id, ra.org_id, ra.report_id, ra.report_version_id, ra.pdf_content, ra.pdf_storage_path, ra.pdf_sha256, ra.pdf_size, ra.content_sha256,
            ra.version, ra.framework_id, ra.published_at, COALESCE(ra.locale, ra.metadata->>'locale') AS locale,
-           ra.anchor_tip_hash, ra.anchored_at, ra.anchor_calendar_url, o.name AS org_name, u.name AS published_by_name,
+           ra.anchor_tip_hash, ra.anchored_at, ra.anchor_calendar_url, o.name AS org_name, o.name_zh AS org_name_zh, u.name AS published_by_name,
            rp.year AS period_year, ra.metadata->>'label' AS label,
            o.country AS org_country, to_jsonb(o)->>'region' AS org_region
     FROM report_artifacts ra
@@ -152,7 +154,7 @@ async function verify(token: string): Promise<VerifyResult> {
   return {
     verified: checks.every((c) => c.ok),
     checks,
-    organisation: ra.org_name,
+    organisation: orgDisplayName({ name: ra.org_name, name_zh: ra.org_name_zh }, ra.locale),
     market: marketOf(ra.org_country, ra.org_region),
     framework: ra.framework_id,
     year: ra.period_year,
@@ -193,7 +195,7 @@ async function sharedReport(ctx: PublicActionContext, token: string): Promise<Pu
   if (!link.artifact_id) throw httpError.notFound()
   const rows = (await sql`
     SELECT ra.id, ra.verification_token, ra.pdf_sha256, ra.content_sha256, ra.published_at, ra.snapshot, ra.framework_id,
-           COALESCE(ra.locale, ra.metadata->>'locale') AS locale, o.name AS org_name, u.name AS published_by_name,
+           COALESCE(ra.locale, ra.metadata->>'locale') AS locale, o.name AS org_name, o.name_zh AS org_name_zh, u.name AS published_by_name,
            o.country AS org_country, to_jsonb(o)->>'region' AS org_region
     FROM report_artifacts ra JOIN organisations o ON o.id = ra.org_id LEFT JOIN users u ON u.id = ra.published_by
     WHERE ra.id = ${link.artifact_id} AND ra.org_id = ${link.org_id} AND ra.is_draft = false
@@ -207,6 +209,7 @@ async function sharedReport(ctx: PublicActionContext, token: string): Promise<Pu
     framework_id: string
     locale: string | null
     org_name: string
+    org_name_zh: string | null
     published_by_name: string | null
     org_country: string | null
     org_region: string | null
@@ -227,7 +230,7 @@ async function sharedReport(ctx: PublicActionContext, token: string): Promise<Pu
     passwordProtected: !!link.password_hash,
     market: marketOf(ra.org_country, ra.org_region),
     report: {
-      organisation: ra.org_name,
+      organisation: orgDisplayName({ name: ra.org_name, name_zh: ra.org_name_zh }, ra.locale),
       title: snap.framework?.reportTitle ?? null,
       period: snap.period ?? null,
       locale: ra.locale,

@@ -125,7 +125,7 @@ pgDescribe('the read-only public demo (real Postgres)', () => {
   })
 
   describe('schema (0506) and seed', () => {
-    it('the seeded Nexus Demo Workspace is the one public demo, never on a dated trial', async () => {
+    it('the seeded Aeiforo Group is the one public demo, never on a dated trial', async () => {
       const rows = await q(`SELECT id, trial_ends_at FROM organisations WHERE is_public_demo`)
       expect(rows).toEqual([{ id: DEMO_ORG, trial_ends_at: null }])
       // At most one public demo…
@@ -228,7 +228,7 @@ pgDescribe('the read-only public demo (real Postgres)', () => {
     })
 
     it('refuses users outside the demo, Nexus staff, unknown ids and malformed input', async () => {
-      const outsider = (await q(`SELECT id FROM users WHERE email = 'trial@brightwater.example'`))[0].id as string
+      const outsider = (await q(`SELECT id FROM users WHERE email = 'trial@aeiforo-labs.example'`))[0].id as string
       const operator = (await q(`SELECT id FROM users WHERE email = 'ops@aeiforo.com'`))[0].id as string
       for (const userId of [outsider, operator, crypto.randomUUID()]) {
         const r = await invoke(await demoRoute(), { method: 'POST', body: { userId }, ip: ip() })
@@ -509,7 +509,7 @@ pgDescribe('the read-only public demo (real Postgres)', () => {
 
   describe('expired trials are unchanged', () => {
     it('a write answers 402 trial_expired; the trial allow-list still works', async () => {
-      const token = await passwordLogin('expired@kestrel.example')
+      const token = await passwordLogin('expired@aeiforo-ventures.example')
       const r = await call('api/org.ts', {
         method: 'POST',
         url: '/api/org',

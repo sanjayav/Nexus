@@ -89,7 +89,7 @@ function mockAssignments(handler: () => Response | Promise<Response>) {
       const view = new URL(request.url).searchParams.get('view')
       if (view === 'assignments') return handler()
       if (view === 'entities')
-        return HttpResponse.json([{ id: 'e1', name: 'Rayong plant', type: 'site', parent_id: null }])
+        return HttpResponse.json([{ id: 'e1', name: 'Eastern Plant', type: 'site', parent_id: null }])
       return HttpResponse.json([])
     }),
   )

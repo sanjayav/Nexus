@@ -5,6 +5,7 @@ import type { AiProviderId, OrgSettingsPatch } from '../../../lib/api/orgSetting
 import { Banner, ChoiceCard, IconTile, notify, SkeletonCard, StateBoundary, StatusPill } from '../../../ui'
 import { useOrgSettings } from '../../../lib/queries'
 import { errorMessage } from '../../../lib/http/client'
+import { aiProviderLabel } from '../../../lib/aiProviderLabel'
 import { useUpdateOrgSettings } from '../queries'
 import {
   ReadOnlyNote,
@@ -74,7 +75,7 @@ export default function AiSettings({ canEdit }: { canEdit: boolean }) {
                   <IconTile icon={live ? Cpu : CircleSlash} size="lg" tone={live ? 'ink' : 'muted'} />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="type-h3 text-[var(--text-primary)]">{ai.provider_label}</span>
+                      <span className="type-h3 text-[var(--text-primary)]">{aiProviderLabel(t, ai)}</span>
                       {!ai.enabled ? (
                         <StatusPill tone="neutral">{t('settings.ai.state.off')}</StatusPill>
                       ) : ai.configured ? (
@@ -119,7 +120,7 @@ export default function AiSettings({ canEdit }: { canEdit: boolean }) {
                   <Banner
                     tone="warning"
                     icon={<ServerOff />}
-                    title={t('settings.ai.notConfigured.title', { provider: ai.provider_label })}
+                    title={t('settings.ai.notConfigured.title', { provider: aiProviderLabel(t, ai) })}
                   >
                     {t('settings.ai.notConfigured.body')}
                   </Banner>

@@ -65,16 +65,19 @@ const ready = i18n
     },
   })
 
-// Keep <html lang> in sync so the CJK font stack and line-height rules apply.
+// Keep <html lang> in sync so the CJK font stack and line-height rules apply,
+// and the tab title in the language on screen (index.html ships the English one).
 const htmlLang = (lng: string) => (lng.startsWith('zh') ? 'zh-CN' : 'en')
-i18n.on('languageChanged', (lng) => {
+function syncDocument(lng: string) {
   document.documentElement.lang = htmlLang(lng)
-})
+  if (i18n.exists('ui.brand.documentTitle')) document.title = i18n.t('ui.brand.documentTitle')
+}
+i18n.on('languageChanged', syncDocument)
 
 /** Resolves once the active language's dictionary is loaded. Await before the first render. */
 export function initI18n(): Promise<unknown> {
   return ready.then(() => {
-    document.documentElement.lang = htmlLang(i18n.language ?? 'en')
+    syncDocument(i18n.language ?? 'en')
   })
 }
 
