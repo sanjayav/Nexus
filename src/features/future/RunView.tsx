@@ -198,7 +198,7 @@ export default function RunView({
                 initial={state.reduced ? false : { opacity: 0, transform: 'translateY(8px)' }}
                 animate={{ opacity: 1, transform: 'translateY(0px)' }}
                 transition={{ duration: 0.3, ease: EASE }}
-                className={`relative px-5 sm:px-6 ${key === 'publish' ? 'py-4' : 'py-6 lg:min-h-[468px]'}`}
+                className={`relative px-5 sm:px-6 ${key === 'publish' ? 'pb-3 pt-4' : 'py-6 lg:min-h-[468px]'}`}
               >
                 <Stage />
               </motion.div>

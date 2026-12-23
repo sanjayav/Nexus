@@ -17,7 +17,6 @@
   --pub-ink-2: var(--text-secondary);
   --pub-ink-3: var(--text-tertiary);
   --pub-rule: var(--border-default);
-  --pub-mute: var(--border-strong);
   --pub-jade: var(--color-accent-solid);
   --pub-on-jade: var(--color-on-accent);
   --pub-edge: var(--border-default);
@@ -32,7 +31,6 @@
   --pub-ink-2: color-mix(in srgb, var(--bg-app) 78%, var(--text-primary));
   --pub-ink-3: color-mix(in srgb, var(--bg-app) 64%, var(--text-primary));
   --pub-rule: color-mix(in srgb, var(--bg-app) 14%, var(--text-primary));
-  --pub-mute: color-mix(in srgb, var(--bg-app) 30%, var(--text-primary));
   --pub-edge: transparent;
   --pub-leaf-1: color-mix(in srgb, var(--text-primary) 78%, var(--bg-primary));
   --pub-leaf-2: color-mix(in srgb, var(--text-primary) 58%, var(--bg-primary));

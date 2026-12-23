@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Globe } from 'lucide-react'
 import { SealCheck, SegmentedControl } from '../../../ui'
@@ -47,6 +47,20 @@ export default function PublishStage() {
   const view = byHand ? picked.view : auto
   const assemble = !instant && !settled && !byHand && typesetting !== undefined
 
+  // On a phone the report sits below the stage's header: once the run has brought the stage on screen,
+  // bring the page being typeset fully into view (a no-op wherever it already is).
+  const preview = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!playing) return
+    const id = window.setTimeout(() => {
+      const el = preview.current
+      if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    }, 500)
+    return () => window.clearTimeout(id)
+    // Once, when the stage opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const stepState = (from: number, until: number): StepState =>
     beat >= until ? 'done' : beat >= from ? 'active' : 'pending'
   const wait = (ms: number): CSSProperties =>
@@ -55,10 +69,11 @@ export default function PublishStage() {
   const editions = EDITIONS[config.language].map((l) => t(`future.languages.${l}`)).join(' + ')
 
   return (
-    <div className="pub-stage space-y-4">
+    <div className="pub-stage space-y-3">
       <div className="pub-layout">
         <div
-          className="pub-doc min-w-0"
+          ref={preview}
+          className="pub-doc min-w-0 scroll-mb-32"
           data-paused={!playing}
           style={{ '--pub-k': speed } as CSSProperties}
           data-testid="future-preview"
@@ -82,7 +97,7 @@ export default function PublishStage() {
               />
             </div>
           </div>
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 pr-[10px]">
+          <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 pr-[10px]">
             <SegmentedControl<ReportView>
               size="sm"
               aria-label={t('future.publish.pagesNav')}
@@ -184,8 +199,8 @@ export default function PublishStage() {
         </section>
       </div>
 
-      <Reveal at={BEAT.done}>
-        <div data-testid="future-summary" className="pub-outcomes border-t border-[var(--border-default)] pt-3">
+      <Reveal at={BEAT.done} className="scroll-mb-32">
+        <div data-testid="future-summary" className="pub-outcomes border-t border-[var(--border-default)] pt-2.5">
           <Outcome label={t('future.publish.summary.agent')} columns={3}>
             <Figure value={totals.disclosures} label={t('future.publish.summary.disclosures')} format={whole} />
             <Figure value={totals.values} label={t('future.publish.summary.values')} format={whole} />
@@ -224,7 +239,11 @@ function Step({
   const { t } = useTranslation()
   const status = state === 'done' ? 'done' : state === 'active' ? 'current' : 'upcoming'
   return (
-    <li className={`pub-step relative flex gap-3 ${last ? '' : 'pb-3.5'}`} data-state={state} data-beat={at}>
+    <li
+      className={`pub-step relative flex scroll-mb-32 gap-3 ${last ? '' : 'pb-3.5'}`}
+      data-state={state}
+      data-beat={at}
+    >
       {!last && <span aria-hidden className="pub-rail" />}
       <span className="relative mt-px h-[18px] w-[18px] flex-shrink-0">
         <Tick on={state === 'done'} size={18} />

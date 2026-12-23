@@ -46,7 +46,7 @@ export default function Closing({ instant }: { instant: boolean }) {
         initial={instant ? false : { opacity: 0, transform: 'translateY(8px)' }}
         animate={{ opacity: 1, transform: 'translateY(0px)' }}
         transition={{ duration: 0.36, ease: EASE }}
-        className="fr-foot-grid relative scroll-mb-[72px] border-t border-[var(--color-accent-line)] bg-[var(--color-accent-tint)] px-5 py-3 sm:px-6"
+        className="fr-foot-grid relative scroll-mb-[72px] border-t border-[var(--color-accent-line)] bg-[var(--color-accent-tint)] px-5 py-2.5 sm:px-6"
       >
         <div className="min-w-0">
           <h2 id="future-done-title" className="type-h2 font-display text-[var(--text-primary)]">
