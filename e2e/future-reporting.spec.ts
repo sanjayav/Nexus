@@ -51,6 +51,8 @@ test.describe('future reporting (beta)', () => {
 
   test('a demo visitor runs the preview end to end without a single write', async ({ page }) => {
     test.setTimeout(120_000)
+    // A common laptop screen: the finished run has to fit on it (asserted below).
+    await page.setViewportSize({ width: 1440, height: 900 })
     await exploreDemo(page, /Data Contributor/)
     await expect(page.getByTestId('demo-banner')).toBeVisible()
 
@@ -105,6 +107,22 @@ test.describe('future reporting (beta)', () => {
     await expect(page.getByTestId('future-summary')).toContainText('Disclosures covered')
     await expect(page.getByTestId('future-summary')).toContainText('Illustrative estimate')
     await expect(page.getByTestId('future-preview')).toContainText('Aeiforo Group')
+    // The delivery is complete, and the typeset report can be read page by page from the keyboard.
+    const delivery = page.getByTestId('future-delivery')
+    await expect(delivery.locator('li[data-state="done"]')).toHaveCount(4)
+    await expect(delivery).toContainText('Aeiforo-ESG-2026.pdf')
+    await expect(delivery).toContainText('Matches the signed fingerprint')
+    const sheet = page.getByTestId('future-preview').locator('article')
+    await page.getByRole('radiogroup', { name: 'Report pages' }).getByRole('radio', { name: 'Cover' }).focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(sheet).toHaveAttribute('data-view', 'letter')
+    await expect(sheet).toContainText('Message from the Board')
+    await page.getByRole('radiogroup', { name: 'Edition' }).getByRole('radio', { name: '中文' }).click()
+    await expect(sheet).toHaveAttribute('lang', 'zh-CN')
+    await expect(sheet).toContainText('董事会致辞')
+    // The whole finale, from the report to the call to action, is on screen at once.
+    await expect(done).toBeInViewport({ ratio: 1 })
+    await expect(page.getByTestId('future-preview')).toBeInViewport({ ratio: 1 })
     await expect(page.getByTestId('future-announcer')).toHaveText('The run is complete. The report is published.')
     for (const stage of STAGES)
       await expect(page.locator(`button[data-stage="${stage}"]`)).toHaveAttribute('data-status', 'done')
@@ -148,6 +166,16 @@ test.describe('future reporting (beta)', () => {
       for (const stage of STAGES) {
         await expect(run).toHaveAttribute('data-stage', stage)
         await expectAccessible(page, stage)
+        if (stage === 'publish') {
+          // The report's pages are paper in both colour modes: check their contrast too, in both editions.
+          const pages = page.getByRole('radiogroup', { name: 'Report pages' })
+          for (const name of ['Message', 'At a glance', 'Climate', 'Index']) {
+            await pages.getByRole('radio', { name }).click()
+            await expectAccessible(page, `publish, ${name}`)
+          }
+          await page.getByRole('radiogroup', { name: 'Edition' }).getByRole('radio', { name: '中文' }).click()
+          await expectAccessible(page, 'publish, Index (Chinese edition)')
+        }
         await page.getByTestId('future-next').click()
       }
       await expect(page.getByTestId('future-done')).toBeVisible()

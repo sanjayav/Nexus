@@ -41,7 +41,7 @@ export default function PublishStage() {
   const [lang, setLang] = useState<DocLanguage>(() => initialDocLanguage(config, i18n.language))
   // A page or an edition chosen by hand. While the run plays, the choice lasts until the agent moves on.
   const [picked, setPicked] = useState<{ view: ReportView; beat: number } | null>(null)
-  const typesetting = REPORT_VIEWS[beat]
+  const typesetting = REPORT_VIEWS.at(beat)
   const auto: ReportView = typesetting ?? 'cover'
   const byHand = picked !== null && (!playing || picked.beat === beat)
   const view = byHand ? picked.view : auto
@@ -51,11 +51,12 @@ export default function PublishStage() {
     beat >= until ? 'done' : beat >= from ? 'active' : 'pending'
   const wait = (ms: number): CSSProperties =>
     instant || settled ? {} : ({ '--pub-wait': `${Math.round(ms / speed)}ms` } as CSSProperties)
+  const [host, path] = publicAddress(config.year).split('/')
   const editions = EDITIONS[config.language].map((l) => t(`future.languages.${l}`)).join(' + ')
 
   return (
-    <div className="space-y-4">
-      <div className="grid gap-x-7 gap-y-6 md:grid-cols-[minmax(0,1fr)_288px]">
+    <div className="pub-stage space-y-4">
+      <div className="pub-layout">
         <div
           className="pub-doc min-w-0"
           data-paused={!playing}
@@ -163,7 +164,10 @@ export default function PublishStage() {
                     className="h-3.5 w-3.5 flex-shrink-0 text-[var(--color-accent)]"
                     strokeWidth={1.5}
                   />
-                  <span className="truncate">{publicAddress(config.year)}</span>
+                  <span className="min-w-0" style={{ overflowWrap: 'anywhere' }}>
+                    {host}/<wbr />
+                    {path}
+                  </span>
                 </p>
                 <p className="mt-1 flex items-start gap-2 text-[var(--text-secondary)]">
                   <span className="mt-px h-3.5 w-3.5 flex-shrink-0">
@@ -181,10 +185,7 @@ export default function PublishStage() {
       </div>
 
       <Reveal at={BEAT.done}>
-        <div
-          data-testid="future-summary"
-          className="grid grid-cols-3 gap-x-4 gap-y-3 border-t border-[var(--border-default)] pt-3 md:flex md:flex-wrap md:justify-between md:gap-x-8"
-        >
+        <div data-testid="future-summary" className="pub-outcomes border-t border-[var(--border-default)] pt-3">
           <Outcome label={t('future.publish.summary.agent')} columns={3}>
             <Figure value={totals.disclosures} label={t('future.publish.summary.disclosures')} format={whole} />
             <Figure value={totals.values} label={t('future.publish.summary.values')} format={whole} />
@@ -252,19 +253,12 @@ function Step({
   )
 }
 
-const SPAN = { 1: '', 2: 'col-span-2', 3: 'col-span-3' } as const
-const COLUMNS = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3' } as const
-
-/** A group of outcome figures: a row of its own columns on a phone, one flowing strip from md up. */
+/** A group of outcome figures: a row of its own columns on a narrow canvas, one flowing strip on a wide one. */
 function Outcome({ label, columns, children }: { label: string; columns: 1 | 2 | 3; children: ReactNode }) {
   return (
-    <section className={SPAN[columns]}>
-      <h3
-        className={`text-caption font-medium text-[var(--text-tertiary)] md:whitespace-nowrap ${columns < 3 ? 'max-md:min-h-8' : ''}`}
-      >
-        {label}
-      </h3>
-      <dl className={`mt-0.5 grid gap-x-4 md:flex md:gap-x-6 ${COLUMNS[columns]}`}>{children}</dl>
+    <section className="pub-outcome" style={{ '--pub-columns': columns } as CSSProperties}>
+      <h3 className="text-caption font-medium text-[var(--text-tertiary)]">{label}</h3>
+      <dl>{children}</dl>
     </section>
   )
 }
@@ -273,7 +267,7 @@ function Figure({ value, label, format }: { value: number; label: string; format
   const { beat } = useStage()
   return (
     <div className="flex min-w-0 flex-col-reverse justify-end">
-      <dt className="text-caption text-[var(--text-secondary)] md:whitespace-nowrap">{label}</dt>
+      <dt className="text-caption text-[var(--text-secondary)]">{label}</dt>
       <dd className="type-figure text-[28px] leading-9 text-[var(--text-primary)]">
         <CountUp value={value} format={format} active={beat >= BEAT.done} seconds={1.3} />
       </dd>

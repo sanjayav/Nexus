@@ -295,7 +295,7 @@
   border-top: 1px solid var(--pub-rule);
 }
 .pub-sheet .pub-ledger dt {
-  font-size: 0.98em;
+  font-size: 1.04em;
   line-height: 1.4;
 }
 .pub-sheet .pub-ledger dd {
@@ -319,7 +319,7 @@
   display: none;
 }
 .pub-sheet .pub-delta {
-  font-size: 0.88em;
+  font-size: 0.94em;
   line-height: 1.4;
   color: var(--pub-ink-3);
   font-variant-numeric: tabular-nums;
@@ -441,7 +441,7 @@
   width: 100%;
   margin-top: 1em;
   border-collapse: collapse;
-  font-size: 1.02em;
+  font-size: 1.08em;
   font-variant-numeric: tabular-nums;
 }
 .pub-sheet .pub-table th {
@@ -578,4 +578,97 @@
 }
 .pub-plan[data-on='true'] .pub-plan-extra {
   opacity: 1;
+}
+
+/*
+ * Layout follows the width of the canvas, not of the window: beside the stage
+ * rail the canvas can be narrow on a wide screen. Narrow: the report, the
+ * delivery and the outcome stack. Wide: report and delivery side by side and
+ * the outcome as one strip.
+ */
+.pub-stage {
+  container: pub-stage / inline-size;
+}
+.pub-layout {
+  display: grid;
+  gap: 24px 28px;
+}
+.pub-outcomes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 16px;
+}
+.pub-outcome + .pub-outcome {
+  margin-top: 12px;
+}
+.pub-outcome {
+  display: grid;
+  grid-column: span var(--pub-columns);
+  /* Groups that share a row share its two tracks, so a heading that wraps does not push its figures down alone. */
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+}
+.pub-outcome > dl {
+  display: grid;
+  grid-template-columns: repeat(var(--pub-columns), minmax(0, 1fr));
+  column-gap: 16px;
+}
+@container pub-stage (min-width: 600px) {
+  .pub-layout {
+    grid-template-columns: minmax(0, 1fr) clamp(236px, 36.5cqw, 288px);
+  }
+}
+@container pub-stage (min-width: 740px) {
+  .pub-outcomes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: 32px;
+  }
+  .pub-outcome,
+  .pub-outcome + .pub-outcome {
+    display: block;
+    margin-top: 0;
+  }
+  .pub-outcome > h3 {
+    white-space: nowrap;
+  }
+  .pub-outcome > dl {
+    display: flex;
+    column-gap: 24px;
+  }
+  .pub-outcome dt {
+    white-space: nowrap;
+  }
+}
+
+/* The foot of the canvas (Closing.tsx): the way into the product, beside its title when there is room. */
+.fr-foot {
+  container: fr-foot / inline-size;
+}
+.fr-foot-grid {
+  display: grid;
+  gap: 12px 32px;
+}
+.fr-foot-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fr-foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+@container fr-foot (min-width: 648px) {
+  .fr-foot-grid {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .fr-foot-actions {
+    align-items: flex-end;
+  }
+  .fr-foot-links {
+    justify-content: flex-end;
+  }
 }

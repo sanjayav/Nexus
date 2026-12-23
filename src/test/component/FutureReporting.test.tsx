@@ -254,7 +254,7 @@ describe('<FutureReporting /> publish', () => {
     expect(steps()).toEqual(['done', 'done', 'active', 'pending'])
     advance(STAGE_BEATS.publish[6])
     expect(steps()).toEqual(['done', 'done', 'done', 'active'])
-    expect(delivery.getByText('aeiforo-group.example/esg-2026')).toBeInTheDocument()
+    expect(screen.getByTestId('future-delivery')).toHaveTextContent('aeiforo-group.example/esg-2026')
     expect(delivery.getByText('Matches the signed fingerprint')).toBeInTheDocument()
     expect(delivery.getByText(`${FINGERPRINT.slice(0, 8)}…${FINGERPRINT.slice(-4)}`)).toBeInTheDocument()
     advance(STAGE_BEATS.publish[7])
