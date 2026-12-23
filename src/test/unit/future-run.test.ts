@@ -21,18 +21,29 @@ import {
 import {
   ANOMALY,
   DEFAULT_FRAMEWORKS,
+  FINGERPRINT,
+  FINGERPRINT_SHORT,
   FRAMEWORK_OPTIONS,
+  INDEX_ROWS,
   KPIS,
+  REPORT_PAGES,
+  REPORT_VIEWS,
+  SIGN_CHAIN,
   SITE_COUNT,
+  VIEW_PAGE,
   anomalyCorrected,
   anomalyJumpPct,
   changePct,
   defaultConfig,
+  exportFileName,
   initialDocLanguage,
+  publicAddress,
   runTotals,
   yearOptions,
 } from '../../features/future/mock'
 import { SPINE_STAGES } from '../../lib/journey'
+import en from '../../i18n/locales/en/future.json'
+import zh from '../../i18n/locales/zh/future.json'
 
 const run = (state: RunState, ...actions: RunAction[]) => actions.reduce(runReducer, state)
 const ticks = (n: number): RunAction[] => Array.from({ length: n }, () => ({ type: 'tick' }) as const)
@@ -238,6 +249,29 @@ describe('future sample data', () => {
     expect(defaultConfig({ activeFramework: 'csrd-e1', uiLanguage: 'en', today }).frameworks).toEqual(
       DEFAULT_FRAMEWORKS,
     )
+  })
+
+  it('the published report is consistent with the rest of the run', () => {
+    // One beat per page the agent typesets, then export, filing packs, publication and the summary.
+    expect(STAGE_BEATS.publish).toHaveLength(REPORT_VIEWS.length + 4)
+    for (const view of REPORT_VIEWS) expect(VIEW_PAGE[view]).toBeLessThanOrEqual(REPORT_PAGES)
+    for (const f of FRAMEWORK_OPTIONS) {
+      const rows = INDEX_ROWS.filter((r) => r.framework === f.id)
+      expect(rows.map((r) => r.topic).sort()).toEqual(['emissions', 'energy'])
+      for (const r of rows) expect(r.page).toBeLessThanOrEqual(REPORT_PAGES)
+    }
+    expect(runTotals(DEFAULT_FRAMEWORKS).signOffs).toBe(SIGN_CHAIN.length)
+    expect(exportFileName(2026, '.pdf')).toBe('Aeiforo-ESG-2026.pdf')
+    // The public address is on a reserved domain: it can never be a real site.
+    expect(publicAddress(2026)).toMatch(/^aeiforo-group\.example\//)
+    expect(FINGERPRINT.startsWith(FINGERPRINT_SHORT.slice(0, 8))).toBe(true)
+    expect(FINGERPRINT.endsWith(FINGERPRINT_SHORT.slice(-4))).toBe(true)
+  })
+
+  it('every stage has a caption for each of its beats, in both languages', () => {
+    for (const locale of [en, zh]) {
+      for (const key of STAGE_KEYS) expect(locale.stages[key].beats).toHaveLength(STAGE_BEATS[key].length)
+    }
   })
 
   it('opens the draft in the chosen language, or the UI language for a bilingual report', () => {

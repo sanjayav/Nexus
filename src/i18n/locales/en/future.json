@@ -142,12 +142,16 @@
     "publish": {
       "name": "Publish",
       "summary": "Typesets, indexes and files the report.",
-      "why": "One approved source produces the designed report, the framework index and the regulatory filings, so the versions cannot drift apart.",
+      "why": "One approved source feeds the report, the index and the filing packs, so versions cannot drift apart.",
       "beats": [
-        "Typesetting the report",
-        "Building the pages and the framework index",
+        "Typesetting the cover",
+        "Setting the Board's message",
+        "Laying out the year's figures",
+        "Drawing the chart from approved values",
+        "Building the framework index",
         "Exporting PDF, Word and XBRL",
-        "Summing up the run",
+        "Preparing the filing packs",
+        "Publishing and sharing the report",
         "Published"
       ]
     }
@@ -328,13 +332,127 @@
       "chapter": "Climate change and energy",
       "p1": "In {{year}}, Aeiforo Group's Scope 1 and Scope 2 (location-based) greenhouse gas emissions totalled {{total}} tCO₂e, {{pct}}% lower than in {{prev}}. Direct emissions from natural gas and process heat were {{scope1}} tCO₂e[1], and emissions from purchased electricity were {{scope2}} tCO₂e[2].",
       "p2": "Energy use rose {{energyPct}}% to {{energy}} MWh as the second line at the Northern base reached full output. Rooftop solar on three bases supplied {{solar}} MWh, {{solarPct}}% of the Group's energy[3], keeping the Group on course for 15% renewable electricity by 2030.",
-      "chart": "Scope 1 and 2 emissions, tCO₂e"
+      "chart": "Scope 1 and 2 emissions, tCO₂e",
+      "org": "Aeiforo Group",
+      "title": "Sustainability Report",
+      "running": "Aeiforo Group · Sustainability Report {{year}}",
+      "basis": "Prepared in line with {{frameworks}}",
+      "frameworks": {
+        "hkex": "the HKEX ESG Code",
+        "sse": "the SSE / SZSE guidelines",
+        "gri": "the GRI Standards",
+        "issb": "IFRS S1 and S2"
+      },
+      "letter": {
+        "kicker": "Message from the Board",
+        "title": "Lower emissions in a year of growth",
+        "p1": "In {{year}} we brought our operational emissions down by {{pct}}% while output grew. Scope 1 and Scope 2 emissions totalled {{total}} tCO₂e, and rooftop solar on three bases now supplies {{solarPct}}% of the energy we use.",
+        "p2": "Every figure in this report was drawn from our systems and source documents, checked value by value, and approved by the people accountable for it before the Board signed. We publish it in line with {{frameworks}}, and we welcome your scrutiny.",
+        "name": "Gu Yanqiu",
+        "role": "Chair, Board ESG Committee"
+      },
+      "glance": {
+        "title": "{{year}} at a glance",
+        "hero": "Scope 1 and 2 emissions, tCO₂e",
+        "heroNote": "{{pct}}% lower than in {{prev}}, in a year of higher output.",
+        "solar": "of our energy came from rooftop solar",
+        "vs": "vs {{prev}}",
+        "kpi": {
+          "energy": "Energy consumption",
+          "water": "Water withdrawal",
+          "hazWaste": "Hazardous waste",
+          "ltifr": "Lost-time injury rate"
+        },
+        "unit": {
+          "energy": "MWh",
+          "water": "m³",
+          "hazWaste": "t",
+          "ltifr": ""
+        }
+      },
+      "scope1": "Scope 1",
+      "scope2": "Scope 2",
+      "index": {
+        "title": "Framework index",
+        "framework": "Framework",
+        "disclosure": "Disclosure",
+        "topic": "Topic",
+        "page": "Page",
+        "code": {
+          "hkex": "HKEX ESG Code",
+          "sse": "SSE / SZSE guidelines",
+          "gri": "GRI",
+          "issb": "ISSB"
+        },
+        "topics": {
+          "emissions": "Greenhouse gas emissions",
+          "energy": "Energy consumption"
+        },
+        "note": "The full report indexes all {{n}} disclosures."
+      }
     },
     "zh": {
       "chapter": "应对气候变化与能源管理",
       "p1": "{{year}} 年，Aeiforo 集团范围1 和范围2（基于位置）温室气体排放总量为 {{total}} tCO₂e，较 {{prev}} 年下降 {{pct}}%。其中，天然气及工艺用热产生的直接排放为 {{scope1}} tCO₂e[1]，外购电力产生的间接排放为 {{scope2}} tCO₂e[2]。",
       "p2": "随着北方基地二号产线达产，能源消耗总量同比上升 {{energyPct}}%，达 {{energy}} MWh。三个基地的屋顶光伏全年发电 {{solar}} MWh，占集团能源消耗的 {{solarPct}}%[3]；集团正按计划推进 2030 年可再生电力占比 15% 的目标。",
-      "chart": "范围1 和范围2 排放量（tCO₂e）"
+      "chart": "范围1 和范围2 排放量（tCO₂e）",
+      "org": "Aeiforo 集团",
+      "title": "可持续发展报告",
+      "running": "Aeiforo 集团 · {{year}} 年可持续发展报告",
+      "basis": "依据 {{frameworks}} 编制",
+      "frameworks": {
+        "hkex": "港交所 ESG 守则",
+        "sse": "沪深交易所指引",
+        "gri": "GRI 标准",
+        "issb": "IFRS S1、S2"
+      },
+      "letter": {
+        "kicker": "董事会致辞",
+        "title": "产量增长，排放下降",
+        "p1": "{{year}} 年，集团在产量增长的同时，运营排放同比下降 {{pct}}%。范围1 和范围2 温室气体排放总量为 {{total}} tCO₂e，三个基地的屋顶光伏已满足集团 {{solarPct}}% 的能源需求。",
+        "p2": "本报告所载数据均取自业务系统和原始单据，经逐项校验，并由各责任人审核确认后提交董事会签批。报告依据 {{frameworks}} 编制，欢迎各利益相关方监督指正。",
+        "name": "顾砚秋",
+        "role": "董事会 ESG 委员会主席"
+      },
+      "glance": {
+        "title": "{{year}} 年关键绩效",
+        "hero": "范围1 和范围2 排放量（tCO₂e）",
+        "heroNote": "较 {{prev}} 年下降 {{pct}}%，同期产量增长。",
+        "solar": "的能源来自屋顶光伏",
+        "vs": "较 {{prev}} 年",
+        "kpi": {
+          "energy": "能源消耗总量",
+          "water": "取水量",
+          "hazWaste": "危险废物",
+          "ltifr": "损失工时事故率"
+        },
+        "unit": {
+          "energy": "MWh",
+          "water": "m³",
+          "hazWaste": "吨",
+          "ltifr": ""
+        }
+      },
+      "scope1": "范围1",
+      "scope2": "范围2",
+      "index": {
+        "title": "对标索引表",
+        "framework": "披露框架",
+        "disclosure": "披露项",
+        "topic": "议题",
+        "page": "页码",
+        "code": {
+          "hkex": "港交所 ESG 守则",
+          "sse": "沪深交易所指引",
+          "gri": "GRI",
+          "issb": "ISSB"
+        },
+        "topics": {
+          "emissions": "温室气体排放",
+          "energy": "能源消耗"
+        },
+        "note": "完整报告已为全部 {{n}} 个披露项编制索引。"
+      }
     }
   },
   "sign": {
@@ -361,53 +479,35 @@
   },
   "publish": {
     "preview": "Report preview",
+    "pagesNav": "Report pages",
+    "view": {
+      "cover": "Cover",
+      "letter": "Message",
+      "glance": "At a glance",
+      "climate": "Climate",
+      "index": "Index"
+    },
+    "edition": "Edition",
     "pages": "{{n}} pages",
-    "editions": "Editions: {{languages}}",
-    "cover": {
-      "title": "Sustainability Report",
-      "aria": "Cover page"
+    "delivery": "Delivery",
+    "step": {
+      "typeset": "Typeset",
+      "exported": "Exported",
+      "filing": "Ready to file",
+      "published": "Published"
     },
-    "contents": {
-      "title": "Contents",
-      "about": "About this report",
-      "governance": "Governance",
-      "climate": "Climate change and energy",
-      "environment": "Environment",
-      "people": "People and safety",
-      "index": "Framework index"
-    },
-    "kpiPage": {
-      "title": "Key figures",
-      "emissions": "Scope 1 and 2, tCO₂e",
-      "renewable": "Solar share of energy",
-      "ltifr": "Lost-time injury rate"
-    },
-    "indexPage": {
-      "title": "Framework index",
-      "page": "p. {{n}}"
-    },
-    "exports": "Export formats",
-    "format": {
-      "pdf": {
-        "name": "PDF",
-        "hint": "Designed report"
-      },
-      "word": {
-        "name": "Word",
-        "hint": "Editable copy"
-      },
-      "xbrl": {
-        "name": "XBRL",
-        "hint": "Tagged filing"
-      }
-    },
-    "ready": "Ready",
+    "verified": "Matches the signed fingerprint",
+    "shared": "Shared with the Board, investors and the company website",
     "summary": {
       "title": "From plan to published report",
       "body": "This is how a reporting year runs on Nexus: the agent does the legwork, your people make every decision.",
+      "agent": "Done by the agent",
+      "people": "Decided by your people",
       "disclosures": "Disclosures covered",
       "values": "Values collected",
       "evidence": "Evidence files linked",
+      "decisions": "Flagged values resolved",
+      "signOffs": "Sign-offs",
       "days": "Working days saved",
       "daysNote": "Illustrative estimate"
     },
