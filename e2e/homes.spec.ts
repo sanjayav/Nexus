@@ -201,10 +201,9 @@ test.describe('persona homes', () => {
         await setLang(page, lang)
         await page.goto('/')
         await expect(page.locator('[data-persona]')).toHaveAttribute('data-persona', p.persona)
-        await expect(page.getByTestId('home-persona-title')).toHaveText(
-          lang === 'en' ? p.en : p.zh,
-          { timeout: 15_000 },
-        )
+        await expect(page.getByTestId('home-persona-title')).toHaveText(lang === 'en' ? p.en : p.zh, {
+          timeout: 15_000,
+        })
         // The payload loaded (not the skeleton): the lead (next action or the
         // executive numbers) is on screen, and no block shows an error.
         await expect(page.locator('[data-home-block]').first()).toBeVisible({ timeout: 15_000 })
