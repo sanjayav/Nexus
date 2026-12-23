@@ -16,15 +16,27 @@ import { AppError, httpError } from '../../../server/http/errors'
 import { consumeRateLimit, type RateLimit } from '../../../server/platform/rateLimit'
 import { aiDeploymentStatus, aiGate, setLlmProviderFactoryForTests } from '../../../server/ai/llm'
 import { AI_LIMITS, DEMO_AI_LIMITS, withAi, type AiContext } from '../../../server/ai/session'
+import { AI_RUN_DEADLINE_MS, deadlineExceeded } from '../../../server/ai/deadline'
+import type { LlmProvider, LlmRequest, LlmResult } from '../../../server/ai/providers/types'
 import {
   DEFAULT_DAILY_TOKEN_BUDGET,
+  assertWithinBudget,
   budgetState,
   demoDailyBudget,
   deploymentDailyBudget,
+  recordUsage,
 } from '../../../server/ai/usage'
 import { DEMO_READ_ONLY_ALLOWLIST, allowedWhenReadOnly, publicDemoAiEnabled } from '../../../server/auth/principal'
 
+/** What node-postgres raises: a SQLSTATE and a severity. */
+const pgError = (code: string, message: string, extra: Record<string, unknown> = {}) =>
+  Object.assign(new Error(message), { code, severity: 'ERROR', ...extra })
+
 interface World {
+  /** The ledger table has not been created yet (deployed ahead of migration 0508). */
+  usageTableMissing: boolean
+  /** `ai_usage.user_id` cannot reference the user (the user row is in another database). */
+  userRowMissing: boolean
   settings: Record<string, unknown> | null
   usedToday: number
   orgBudget: string | null
@@ -63,6 +75,8 @@ const inserts = (table: string) => fakeSql.calls.filter((c) => c.q.startsWith(`I
 beforeEach(() => {
   limits.length = 0
   world = {
+    usageTableMissing: false,
+    userRowMissing: false,
     settings: null,
     usedToday: 0,
     orgBudget: null,
@@ -80,7 +94,14 @@ beforeEach(() => {
       world.rateCounts.set(key, count)
       return [{ count }]
     }
+    if (world.usageTableMissing && /\bai_usage\b/.test(q))
+      throw pgError('42P01', 'relation "ai_usage" does not exist', { routine: 'parserOpenTable' })
     if (q.startsWith('INSERT INTO ai_usage') && world.usageWriteDown) throw new Error('disk full')
+    if (q.startsWith('INSERT INTO ai_usage') && world.userRowMissing && values[1] !== null)
+      throw pgError('23503', 'insert or update on table "ai_usage" violates foreign key constraint', {
+        constraint: 'ai_usage_user_id_fkey',
+      })
+    if (q.includes('0::bigint AS used')) return [{ budget: world.orgBudget, used: 0 }]
     if (q.includes('FROM ai_usage u')) {
       if (world.ledgerDown) throw new Error('relation "ai_usage" does not exist')
       return [{ budget: world.orgBudget, used: world.usedToday }]
@@ -388,6 +409,181 @@ describe('usage row and audit entry', () => {
     quiet.mockRestore()
     // The audit entry is still written.
     expect(inserts('audit_log')).toHaveLength(1)
+  })
+})
+
+describe('deployed ahead of the migration: the ledger table does not exist yet', () => {
+  it('AI keeps working, with today’s spend read as zero and a loud log', async () => {
+    const fake = fakeProvider(okResult({ text: 'x' }))
+    setLlmProviderFactoryForTests(() => fake.provider)
+    world.usageTableMissing = true
+    world.orgBudget = '5000'
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    expect(await budgetState(fakeSql as never, 'org-a')).toMatchObject({ limit: 5000, used: 0, remaining: 5000 })
+    await expect(
+      withAi(ctxOf(), { feature: 'draft' }, (ai) => ai.provider.complete({ system: 's', maxTokens: 1, messages: [] })),
+    ).resolves.toMatchObject({ ok: true })
+    expect(fake.calls).toHaveLength(1)
+    // The usage row cannot be written either: logged, not thrown; the audit entry still is.
+    expect(inserts('audit_log')).toHaveLength(1)
+    const lines = logged.mock.calls.map((c) => String(c[0]))
+    expect(lines.filter((l) => l.includes('ai_usage_table_missing')).length).toBeGreaterThanOrEqual(2)
+    logged.mockRestore()
+  })
+
+  it('once the table exists the budget is enforced again', async () => {
+    world.usageTableMissing = false
+    world.orgBudget = '5000'
+    world.usedToday = 5000
+    await expect(assertWithinBudget(fakeSql as never, 'org-a')).rejects.toMatchObject({ code: 'ai_budget_exceeded' })
+  })
+
+  it('any other read failure still fails closed, a missing table of another name included', async () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    for (const err of [
+      pgError('42P01', 'relation "org_settings" does not exist'),
+      pgError('57014', 'canceling statement due to statement timeout'),
+      new Error('relation "ai_usage" does not exist'),
+    ]) {
+      const sql = makeFakeSql(() => {
+        throw err
+      })
+      await expect(assertWithinBudget(sql as never, 'org-a')).rejects.toMatchObject({ status: 503 })
+    }
+    quiet.mockRestore()
+  })
+})
+
+describe('usage row for a user the region database does not hold', () => {
+  it('is written without the user rather than lost, so the budget still counts', async () => {
+    world.userRowMissing = true
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    await recordUsage(fakeSql as never, {
+      orgId: 'org-a',
+      userId: 'user-1',
+      feature: 'draft',
+      provider: 'anthropic',
+      model: 'm',
+      usage: { tokensIn: 7, tokensOut: 3, cached: 0 },
+      calls: 1,
+      status: 'ok',
+      requestId: 'req-1',
+      demo: false,
+    })
+    const rows = inserts('ai_usage')
+    expect(rows.map((r) => r.values[1])).toEqual(['user-1', null])
+    expect(rows[1].values).toEqual(expect.arrayContaining(['org-a', 7, 3]))
+    expect(logged.mock.calls.some((c) => String(c[0]).includes('ai_usage_user_reference_missing'))).toBe(true)
+    logged.mockRestore()
+  })
+})
+
+/** A provider whose call only ends when its signal aborts, as a stalled model call does. */
+function stalledProvider(partial: LlmResult['usage'] = { tokensIn: 40, tokensOut: 9, cached: 0 }) {
+  const signals: Array<AbortSignal | undefined> = []
+  const call = (req: LlmRequest) =>
+    new Promise<LlmResult>((resolve) => {
+      signals.push(req.signal)
+      const stop = () =>
+        resolve({
+          ok: false,
+          code: 'aborted',
+          error: 'request aborted',
+          model: 'm',
+          provider: 'anthropic',
+          usage: partial,
+        })
+      if (req.signal?.aborted) stop()
+      else req.signal?.addEventListener('abort', stop, { once: true })
+    })
+  const provider: LlmProvider = {
+    ...fakeProvider(okResult()).provider,
+    complete: call,
+    stream: (req) => call(req),
+  }
+  return { provider, signals }
+}
+
+describe('request deadline', () => {
+  it('leaves room under the function limit of api/ai/*.ts', async () => {
+    const { readFileSync } = await import('node:fs')
+    const vercel = JSON.parse(readFileSync('vercel.json', 'utf8')) as {
+      functions: Record<string, { maxDuration: number }>
+    }
+    const limitMs = vercel.functions['api/ai/*.ts'].maxDuration * 1000
+    expect(AI_RUN_DEADLINE_MS).toBeLessThanOrEqual(limitMs - 15_000)
+  })
+
+  it('stops a stalled call, and the run still ends with its usage row and audit entry', async () => {
+    const stalled = stalledProvider()
+    setLlmProviderFactoryForTests(() => stalled.provider)
+    const result = await withAi(ctxOf(), { feature: 'draft', deadlineMs: 20 }, async (ai) => {
+      const r = await ai.provider.complete({ system: 's', maxTokens: 1, messages: [] })
+      expect(deadlineExceeded(ai.signal)).toBe(true)
+      return r
+    })
+    expect(result).toMatchObject({ ok: false, code: 'aborted' })
+    // Partial tokens are metered; the outcome is an error (not "aborted": the caller did not leave).
+    const usage = inserts('ai_usage')
+    expect(usage).toHaveLength(1)
+    expect(usage[0].values).toEqual(expect.arrayContaining([40, 9, 'error']))
+    const details = JSON.parse(String(inserts('audit_log')[0].values[5])) as Record<string, unknown>
+    expect(details).toMatchObject({ status: 'error', deadline_exceeded: true, tokens_in: 40, tokens_out: 9 })
+  })
+
+  it('bounds every call of the request, together with the caller’s own signal', async () => {
+    const stalled = stalledProvider()
+    setLlmProviderFactoryForTests(() => stalled.provider)
+    const client = new AbortController()
+    await withAi(ctxOf(), { feature: 'assistant', deadlineMs: 20 }, async (ai) => {
+      await ai.provider.stream({ system: 's', maxTokens: 1, messages: [], signal: client.signal }, () => undefined)
+      // After the deadline a further call ends at once.
+      await ai.provider.complete({ system: 's', maxTokens: 1, messages: [] })
+    })
+    expect(stalled.signals).toHaveLength(2)
+    expect(stalled.signals.every((s) => s?.aborted)).toBe(true)
+    expect(client.signal.aborted).toBe(false)
+
+    // The caller leaving is a different outcome.
+    fakeSql.calls.length = 0
+    const leaving = new AbortController()
+    await withAi(ctxOf(), { feature: 'assistant' }, async (ai) => {
+      setTimeout(() => leaving.abort(), 5)
+      await ai.provider.stream({ system: 's', maxTokens: 1, messages: [], signal: leaving.signal }, () => undefined)
+    })
+    expect(inserts('ai_usage')[0].values).toContain('aborted')
+  })
+})
+
+describe('settle: the ledger before the end of a streamed response', () => {
+  it('writes once, when asked, and withAi does not write again', async () => {
+    setLlmProviderFactoryForTests(() => fakeProvider(okResult({ text: 'x' })).provider)
+    let atSettle = { usage: 0, audit: 0 }
+    await withAi(ctxOf(), { feature: 'assistant' }, async (ai) => {
+      await ai.provider.complete({ system: 's', maxTokens: 1, messages: [] })
+      ai.outcome('error')
+      await ai.settle()
+      atSettle = { usage: inserts('ai_usage').length, audit: inserts('audit_log').length }
+      await ai.settle()
+    })
+    expect(atSettle).toEqual({ usage: 1, audit: 1 })
+    expect(inserts('ai_usage')).toHaveLength(1)
+    expect(inserts('audit_log')).toHaveLength(1)
+    expect(inserts('ai_usage')[0].values).toContain('error')
+  })
+
+  it('does not throw when the ledger is down', async () => {
+    setLlmProviderFactoryForTests(() => fakeProvider(okResult({ text: 'x' })).provider)
+    world.usageWriteDown = true
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    await expect(
+      withAi(ctxOf(), { feature: 'assistant' }, async (ai) => {
+        await ai.provider.complete({ system: 's', maxTokens: 1, messages: [] })
+        await ai.settle()
+        return 'sent'
+      }),
+    ).resolves.toBe('sent')
+    quiet.mockRestore()
   })
 })
 

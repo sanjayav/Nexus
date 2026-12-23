@@ -23,7 +23,7 @@ import {
  * Accepted AI drafts in report sections (shared/contracts/ai.ts).
  *
  * POST /api/ai/insert-draft — put a stored draft (POST /api/ai/draft →
- *   `draftId`) into a report section: appended, after a block, or in place of
+ *   `draftId`; only the person who generated it) into a report section: appended, after a block, or in place of
  *   the blocks it rewrites. Cited values become report citations. The save
  *   goes through the report lifecycle (server/reports/lifecycle.ts
  *   saveSection): the caller must be allowed to edit the section, the section
@@ -73,7 +73,7 @@ export default route({ auth: 'session', permission: 'reports.view' })
     body: aiInsertDraftRequestSchema,
     handler: async (ctx): Promise<AiInsertDraftResponse> => {
       const input = ctx.body
-      const draft = await findDraft(ctx.sql, ctx.orgId, input.draftId)
+      const draft = await findDraft(ctx.sql, ctx.orgId, ctx.userId, input.draftId)
       if (!draft) throw httpError.notFound('ai_draft_not_found')
       const section = await reportSectionBody(ctx.sql, ctx.orgId, input.sectionId)
       if (!section) throw httpError.notFound()

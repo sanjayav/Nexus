@@ -14,6 +14,10 @@
  * skipped), page images in formats other than JPEG, and layout (text comes
  * out in content-stream order, one line per text line). A PDF that yields
  * neither text nor images is reported as unreadable by the caller.
+ *
+ * Uploaded files are untrusted: decompression is bounded per stream, per file
+ * and in the number of streams (PDF_INFLATE_LIMITS), so a deflate bomb cannot
+ * exhaust memory. A file over any limit is treated as unreadable.
  */
 import { inflateSync } from 'node:zlib'
 
@@ -24,6 +28,27 @@ const MIN_TEXT_CHARS = 40
 const MAX_IMAGES = 4
 const MIN_IMAGE_BYTES = 20_000
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024
+
+/** Decompression limits for one uploaded PDF. */
+export const PDF_INFLATE_LIMITS = {
+  /** Inflated size of one Flate stream. */
+  perStreamBytes: 8 * 1024 * 1024,
+  /** Inflated bytes across every stream of the file. */
+  totalBytes: 32 * 1024 * 1024,
+  /** Flate streams inflated per file. */
+  streams: 2000,
+} as const
+export type PdfInflateLimits = { [K in keyof typeof PDF_INFLATE_LIMITS]: number }
+
+/** A stream, or the file as a whole, inflates past PDF_INFLATE_LIMITS. */
+class PdfLimitExceeded extends Error {}
+
+/** What one file has inflated so far. */
+interface InflateBudget {
+  limits: PdfInflateLimits
+  bytes: number
+  streams: number
+}
 
 export interface PdfModelInput {
   /** The text layer, or null when the PDF has none worth sending. */
@@ -73,16 +98,26 @@ function dictEnd(s: string, from: number): number {
   return -1
 }
 
-function inflate(data: Buffer): Buffer | null {
+/** Inflate one stream within the file's budget. Corrupt data → null; over a limit → PdfLimitExceeded. */
+function inflate(data: Buffer, budget: InflateBudget): Buffer | null {
+  if (++budget.streams > budget.limits.streams) throw new PdfLimitExceeded('too many compressed streams')
+  const room = Math.min(budget.limits.perStreamBytes, budget.limits.totalBytes - budget.bytes)
+  if (room <= 0) throw new PdfLimitExceeded('inflated size over the file limit')
+  let out: Buffer
   try {
-    return inflateSync(data)
-  } catch {
+    out = inflateSync(data, { maxOutputLength: room })
+  } catch (err) {
+    // zlib stops at maxOutputLength and reports it; anything else is a corrupt stream.
+    if ((err as { code?: unknown } | null)?.code === 'ERR_BUFFER_TOO_LARGE')
+      throw new PdfLimitExceeded('inflated size over the stream limit')
     return null
   }
+  budget.bytes += out.length
+  return out
 }
 
 /** Every indirect object of the file, including those packed in object streams. */
-function parseObjects(buf: Buffer): Map<number, PdfObject> {
+function parseObjects(buf: Buffer, budget: InflateBudget): Map<number, PdfObject> {
   const s = buf.toString('latin1')
   const objects = new Map<number, PdfObject>()
   const re = /(\d+)\s+\d+\s+obj\b/g
@@ -127,7 +162,7 @@ function parseObjects(buf: Buffer): Map<number, PdfObject> {
   // Objects packed in object streams (PDF 1.5+): "<num> <offset>" pairs, then the objects.
   for (const o of [...objects.values()]) {
     if (!o.stream || !/\/Type\s*\/ObjStm/.test(o.dict)) continue
-    const data = /\/FlateDecode/.test(o.dict) ? inflate(o.stream) : o.stream
+    const data = /\/FlateDecode/.test(o.dict) ? inflate(o.stream, budget) : o.stream
     const first = Number(/\/First\s+(\d+)/.exec(o.dict)?.[1])
     const count = Number(/\/N\s+(\d+)/.exec(o.dict)?.[1])
     if (!data || !Number.isFinite(first) || !Number.isFinite(count)) continue
@@ -144,12 +179,12 @@ function parseObjects(buf: Buffer): Map<number, PdfObject> {
   return objects
 }
 
-function streamData(o: PdfObject): Buffer | null {
+function streamData(o: PdfObject, budget: InflateBudget): Buffer | null {
   if (!o.stream) return null
   const filter = /\/Filter\s*(\[[^\]]*\]|\/\w+)/.exec(o.dict)?.[1] ?? ''
   if (!filter) return o.stream
   // Only a single Flate filter is decoded; anything else (LZW, ASCII85 chains) is skipped.
-  return /^\[?\s*\/FlateDecode\s*\]?$/.test(filter.trim()) ? inflate(o.stream) : null
+  return /^\[?\s*\/FlateDecode\s*\]?$/.test(filter.trim()) ? inflate(o.stream, budget) : null
 }
 
 // ─── ToUnicode maps ────────────────────────────────────────────────────────
@@ -334,7 +369,12 @@ function dictValue(dict: string, key: string, objects: Map<number, PdfObject>): 
   return ref ? (objects.get(Number(ref[1]))?.dict ?? null) : null
 }
 
-function fontsOf(resources: string | null, objects: Map<number, PdfObject>, cache: Map<number, CMap | null>) {
+function fontsOf(
+  resources: string | null,
+  objects: Map<number, PdfObject>,
+  cache: Map<number, CMap | null>,
+  budget: InflateBudget,
+) {
   const fonts = new Map<string, CMap>()
   const fontDict = resources ? dictValue(resources, 'Font', objects) : null
   if (!fontDict) return fonts
@@ -343,7 +383,7 @@ function fontsOf(resources: string | null, objects: Map<number, PdfObject>, cach
     if (!cache.has(num)) {
       const tu = /\/ToUnicode\s+(\d+)\s+\d+\s+R/.exec(objects.get(num)?.dict ?? '')
       const data = tu ? objects.get(Number(tu[1])) : undefined
-      const bytes = data ? streamData(data) : null
+      const bytes = data ? streamData(data, budget) : null
       cache.set(num, bytes ? parseToUnicode(bytes.toString('latin1')) : null)
     }
     const cmap = cache.get(num)
@@ -352,7 +392,7 @@ function fontsOf(resources: string | null, objects: Map<number, PdfObject>, cach
   return fonts
 }
 
-function extractText(objects: Map<number, PdfObject>): string {
+function extractText(objects: Map<number, PdfObject>, budget: InflateBudget): string {
   const cache = new Map<number, CMap | null>()
   const pages = [...objects.entries()].filter(([, o]) => /\/Type\s*\/Page(?![a-zA-Z])/.test(o.dict))
   let out = ''
@@ -364,11 +404,11 @@ function extractText(objects: Map<number, PdfObject>): string {
       const parentDict = parent ? objects.get(Number(parent[1]))?.dict : undefined
       resources = parentDict ? dictValue(parentDict, 'Resources', objects) : null
     }
-    const fonts = fontsOf(resources, objects, cache)
+    const fonts = fontsOf(resources, objects, cache, budget)
     const contents = /\/Contents\s*(\[[^\]]*\]|\d+\s+\d+\s+R)/.exec(page.dict)?.[1] ?? ''
     for (const num of refs(contents)) {
       const o = objects.get(num)
-      const data = o ? streamData(o) : null
+      const data = o ? streamData(o, budget) : null
       if (data) out += contentText(data.toString('latin1'), fonts)
       if (out.length > PDF_TEXT_MAX_CHARS) break
     }
@@ -397,14 +437,21 @@ function extractImages(objects: Map<number, PdfObject>): Buffer[] {
   return images
 }
 
-export function pdfToModelInput(buf: Buffer): PdfModelInput {
+export function pdfToModelInput(buf: Buffer, limits: PdfInflateLimits = PDF_INFLATE_LIMITS): PdfModelInput {
   if (buf.subarray(0, 1024).toString('latin1').indexOf('%PDF-') < 0) return { text: null, images: [] }
   // Encrypted documents cannot be read without the key.
   if (/\/Encrypt\s+\d+\s+\d+\s+R/.test(buf.subarray(Math.max(0, buf.length - 4096)).toString('latin1')))
     return { text: null, images: [] }
-  const objects = parseObjects(buf)
-  const text = extractText(objects)
-  const meaningful = (text.match(/[\p{L}\p{N}]/gu) ?? []).length
-  if (meaningful >= MIN_TEXT_CHARS) return { text, images: [] }
-  return { text: null, images: extractImages(objects) }
+  const budget: InflateBudget = { limits, bytes: 0, streams: 0 }
+  try {
+    const objects = parseObjects(buf, budget)
+    const text = extractText(objects, budget)
+    const meaningful = (text.match(/[\p{L}\p{N}]/gu) ?? []).length
+    if (meaningful >= MIN_TEXT_CHARS) return { text, images: [] }
+    return { text: null, images: extractImages(objects) }
+  } catch (err) {
+    // A decompression bomb (or a file built like one) is not read at all.
+    if (err instanceof PdfLimitExceeded) return { text: null, images: [] }
+    throw err
+  }
 }

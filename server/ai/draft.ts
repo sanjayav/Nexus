@@ -58,6 +58,17 @@ function language(locale: Locale): 'zh' | 'en' {
 }
 
 /**
+ * The language a draft is written in: the request's `outputLanguage` (the
+ * language of the report it is going into) when given, else the caller's UI
+ * language. It decides the prompt, the source labels, the printed figures
+ * and the missing-data placeholder; the statutory label on the response
+ * stays in the caller's language.
+ */
+export function draftLocale(request: Pick<AiDraftRequest, 'outputLanguage'>, caller: Locale): Locale {
+  return request.outputLanguage ?? caller
+}
+
+/**
  * The approved values a draft may cite: current approvals of the
  * organisation in the reporting year, narrowed to the disclosure (same code)
  * or the named section, and to one unit when asked.
@@ -146,7 +157,7 @@ export function buildDraftPrompt(i: DraftPromptInput): string {
   const { request: r, grounding: g } = i
   const lines: string[] = [ACTION_BRIEF[i.action][lang]]
   if (i.action === 'translate') {
-    const target = r.targetLanguage ?? (zh ? 'en' : 'zh')
+    const target = r.targetLanguage ?? r.outputLanguage ?? (zh ? 'en' : 'zh')
     lines.push(
       zh
         ? `目标语言：${target === 'zh' ? '简体中文' : '英文'}。译文语言以此为准。`

@@ -143,10 +143,17 @@ export interface StoredDraft {
 }
 
 /** A stored draft of the organisation, or undefined (a foreign id behaves like a missing one). */
-export async function findDraft(sql: Sql, orgId: string, draftId: string): Promise<StoredDraft | undefined> {
+export async function findDraft(
+  sql: Sql,
+  orgId: string,
+  userId: string | null,
+  draftId: string,
+): Promise<StoredDraft | undefined> {
+  // A draft belongs to the person who asked for it: a draft id is not a capability for colleagues.
+  if (!userId) return undefined
   const rows = (await sql`
     SELECT id, action, body, segments, citations, model, provider, locale
-      FROM ai_drafts WHERE id = ${draftId} AND org_id = ${orgId} LIMIT 1
+      FROM ai_drafts WHERE id = ${draftId} AND org_id = ${orgId} AND user_id = ${userId} LIMIT 1
   `) as StoredDraft[]
   return rows.at(0)
 }

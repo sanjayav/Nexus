@@ -5,7 +5,7 @@
  */
 import { describe, it, expect } from 'vitest'
 import { checkNumerals, extractNumerals } from '../../../server/ai/numerals'
-import { buildDraftPrompt, resolveDraft, type DraftSource } from '../../../server/ai/draft'
+import { buildDraftPrompt, draftLocale, resolveDraft, runDraft, type DraftSource } from '../../../server/ai/draft'
 import { draftToBlocks, placeBlocks } from '../../../server/ai/insertDraft'
 import {
   ZH_GLOSSARY,
@@ -174,6 +174,61 @@ describe('draft prompt', () => {
     const p = buildDraftPrompt({ ...base, request: { selection: '范围1 排放量' }, action: 'translate', locale: 'zh' })
     expect(p).toContain('目标语言：英文')
   })
+
+  it('outputLanguage decides the language of the draft for every action, whatever the caller speaks', async () => {
+    // An English-locale user drafting into a Chinese report.
+    const request = { section: '应对气候变化', outputLanguage: 'zh' as const }
+    expect(draftLocale(request, 'en')).toBe('zh')
+    expect(draftLocale({ outputLanguage: 'en' }, 'zh')).toBe('en')
+    // Without it, the caller's language is used, as before.
+    expect(draftLocale({}, 'en')).toBe('en')
+    expect(draftLocale({}, 'th')).toBe('th')
+
+    const seen: Array<{ system: string; user: string }> = []
+    const provider = {
+      complete: async (req: { system?: string; messages: Array<{ content: unknown }> }) => {
+        seen.push({ system: String(req.system), user: String(req.messages[0].content) })
+        return {
+          ok: true as const,
+          text: '本公司范围1 排放量为 {{v1}}，另有 {{v9}}。',
+          model: 'm',
+          provider: 'anthropic' as const,
+          usage: { tokensIn: 1, tokensOut: 1, cached: 0 },
+        }
+      },
+    }
+    const run = await runDraft(provider as never, {
+      ...base,
+      request,
+      action: 'draft',
+      locale: draftLocale(request, 'en'),
+    })
+    // Chinese system prompt, Chinese task and source labels, and the zh placeholder for a missing value.
+    expect(seen[0].system).toBe(draftSystemPrompt('zh'))
+    expect(seen[0].user).toContain('为下述章节撰写披露文字。')
+    expect(seen[0].user).toContain('范围1 温室气体排放')
+    expect(seen[0].user).not.toContain('Write the disclosure text')
+    expect(run.resolved?.text).toContain('【数据未提供】')
+
+    for (const action of ['rewrite', 'shorten', 'expand', 'formal'] as const) {
+      const p = buildDraftPrompt({
+        ...base,
+        request: { selection: 'Scope 1 emissions fell.', outputLanguage: 'zh' },
+        action,
+        locale: draftLocale({ outputLanguage: 'zh' }, 'en'),
+      })
+      expect(p).toContain('用户原文：')
+      expect(p).not.toContain('USER TEXT')
+    }
+    // Translate: an explicit target wins; otherwise the output language is the target.
+    const toZh = { selection: 'Scope 1 emissions fell.', outputLanguage: 'zh' as const }
+    expect(buildDraftPrompt({ ...base, request: toZh, action: 'translate', locale: 'zh' })).toContain(
+      '目标语言：简体中文',
+    )
+    expect(
+      buildDraftPrompt({ ...base, request: { ...toZh, targetLanguage: 'en' }, action: 'translate', locale: 'zh' }),
+    ).toContain('目标语言：英文')
+  })
 })
 
 describe('prompts', () => {
@@ -277,6 +332,8 @@ describe('contracts', () => {
     expect(aiDraftRequestSchema.safeParse({ action: 'shorten', selection: 'long text' }).success).toBe(true)
     expect(aiDraftRequestSchema.safeParse({ framework: 'gri' }).success).toBe(false)
     expect(aiDraftRequestSchema.safeParse({ framework: 'made-up', section: 's' }).success).toBe(false)
+    expect(aiDraftRequestSchema.safeParse({ section: 's', outputLanguage: 'zh' }).success).toBe(true)
+    expect(aiDraftRequestSchema.safeParse({ section: 's', outputLanguage: 'th' }).success).toBe(false)
   })
 
   it('assistant request bounds the conversation; insert request needs a revision', () => {

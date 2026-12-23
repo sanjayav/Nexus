@@ -129,6 +129,12 @@ export interface LlmFailure {
   code: LlmErrorCode
   /** Any free text the model produced (e.g. an explanation instead of JSON). */
   text?: string
+  /**
+   * Tokens the failed call still consumed. For a stream that was cut off
+   * (aborted, deadline, dropped connection) this is what the provider had
+   * reported so far, completed by `estimateTokens` where it had reported
+   * nothing yet, so an abandoned request is never free against the budget.
+   */
   usage?: LlmUsage
   model: string
   provider: LlmProviderId
@@ -157,6 +163,37 @@ export interface LlmProvider {
 }
 
 export const ZERO_USAGE: LlmUsage = { tokensIn: 0, tokensOut: 0, cached: 0 }
+
+/** Tokens charged for an image or a document part when a request's size has to be estimated. */
+export const ESTIMATED_TOKENS_PER_ATTACHMENT = 1_500
+
+/**
+ * Token estimate for text the provider gave no count for (a stream cut off
+ * before its usage arrived): one token per two characters. That is high for
+ * Latin text (about four characters per token) and close for Chinese, so the
+ * daily budget errs towards counting. Only used when no real count exists.
+ */
+export function estimateTokens(chars: number): number {
+  return Math.ceil(Math.max(0, chars) / 2)
+}
+
+/** `estimateTokens` over everything a request sends: system prompt, messages, tool definitions. */
+export function estimateRequestTokens(req: Pick<LlmRequest, 'system' | 'messages' | 'tools' | 'json'>): number {
+  let chars = req.system.length
+  let attachments = 0
+  for (const m of req.messages) {
+    if (typeof m.content === 'string') chars += m.content.length
+    else
+      for (const part of m.content) {
+        if (part.type === 'text') chars += part.text.length
+        else attachments++
+      }
+    if (m.role === 'assistant') for (const c of m.toolCalls ?? []) chars += JSON.stringify(c.input ?? {}).length
+  }
+  for (const tl of req.tools ?? []) chars += tl.name.length + tl.description.length + JSON.stringify(tl.schema).length
+  if (req.json) chars += JSON.stringify(req.json.schema).length
+  return estimateTokens(chars) + attachments * ESTIMATED_TOKENS_PER_ATTACHMENT
+}
 
 export function addUsage(a: LlmUsage, b: LlmUsage | undefined): LlmUsage {
   if (!b) return a

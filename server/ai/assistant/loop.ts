@@ -7,14 +7,19 @@
  * model answers in text. Provider-neutral: it only uses `provider.stream`.
  *
  * Guarantees:
- *   - at most ASSISTANT_MAX_STEPS model turns;
+ *   - at most ASSISTANT_MAX_STEPS model turns, all inside one deadline: when
+ *     `signal` aborts (the request deadline of server/ai/deadline.ts, or the
+ *     browser closing the stream) no further turn or tool starts and the run
+ *     ends with `stopReason: 'error'`, so `done`, usage and audit are still
+ *     written;
  *   - a tool input is validated against the tool's schema before anything
  *     runs; an invalid or unknown call goes back to the model as an error;
  *   - a tool the caller has no permission for answers `denied` and reads nothing;
  *   - every source gets a stable key for the run; the answer's citations are
  *     the keys the text actually uses; markers that name no source are removed;
- *   - numerals in the answer are checked against the tool results and the
- *     user's own messages (server/ai/numerals.ts);
+ *   - numerals in the answer are checked against the typed facts of the tool
+ *     results and the user's own messages (server/ai/numerals.ts). Earlier
+ *     assistant turns come from the client and are never a source;
  *   - the events of shared/contracts/ai.ts are emitted in protocol order and
  *     the full result is returned as well (the JSON fallback).
  */
@@ -34,7 +39,8 @@ import type {
 } from '../../../shared/contracts/ai.js'
 import type { LlmMessage, LlmProvider, LlmToolCall, LlmUsage } from '../providers/types.js'
 import { assistantSystemPrompt, untrusted } from '../prompts.js'
-import { checkNumerals } from '../numerals.js'
+import { checkNumerals, collectFacts, type NumeralFacts } from '../numerals.js'
+import { deadlineExceeded, untilAborted } from '../deadline.js'
 import {
   assistantToolDefinitions,
   findTool,
@@ -60,6 +66,7 @@ export interface AssistantRunInput {
   emit(event: AiStreamEvent): void
   /** Tokens used so far in this request (the session's meter). */
   usage(): LlmUsage
+  /** Ends the run: the request deadline and/or the client going away. */
   signal?: AbortSignal
 }
 
@@ -99,16 +106,22 @@ function serialise(data: Record<string, unknown>): string {
 }
 
 const CITE_MARKER = /\[(c\d+)\]/g
+const TOO_LARGE = '"status":"too_large"'
 
 export async function runAssistant(input: AssistantRunInput): Promise<AiAssistantResult> {
   const { ctx, provider, locale } = input
-  const emit = (event: AiStreamEvent) => input.emit(event)
+  /** Set once `done` is out: a tool that outlives the deadline must not add events after it. */
+  let over = false
+  const emit = (event: AiStreamEvent) => {
+    if (!over) input.emit(event)
+  }
   const citations = new Map<string, AiCitation>()
   const citationKeys = new Map<string, string>()
   const links = new Map<string, AiAction>()
   const linkKeys = new Map<string, string>()
   const steps: AiToolStep[] = []
-  const toolTexts: string[] = []
+  /** What the tools returned that an answer may state as a figure or a date. */
+  const facts: NumeralFacts = { values: [], texts: [], dates: [] }
 
   const toolRun: ToolRun = {
     ctx,
@@ -133,6 +146,7 @@ export async function runAssistant(input: AssistantRunInput): Promise<AiAssistan
   }
 
   const step = (s: AiToolStep) => {
+    if (over) return
     const i = steps.findIndex((x) => x.id === s.id)
     if (i >= 0) steps[i] = s
     else steps.push(s)
@@ -166,7 +180,10 @@ export async function runAssistant(input: AssistantRunInput): Promise<AiAssistan
     try {
       const out = await tl.run(toolRun, parsed.data)
       const content = serialise({ status: 'ok', count: out.count, ...out.data })
-      toolTexts.push(content)
+      // Only what the model was actually shown can be a source.
+      if (!content.includes(TOO_LARGE)) {
+        collectFacts({ count: out.count, data: out.data, facts: out.facts }, facts)
+      }
       step({
         id: call.id,
         name,
@@ -200,7 +217,27 @@ export async function runAssistant(input: AssistantRunInput): Promise<AiAssistan
   let followUps: string[] = []
   let retried = false
 
+  /** Read afresh each time: the signal changes while the run awaits. */
+  const stopRequested = (): boolean => input.signal?.aborted === true
+  /** The run was stopped from outside: say which way, in-band. */
+  const stopped = () => {
+    const timedOut = deadlineExceeded(input.signal)
+    if (timedOut) log.warn('ai_assistant_deadline', { requestId: ctx.requestId, steps: steps.length })
+    stopReason = 'error'
+    text = ''
+    error = timedOut
+      ? { code: 'ai_timeout', message: t(locale, 'ai.assistant.timeout'), retryable: true }
+      : { code: 'aborted', message: t(locale, 'ai.assistant.failed'), retryable: false }
+    // A tool still shown as running will not finish.
+    for (const s of steps)
+      if (s.status === 'running') step({ ...s, status: 'error', summary: t(locale, 'ai.tool.result.error') })
+  }
+
   for (let turn = 0; turn < ASSISTANT_MAX_STEPS; turn++) {
+    if (stopRequested()) {
+      stopped()
+      break
+    }
     let streamed = false
     const result = await provider.stream(
       {
@@ -226,19 +263,19 @@ export async function runAssistant(input: AssistantRunInput): Promise<AiAssistan
         break
       }
       // One retry for a dropped connection or an unparseable tool input; not for an aborted request.
-      if (result.code === 'provider_error' && !retried && !input.signal?.aborted) {
+      if (result.code === 'provider_error' && !retried && !stopRequested()) {
         retried = true
         turn--
         continue
       }
+      if (result.code === 'aborted' || stopRequested()) {
+        stopped()
+        break
+      }
       log.warn('ai_assistant_provider_failed', { requestId: ctx.requestId, code: result.code, detail: result.error })
       stopReason = 'error'
       text = ''
-      error = {
-        code: result.code === 'aborted' ? 'aborted' : 'ai_provider_failed',
-        message: t(locale, 'ai.assistant.failed'),
-        retryable: result.code !== 'aborted',
-      }
+      error = { code: 'ai_provider_failed', message: t(locale, 'ai.assistant.failed'), retryable: true }
       break
     }
 
@@ -266,7 +303,14 @@ export async function runAssistant(input: AssistantRunInput): Promise<AiAssistan
     // The model wants data (or closed without answering): any text of this turn was interim.
     if (streamed) emit({ event: 'reset', data: {} })
     messages.push(result.assistant)
-    const outputs = await Promise.all(dataCalls.map((c) => execute(c)))
+    let outputs: Array<{ content: string; isError: boolean }>
+    try {
+      // A slow read does not hold the run past its deadline.
+      outputs = await untilAborted(Promise.all(dataCalls.map((c) => execute(c))), input.signal)
+    } catch {
+      stopped()
+      break
+    }
     dataCalls.forEach((c, i) => {
       const out = outputs[i]
       if (out)
@@ -325,11 +369,22 @@ export async function runAssistant(input: AssistantRunInput): Promise<AiAssistan
     stopReason,
     numerals:
       stopReason === 'complete' || stopReason === 'insufficient_data' || stopReason === 'truncated'
-        ? checkNumerals(cleaned, [...toolTexts, ...input.messages.map((m) => m.content)])
+        ? checkNumerals(
+            cleaned,
+            // The user's own words. Assistant turns are supplied by the client and prove nothing.
+            [...facts.texts, ...input.messages.filter((m) => m.role === 'user').map((m) => m.content)],
+            [
+              ...facts.values,
+              ...[...citations.values()].flatMap((c) => [c.year, c.value == null ? null : Number(c.value)]),
+              input.context?.reportingYear,
+            ],
+            { dates: facts.dates },
+          )
         : { verified: true, unverified: [] },
     usage,
     ...(error ? { error } : {}),
   }
   emit({ event: 'done', data: result })
+  over = true
   return result
 }

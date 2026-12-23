@@ -3,7 +3,7 @@ import { httpError } from '../../server/http/errors.js'
 import { describeError, log } from '../../server/http/log.js'
 import { aiResultError } from '../../server/ai/llm.js'
 import { withAi } from '../../server/ai/session.js'
-import { loadDraftGrounding, runDraft } from '../../server/ai/draft.js'
+import { draftLocale, loadDraftGrounding, runDraft } from '../../server/ai/draft.js'
 import { insertDraft, orgGrounding } from '../../server/ai/repo.js'
 import { aiDraftRequestSchema, type AiDraftResponse } from '../../shared/contracts/ai.js'
 
@@ -15,18 +15,22 @@ import { aiDraftRequestSchema, type AiDraftResponse } from '../../shared/contrac
  * (rewrite / shorten / expand / formal / translate). Grounding is the
  * organisation's approved values of the reporting year for the disclosure
  * (`questionnaireItemId`) or the named `section`, optionally one unit
- * (server/ai/draft.ts). Every figure in the answer is a cited stored value;
+ * (server/ai/draft.ts). `outputLanguage` sets the language of the text (the
+ * report's language); without it the caller's language is used. Every figure in the answer is a cited stored value;
  * numerals the model wrote itself are reported in `numerals.unverified`.
  * The draft is stored and can be placed into a report section with
  * POST /api/ai/insert-draft.
  *
- * For people who write reports: `reports.create` or `reports.author` (API
- * keys with one of them included). Gate, limits, budget and audit:
- * server/ai/session.ts.
+ * For people who write reports: `reports.view` (the grounding is the
+ * organisation's approved values, which that permission guards everywhere
+ * else) plus `reports.create` or `reports.author`; API keys with the same
+ * permissions included. Gate, limits, budget and audit: server/ai/session.ts.
  */
 export default defineRoute({
   auth: 'session',
   methods: ['POST'],
+  // Required of everyone; the handler then asks for one of the two writing permissions.
+  permission: 'reports.view',
   apiKeys: true,
   body: aiDraftRequestSchema,
   handler: async (ctx) => {
@@ -36,12 +40,14 @@ export default defineRoute({
     return withAi(ctx, { feature: 'draft' }, async (ai): Promise<AiDraftResponse> => {
       const request = ctx.body
       const action = request.action ?? 'draft'
+      // The text is written in the language of the report it goes into, not necessarily the caller's.
+      const locale = draftLocale(request, ai.locale)
       // Organisation context comes from the control plane; values from the region database.
       const [org, grounding] = await Promise.all([
         orgGrounding(ctx.db, ctx.orgId),
-        loadDraftGrounding(ctx.sql, ctx.orgId, request, ai.locale),
+        loadDraftGrounding(ctx.sql, ctx.orgId, request, locale),
       ])
-      const { result, resolved } = await runDraft(ai.provider, { request, action, grounding, org, locale: ai.locale })
+      const { result, resolved } = await runDraft(ai.provider, { request, action, grounding, org, locale })
       if (!result.ok || !resolved) throw aiResultError(result)
 
       let draftId: string | null = null
@@ -61,7 +67,7 @@ export default defineRoute({
           unverified: resolved.numerals.unverified,
           model: result.model,
           provider: result.provider,
-          locale: ai.locale,
+          locale,
           tokensIn: result.usage.tokensIn,
           tokensOut: result.usage.tokensOut,
         })

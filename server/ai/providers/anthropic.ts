@@ -1,7 +1,9 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { describeError } from '../../http/log.js'
-import type {
-  LlmAssistantMessage,
+import {
+  estimateRequestTokens,
+  estimateTokens,
+  type LlmAssistantMessage,
   LlmContentPart,
   LlmFailure,
   LlmMessage,
@@ -9,8 +11,8 @@ import type {
   LlmRequest,
   LlmResult,
   LlmStreamEvent,
-  LlmToolCall,
-  LlmUsage,
+  type LlmToolCall,
+  type LlmUsage,
 } from './types.js'
 
 /**
@@ -37,6 +39,8 @@ export const ANTHROPIC_MIN_MAX_TOKENS = 16_000
 export interface AnthropicStreamLike {
   on(event: 'text', listener: (delta: string) => void): unknown
   finalMessage(): Promise<Anthropic.Messages.Message>
+  /** The message assembled so far (SDK `MessageStream.currentMessage`); kept when the stream is cut off. */
+  readonly currentMessage?: Anthropic.Messages.Message
 }
 
 /** Minimal surface of the SDK client we use. */
@@ -133,6 +137,41 @@ function usageOf(u: Anthropic.Messages.Usage | undefined): LlmUsage {
   }
 }
 
+/** Characters of everything generated so far in a partial message. */
+function generatedChars(content: Anthropic.Messages.ContentBlock[] | undefined): number {
+  let chars = 0
+  for (const b of content ?? []) {
+    if (b.type === 'text') chars += b.text.length
+    else if (b.type === 'thinking') chars += b.thinking.length
+    else if (b.type === 'tool_use' && b.input !== undefined) chars += JSON.stringify(b.input).length
+  }
+  return chars
+}
+
+/**
+ * What a stream that did not finish has already used. `message_start`
+ * carries the input (and cache) tokens; the output count only arrives with
+ * `message_delta` at the end of the message, so until then it is estimated
+ * from the text generated so far (types.ts estimateTokens). `sent` covers a
+ * request cut off before `message_start`: the input was submitted, so it is
+ * estimated too. Null when nothing can have been consumed.
+ */
+export function partialUsage(
+  stream: AnthropicStreamLike | undefined,
+  req: LlmRequest,
+  sent: boolean,
+): { usage: LlmUsage; model?: string } | null {
+  const partial = stream?.currentMessage
+  if (partial) {
+    const usage = usageOf(partial.usage)
+    if (partial.stop_reason == null) {
+      usage.tokensOut = Math.max(usage.tokensOut, estimateTokens(generatedChars(partial.content)))
+    }
+    return { usage, model: partial.model }
+  }
+  return sent ? { usage: { tokensIn: estimateRequestTokens(req), tokensOut: 0, cached: 0 } } : null
+}
+
 export function createAnthropicProvider(
   opts: {
     apiKey?: string
@@ -158,6 +197,8 @@ export function createAnthropicProvider(
       if (!apiKey) return fail('not_configured', 'ANTHROPIC_API_KEY not configured')
       client = new Anthropic({ apiKey })
     }
+    // Already stopped (deadline passed, caller gone): nothing is sent, nothing is used.
+    if (req.signal?.aborted) return fail('aborted', 'request aborted before it was sent')
     const params: Anthropic.Messages.MessageStreamParams = {
       model,
       max_tokens: Math.max(req.maxTokens, ANTHROPIC_MIN_MAX_TOKENS),
@@ -181,21 +222,25 @@ export function createAnthropicProvider(
     }
 
     let res: Anthropic.Messages.Message
+    let stream: AnthropicStreamLike | undefined
     try {
       // Always streamed: a long answer never runs into an HTTP timeout, and
       // the SDK assembles the final message.
-      const stream = client.messages.stream(params, req.signal ? { signal: req.signal } : undefined)
+      stream = client.messages.stream(params, req.signal ? { signal: req.signal } : undefined)
       if (onEvent) stream.on('text', (delta) => onEvent({ type: 'text', delta }))
       res = await stream.finalMessage()
     } catch (err: unknown) {
-      if (err instanceof Anthropic.APIUserAbortError) return fail('aborted', 'request aborted')
+      const aborted = err instanceof Anthropic.APIUserAbortError
+      // A stream that was cut off has still used tokens: meter them (see partialUsage).
+      const used = partialUsage(stream, req, aborted) ?? {}
+      if (aborted) return fail('aborted', 'request aborted', used)
       if (err instanceof Anthropic.AuthenticationError)
         return fail('provider_error', 'Anthropic rejected the API key (401)')
       if (err instanceof Anthropic.RateLimitError) return fail('provider_error', 'Anthropic rate limit reached (429)')
       if (err instanceof Anthropic.APIError)
-        return fail('provider_error', `Anthropic API error ${String(err.status ?? 'connection')}: ${err.message}`)
+        return fail('provider_error', `Anthropic API error ${String(err.status ?? 'connection')}: ${err.message}`, used)
       // Not an API error: a dropped connection or a tool input that could not be parsed.
-      return fail('provider_error', describeError(err).error)
+      return fail('provider_error', describeError(err).error, used)
     }
 
     const usage = usageOf(res.usage)

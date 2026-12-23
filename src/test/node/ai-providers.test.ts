@@ -5,17 +5,26 @@
  */
 import { describe, it, expect, vi } from 'vitest'
 import path from 'node:path'
+import { deflateSync } from 'node:zlib'
 import React from 'react'
 import Anthropic from '@anthropic-ai/sdk'
 import {
   createAnthropicProvider,
+  type AnthropicStreamLike,
   toAnthropicMessages,
   toStructuredOutputSchema,
   type AnthropicLike,
 } from '../../../server/ai/providers/anthropic'
 import { createOpenAiCompatibleProvider, readChatCompletionStream } from '../../../server/ai/providers/openaiCompatible'
-import { pdfToModelInput, parseToUnicode } from '../../../server/ai/pdfText'
-import type { LlmMessage, LlmTool } from '../../../server/ai/providers/types'
+import { PDF_INFLATE_LIMITS, pdfToModelInput, parseToUnicode } from '../../../server/ai/pdfText'
+import {
+  ESTIMATED_TOKENS_PER_ATTACHMENT,
+  estimateRequestTokens,
+  estimateTokens,
+  type LlmMessage,
+  type LlmRequest,
+  type LlmTool,
+} from '../../../server/ai/providers/types'
 import { sentBody } from './ai-fakes'
 
 const TOOL: LlmTool = {
@@ -141,6 +150,110 @@ describe('Anthropic provider: streaming and tools', () => {
     const limited = await run(new Anthropic.RateLimitError(429, undefined, 'slow down', new Headers()))
     expect(limited).toMatchObject({ ok: false, code: 'provider_error' })
     expect(await run(new Error('socket hang up'))).toMatchObject({ ok: false, code: 'provider_error' })
+  })
+
+  describe('a stream that is cut off is still metered', () => {
+    const req: LlmRequest = {
+      system: 'You answer from the data.',
+      maxTokens: 100,
+      messages: [{ role: 'user', content: 'How much did we emit last year, by site?' }],
+    }
+    /** A stream that ends with `err`, holding `partial` as the message assembled so far. */
+    const cut = (err: unknown, partial?: Record<string, unknown>) => {
+      const stream = vi.fn((): AnthropicStreamLike => ({
+        on() {
+          return this
+        },
+        finalMessage: async () => {
+          throw err
+        },
+        currentMessage: partial as AnthropicStreamLike['currentMessage'],
+      }))
+      const provider = createAnthropicProvider({ client: { messages: { stream } } as unknown as AnthropicLike })
+      return { provider, stream }
+    }
+    const aborted = () => new Anthropic.APIUserAbortError()
+
+    it('input and cache tokens come from message_start; output is estimated until message_delta arrives', async () => {
+      const r = await cut(aborted(), {
+        model: 'claude-opus-5-5',
+        stop_reason: null,
+        usage: { input_tokens: 1200, cache_creation_input_tokens: 50, cache_read_input_tokens: 300, output_tokens: 1 },
+        content: [
+          { type: 'thinking', thinking: 'x'.repeat(100), signature: '' },
+          { type: 'text', text: 'y'.repeat(300) },
+        ],
+      }).provider.stream(req, () => undefined)
+      expect(r).toMatchObject({
+        ok: false,
+        code: 'aborted',
+        model: 'claude-opus-5-5',
+        usage: { tokensIn: 1250, cached: 300, tokensOut: estimateTokens(400) },
+      })
+    })
+
+    it('uses the reported output count once message_delta has arrived', async () => {
+      const r = await cut(aborted(), {
+        model: 'claude-opus-5-5',
+        stop_reason: 'end_turn',
+        usage: { input_tokens: 900, output_tokens: 57 },
+        content: [{ type: 'text', text: 'y'.repeat(300) }],
+      }).provider.stream(req, () => undefined)
+      expect(r).toMatchObject({ code: 'aborted', usage: { tokensIn: 900, tokensOut: 57, cached: 0 } })
+    })
+
+    it('estimates the input when the abort comes before message_start', async () => {
+      const r = await cut(aborted()).provider.stream(req, () => undefined)
+      expect(r).toMatchObject({
+        code: 'aborted',
+        usage: { tokensIn: estimateRequestTokens(req), tokensOut: 0, cached: 0 },
+      })
+      expect(estimateRequestTokens(req)).toBeGreaterThan(20)
+    })
+
+    it('a connection dropped mid-stream keeps what was reported; a rejected request used nothing', async () => {
+      const dropped = await cut(new Error('socket hang up'), {
+        model: 'claude-opus-5-5',
+        stop_reason: null,
+        usage: { input_tokens: 700, output_tokens: 1 },
+        content: [],
+      }).provider.complete(req)
+      expect(dropped).toMatchObject({ code: 'provider_error', usage: { tokensIn: 700, tokensOut: 1 } })
+      const rejected = await cut(
+        new Anthropic.AuthenticationError(401, undefined, 'bad key', new Headers()),
+      ).provider.complete(req)
+      expect(rejected).toMatchObject({ code: 'provider_error' })
+      expect(rejected.usage).toBeUndefined()
+    })
+
+    it('a request whose signal is already aborted is never sent', async () => {
+      const gone = new AbortController()
+      gone.abort()
+      const { provider, stream } = cut(aborted())
+      const r = await provider.complete({ ...req, signal: gone.signal })
+      expect(r).toMatchObject({ ok: false, code: 'aborted' })
+      expect(r.usage).toBeUndefined()
+      expect(stream).not.toHaveBeenCalled()
+    })
+
+    it('the estimate counts text at one token per two characters, and attachments at a flat rate', () => {
+      expect(estimateTokens(0)).toBe(0)
+      expect(estimateTokens(7)).toBe(4)
+      expect(
+        estimateRequestTokens({
+          system: 'abcd',
+          messages: [
+            {
+              role: 'user',
+              content: [
+                { type: 'text', text: 'abcdef' },
+                { type: 'document', mediaType: 'application/pdf', data: 'AAAA'.repeat(10_000) },
+              ],
+            },
+          ],
+        }),
+      ).toBe(5 + ESTIMATED_TOKENS_PER_ATTACHMENT)
+    })
   })
 
   it('closes object schemas and drops constraints structured outputs reject', () => {
@@ -328,6 +441,95 @@ describe('OpenAI-compatible provider: streaming and tools', () => {
     ).toMatchObject({ ok: false, code: 'aborted' })
   })
 
+  describe('a stream that is cut off is still metered', () => {
+    const req: LlmRequest = {
+      system: 'You answer from the data.',
+      maxTokens: 100,
+      messages: [{ role: 'user', content: '去年各基地的排放量是多少？' }],
+    }
+    /** An event stream that sends `chunks`, then stays open until the request is aborted. */
+    const stalling = (chunks: unknown[]) => (_u: string, init: RequestInit) =>
+      Promise.resolve(
+        new Response(
+          new ReadableStream<Uint8Array>({
+            start(controller) {
+              const enc = new TextEncoder()
+              for (const c of chunks) controller.enqueue(enc.encode(`data: ${JSON.stringify(c)}\n\n`))
+              init.signal?.addEventListener('abort', () => controller.error(new Error('aborted')))
+            },
+          }),
+          { status: 200 },
+        ),
+      )
+
+    it('estimates input from the request and output from what arrived', async () => {
+      const ctl = new AbortController()
+      const p = createOpenAiCompatibleProvider({
+        ...base,
+        fetchImpl: stalling([
+          {
+            model: 'qwen-plus-2026',
+            choices: [
+              { delta: { tool_calls: [{ index: 0, id: 'c', function: { name: 'f', arguments: '{"a":1}' } }] } },
+            ],
+          },
+          // The caller leaves on the first text delta.
+          { choices: [{ delta: { content: '范围一排放' } }] },
+        ]),
+      })
+      const r = await p.stream({ ...req, signal: ctl.signal }, () => ctl.abort())
+      expect(r).toMatchObject({
+        ok: false,
+        code: 'aborted',
+        model: 'qwen-plus-2026',
+        usage: { tokensIn: estimateRequestTokens(req), tokensOut: estimateTokens(5 + 7), cached: 0 },
+      })
+    })
+
+    it('uses the reported usage when it had already arrived', async () => {
+      const ctl = new AbortController()
+      const p = createOpenAiCompatibleProvider({
+        ...base,
+        fetchImpl: stalling([
+          { choices: [{ delta: { content: 'x' } }] },
+          { choices: [], usage: { prompt_tokens: 80, completion_tokens: 12 } },
+        ]),
+      })
+      const seen: string[] = []
+      const run = p.stream({ ...req, signal: ctl.signal }, (e) => seen.push(e.delta))
+      await vi.waitFor(() => expect(seen).toEqual(['x']))
+      await new Promise((r) => setTimeout(r, 5))
+      ctl.abort()
+      expect(await run).toMatchObject({ code: 'aborted', usage: { tokensIn: 80, tokensOut: 12, cached: 0 } })
+    })
+
+    it('its own timeout is metered too; an HTTP error and an unsent request are not', async () => {
+      const slow = createOpenAiCompatibleProvider({ ...base, timeoutMs: 10, fetchImpl: stalling([]) })
+      const timedOut = await slow.stream(req, () => undefined)
+      expect(timedOut).toMatchObject({
+        code: 'provider_error',
+        usage: { tokensIn: estimateRequestTokens(req), tokensOut: 0 },
+      })
+
+      const refused = createOpenAiCompatibleProvider({
+        ...base,
+        fetchImpl: async () => new Response('overloaded', { status: 503 }),
+      })
+      expect((await refused.complete(req)).usage).toBeUndefined()
+
+      const gone = new AbortController()
+      gone.abort()
+      const fetchImpl = vi.fn(stalling([]))
+      const unsent = await createOpenAiCompatibleProvider({ ...base, fetchImpl }).complete({
+        ...req,
+        signal: gone.signal,
+      })
+      expect(unsent).toMatchObject({ ok: false, code: 'aborted' })
+      expect(unsent.usage).toBeUndefined()
+      expect(fetchImpl).not.toHaveBeenCalled()
+    })
+  })
+
   it('readChatCompletionStream ignores keep-alives and malformed lines', async () => {
     const body = new Response(
       ': ping\n\ndata: not json\n\ndata: {"choices":[{"delta":{"content":"ok"}}]}\n\ndata: [DONE]\n\n',
@@ -355,6 +557,68 @@ function scannedPdf(jpeg: Buffer): Buffer {
   )
   return Buffer.concat([head, jpeg, tail])
 }
+
+/** `pdf` with extra compressed object streams (inflated when the file is parsed) placed before the trailer. */
+function withObjectStreams(pdf: Buffer, streams: Buffer[]): Buffer {
+  const at = pdf.lastIndexOf('trailer')
+  const extra = streams.map((data, i) =>
+    Buffer.concat([
+      Buffer.from(
+        `${100 + i} 0 obj\n<< /Type /ObjStm /N 0 /First 0 /Filter /FlateDecode /Length ${data.length} >>\nstream\n`,
+        'latin1',
+      ),
+      data,
+      Buffer.from('\nendstream\nendobj\n', 'latin1'),
+    ]),
+  )
+  return Buffer.concat([pdf.subarray(0, at), ...extra, pdf.subarray(at)])
+}
+
+describe('PDF decompression is bounded', () => {
+  const MiB = 1024 * 1024
+  const jpeg = Buffer.concat([
+    Buffer.from([0xff, 0xd8, 0xff, 0xe0]),
+    Buffer.alloc(30_000, 0x41),
+    Buffer.from([0xff, 0xd9]),
+  ])
+  const scan = scannedPdf(jpeg)
+  const zeros = (bytes: number) => deflateSync(Buffer.alloc(bytes))
+  const unreadable = { text: null, images: [] }
+
+  it('reads a file whose streams are within the limits', () => {
+    const out = pdfToModelInput(withObjectStreams(scan, [zeros(64 * 1024), deflateSync(Buffer.from('1 0 obj'))]))
+    expect(out.images).toHaveLength(1)
+    expect(PDF_INFLATE_LIMITS.perStreamBytes).toBeLessThanOrEqual(PDF_INFLATE_LIMITS.totalBytes)
+  })
+
+  it('a deflate bomb is not inflated: the file is unreadable', () => {
+    // 64 MiB of zeros in about 64 kB: over the per-stream limit.
+    const bomb = zeros(64 * MiB)
+    expect(bomb.length).toBeLessThan(100_000)
+    const before = process.memoryUsage().arrayBuffers
+    expect(pdfToModelInput(withObjectStreams(scan, [bomb]))).toEqual(unreadable)
+    // Never more than the limit is allocated for it.
+    expect(process.memoryUsage().arrayBuffers - before).toBeLessThan(2 * PDF_INFLATE_LIMITS.perStreamBytes)
+  })
+
+  it('many streams that are each small enough are stopped by the total', () => {
+    const streams = Array.from({ length: 4 }, () => zeros(MiB))
+    const limits = { perStreamBytes: 2 * MiB, totalBytes: 3 * MiB, streams: 100 }
+    expect(pdfToModelInput(withObjectStreams(scan, streams), limits)).toEqual(unreadable)
+    expect(pdfToModelInput(withObjectStreams(scan, streams.slice(0, 2)), limits).images).toHaveLength(1)
+  })
+
+  it('a file with more compressed streams than the cap is unreadable', () => {
+    const streams = Array.from({ length: 6 }, () => zeros(16))
+    const limits = { ...PDF_INFLATE_LIMITS, streams: 5 }
+    expect(pdfToModelInput(withObjectStreams(scan, streams), limits)).toEqual(unreadable)
+    expect(pdfToModelInput(withObjectStreams(scan, streams.slice(0, 5)), limits).images).toHaveLength(1)
+  })
+
+  it('a corrupt stream is skipped, as before', () => {
+    expect(pdfToModelInput(withObjectStreams(scan, [Buffer.from('not deflate data')])).images).toHaveLength(1)
+  })
+})
 
 describe('PDF evidence for a provider without PDF input', () => {
   it('reads the text layer of a digital PDF, Chinese included', async () => {

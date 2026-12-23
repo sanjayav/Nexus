@@ -14,7 +14,7 @@
  *   list_anomalies           /api/org anomaly-scan             analytics.view, caller's scope
  *   list_evidence            /api/workflow evidence            member + visibleAssignment (metadata only)
  *   search_emission_factors  GET /api/emission-factors         member (global library + own factors)
- *   list_audit_entries       GET /api/audit                    audit.view (no IP, no e-mail)
+ *   list_audit_entries       GET /api/audit                    audit.view (no IP, no e-mail: also redacted inside `details`)
  *   list_reports             GET /api/reports?view=list        reports.view, per-report visibility
  *
  * The model gets JSON, never SQL and never a way to write. Each returned item
@@ -55,8 +55,15 @@ export interface ToolRun {
 }
 
 export interface ToolOutput {
-  /** JSON-serialisable payload for the model. */
+  /**
+   * JSON-serialisable payload for the model. Its typed fields are also the
+   * facts an answer may state (server/ai/numerals.ts collectFacts): numbers
+   * and numeric strings as values, ISO dates as dates, a few prose fields as
+   * text. Identifiers, links and every other string are never figures.
+   */
   data: Record<string, unknown>
+  /** More facts in the same form, for figures the payload only carries inside a string. */
+  facts?: unknown
   /** Items found, for the step summary shown to the user. */
   count: number
 }
@@ -148,6 +155,40 @@ function statusCounts(rows: AssignmentView[]): Record<string, number> {
   const out: Record<string, number> = {}
   for (const r of rows) out[r.status] = (out[r.status] ?? 0) + 1
   return out
+}
+
+const EMAIL_ADDRESS = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g
+const IPV4_ADDRESS = /(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.])/g
+// Two or more groups with a "::" or seven colons: enough to catch addresses, not times ("08:15:00").
+const IPV6_ADDRESS =
+  /(?<![0-9A-Fa-f:])(?:(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}|(?:[0-9A-Fa-f]{1,4}:){1,6}:(?:[0-9A-Fa-f]{1,4}:){0,5}[0-9A-Fa-f]{1,4}|::(?:[0-9A-Fa-f]{1,4}:){1,6}[0-9A-Fa-f]{1,4})(?![0-9A-Fa-f:])/g
+/** Keys of an audit `details` object whose value is an address by definition. */
+const ADDRESS_KEY = /e-?mail|(?:^|_)ip(?:_|$)|ip_?address|remote_?addr|user_?agent/i
+
+function redactText(s: string): string {
+  return s
+    .replace(EMAIL_ADDRESS, '[email removed]')
+    .replace(IPV4_ADDRESS, '[ip removed]')
+    .replace(IPV6_ADDRESS, '[ip removed]')
+}
+
+/**
+ * An audit entry's `details` without e-mail and IP addresses: fields that
+ * hold one by name are dropped, and addresses inside any other string
+ * (keys included) are replaced. The model never needs either to say who did
+ * what: the actor's display name is a separate field.
+ */
+export function redactAuditDetails(value: unknown): unknown {
+  if (typeof value === 'string') return redactText(value)
+  if (Array.isArray(value)) return value.map(redactAuditDetails)
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .filter(([k]) => !ADDRESS_KEY.test(k))
+        .map(([k, v]) => [redactText(k), redactAuditDetails(v)]),
+    )
+  }
+  return value
 }
 
 const ASSIGNMENT_STATUSES = ['not_started', 'in_progress', 'submitted', 'reviewed', 'approved', 'rejected'] as const
@@ -689,9 +730,12 @@ export const ASSISTANT_TOOLS: AssistantTool[] = [
         input.limit ?? 20,
         0,
       )
+      const details = entries.map((e) => (e.details ? redactAuditDetails(e.details) : null))
       return {
+        // `details` reaches the model as one string; its figures are facts all the same.
+        facts: details,
         data: {
-          items: entries.map((e) => ({
+          items: entries.map((e, i) => ({
             cite: run.cite({
               kind: 'audit',
               id: e.id,
@@ -703,7 +747,7 @@ export const ASSISTANT_TOOLS: AssistantTool[] = [
             action: e.action,
             resource_type: e.resource_type,
             resource_id: e.resource_id,
-            details: e.details ? untrusted(JSON.stringify(e.details), 600) : null,
+            details: details[i] ? untrusted(JSON.stringify(details[i]), 600) : null,
           })),
           open_audit: run.link({ label: t(run.locale, 'ai.action.audit'), href: '/admin/audit', kind: 'open' }),
         },

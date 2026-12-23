@@ -371,8 +371,17 @@ export const aiDraftRequestSchema = z
     selection: z.string().min(1).max(AI_DRAFT_SELECTION_MAX_CHARS).optional(),
     /** Free instruction from the prompt field ("focus on the Scope 2 reduction"). */
     instruction: z.string().max(1000).optional(),
-    /** For 'translate'. Default: the other of en / zh relative to the caller's language. */
+    /**
+     * For 'translate'. Default: `outputLanguage` when given, else the other of
+     * en / zh relative to the caller's language.
+     */
     targetLanguage: z.enum(['en', 'zh']).optional(),
+    /**
+     * The language the text is written in, for every action: the language of
+     * the report or disclosure it is going into. Default: the caller's UI
+     * language. Lets an English-locale user draft into a Chinese report.
+     */
+    outputLanguage: z.enum(['en', 'zh']).optional(),
     tone: z.enum(['formal', 'narrative', 'concise']).optional(),
   })
   .refine((b) => Boolean(b.questionnaireItemId || b.section || b.selection), {

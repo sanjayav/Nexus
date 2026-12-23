@@ -276,21 +276,27 @@ pgDescribe('AI platform (real Postgres)', () => {
     const base = Number(before.revision)
     const usageBefore = await count(`SELECT COUNT(*)::int AS n FROM ai_usage`)
 
-    // Only someone who may edit the section; never another tenant's draft.
-    expect(
-      (
-        await api('ai/insert-draft', {
-          as: 'contributor',
-          body: { draftId, sectionId: climateSection, baseRevision: base },
-        })
-      ).statusCode,
-    ).toBe(403)
+    // Only the person who generated the draft: to anyone else its id behaves like a missing one,
+    // in the same organisation (a contributor here, the report owner below) or another.
+    const contributor = await api('ai/insert-draft', {
+      as: 'contributor',
+      body: { draftId, sectionId: climateSection, baseRevision: base },
+    })
+    expect(contributor.statusCode).toBe(404)
+    expect(contributor.body).toMatchObject({ code: 'ai_draft_not_found' })
     const foreign = await api('ai/insert-draft', {
       as: 'foreign',
       body: { draftId, sectionId: climateSection, baseRevision: base },
     })
     expect(foreign.statusCode).toBe(404)
     expect(foreign.body).toMatchObject({ code: 'ai_draft_not_found' })
+    // The report owner may edit this section, but the draft is the author's.
+    const colleague = await api('ai/insert-draft', {
+      as: 'owner',
+      body: { draftId, sectionId: climateSection, baseRevision: base },
+    })
+    expect(colleague.statusCode, JSON.stringify(colleague.body)).toBe(404)
+    expect(colleague.body).toMatchObject({ code: 'ai_draft_not_found' })
 
     const r = await api('ai/insert-draft', {
       as: 'author',

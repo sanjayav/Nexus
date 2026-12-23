@@ -1,7 +1,9 @@
 import { describeError } from '../../http/log.js'
 import { pdfToModelInput } from '../pdfText.js'
-import type {
-  LlmAssistantMessage,
+import {
+  estimateRequestTokens,
+  estimateTokens,
+  type LlmAssistantMessage,
   LlmContentPart,
   LlmFailure,
   LlmMessage,
@@ -9,8 +11,8 @@ import type {
   LlmRequest,
   LlmResult,
   LlmStreamEvent,
-  LlmToolCall,
-  LlmUsage,
+  type LlmToolCall,
+  type LlmUsage,
 } from './types.js'
 
 /**
@@ -44,6 +46,12 @@ import type {
  * embedded page images are sent to the vision model. A PDF with neither a
  * readable text layer nor embedded JPEG pages is `unsupported_input`.
  * Prompt caching hints and `effort` are ignored.
+ *
+ * A call that is cut off (the caller's signal, which carries the request
+ * deadline; this provider's own timeout; a dropped stream) is still metered.
+ * These endpoints report usage only in the last chunk, so until that arrives
+ * the figures are estimates (types.ts estimateTokens): the request for the
+ * input, the text and tool arguments received so far for the output.
  */
 
 type FetchLike = (input: string, init: RequestInit) => Promise<Response>
@@ -208,7 +216,19 @@ interface Completion {
   usage: OaiUsage | null
   model: string | null
   errorMessage: string | null
+  /** Characters generated so far (text and tool-call arguments). */
+  chars: number
 }
+
+const emptyCompletion = (): Completion => ({
+  text: '',
+  toolCalls: [],
+  finishReason: null,
+  usage: null,
+  model: null,
+  errorMessage: null,
+  chars: 0,
+})
 
 interface OaiChunk {
   model?: string
@@ -224,12 +244,16 @@ interface OaiChunk {
   error?: { message?: string }
 }
 
-/** Read a Chat Completions event stream to the end, pushing text deltas as they arrive. */
+/**
+ * Read a Chat Completions event stream to the end, pushing text deltas as
+ * they arrive. `out` is filled as the stream is read, so a caller that
+ * passes its own object still has what arrived when the read is cut off.
+ */
 export async function readChatCompletionStream(
   body: ReadableStream<Uint8Array>,
   onText: (delta: string) => void,
+  out: Completion = emptyCompletion(),
 ): Promise<Completion> {
-  const out: Completion = { text: '', toolCalls: [], finishReason: null, usage: null, model: null, errorMessage: null }
   const calls = new Map<number, { id: string; name: string; args: string }>()
   const decoder = new TextDecoder()
   const reader = body.getReader()
@@ -253,6 +277,7 @@ export async function readChatCompletionStream(
     const delta = choice.delta
     if (delta?.content) {
       out.text += delta.content
+      out.chars += delta.content.length
       onText(delta.content)
     }
     for (const tc of delta?.tool_calls ?? []) {
@@ -260,7 +285,10 @@ export async function readChatCompletionStream(
       const cur = calls.get(index) ?? { id: '', name: '', args: '' }
       if (tc.id) cur.id = tc.id
       if (tc.function?.name) cur.name += tc.function.name
-      if (tc.function?.arguments) cur.args += tc.function.arguments
+      if (tc.function?.arguments) {
+        cur.args += tc.function.arguments
+        out.chars += tc.function.arguments.length
+      }
       calls.set(index, cur)
     }
   }
@@ -343,6 +371,9 @@ export function createOpenAiCompatibleProvider(
       body.stream_options = { include_usage: true }
     }
 
+    // Already stopped (deadline passed, caller gone): nothing is sent, nothing is used.
+    if (req.signal?.aborted) return fail('aborted', 'request aborted before it was sent', useModel)
+
     const url = `${opts.baseUrl!.replace(/\/+$/, '')}/chat/completions`
     const ctl = new AbortController()
     const timer = setTimeout(() => ctl.abort(), opts.timeoutMs ?? (streaming ? 120_000 : 60_000))
@@ -351,6 +382,9 @@ export function createOpenAiCompatibleProvider(
     if (req.signal?.aborted) ctl.abort()
 
     let done: Completion
+    // Filled while the stream is read, so a cut-off call can still be metered.
+    const partial = emptyCompletion()
+    let answered = false
     try {
       const res = await doFetch(url, {
         method: 'POST',
@@ -362,8 +396,9 @@ export function createOpenAiCompatibleProvider(
         const errText = await res.text().catch(() => '')
         return fail('provider_error', `${label} HTTP ${res.status}: ${errText.slice(0, 300)}`, useModel)
       }
+      answered = true
       if (onEvent && res.body) {
-        done = await readChatCompletionStream(res.body, (delta) => onEvent({ type: 'text', delta }))
+        done = await readChatCompletionStream(res.body, (delta) => onEvent({ type: 'text', delta }), partial)
       } else {
         const json = (await res.json()) as OaiChunk
         const message = json.choices?.[0]?.message
@@ -378,12 +413,24 @@ export function createOpenAiCompatibleProvider(
           usage: json.usage ?? null,
           model: json.model ?? null,
           errorMessage: json.error?.message ?? null,
+          chars: 0,
         }
         if (onEvent && done.text) onEvent({ type: 'text', delta: done.text })
       }
     } catch (err: unknown) {
-      if (req.signal?.aborted) return fail('aborted', 'request aborted', useModel)
-      return fail('provider_error', describeError(err).error, useModel)
+      // Cut off by the caller, by the timeout above, or mid-stream: the request was accepted and
+      // has used tokens. A connection that never got an answer and was not cut off used none.
+      const cutOff = ctl.signal.aborted
+      const used: Partial<LlmFailure> =
+        cutOff || answered
+          ? {
+              usage: partial.usage
+                ? usageOf(partial.usage)
+                : { tokensIn: estimateRequestTokens(req), tokensOut: estimateTokens(partial.chars), cached: 0 },
+            }
+          : {}
+      if (req.signal?.aborted) return fail('aborted', 'request aborted', partial.model ?? useModel, used)
+      return fail('provider_error', describeError(err).error, partial.model ?? useModel, used)
     } finally {
       clearTimeout(timer)
       req.signal?.removeEventListener('abort', onAbort)
