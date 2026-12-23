@@ -79,7 +79,7 @@ export default function EvidenceTable({ rows, entityName, onOpen }: Props) {
                 </Td>
                 <Td className="max-w-[200px] truncate">{a.assigneeName || '—'}</Td>
                 <Td numeric muted className="whitespace-nowrap">
-                  {a.last_updated ? f.date(a.last_updated) : '—'}
+                  {a.last_updated ? f.tableDate(a.last_updated) : '—'}
                 </Td>
                 <Td className="!pr-4 text-right">
                   <IconButton

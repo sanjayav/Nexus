@@ -244,7 +244,10 @@ export default function AnomaliesPage() {
                   onDismiss={setDismissing}
                 />
               </Section>
-              <aside className="min-w-0 space-y-4" aria-label={t('anomalyPage.distribution.title')}>
+              <aside
+                className="min-w-0 divide-y divide-[var(--border-default)] border-t border-[var(--border-default)] xl:border-l xl:border-t-0 xl:pl-6 [&>*]:py-5 xl:[&>*:first-child]:pt-0"
+                aria-label={t('anomalyPage.distribution.title')}
+              >
                 <MeterList
                   title={t('anomalyPage.distribution.byRuleType')}
                   empty={t('anomalyPage.distribution.empty')}

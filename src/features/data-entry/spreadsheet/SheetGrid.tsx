@@ -186,7 +186,7 @@ export default function SheetGrid({
                   {entityName(a.entityId) || '—'}
                 </Td>
                 <Td numeric muted className="whitespace-nowrap">
-                  {a.last_updated ? f.date(a.last_updated) : '—'}
+                  {a.last_updated ? f.tableDate(a.last_updated) : '—'}
                 </Td>
                 <Td className="!pr-4 text-right">
                   <Tooltip content={t('dataEntry.sheet.openEntry')}>

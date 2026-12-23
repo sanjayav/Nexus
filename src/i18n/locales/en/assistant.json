@@ -180,7 +180,8 @@
     "rejectHunk": "Reject change {{n}}",
     "acceptCheckedHunk": "I checked the figure: accept change {{n}}",
     "removed": "Removed:",
-    "added": "Added:"
+    "added": "Added:",
+    "changes": "Changes in this paragraph"
   },
   "draft": {
     "empty": "The draft is empty.",

@@ -87,7 +87,7 @@ function KanbanCard({
     <button
       type="button"
       onClick={() => onOpen(a)}
-      className="block w-full rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-3 text-left shadow-[var(--shadow-card)] transition-[border-color,box-shadow] duration-micro hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-raised)]"
+      className="block w-full rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-3 text-left transition-colors duration-micro hover:border-[var(--border-strong)]"
     >
       <div className="font-mono text-caption text-[var(--text-tertiary)]">{a.gri_code}</div>
       <div className="mt-0.5 line-clamp-2 text-small font-medium text-[var(--text-primary)]">

@@ -1,3 +1,5 @@
+import { chem } from './fmt'
+
 /**
  * Localised text for a questionnaire item.
  *
@@ -6,6 +8,10 @@
  * CASS-ESG) also carry `line_item_zh`; any framework may add it later.
  * When the UI language is Chinese and a translation exists, show it;
  * otherwise fall back to the canonical text.
+ *
+ * This is display text: greenhouse-gas formulae are subscripted on the way
+ * out ("Biogenic CO2 emissions" → "Biogenic CO₂ emissions", fmt.chem), so the
+ * stored and seeded titles stay plain ASCII.
  */
 export interface LocalisableItem {
   line_item?: string | null
@@ -18,7 +24,7 @@ export function itemLabel(item: LocalisableItem, language: string | undefined): 
   const canonical = item.line_item ?? item.lineItem ?? ''
   if (language?.startsWith('zh')) {
     const zh = item.line_item_zh ?? item.lineItemZh
-    if (zh) return zh
+    if (zh) return chem(zh)
   }
-  return canonical
+  return chem(canonical)
 }

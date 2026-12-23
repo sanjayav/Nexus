@@ -8,6 +8,7 @@ import { compareCodes } from '../../../lib/itemOrder'
 import type { CitationDto, SectionDto, SourceDto } from '../api'
 import { useReportSources, useSectionMutations } from '../queries'
 import { chipView, errorMessage } from '../present'
+import { chem, useFmt } from '../../../lib/fmt'
 
 const CITATION_TONE: Record<CitationStatus, 'success' | 'warning' | 'danger'> = {
   ok: 'success',
@@ -40,6 +41,7 @@ export default function DataPanel({
   onInsert: (s: SourceDto) => void
 }) {
   const { t, i18n } = useTranslation()
+  const f = useFmt()
   const zh = i18n.language.startsWith('zh')
   const sources = useReportSources(reportId, section?.key ?? null)
   const { accept } = useSectionMutations(reportId)
@@ -64,7 +66,7 @@ export default function DataPanel({
   }, [sources.data, q, scope])
 
   const mine = section ? citations.filter((c) => c.sectionId === section.id) : []
-  const label = (s: SourceDto) => (zh ? s.lineItemZh || s.lineItem : s.lineItem)
+  const label = (s: SourceDto) => chem(zh ? s.lineItemZh || s.lineItem : s.lineItem)
 
   const acceptValue = async (c: CitationDto) => {
     try {
@@ -217,7 +219,7 @@ export default function DataPanel({
                 </div>
                 {s.approved && s.approvedByName && (
                   <div className="mt-1 text-caption text-[var(--text-tertiary)]">
-                    {t('reports.data.approvedBy', { name: s.approvedByName, date: (s.approvedAt ?? '').slice(0, 10) })}
+                    {t('reports.data.approvedBy', { name: s.approvedByName, date: f.date(s.approvedAt) })}
                   </div>
                 )}
               </li>

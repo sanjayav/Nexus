@@ -59,6 +59,8 @@ export default function SectionAiPanel({
       section: section.title.slice(0, 200),
       framework: draftFramework(d.report.frameworkId),
       reportingYear: d.report.year,
+      // The section is written in the report's language, whatever language the user works in.
+      outputLanguage: d.report.language,
       ...(instruction.trim() ? { instruction: instruction.trim() } : {}),
     })
   }

@@ -126,7 +126,7 @@ export function Switch({
         initial={false}
         animate={{ x: checked ? 16 : 0 }}
         transition={spring.snappy}
-        className="ml-[3px] block h-[18px] w-[18px] rounded-full bg-[var(--bg-primary)] shadow-[0_1px_2px_rgba(15,23,42,0.25)]"
+        className="ml-[3px] block h-[18px] w-[18px] rounded-full bg-[var(--bg-primary)] ring-1 ring-[var(--border-strong)]"
       />
     </button>
   )

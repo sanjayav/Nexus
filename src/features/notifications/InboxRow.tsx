@@ -69,7 +69,7 @@ export default function InboxRow({
             type="button"
             onClick={onMarkRead}
             aria-label={t('inbox.markRead')}
-            className="pressable absolute right-3 top-1/2 hidden h-8 -translate-y-1/2 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-primary)] px-2.5 text-caption font-medium text-[var(--text-primary)] opacity-0 shadow-[var(--btn-secondary-shadow)] transition-opacity duration-micro ease-out hover:bg-[var(--bg-hover)] focus-visible:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100 sm:inline-flex"
+            className="pressable absolute right-3 top-1/2 hidden h-8 -translate-y-1/2 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-primary)] px-2.5 text-caption font-medium text-[var(--text-primary)] opacity-0 transition-opacity duration-micro ease-out hover:bg-[var(--bg-hover)] focus-visible:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100 sm:inline-flex"
           >
             <Check className="h-3.5 w-3.5" aria-hidden />
             <span className="whitespace-nowrap">{t('inbox.markRead')}</span>

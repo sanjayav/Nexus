@@ -1,5 +1,5 @@
 import { BarChart3, ClipboardList, FileText, Home, ListChecks, Route, Settings, type LucideIcon } from 'lucide-react'
-import { canAccessRoute, hasPermission, type Permission } from '../../../shared/access'
+import { SECTION_QUEUE_PERMISSIONS, canAccessRoute, hasPermission, type Permission } from '../../../shared/access'
 
 /**
  * Navigation — the one source for the sidebar, the hub tab bars, the command
@@ -127,8 +127,9 @@ export const DESTINATIONS: readonly Destination[] = [
     key: 'review',
     label: 'shell.nav.review',
     icon: ListChecks,
-    // People who decide something: review, approve or sign.
-    anyOf: ['workflow.review', 'workflow.approve', 'reports.signoff'],
+    // People with something waiting in a queue: to review, approve or sign, or a report section to
+    // write or review (authors reach their sections here in one click).
+    anyOf: ['workflow.review', 'workflow.approve', 'reports.signoff', ...SECTION_QUEUE_PERMISSIONS],
     tabs: [
       {
         id: 'queue',
@@ -156,8 +157,13 @@ export const DESTINATIONS: readonly Destination[] = [
         path: '/reports/library',
         match: ['/disclosure-editor'],
       },
-      // The drafting API (api/ai/draft.ts) needs reports.create.
-      { id: 'ai', label: 'shell.nav.tabs.aiDrafting', path: '/reports/ai', requires: ['reports.create'] },
+      // The drafting API (api/ai/draft.ts) takes reports.view (the route's own rule) plus either of these.
+      {
+        id: 'ai',
+        label: 'shell.nav.tabs.aiDrafting',
+        path: '/reports/ai',
+        anyOf: ['reports.create', 'reports.author'],
+      },
       {
         id: 'outputs',
         label: 'shell.nav.tabs.outputs',

@@ -64,7 +64,8 @@
     "count_other": "共 {{count}} 项预警",
     "keysMove": "移动",
     "keysSelect": "选择",
-    "note": "备注：{{note}}"
+    "note": "备注：{{note}}",
+    "more": "“{{title}}”的更多操作"
   },
   "feed": {
     "title": "实时预警",

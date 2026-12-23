@@ -54,8 +54,8 @@ export default function CertificateTable({ rows, canEdit, onEdit, onDelete }: Pr
                 </Td>
                 <Td className="whitespace-nowrap">
                   {t('greenLedger.periodRange', {
-                    from: f.date(r.period_start, { style: 'medium' }),
-                    to: f.date(r.period_end, { style: 'medium' }),
+                    from: f.tableDate(r.period_start),
+                    to: f.tableDate(r.period_end),
                   })}
                 </Td>
                 <Td muted className="whitespace-nowrap">

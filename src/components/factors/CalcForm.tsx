@@ -292,7 +292,7 @@ export function Segmented<T extends string>({
             onClick={() => onChange(o.value)}
             className={`h-8 px-3 rounded-[var(--radius-sm)] text-small font-medium whitespace-nowrap transition-colors duration-micro ${
               on
-                ? 'bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-[var(--shadow-card)]'
+                ? 'bg-[var(--bg-primary)] text-[var(--text-primary)] ring-1 ring-[var(--border-default)]'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >

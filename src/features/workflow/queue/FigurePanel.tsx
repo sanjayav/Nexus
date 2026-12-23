@@ -3,6 +3,7 @@ import { AlertOctagon, AlertTriangle, CheckCircle2, Info } from 'lucide-react'
 import type { Anomaly } from '../../../lib/api/anomalies'
 import type { QuestionAssignment } from '../../../lib/api/assignments'
 import { useFmt } from '../../../lib/fmt'
+import { localizeUnit } from '../../../calculators/labels'
 import { usePriorValue, type PriorValue } from './queries'
 
 /** Year-on-year change above this share asks the decider to verify. */
@@ -53,7 +54,7 @@ function ValueHeadline({ a }: { a: QuestionAssignment }) {
           <span className="type-figure break-all text-[32px] leading-[40px] text-[var(--text-primary)]">
             {current != null ? f.exact(current) : '—'}
           </span>
-          {a.unit && <span className="text-small text-[var(--text-secondary)]">{f.unit(a.unit)}</span>}
+          {a.unit && <span className="text-small text-[var(--text-secondary)]">{f.unit(localizeUnit(t, a.unit))}</span>}
         </div>
       </div>
       {prior && (

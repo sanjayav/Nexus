@@ -155,6 +155,10 @@ describe('Anomalies page', () => {
     const rows = within(queue).getAllByRole('listitem')
     expect(rows.map((r) => r.getAttribute('aria-label'))).toEqual(['Scope 1 doubled', 'Water up 40%', 'Late filing'])
 
+    // One visible action per row (the next step); the other two are in its overflow menu.
+    expect(within(rows[0]).getByRole('button', { name: /Investigate/ })).toBeInTheDocument()
+    expect(within(rows[0]).queryByRole('button', { name: /Resolve|Dismiss/ })).toBeNull()
+    expect(within(rows[0]).getByRole('button', { name: 'More actions for “Scope 1 doubled”' })).toBeInTheDocument()
     await userEvent.click(within(rows[0]).getByRole('button', { name: /Investigate/ }))
     await waitFor(() =>
       expect(success).toHaveBeenCalledWith(
@@ -196,7 +200,14 @@ describe('Anomalies page', () => {
     )
     renderPage()
     const queue = await screen.findByRole('list', { name: 'Investigation queue' })
-    await userEvent.click(within(queue).getByRole('button', { name: /Dismiss/ }))
+    await userEvent.click(within(queue).getByRole('button', { name: 'More actions for “Water up 40%”' }))
+    const menu = await screen.findByRole('menu', { name: 'More actions for “Water up 40%”' })
+    expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((m) => m.textContent),
+    ).toEqual(['Resolve', 'Dismiss'])
+    await userEvent.click(within(menu).getByRole('menuitem', { name: /Dismiss/ }))
     const dialog = await screen.findByRole('dialog', { name: 'Dismiss anomaly' })
     const confirm = within(dialog).getByRole('button', { name: 'Dismiss with reason' })
     await userEvent.type(within(dialog).getByRole('textbox'), 'too short')

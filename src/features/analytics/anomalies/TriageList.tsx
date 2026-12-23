@@ -11,6 +11,7 @@ import {
   DeltaChip,
   EmptyState,
   Kbd,
+  RowActions,
   SegmentedControl,
   StatusPill,
   TableFrame,
@@ -273,6 +274,34 @@ function TriageRow({
   const delta = f.toNumber(a.delta_pct)
   const closed = status === 'resolved' || status === 'dismissed'
   const key = keyOf(a)
+  // One visible action: the next step for this row. The other two sit in the overflow menu.
+  const actions = [
+    {
+      id: 'investigating',
+      label: t('anomaly.investigate'),
+      title: t('anomalyPage.triage.investigateTitle'),
+      icon: <Eye className="h-3.5 w-3.5" aria-hidden />,
+      onSelect: () => onSetStatus('investigating'),
+      current: status === 'investigating',
+    },
+    {
+      id: 'resolved',
+      label: t('anomalyPage.triage.resolve'),
+      title: t('anomalyPage.triage.resolveTitle'),
+      icon: <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />,
+      onSelect: () => onSetStatus('resolved'),
+      current: status === 'resolved',
+    },
+    {
+      id: 'dismissed',
+      label: t('anomaly.dismiss'),
+      title: t('anomalyPage.triage.dismissTitle'),
+      icon: <XCircle className="h-3.5 w-3.5" aria-hidden />,
+      onSelect: onDismiss,
+      current: status === 'dismissed',
+    },
+  ]
+  const primary = status === 'open' ? actions[0] : status === 'investigating' ? actions[1] : null
   return (
     <motion.li
       layout="position"
@@ -343,36 +372,30 @@ function TriageRow({
             )}
           </div>
           <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="xs"
-              title={t('anomalyPage.triage.investigateTitle')}
-              onClick={() => onSetStatus('investigating')}
-              disabled={busy || status === 'investigating'}
-              icon={<Eye className="h-3.5 w-3.5" />}
-            >
-              {t('anomaly.investigate')}
-            </Button>
-            <Button
-              variant="ghost"
-              size="xs"
-              title={t('anomalyPage.triage.resolveTitle')}
-              onClick={() => onSetStatus('resolved')}
-              disabled={busy || status === 'resolved'}
-              icon={<CheckCircle2 className="h-3.5 w-3.5" />}
-            >
-              {t('anomalyPage.triage.resolve')}
-            </Button>
-            <Button
-              variant="ghost"
-              size="xs"
-              title={t('anomalyPage.triage.dismissTitle')}
-              onClick={onDismiss}
-              disabled={busy || status === 'dismissed'}
-              icon={<XCircle className="h-3.5 w-3.5" />}
-            >
-              {t('anomaly.dismiss')}
-            </Button>
+            {primary && (
+              <Button
+                variant="secondary"
+                size="xs"
+                title={primary.title}
+                onClick={primary.onSelect}
+                disabled={busy}
+                icon={primary.icon}
+              >
+                {primary.label}
+              </Button>
+            )}
+            <RowActions
+              menuLabel={t('anomalyPage.triage.more', { title: a.headline })}
+              items={actions
+                .filter((x) => x !== primary)
+                .map((x) => ({
+                  id: x.id,
+                  label: x.label,
+                  icon: x.icon,
+                  onSelect: x.onSelect,
+                  disabled: busy || x.current,
+                }))}
+            />
           </div>
         </div>
       </div>

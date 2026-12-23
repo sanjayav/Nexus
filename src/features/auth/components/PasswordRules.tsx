@@ -11,7 +11,7 @@ export default function PasswordRules({ id, password }: { id: string; password: 
   const { t } = useTranslation()
   const checks = passwordChecks(password).filter((c) => c.id === 'min' || !c.ok)
   return (
-    <ul id={id} className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-caption">
+    <ul id={id} className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-caption">
       {checks.map((c) => (
         <li
           key={c.id}

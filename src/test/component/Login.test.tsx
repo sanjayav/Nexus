@@ -77,7 +77,12 @@ describe('<Login />', () => {
     expect(
       screen.getAllByRole('group', { name: /powered by aeiforo, in partnership with smartesg/i }).length,
     ).toBeGreaterThan(0)
-    expect(screen.getAllByAltText(/smartesg/i).length).toBeGreaterThan(0)
+    const lockup = screen.getAllByRole('group', { name: /powered by aeiforo, in partnership with smartesg/i })[0]
+    // The partners are credited in type: both names, and no downscaled raster logo.
+    expect(lockup).toHaveTextContent('Powered by Aeiforo')
+    expect(lockup).toHaveTextContent('in partnership with SmartESG')
+    expect(lockup.querySelectorAll('[data-brand-credit]')).toHaveLength(2)
+    expect(document.querySelector('img[src$=".png"]')).toBeNull()
   })
 
   it('explains a refused single sign-on hand-off', () => {

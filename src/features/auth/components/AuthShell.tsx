@@ -34,7 +34,7 @@ export default function AuthShell({
 
       <main className="flex flex-1 items-start justify-center px-5 pb-12 pt-4 sm:pt-[7vh]">
         <motion.div
-          className={`w-full ${width === 'wide' ? 'max-w-[400px]' : 'max-w-[360px]'}`}
+          className={`w-full ${width === 'wide' ? 'max-w-[440px]' : 'max-w-[360px]'}`}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: dur.slow, ease: ease.out }}
@@ -63,7 +63,7 @@ export default function AuthShell({
           )}
           <span>{t('auth.shell.pillars')}</span>
         </p>
-        <BrandLockup variant="compact" mono className="justify-center" />
+        <BrandLockup variant="compact" className="justify-center" />
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
           <span>{t('auth.shell.footer', { year: new Date().getFullYear() })}</span>
           <CnFilingFooter />

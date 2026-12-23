@@ -64,7 +64,8 @@
     "count_other": "{{count}} anomalies",
     "keysMove": "move",
     "keysSelect": "select",
-    "note": "Note: {{note}}"
+    "note": "Note: {{note}}",
+    "more": "More actions for “{{title}}”"
   },
   "feed": {
     "title": "Live anomaly feed",

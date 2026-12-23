@@ -257,7 +257,8 @@ function NewMenu() {
       label: t('shell.newMenu.aiNarrative'),
       hint: t('shell.newMenu.aiNarrativeHint'),
       to: '/reports/ai',
-      allowed: has('reports.create'),
+      // api/ai/draft.ts: reports.create or reports.author (the route guard adds reports.view).
+      allowed: has('reports.create') || has('reports.author'),
     },
   ]
   const open = actions.filter((a) => a.allowed && can(a.to))

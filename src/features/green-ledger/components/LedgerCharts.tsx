@@ -64,10 +64,7 @@ export default function LedgerCharts({ totals }: { totals: GreenLedgerTotals }) 
               dataKey="mwh"
               position="right"
               offset={8}
-              className="tabular-nums"
-              fill="var(--text-secondary)"
-              fontSize={12}
-              formatter={(v: unknown) => f.number(Number(v), { maxFraction: 0 })}
+              {...ct.valueLabel((n) => f.number(n, { maxFraction: 0 }))}
             />
           </Bar>
         </BarChart>
@@ -103,14 +100,7 @@ export default function LedgerCharts({ totals }: { totals: GreenLedgerTotals }) 
             {...ct.bar}
             maxBarSize={40}
           >
-            <LabelList
-              dataKey="tco2e"
-              position="top"
-              offset={6}
-              fill="var(--text-secondary)"
-              fontSize={12}
-              formatter={(v: unknown) => f.compact(Number(v))}
-            />
+            <LabelList dataKey="tco2e" position="top" offset={6} {...ct.valueLabel()} />
           </Bar>
         </BarChart>
       </ChartFrame>

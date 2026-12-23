@@ -70,7 +70,7 @@ export default function DeadlineRunway({ data, className = '' }: { data: HomeRes
         {t('home.runway.title')}
       </h2>
       <div className="mt-3" data-pace={p ? (p.behind ? 'behind' : 'on') : undefined}>
-        <StatLedger items={items} aria-label={t('home.runway.title')} />
+        <StatLedger flush items={items} aria-label={t('home.runway.title')} />
       </div>
       <ul
         className="mt-3 flex flex-col gap-x-8 gap-y-1 text-small sm:flex-row sm:flex-wrap"

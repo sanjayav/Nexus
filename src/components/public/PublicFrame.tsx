@@ -49,7 +49,7 @@ export default function PublicFrame({
 
       <footer className="relative border-t border-[var(--border-default)] print:hidden">
         <div className={`${max} mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between text-caption text-[var(--text-tertiary)]`}>
-          <BrandLockup variant="compact" mono />
+          <BrandLockup variant="compact" />
           <span className="max-w-[40ch] sm:text-right">{t('reviewUi.public.tamperNote')}</span>
         </div>
         <CnFilingFooter market={market} className={`${max} mx-auto px-4 sm:px-6 pb-5 -mt-2`} />

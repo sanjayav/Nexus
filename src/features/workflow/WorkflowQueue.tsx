@@ -1,24 +1,13 @@
-import { useMemo } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useId, useMemo } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import { useFramework } from '../../lib/frameworks'
 import { useCanOpen } from '../../lib/routeAccess'
 import { agePhrase, AGE_WARNING_HOURS } from '../../lib/waitingAge'
-import PageHeader from '../../ui/PageHeader'
 import { FrameworkBadge } from '../../components/FrameworkBadge'
-import {
-  Banner,
-  Button,
-  ButtonLink,
-  SegmentedControl,
-  Skeleton,
-  SkeletonLedger,
-  StateBoundary,
-  StatLedger,
-  type StatLedgerItem,
-} from '../../ui'
+import { Banner, Button, ButtonLink, SegmentedControl, Skeleton, StateBoundary, type StatLedgerItem } from '../../ui'
 import { crossfadeVariants } from '../../ui/motion'
 import DecisionBar from './components/DecisionBar'
 import QueueCleared from './components/QueueCleared'
@@ -128,13 +117,23 @@ function AssignmentQueue({ kind }: { kind: QueueKind }) {
     ]
   }, [q.data, queue, kind, t, can])
 
+  const aboutId = useId()
   const switchLink = can(meta.switchTo) ? meta.switchTo : null
   const elsewhere = q.data?.elsewhere.reduce((n, x) => n + x.count, 0) ?? 0
 
   return (
     <div>
-      <PageHeader title={t(meta.title)} description={t(meta.subtitle)} meta={<FrameworkBadge size="md" />}>
+      {/* One compact row, so the list and the detail start high on a 13-inch screen. */}
+      <header className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h1 className="type-h1 text-[var(--text-primary)]" aria-describedby={aboutId}>
+          {t(meta.title)}
+        </h1>
+        <FrameworkBadge size="sm" />
+        <p id={aboutId} className="sr-only">
+          {t(meta.subtitle)}
+        </p>
         <SegmentedControl
+          className="sm:ml-auto"
           size="sm"
           value={allFrameworks ? 'all' : 'active'}
           onChange={(v) => setScope(v === 'all')}
@@ -144,7 +143,7 @@ function AssignmentQueue({ kind }: { kind: QueueKind }) {
           ]}
           aria-label={t('workflowQueue.scope.aria')}
         />
-      </PageHeader>
+      </header>
 
       <StateBoundary
         loading={q.isPending}
@@ -158,7 +157,7 @@ function AssignmentQueue({ kind }: { kind: QueueKind }) {
         }}
         skeleton={<QueueSkeleton />}
       >
-        <StatLedger items={ledger} className="mb-8" aria-label={t('workflowQueue.stats.aria')} />
+        <QueueStats items={ledger} label={t('workflowQueue.stats.aria')} />
 
         {elsewhere > 0 && (
           <Banner
@@ -256,10 +255,60 @@ function AssignmentQueue({ kind }: { kind: QueueKind }) {
   )
 }
 
+/**
+ * The queue's figures as one slim line between hairlines: label, figure and
+ * an optional note per entry. Entries that lead to the other queue are links.
+ */
+function QueueStats({ items, label }: { items: StatLedgerItem[]; label: string }) {
+  return (
+    <dl
+      aria-label={label}
+      className="mb-5 flex flex-wrap items-baseline gap-x-6 gap-y-1 border-y border-[var(--border-default)] py-2 text-small"
+    >
+      {items.map((it) => {
+        const attention = it.tone === 'warning' && Number(it.value) > 0
+        const body = (
+          <>
+            <dt className="text-[var(--text-tertiary)]">{it.label}</dt>
+            <dd className="flex items-baseline gap-1.5">
+              <span
+                className={`font-figure font-medium tabular-nums ${attention ? 'text-[var(--status-warning)]' : 'text-[var(--text-primary)]'}`}
+              >
+                {it.value}
+              </span>
+              {it.hint && it.id === 'waiting' && (
+                <span className="text-caption text-[var(--text-tertiary)]">{it.hint}</span>
+              )}
+            </dd>
+          </>
+        )
+        return it.to ? (
+          <Link
+            key={it.id}
+            to={it.to}
+            data-stat={it.id}
+            className="group flex items-baseline gap-1.5 whitespace-nowrap rounded-control underline-offset-4 hover:underline"
+          >
+            {body}
+          </Link>
+        ) : (
+          <div key={it.id} data-stat={it.id} className="flex items-baseline gap-1.5 whitespace-nowrap">
+            {body}
+          </div>
+        )
+      })}
+    </dl>
+  )
+}
+
 function QueueSkeleton() {
   return (
     <div aria-busy="true">
-      <SkeletonLedger items={5} className="mb-8" />
+      <div className="mb-5 flex h-9 items-center gap-6 border-y border-[var(--border-default)]">
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} height={12} width={96} />
+        ))}
+      </div>
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className="hidden space-y-4 border-t border-[var(--border-default)] pt-4 lg:block">
           {[0, 1, 2, 3, 4].map((i) => (

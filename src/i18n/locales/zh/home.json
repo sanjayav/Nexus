@@ -254,8 +254,6 @@
       "next": "下一步",
       "returned": "已退回",
       "overdue": "已逾期",
-      "review": "待您审核",
-      "approval": "待您审批",
       "sign": "待您签批",
       "setup": "完成开通配置",
       "chapter": "下一个章节",
@@ -266,7 +264,6 @@
     "clearBody": "暂无需要您处理的事项。有新任务分配时将立即显示在这里。",
     "reviewTitle_other": "有 {{count}} 项待您审核",
     "approvalTitle_other": "有 {{count}} 项指标待您审批",
-    "oldest": "等待最久：{{entity}}的 {{item}}。",
     "overWeek_other": "其中 {{count}} 项已等待超过一周",
     "signBody": "已签批 {{signed}}/{{required}}。请先审阅冻结版本，再对其内容指纹签批。",
     "setupTitle": "开通配置已完成 {{done}}/{{total}} 步",
@@ -279,7 +276,10 @@
     "verifyTitle": "{{framework}} 第 {{version}} 版已发布",
     "assuranceBody": "已通过的 {{total}} 项指标中，{{with}} 项附有佐证材料。",
     "alsoWaiting": "其他待办",
-    "heading": "待我处理"
+    "heading": "待我处理",
+    "oldestFirst": "等待最久的在前",
+    "moreWaiting_other": "另有 {{count}} 项",
+    "assuranceTitle": "已通过的数据可供鉴证查阅"
   },
   "runway": {
     "title": "报告截止日期",
@@ -287,7 +287,7 @@
     "approved": "指标已通过",
     "mineApproved": "我的指标已通过",
     "onPace": "进度正常",
-    "behind_other": "落后进度 {{count}} 个百分点",
+    "behind_other": "落后 {{count}} 个百分点",
     "paceHint": "已通过占比与自 1 月 1 日起已过时间的对比",
     "inReview": "审核中",
     "open": "填报中",

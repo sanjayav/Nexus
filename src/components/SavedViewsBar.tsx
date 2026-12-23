@@ -233,7 +233,7 @@ function SaveDialog({
     >
       <form onSubmit={submit} className="surface-paper p-5 w-full max-w-md space-y-4">
         <header className="flex items-center justify-between">
-          <h3 className="font-display text-[16px] font-semibold text-[var(--text-primary)]">{t('savedViews.title')}</h3>
+          <h3 className="type-h3 text-[var(--text-primary)]">{t('savedViews.title')}</h3>
           <button
             type="button"
             onClick={onCancel}

@@ -37,7 +37,7 @@ export default function SyncRunsTable({ runs }: { runs: ConnectorSyncRun[] }) {
             return (
               <Tr key={r.id}>
                 <Td className="whitespace-nowrap" title={f.dateTime(r.started_at)}>
-                  {f.dateTime(r.started_at)}
+                  {f.tableDateTime(r.started_at)}
                 </Td>
                 <Td>
                   <StatusPill tone={tone.tone} dot={tone.dot}>

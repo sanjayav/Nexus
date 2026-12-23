@@ -11,6 +11,8 @@ import i18n from '../i18n'
  *     → "1,937.3 tCO₂e". Never compact a figure someone is signing off.
  *   · Charts and KPI tiles may compact: `fmt.compact(19373)` → "19K" (en),
  *     "1.9万" (zh). Chinese compact uses 万/亿, not K/M.
+ *   · Dates in table cells go through `tableDate` / `tableDateTime`
+ *     (ISO under zh); `date` / `dateTime` are for prose.
  *   · Every helper is null-safe and accepts numeric strings (Postgres NUMERIC
  *     arrives as a string) — bad input renders an em dash.
  *
@@ -49,6 +51,22 @@ function nf(locale: string, opts: Intl.NumberFormatOptions): Intl.NumberFormat {
 export function unit(u?: string | null): string {
   if (!u) return ''
   return u.replace(/(CO|CH|N|O|SF|NF)(\d)/g, (_, a: string, d: string) => a + String.fromCharCode(0x2080 + Number(d)))
+}
+
+/**
+ * Chemical formulae inside display text (indicator titles, unit labels, seed
+ * data): "Biogenic CO2 emissions (tCO2e)" → "Biogenic CO₂ emissions (tCO₂e)".
+ * Unlike `unit()`, which takes a bare unit, this is safe on a whole sentence:
+ * it only touches the greenhouse-gas formulae and leaves codes such as
+ * "CN2026", "EN15" or "ISO 14064" alone.
+ */
+export function chem(text?: string | null): string {
+  if (!text) return ''
+  return text
+    .replace(/CO2(?![0-9])/g, 'CO₂')
+    .replace(/(?<![A-Za-z0-9])(CH4|N2O|SF6|NF3)(?![A-Za-z0-9])/g, (m) =>
+      m.replace(/\d/, (d) => String.fromCharCode(0x2080 + Number(d))),
+    )
 }
 
 export interface NumberOpts {
@@ -182,6 +200,36 @@ function dateTime(
   }).format(v)
 }
 
+/**
+ * Date for a table cell. Prose keeps `date()` (2026年12月22日 / 22 Dec 2026);
+ * a zh table column reads as compact ISO (2026-12-22), which aligns down the
+ * column and is what mainland ledgers and OA systems print. English keeps the
+ * medium form, already compact and unambiguous.
+ */
+function tableDate(d: Date | string | number | null | undefined, o: Omit<DateOpts, 'style'> = {}): string {
+  const locale = o.locale ?? localeFor()
+  return date(d, { ...o, locale, style: locale.startsWith('zh') ? 'iso' : 'medium' })
+}
+
+/** Date and time for a table cell: 2026-12-22 14:05 under zh, `dateTime()` otherwise. */
+function tableDateTime(
+  d: Date | string | number | null | undefined,
+  o: Omit<DateOpts, 'style'> & { seconds?: boolean } = {},
+): string {
+  const locale = o.locale ?? localeFor()
+  if (!locale.startsWith('zh')) return dateTime(d, { ...o, locale })
+  const v = toDate(d)
+  if (!v) return EMPTY
+  const time = new Intl.DateTimeFormat('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: o.seconds ? '2-digit' : undefined,
+    hourCycle: 'h23',
+    timeZone: o.timeZone,
+  }).format(v)
+  return `${date(v, { style: 'iso', timeZone: o.timeZone, locale })} ${time}`
+}
+
 /** "3 days ago" / "in 2 hours" / "3天前". */
 function relative(d: Date | string | number | null | undefined, o: { now?: number; locale?: string } = {}): string {
   const v = toDate(d)
@@ -217,8 +265,11 @@ export const fmt = {
   value,
   delta,
   unit,
+  chem,
   date,
   dateTime,
+  tableDate,
+  tableDateTime,
   relative,
   toNumber,
   localeFor,
@@ -247,6 +298,12 @@ export function useFmt(): Fmt {
         d: Date | string | number | null | undefined,
         o: Omit<DateOpts, 'style'> & { seconds?: boolean } = {},
       ) => dateTime(d, { locale, ...o }),
+      tableDate: (d: Date | string | number | null | undefined, o?: Omit<DateOpts, 'style'>) =>
+        tableDate(d, { locale, ...o }),
+      tableDateTime: (
+        d: Date | string | number | null | undefined,
+        o?: Omit<DateOpts, 'style'> & { seconds?: boolean },
+      ) => tableDateTime(d, { locale, ...o }),
       relative: (d: Date | string | number | null | undefined, o: { now?: number; locale?: string } = {}) =>
         relative(d, { locale, ...o }),
       localeFor: () => locale,

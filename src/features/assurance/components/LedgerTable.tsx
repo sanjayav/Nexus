@@ -152,7 +152,7 @@ export default function LedgerTable({
                     #{r.block}
                   </Td>
                   <Td muted className="whitespace-nowrap tabular-nums">
-                    {f.dateTime(r.at, { seconds: true })}
+                    {f.tableDateTime(r.at, { seconds: true })}
                   </Td>
                   <Td>
                     <StatusPill tone={eventTone(r.kind)} dot size="sm">

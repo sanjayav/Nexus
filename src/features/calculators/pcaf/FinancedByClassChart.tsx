@@ -79,12 +79,7 @@ export default function FinancedByClassChart({
           radius={[0, 4, 4, 0]}
           {...segment}
         >
-          <LabelList
-            dataKey="total"
-            position="right"
-            formatter={(v: number) => ct.yAxis.tickFormatter(v)}
-            style={{ fill: 'var(--text-secondary)', fontSize: 12, fontWeight: 600 }}
-          />
+          <LabelList dataKey="total" position="right" {...ct.valueLabel()} />
         </Bar>
       </BarChart>
     </ChartFrame>

@@ -3,15 +3,22 @@ import { controlClass } from '../../../ui'
 
 /**
  * AuthField — labelled input for the public auth forms, on the kit's control
- * styling at the `lg` (44 px) size. Label above (sentence case, never
- * uppercased — CJK safe), optional fixed prefix (a dialling code), optional
- * trailing slot (e.g. "Send code"), inline error.
+ * styling. `lg` (44 px, the default) suits the two-field sign-in; `md` is the
+ * 32 px control for longer forms such as sign-up (44 px and 16 px type on a
+ * phone, so it stays a touch target and iOS does not zoom). Label above
+ * (sentence case, never uppercased — CJK safe), optional fixed prefix (a
+ * dialling code), optional `inset` control inside the field's right edge
+ * (show / hide password), optional trailing slot beside it ("Send code"),
+ * inline error.
  */
 interface AuthFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'prefix' | 'size'> {
   id: string
   label: ReactNode
   prefix?: ReactNode
   trailing?: ReactNode
+  /** A small control drawn inside the field, at its right edge. */
+  inset?: ReactNode
+  size?: 'md' | 'lg'
   /** Right side of the label row (e.g. "Forgot password?"). */
   labelAside?: ReactNode
   error?: string | null
@@ -19,7 +26,7 @@ interface AuthFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'pr
 }
 
 const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(function AuthField(
-  { id, label, prefix, trailing, labelAside, error, hint, className = '', ...rest },
+  { id, label, prefix, trailing, inset, size = 'lg', labelAside, error, hint, className = '', ...rest },
   ref,
 ) {
   const errId = error ? `${id}-err` : undefined
@@ -28,7 +35,7 @@ const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(function AuthFiel
 
   return (
     <div>
-      <div className="mb-1.5 flex items-baseline justify-between gap-3">
+      <div className={`flex items-baseline justify-between gap-3 ${size === 'md' ? 'mb-1' : 'mb-1.5'}`}>
         <label htmlFor={id} className="text-small font-medium text-[var(--text-secondary)]">
           {label}
         </label>
@@ -50,8 +57,9 @@ const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(function AuthFiel
             {...rest}
             aria-invalid={error ? true : rest['aria-invalid']}
             aria-describedby={describedBy}
-            className={`${controlClass({ size: 'lg', invalid: Boolean(error) })} ${prefix ? '!pl-[58px]' : '!px-3'} ${className}`}
+            className={`${controlClass({ size, invalid: Boolean(error) })} ${size === 'md' ? 'max-sm:!h-11 max-sm:!text-[16px]' : ''} ${prefix ? '!pl-[58px]' : '!pl-3'} ${inset ? '!pr-10' : '!pr-3'} ${className}`}
           />
+          {inset && <span className="absolute inset-y-0 right-1 flex items-center">{inset}</span>}
         </div>
         {trailing}
       </div>

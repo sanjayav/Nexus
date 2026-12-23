@@ -363,20 +363,10 @@
     "gapTitle_one": "{{count}} 个指标尚无公式",
     "gapTitle_other": "{{count}} 个指标尚无公式",
     "gapBody": "这些指标在问卷中设为计算器填报，但尚未配置公式，请暂时手动填报。",
-    "moreTitle": "更多计算器",
-    "scope3Title": "范围3 计算器",
-    "pcafTitle": "PCAF 融资排放",
-    "scope3Lead": "覆盖温室气体核算体系全部 15 个类别的价值链排放，可按供应商数据、活动数据或支出数据计算。",
-    "scope3Meta_one": "{{count}} 个类别",
-    "scope3Meta_other": "{{count}} 个类别",
-    "pcafLead": "核算贷款与投资的融资排放，含归因因子与 PCAF 数据质量评分。",
-    "pcafMeta_one": "{{count}} 个资产类别",
-    "pcafMeta_other": "{{count}} 个资产类别",
     "lineItemsTitle": "指标计算器",
     "lineItemsBody": "{{calculators}} 个公式覆盖 {{items}} 个问卷指标。打开任一指标，即可在填报时计算数值。",
     "lineItemsBodyNone": "与问卷指标关联的公式将显示在这里。",
-    "jv": "合营企业",
-    "pcafMetaFinanced": "{{year}} 年度融资排放 {{total}} tCO₂e"
+    "jv": "合营企业"
   },
   "form": {
     "required": "必填",

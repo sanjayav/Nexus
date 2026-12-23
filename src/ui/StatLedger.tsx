@@ -65,6 +65,12 @@ export interface StatLedgerProps {
   items: StatLedgerItem[]
   /** Whole-strip loading. */
   loading?: boolean
+  /**
+   * Drop the left padding of the first column so the first label and figure
+   * line up with the heading above the strip. Use on the page canvas; leave
+   * off inside a padded panel.
+   */
+  flush?: boolean
   className?: string
   'aria-label'?: string
 }
@@ -86,6 +92,7 @@ const COLS: Record<number, string> = {
 export default function StatLedger({
   items,
   loading = false,
+  flush = false,
   className = '',
   'aria-label': ariaLabel,
 }: StatLedgerProps) {
@@ -100,7 +107,7 @@ export default function StatLedger({
     >
       <div className={`grid grid-cols-2 ${COLS[n]} gap-px`}>
         {items.map((it) => (
-          <LedgerCell key={it.id} item={it} loading={loading || it.loading} footnoteRow={footnoteRow} />
+          <LedgerCell key={it.id} item={it} loading={loading || it.loading} footnoteRow={footnoteRow} flush={flush} />
         ))}
         {/* Fill the trailing cell on odd counts in the 2-col mobile grid. */}
         {items.length % 2 === 1 && <div className="bg-[var(--bg-primary)] md:hidden" aria-hidden />}
@@ -109,7 +116,17 @@ export default function StatLedger({
   )
 }
 
-function LedgerCell({ item, loading, footnoteRow }: { item: StatLedgerItem; loading?: boolean; footnoteRow: boolean }) {
+function LedgerCell({
+  item,
+  loading,
+  footnoteRow,
+  flush,
+}: {
+  item: StatLedgerItem
+  loading?: boolean
+  footnoteRow: boolean
+  flush: boolean
+}) {
   const attention = ATTENTION[item.tone ?? 'neutral']
   const interactive = Boolean(item.to || item.onClick)
   const body = (
@@ -145,6 +162,7 @@ function LedgerCell({ item, loading, footnoteRow }: { item: StatLedgerItem; load
 
   const cellClass =
     'relative flex flex-col text-left bg-[var(--bg-primary)] px-4 py-4 sm:px-5 min-w-0 ' +
+    (flush ? 'max-md:odd:!pl-0 md:first:!pl-0 ' : '') +
     (interactive
       ? 'transition-colors duration-micro ease-out hover:bg-[var(--bg-subtle)] focus-visible:relative focus-visible:z-10 cursor-pointer'
       : '')

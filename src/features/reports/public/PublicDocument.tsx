@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { QRCodeSVG } from 'qrcode.react'
 import { ShieldCheck } from 'lucide-react'
 import { HashValue, SealCheck, Table, TableFrame, Td, Th } from '../../../ui'
-import { useFmt } from '../../../lib/fmt'
+import { chem, useFmt } from '../../../lib/fmt'
 import type { PublicReportResult } from '../api'
 import { chapterRepeatsTitle, groupByChapter } from '../present'
 
@@ -50,7 +50,7 @@ export default function PublicDocument({ r }: { r: Report }) {
             )
           }) : r.narratives.map(n => (
             <section key={n.gri_code + n.line_item}>
-              <h2 className="type-h2 text-[var(--text-primary)]"><span className="mr-2 font-mono text-small text-[var(--text-tertiary)]">{n.gri_code}</span>{n.line_item}</h2>
+              <h2 className="type-h2 text-[var(--text-primary)]"><span className="mr-2 font-mono text-small text-[var(--text-tertiary)]">{n.gri_code}</span>{chem(n.line_item)}</h2>
               <p className="mt-3 whitespace-pre-line text-lead text-[var(--text-primary)]">{n.body}</p>
             </section>
           ))}
@@ -65,7 +65,7 @@ export default function PublicDocument({ r }: { r: Report }) {
                 <tbody>
                   {r.metrics.map((m, i) => (
                     <tr key={i}>
-                      <Td><span className="mr-2 font-mono text-caption text-[var(--text-tertiary)]">{m.gri_code}</span>{m.line_item}</Td>
+                      <Td><span className="mr-2 font-mono text-caption text-[var(--text-tertiary)]">{m.gri_code}</span>{chem(m.line_item)}</Td>
                       <Td numeric>{m.display ?? f.number(m.value)}</Td>
                       <Td muted>{m.unit ?? ''}</Td>
                     </tr>

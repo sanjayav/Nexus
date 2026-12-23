@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Eye, EyeOff } from 'lucide-react'
-import { Button, SegmentedControl } from '../../../ui'
+import { Button, IconButton, SegmentedControl } from '../../../ui'
 import { ChoiceGroup } from '../../../components/StepFrame'
 import type { SignupLocale, SignupMarket } from '../../../../shared/signup'
 import { signup, type SignupInput } from '../api'
@@ -104,22 +104,38 @@ export default function SignupForm({ onPending }: { onPending: (p: PendingSignup
       onSubmit={(e) => void submit(e)}
       noValidate
       aria-labelledby="signup-title"
-      className="space-y-4"
+      className="space-y-3.5"
       data-testid="signup-form"
     >
       <AnimatedAlert id="signup-error" message={banner} />
-      <AuthField
-        id="signup-name"
-        label={t('auth.signup.name')}
-        autoComplete="name"
-        value={v.name}
-        onChange={(e) => set('name', e.target.value)}
-        onBlur={blur('name')}
-        error={fieldError('name')}
-        maxLength={200}
-      />
+      {/* Who and which organisation, side by side; then how you sign in. */}
+      <div className="grid gap-x-3 gap-y-3.5 sm:grid-cols-2">
+        <AuthField
+          id="signup-name"
+          size="md"
+          label={t('auth.signup.name')}
+          autoComplete="name"
+          value={v.name}
+          onChange={(e) => set('name', e.target.value)}
+          onBlur={blur('name')}
+          error={fieldError('name')}
+          maxLength={200}
+        />
+        <AuthField
+          id="signup-company"
+          size="md"
+          label={t('auth.signup.company')}
+          autoComplete="organization"
+          value={v.company}
+          onChange={(e) => set('company', e.target.value)}
+          onBlur={blur('company')}
+          error={fieldError('company')}
+          maxLength={200}
+        />
+      </div>
       <AuthField
         id="signup-email"
+        size="md"
         type="email"
         label={t('auth.signup.email')}
         autoComplete="email"
@@ -129,19 +145,10 @@ export default function SignupForm({ onPending }: { onPending: (p: PendingSignup
         onBlur={blur('email')}
         error={fieldError('email')}
       />
-      <AuthField
-        id="signup-company"
-        label={t('auth.signup.company')}
-        autoComplete="organization"
-        value={v.company}
-        onChange={(e) => set('company', e.target.value)}
-        onBlur={blur('company')}
-        error={fieldError('company')}
-        maxLength={200}
-      />
       <div>
         <AuthField
           id="signup-password"
+          size="md"
           type={showPassword ? 'text' : 'password'}
           label={t('auth.signup.password')}
           autoComplete="new-password"
@@ -150,23 +157,20 @@ export default function SignupForm({ onPending }: { onPending: (p: PendingSignup
           onBlur={blur('password')}
           error={fieldError('password')}
           aria-describedby="signup-password-rules"
-          trailing={
-            <Button
-              variant="ghost"
-              size="xl"
+          inset={
+            <IconButton
+              size="sm"
               onClick={() => setShowPassword((s) => !s)}
               aria-pressed={showPassword}
-              aria-label={showPassword ? t('auth.password.hide') : t('auth.password.show')}
-              className="w-11 flex-shrink-0 !px-0"
-            >
-              {showPassword ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
-            </Button>
+              label={showPassword ? t('auth.password.hide') : t('auth.password.show')}
+              icon={showPassword ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
+            />
           }
         />
         <PasswordRules id="signup-password-rules" password={v.password} />
       </div>
 
-      <div className="space-y-4 pt-1">
+      <div className="space-y-3 border-t border-[var(--border-subtle)] pt-4">
         <ChoiceGroup<SignupMarket>
           legend={t('auth.signup.market')}
           name="signup-market"
@@ -225,7 +229,7 @@ export default function SignupForm({ onPending }: { onPending: (p: PendingSignup
         )}
       </div>
 
-      <Button type="submit" size="xl" fullWidth loading={busy} data-testid="signup-submit">
+      <Button type="submit" size="lg" fullWidth loading={busy} className="max-sm:!h-11" data-testid="signup-submit">
         {t('auth.signup.submit')}
       </Button>
     </form>

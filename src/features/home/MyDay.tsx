@@ -8,7 +8,7 @@ import { FRAMEWORKS } from '../../lib/frameworks'
 import { useHome } from '../../lib/queries'
 import { ButtonLink, IconButton, Skeleton, StateBoundary, Tooltip } from '../../ui'
 import { homePersona, type HomePersona, type HomeResponse } from '../../../shared/home'
-import { EXECUTIVE, greetingKey, nextAction, personaSub, type NextAction } from './model'
+import { EXECUTIVE, blockListedByLead, greetingKey, nextAction, personaSub, type NextAction } from './model'
 import HomeBlocks from './HomeBlocks'
 import AskComposer from './lead/AskComposer'
 import NeedsYou from './lead/NeedsYou'
@@ -18,7 +18,8 @@ import ExecutiveLead from './lead/ExecutiveLead'
 /**
  * `/` — the persona home. GET /api/dashboard/home decides which blocks the
  * session may see (shared/access permissions) and scopes them to the user;
- * the persona (from `primaryRole`, else permissions) only orders them.
+ * the persona (from `primaryRole`, else permissions) only orders them. One
+ * 880px column holds everything, the composer included.
  *
  * Anatomy: the greeting (with the persona's title and one line on where they
  * stand) → "Search or ask" (when the AI assistant is mounted) → "Needs you",
@@ -75,7 +76,7 @@ export default function MyDay() {
   const framework = data?.period ? FRAMEWORKS.find((x) => x.id === data.period?.frameworkId) : undefined
 
   return (
-    <div data-persona={persona} className="mx-auto w-full max-w-[1040px]">
+    <div data-persona={persona} className="mx-auto w-full max-w-[880px]">
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
           <h1 className="type-h1 text-[var(--text-primary)]" style={{ textWrap: 'balance' }}>
@@ -161,7 +162,7 @@ function HomeBody({
             {hasRunway && <DeadlineRunway data={data} />}
           </>
         ))}
-      <HomeBlocks data={data} can={can} perms={perms} />
+      <HomeBlocks data={data} can={can} perms={perms} listed={executive ? null : blockListedByLead(next)} />
     </div>
   )
 }

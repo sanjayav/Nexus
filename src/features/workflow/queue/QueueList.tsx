@@ -176,7 +176,7 @@ function MobileStrip({ queue, selectedId, flags, entityName, onSelect, kind }: L
               type="button"
               onClick={() => onSelect(a.id)}
               aria-current={on ? 'true' : undefined}
-              className={`snap-start h-9 px-3 inline-flex items-center gap-2 rounded-control border text-small whitespace-nowrap transition-colors duration-micro ${
+              className={`snap-start h-control px-3 inline-flex items-center gap-2 rounded-control border text-small whitespace-nowrap transition-colors duration-micro ${
                 on
                   ? 'border-[var(--text-primary)] bg-[var(--bg-primary)] text-[var(--text-primary)]'
                   : 'border-[var(--border-default)] bg-[var(--bg-primary)] text-[var(--text-secondary)]'

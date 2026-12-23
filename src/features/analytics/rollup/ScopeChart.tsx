@@ -50,7 +50,6 @@ export default function ScopeChart({
           name={t('rollup.groupTotal')}
           {...ct.bar}
           radius={[0, 4, 4, 0]}
-          minPointSize={2}
           cursor="pointer"
           onClick={(d: { qid?: string }) => {
             if (d.qid) onSelect(d.qid)
@@ -63,12 +62,7 @@ export default function ScopeChart({
               fillOpacity={selected && selected !== s.qid ? 0.55 : 1}
             />
           ))}
-          <LabelList
-            dataKey="value"
-            position="right"
-            formatter={(v: unknown) => f.exact(Number(v), unit, { precision: 1 }).replace(' ', '\u00A0')}
-            style={{ fill: 'var(--text-primary)', fontSize: 12, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
-          />
+          <LabelList dataKey="value" position="right" {...ct.valueLabel((n) => f.exact(n, unit, { precision: 1 }))} />
         </Bar>
       </BarChart>
     </ChartFrame>

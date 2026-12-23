@@ -72,13 +72,13 @@ export default class ErrorBoundary extends Component<Props, State> {
           <div className="flex flex-wrap justify-center gap-2.5 mt-5">
             <button
               onClick={this.reset}
-              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[var(--radius-md)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)] shadow-[var(--btn-primary-shadow)] text-small font-semibold hover:bg-[var(--btn-primary-bg-hover)] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-control px-3 rounded-control bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)] text-small font-medium hover:bg-[var(--btn-primary-bg-hover)] transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" /> {t('components.errorBoundary.tryAgain')}
             </button>
             <button
               onClick={this.goHome}
-              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-primary)] text-[var(--text-primary)] text-small font-semibold hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-control px-3 rounded-control border border-[var(--border-default)] bg-[var(--bg-primary)] text-[var(--text-primary)] text-small font-medium hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
             >
               <Home className="w-3.5 h-3.5" /> {t('components.errorBoundary.goHome')}
             </button>
@@ -130,13 +130,13 @@ export default class ErrorBoundary extends Component<Props, State> {
           <div className="flex gap-2 mt-5">
             <button
               onClick={this.reset}
-              className="inline-flex items-center gap-1.5 h-10 px-4 rounded-[var(--radius-md)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)] shadow-[var(--btn-primary-shadow)] text-small font-semibold hover:bg-[var(--btn-primary-bg-hover)] active:scale-[0.98] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-control px-3 rounded-control bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)] text-small font-medium hover:bg-[var(--btn-primary-bg-hover)] active:scale-[0.98] transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" /> {t('components.errorBoundary.tryAgain')}
             </button>
             <button
               onClick={this.goHome}
-              className="inline-flex items-center gap-1.5 h-10 px-4 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-primary)] text-[var(--text-primary)] text-small font-semibold hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-control px-3 rounded-control border border-[var(--border-default)] bg-[var(--bg-primary)] text-[var(--text-primary)] text-small font-medium hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
             >
               <Home className="w-3.5 h-3.5" /> {t('components.errorBoundary.goHome')}
             </button>

@@ -57,7 +57,7 @@ export default function AuditEventsTable({
             <Fragment key={r.id}>
               <Tr selected={open} interactive onClick={() => toggle(r.id)}>
                 <Td className="whitespace-nowrap tabular-nums" title={r.created_at}>
-                  {f.dateTime(r.created_at, { seconds: true })}
+                  {f.tableDateTime(r.created_at, { seconds: true })}
                 </Td>
                 <Td className="whitespace-nowrap">
                   {actor ? (

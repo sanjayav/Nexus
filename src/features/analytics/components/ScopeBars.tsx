@@ -8,7 +8,8 @@ import useFirstView from './useFirstView'
 /**
  * ScopeBars — stacked Scope 1/2/3 bars on the emerald ordinal scale
  * (s1 darkest → s3 lightest), 2 px gaps between segments, 4 px top radius on
- * the top segment, horizontal grid only, bars grow on first view.
+ * the top segment, horizontal grid only, bars grow on first view. Bars are
+ * capped at 56 px so one or two sites do not turn into slabs.
  */
 export interface ScopeRow {
   label: string
@@ -73,7 +74,7 @@ export default function ScopeBars({
           emptyBody={emptyBody}
           legend={stack.legend}
         >
-          <BarChart data={rows} margin={{ ...ct.margin, bottom: many ? 8 : 0 }} barCategoryGap="28%">
+          <BarChart data={rows} margin={{ ...ct.margin, bottom: many ? 8 : 0 }} barCategoryGap="28%" maxBarSize={56}>
             <CartesianGrid {...ct.grid} />
             <XAxis
               dataKey="label"

@@ -4,7 +4,13 @@
  * sidebar, the tabs inside each destination and what sits behind the gear,
  * so a change to a gate or to a role's permissions shows up here as a diff.
  */
-import { SYSTEM_ROLES, TENANT_ROLE_SLUGS, canAccessRoute, type SystemRoleSlug } from '../../../shared/access'
+import {
+  SECTION_QUEUE_PERMISSIONS,
+  SYSTEM_ROLES,
+  TENANT_ROLE_SLUGS,
+  canAccessRoute,
+  type SystemRoleSlug,
+} from '../../../shared/access'
 import {
   DESTINATIONS,
   SETTINGS,
@@ -53,7 +59,7 @@ const EXPECTED: Record<string, string[]> = {
     'home: my-day, messages, calendar',
     'plan: cycles, materiality, assignments',
     'collect: tasks, bulk, evidence, sources, calculators(activity+scope3+pcaf), ledger, checks',
-    'review: queue(review+approval), progress, rollup',
+    'review: queue(review+approval+sections), progress, rollup',
     'report: reports, index, ai, outputs, assurance',
     'insights: analytics, anomalies, rollup, targets',
     'settings: reference(ef+standard), trust(audit+chain), access',
@@ -78,7 +84,7 @@ const EXPECTED: Record<string, string[]> = {
     'home: my-day, messages, calendar',
     'plan: cycles, materiality, assignments',
     'collect: tasks, bulk, evidence, sources, calculators(activity+scope3+pcaf), ledger, checks',
-    'review: queue(review), progress, rollup',
+    'review: queue(review+sections), progress, rollup',
     'report: reports, index',
     'insights: analytics, anomalies, rollup, targets',
     'settings: reference(ef+standard)',
@@ -87,14 +93,22 @@ const EXPECTED: Record<string, string[]> = {
     'home: my-day, messages, calendar',
     'plan: cycles, materiality, assignments',
     'collect: tasks, bulk, evidence, sources, calculators(activity+scope3+pcaf), ledger, checks',
-    'review: queue(review), progress',
+    'review: queue(review+sections), progress',
     'report: reports, index',
     'insights: analytics, anomalies, targets',
     'settings: reference(ef+standard)',
   ],
-  // Authors: Home (with their to-dos, since Collect is not theirs) and Report.
-  section_author: ['home: my-day, tasks, messages, calendar', 'report: reports, index'],
-  narrative_owner: ['home: my-day, tasks, messages, calendar', 'report: reports, index'],
+  // Authors: Home (with their to-dos, since Collect is not theirs), their sections queue, and Report with AI drafting.
+  section_author: [
+    'home: my-day, tasks, messages, calendar',
+    'review: queue(sections), progress',
+    'report: reports, index, ai',
+  ],
+  narrative_owner: [
+    'home: my-day, tasks, messages, calendar',
+    'review: queue(sections), progress',
+    'report: reports, index, ai',
+  ],
   // Contributors: Home, Collect and a read-only Report.
   data_contributor: [
     'home: my-day, messages, calendar',
@@ -156,8 +170,53 @@ describe('navigation per role', () => {
     expect(review('group_sustainability_officer')?.tabs[0].links.map((l) => l.path)).toEqual([
       '/workflow/review',
       '/workflow/approval',
+      '/workflow/sections',
     ])
     expect(review('board_signatory')?.path).toBe('/workflow/signatures')
+  })
+
+  it('authors reach their report sections in one click', () => {
+    for (const slug of ['section_author', 'narrative_owner'] as const) {
+      const review = visibleDestinations(permsOf(slug)).find((d) => d.key === 'review')
+      expect(review?.path, slug).toBe('/workflow/sections')
+      expect(resolveHub('/workflow/sections', permsOf(slug))?.link?.id).toBe('sections')
+    }
+  })
+
+  /**
+   * The sections queue lists what a person owns or reviews. The server lets a
+   * section's reviewer decide with any of SECTION_QUEUE_PERMISSIONS
+   * (server/reports/lifecycle.ts canReviewSection) and fills the payload for
+   * the same people (server/dashboard/home.ts): the route guard and the
+   * navigation must agree with that list, permission by permission.
+   */
+  it.each(SECTION_QUEUE_PERMISSIONS)('the sections queue opens and is linked for a holder of %s alone', (perm) => {
+    const perms = ['dashboard.view', 'reports.view', perm]
+    expect(canAccessRoute(perms, '/workflow/sections')).toBe(true)
+    const review = visibleDestinations(perms).find((d) => d.key === 'review')
+    expect(review?.tabs.flatMap((t) => t.links.map((l) => l.id))).toContain('sections')
+  })
+
+  it.each([...TENANT_ROLE_SLUGS])('%s: sections link, route guard and server rule agree', (slug) => {
+    const perms = permsOf(slug)
+    const entitled = SECTION_QUEUE_PERMISSIONS.some((p) => perms.includes(p))
+    expect(canAccessRoute(perms, '/workflow/sections')).toBe(entitled)
+    const linked = visibleDestinations(perms).some((d) =>
+      d.tabs.some((t) => t.links.some((l) => l.path === '/workflow/sections')),
+    )
+    expect(linked).toBe(entitled)
+  })
+
+  it('AI drafting is offered to whoever the drafting API accepts: reports.view plus create or author', () => {
+    const tabs = (perms: string[]) =>
+      visibleDestinations(perms)
+        .find((d) => d.key === 'report')
+        ?.tabs.map((t) => t.id) ?? []
+    expect(tabs(['reports.view', 'reports.author'])).toContain('ai')
+    expect(tabs(['reports.view', 'reports.create'])).toContain('ai')
+    expect(tabs(['reports.view'])).not.toContain('ai')
+    // Without reports.view the API refuses (api/ai/draft.ts) and the route guard hides the page.
+    expect(tabs(['dashboard.view', 'reports.author'])).not.toContain('ai')
   })
 
   it('settings holds every admin page, grouped', () => {

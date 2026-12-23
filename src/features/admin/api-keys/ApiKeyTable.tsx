@@ -69,7 +69,7 @@ export default function ApiKeyTable({
                     </div>
                   </Td>
                   <Td className="whitespace-nowrap tabular-nums" muted={!k.expiresAt}>
-                    {k.expiresAt ? f.date(k.expiresAt) : t('apiKeys.table.noExpiry')}
+                    {k.expiresAt ? f.tableDate(k.expiresAt) : t('apiKeys.table.noExpiry')}
                   </Td>
                   <Td className="whitespace-nowrap" muted={!k.lastUsedAt}>
                     {k.lastUsedAt ? (

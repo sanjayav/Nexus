@@ -989,19 +989,6 @@ strong {
   .pressable:active:not(:disabled) {
     opacity: 0.72;
   }
-
-  /* Brand lockup — logos are <img>; light/dark files are swapped by
-     theme (see ui/BrandLockup). Mono repaints any logo in one tone. */
-  .nx-lockup-logo {
-    display: block;
-    width: auto;
-    max-width: none;
-    object-fit: contain;
-  }
-  .nx-lockup[data-tone='mono'] .nx-lockup-logo {
-    filter: grayscale(1);
-    opacity: 0.75;
-  }
 }
 
 /* ── Keyframes ──────────────────────────────────────────────────────── */

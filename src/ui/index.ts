@@ -82,7 +82,7 @@ export type { ProgressProps, MeterProps } from './Progress'
 export { default as Avatar, initialsOf } from './Avatar'
 export type { AvatarProps } from './Avatar'
 export { default as Kbd } from './Kbd'
-export { default as BrandLockup, BrandLogo, NexusMark, NexusWordmark, BRAND_ASSETS } from './BrandLockup'
+export { default as BrandLockup, NexusMark, NexusWordmark, BRAND_ASSETS } from './BrandLockup'
 export type { BrandLockupProps, BrandLockupSize, BrandSurface } from './BrandLockup'
 export { default as ThemeToggle } from './ThemeToggle'
 

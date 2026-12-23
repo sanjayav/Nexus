@@ -12,8 +12,9 @@ import type { PillTone } from '../../../ui/StatusPill'
  * report versions waiting for the caller's signature.
  *
  * Both read the persona-home payload (GET /api/dashboard/home), which the
- * server already scopes to the session: `chapters` for holders of
- * reports.author, `signatures` for holders of reports.signoff. It is read
+ * server already scopes to the session: `chapters` for anyone who can own or
+ * review a section (shared/access SECTION_QUEUE_PERMISSIONS), `signatures`
+ * for holders of reports.signoff. It is read
  * through the shared `useHome` (lib/queries), so the shell, My Day and this
  * page share one request.
  * Read-only: the decision itself happens in the report (links below).

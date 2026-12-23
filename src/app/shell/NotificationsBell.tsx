@@ -287,7 +287,7 @@ export default function NotificationsBell() {
                         <button
                           type="button"
                           onClick={(e) => markOne(n.id, e)}
-                          className="absolute bottom-2 right-3 h-7 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-elevated)] px-2 text-caption font-medium text-[var(--text-secondary)] opacity-0 shadow-[var(--shadow-card)] transition-opacity hover:text-[var(--text-primary)] focus-visible:opacity-100 group-hover:opacity-100"
+                          className="absolute bottom-2 right-3 h-7 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-elevated)] px-2 text-caption font-medium text-[var(--text-secondary)] opacity-0 transition-opacity hover:text-[var(--text-primary)] focus-visible:opacity-100 group-hover:opacity-100"
                         >
                           {t('components.notifications.markRead')}
                         </button>

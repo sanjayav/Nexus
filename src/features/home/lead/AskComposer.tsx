@@ -58,7 +58,7 @@ export default function AskComposer({
   const chips = [period, framework].filter((c): c is string => Boolean(c))
 
   return (
-    <section className={`max-w-measure ${className}`} data-home-block="ask" aria-label={t('home.ask.region')}>
+    <section className={className} data-home-block="ask" aria-label={t('home.ask.region')}>
       <form
         onSubmit={submit}
         className="rounded-float border border-[var(--border-strong)] bg-[var(--bg-primary)] transition-[border-color,box-shadow] duration-micro ease-out focus-within:border-[var(--border-focus)] focus-within:shadow-[0_0_0_3px_var(--color-accent-tint)]"

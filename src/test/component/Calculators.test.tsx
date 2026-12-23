@@ -3,7 +3,7 @@
  * (a line-item calculator lists its questionnaire items; search filters them
  * and offers to clear).
  */
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { http, HttpResponse, delay } from 'msw'
@@ -76,9 +76,15 @@ describe('Calculators hub', () => {
     })
     renderPage()
     expect(screen.getByRole('heading', { level: 1, name: 'Calculators' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Scope 3 calculators/ })).toHaveAttribute('href', '/calculators/scope3')
-    expect(screen.getByRole('link', { name: /PCAF financed emissions/ })).toHaveAttribute('href', '/calculators/pcaf')
     expect(await screen.findByText('Total direct (Scope 1) GHG emissions')).toBeInTheDocument()
+    // Scope 3 and PCAF are the neighbouring hub tabs; the page does not repeat them as cards.
+    expect(screen.queryByRole('link', { name: /Scope 3/ })).toBeNull()
+    expect(screen.queryByRole('link', { name: /PCAF/ })).toBeNull()
+    // Each calculator is one block: title, its inputs as a labelled list, its line items as rows.
+    const calc = screen.getByRole('article')
+    expect(within(calc).getByRole('heading', { level: 3 })).toBeInTheDocument()
+    expect(within(calc).getByRole('list', { name: 'Inputs' }).children.length).toBeGreaterThan(0)
+    expect(within(calc).getByRole('button', { name: /Total direct \(Scope 1\) GHG emissions/ })).toBeInTheDocument()
   })
 
   it('says so when no line item has a formula', async () => {

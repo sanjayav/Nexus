@@ -167,8 +167,11 @@ describe('persona homes', () => {
     expect(within(next).getByText('305-2 Indirect (Scope 2)')).toBeInTheDocument()
     expect(within(next).getByText('David Chen: March invoice missing')).toBeInTheDocument()
     expect(within(next).getByRole('link', { name: /Fix/ })).toHaveAttribute('href', '/my-tasks?open=r1')
-    // Upcoming work previewed beside it.
-    expect(within(next).getByText('303-3 Water withdrawal')).toBeInTheDocument()
+    // The rest of the work is listed once, in "My to-dos" below, not again under the next step.
+    expect(within(next).queryByRole('list', { name: 'Also waiting' })).toBeNull()
+    expect(within(next).queryByText(/Water withdrawal/)).toBeNull()
+    expect(within(block('home-mine')).getAllByText('Water withdrawal')).toHaveLength(1)
+    expect(screen.getAllByText('Energy consumption')).toHaveLength(1)
     // Runway: days to the internal deadline and the exchange filing.
     const runway = block('deadlines')
     expect(runway.querySelector('[data-deadline="exchange"]')).toHaveTextContent(
@@ -220,15 +223,23 @@ describe('persona homes', () => {
       }),
     )
     expect(await loaded()).toHaveTextContent('Awaiting my review')
-    expect(block('next')).toHaveAttribute('data-next', 'review')
-    expect(within(block('next')).getByRole('link', { name: /Open review queue/ })).toHaveAttribute(
-      'href',
-      '/workflow/review',
-    )
-    const card = screen.getByRole('region', { name: 'Awaiting my review' })
-    expect(within(card).getByText('Waiting 8 days')).toBeInTheDocument()
-    expect(within(card).getAllByText('1 item you prepared is excluded (four-eyes).').length).toBeGreaterThan(0)
-    expect(within(card).getByRole('link', { name: 'Open review queue' })).toHaveAttribute('href', '/workflow/review')
+    // "Needs you" is the one list of the queue: title, late count, each
+    // submission once with its waiting time, the four-eyes note and the link.
+    const next = block('next')
+    expect(next).toHaveAttribute('data-next', 'review')
+    expect(within(next).getByText('2 submissions are waiting for your review')).toBeInTheDocument()
+    expect(within(next).getByText('1 has waited over a week')).toBeInTheDocument()
+    const rows = within(within(next).getByRole('list', { name: 'Also waiting' })).getAllByRole('listitem')
+    expect(rows).toHaveLength(2)
+    expect(rows[0]).toHaveTextContent('Waiting 8 days')
+    expect(within(next).getByText('1 item you prepared is excluded (four-eyes).')).toBeInTheDocument()
+    expect(within(next).getByRole('link', { name: /Open review queue/ })).toHaveAttribute('href', '/workflow/review')
+    // Nothing is listed twice: no second queue block, one waiting age, one link, one note.
+    expect(screen.queryByRole('region', { name: 'Awaiting my review' })).toBeNull()
+    expect(bodyBlocks()).not.toContain('home-review')
+    expect(screen.getAllByText('Waiting 8 days')).toHaveLength(1)
+    expect(screen.getAllByRole('link', { name: /Open review queue/ })).toHaveLength(1)
+    expect(screen.getAllByText('1 item you prepared is excluded (four-eyes).')).toHaveLength(1)
     expect(screen.getByText('Only the units you are responsible for.')).toBeInTheDocument()
     expectNoDeadLinks(perms)
   })
@@ -255,7 +266,17 @@ describe('persona homes', () => {
     )
     expect(await loaded()).toHaveTextContent('Awaiting my approval')
     expect(block('next')).toHaveAttribute('data-next', 'approval')
-    expect(bodyBlocks()[0]).toBe('home-approval')
+    expect(within(block('next')).getByRole('link', { name: /Open approval queue/ })).toHaveAttribute(
+      'href',
+      '/workflow/approval',
+    )
+    expect(within(block('next')).getAllByRole('listitem')).toHaveLength(1)
+    // The approval queue is listed once, under "Needs you"; the empty review queue keeps its block.
+    expect(bodyBlocks()).not.toContain('home-approval')
+    expect(bodyBlocks()[0]).toBe('home-review')
+    expect(screen.getByRole('region', { name: 'Awaiting my review' })).toHaveTextContent(
+      'No submissions awaiting review',
+    )
     expectNoDeadLinks(perms)
   })
 

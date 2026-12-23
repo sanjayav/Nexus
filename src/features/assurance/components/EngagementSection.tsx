@@ -94,7 +94,7 @@ export default function EngagementSection({
                     <Td className="whitespace-nowrap tabular-nums">
                       {e.signed_at ? (
                         <>
-                          <div className="text-[var(--text-primary)]">{f.date(e.signed_at)}</div>
+                          <div className="text-[var(--text-primary)]">{f.tableDate(e.signed_at)}</div>
                           {e.signed_by && <div className="text-caption text-[var(--text-tertiary)]">{e.signed_by}</div>}
                         </>
                       ) : (

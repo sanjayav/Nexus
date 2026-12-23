@@ -101,7 +101,7 @@ export default function PublishedFiles() {
                       </div>
                     </Td>
                     <Td muted>
-                      <div className="whitespace-nowrap tabular-nums">{f.date(a.published_at)}</div>
+                      <div className="whitespace-nowrap tabular-nums">{f.tableDate(a.published_at)}</div>
                       <div className="text-caption">{a.published_by_name ?? '—'}</div>
                     </Td>
                     <Td muted>

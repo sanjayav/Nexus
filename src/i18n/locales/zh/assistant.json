@@ -173,7 +173,8 @@
     "rejectHunk": "拒绝第 {{n}} 处修改",
     "acceptCheckedHunk": "已核对数值，采纳第 {{n}} 处修改",
     "removed": "删除：",
-    "added": "新增："
+    "added": "新增：",
+    "changes": "本段修改"
   },
   "draft": {
     "empty": "草稿为空。",

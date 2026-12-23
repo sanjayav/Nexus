@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { isFocusRoute, type ResolvedLink } from '../shell/navigation'
 import { useCurrentHub, type HubLinkState } from '../shell/shellContext'
 import { useAnomalyBadge, useNavBadges, type NavBadges } from './useNavBadges'
+import { OverflowChevron } from '../../ui/OverflowHint'
+import { useOverflowEdges } from '../../ui/useOverflowEdges'
 
 /**
  * HubTabs — the shared header of a destination: a router-link tab bar above
@@ -23,6 +25,9 @@ export default function HubTabs() {
   const wantsAnomalies =
     !!hub && hub.destination.tabs.some((tab) => [tab, ...tab.links].some((l) => l.badge === 'anomalies'))
   const anomalies = useAnomalyBadge(wantsAnomalies)
+  // On a phone both rows scroll sideways; a chevron marks the clipped edge.
+  const tabRow = useOverflowEdges<HTMLElement>()
+  const linkRow = useOverflowEdges<HTMLElement>()
 
   if (!hub || isFocusRoute(pathname)) return null
   const { destination, tab, link } = hub
@@ -38,60 +43,70 @@ export default function HubTabs() {
     <div data-hub={destination.key} className="flex-shrink-0 border-b border-[var(--border-default)]">
       <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10">
         {showTabs && (
-          <nav
-            aria-label={t('shell.hub.tabs', { name: t(destination.label) })}
-            className="nx-scroll-quiet -mb-px flex items-center gap-6 overflow-x-auto"
-          >
-            {destination.tabs.map((item) => {
-              const active = item.id === tab.id
-              const count = item.links.length ? groupCount(item.links) : item.badge ? (badges[item.badge] ?? 0) : 0
-              return (
-                <Link
-                  key={item.id}
-                  to={item.path}
-                  state={state}
-                  aria-current={active ? 'page' : undefined}
-                  data-hub-tab={item.id}
-                  className={`relative flex h-10 flex-shrink-0 items-center gap-1.5 whitespace-nowrap text-small font-medium transition-colors duration-micro ease-out ${
-                    active
-                      ? 'text-[var(--text-primary)] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-[var(--text-primary)]'
-                      : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  {t(item.label)}
-                  {count > 0 && <Count value={count} />}
-                </Link>
-              )
-            })}
-          </nav>
+          <div className="relative">
+            {tabRow.start && <OverflowChevron side="start" onClick={() => tabRow.nudge(-1)} />}
+            {tabRow.end && <OverflowChevron side="end" onClick={() => tabRow.nudge(1)} />}
+            <nav
+              ref={tabRow.ref}
+              aria-label={t('shell.hub.tabs', { name: t(destination.label) })}
+              className="nx-scroll-quiet -mb-px flex items-center gap-6 overflow-x-auto"
+            >
+              {destination.tabs.map((item) => {
+                const active = item.id === tab.id
+                const count = item.links.length ? groupCount(item.links) : item.badge ? (badges[item.badge] ?? 0) : 0
+                return (
+                  <Link
+                    key={item.id}
+                    to={item.path}
+                    state={state}
+                    aria-current={active ? 'page' : undefined}
+                    data-hub-tab={item.id}
+                    className={`relative flex h-10 flex-shrink-0 items-center gap-1.5 whitespace-nowrap text-small font-medium transition-colors duration-micro ease-out ${
+                      active
+                        ? 'text-[var(--text-primary)] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-[var(--text-primary)]'
+                        : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    {t(item.label)}
+                    {count > 0 && <Count value={count} />}
+                  </Link>
+                )
+              })}
+            </nav>
+          </div>
         )}
         {showLinks && (
-          <nav
-            aria-label={t('shell.hub.pages', { name: t(tab.label) })}
-            className={`nx-scroll-quiet flex items-center gap-1 overflow-x-auto py-2 ${showTabs ? 'border-t border-[var(--border-subtle)]' : ''}`}
-          >
-            {tab.links.map((item) => {
-              const active = item.id === link?.id
-              const count = item.badge ? (badges[item.badge] ?? 0) : 0
-              return (
-                <Link
-                  key={item.id}
-                  to={item.path}
-                  state={state}
-                  aria-current={active ? 'page' : undefined}
-                  data-hub-link={item.id}
-                  className={`flex h-7 flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 text-small transition-colors duration-micro ease-out ${
-                    active
-                      ? 'bg-[var(--nav-active-bg)] font-medium text-[var(--text-primary)]'
-                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  {t(item.label)}
-                  {count > 0 && <Count value={count} />}
-                </Link>
-              )
-            })}
-          </nav>
+          <div className="relative">
+            {linkRow.start && <OverflowChevron side="start" onClick={() => linkRow.nudge(-1)} />}
+            {linkRow.end && <OverflowChevron side="end" onClick={() => linkRow.nudge(1)} />}
+            <nav
+              ref={linkRow.ref}
+              aria-label={t('shell.hub.pages', { name: t(tab.label) })}
+              className={`nx-scroll-quiet flex items-center gap-1 overflow-x-auto py-2 ${showTabs ? 'border-t border-[var(--border-subtle)]' : ''}`}
+            >
+              {tab.links.map((item) => {
+                const active = item.id === link?.id
+                const count = item.badge ? (badges[item.badge] ?? 0) : 0
+                return (
+                  <Link
+                    key={item.id}
+                    to={item.path}
+                    state={state}
+                    aria-current={active ? 'page' : undefined}
+                    data-hub-link={item.id}
+                    className={`flex h-7 flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 text-small transition-colors duration-micro ease-out ${
+                      active
+                        ? 'bg-[var(--nav-active-bg)] font-medium text-[var(--text-primary)]'
+                        : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    {t(item.label)}
+                    {count > 0 && <Count value={count} />}
+                  </Link>
+                )
+              })}
+            </nav>
+          </div>
         )}
       </div>
     </div>

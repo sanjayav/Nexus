@@ -69,12 +69,12 @@ function mock(
   return seen
 }
 
-const renderPanel = (props: { section?: SectionDto | null; editing?: boolean } = {}) =>
+const renderPanel = (props: { section?: SectionDto | null; editing?: boolean; language?: 'en' | 'zh' } = {}) =>
   render(
     <MemoryRouter>
       <TestProviders>
         <SectionAiPanel
-          d={REPORT}
+          d={props.language ? { ...REPORT, report: { ...REPORT.report, language: props.language } } : REPORT}
           section={props.section === undefined ? section() : props.section}
           editing={props.editing ?? false}
         />
@@ -97,6 +97,7 @@ describe('SectionAiPanel', () => {
         section: 'Climate and energy',
         framework: 'gri',
         reportingYear: 2026,
+        outputLanguage: 'en',
         instruction: 'focus on Scope 2',
       },
     ])
@@ -111,6 +112,17 @@ describe('SectionAiPanel', () => {
       baseRevision: 5,
     })
     await waitFor(() => expect(screen.queryByTestId('ai-draft')).not.toBeInTheDocument())
+  })
+
+  it('asks for the draft in the language of the report, not of the interface', async () => {
+    // The interface is English (the test locale); the report is written in Chinese.
+    const seen = mock(AVAILABLE)
+    renderPanel({ language: 'zh' })
+    await userEvent.click(await screen.findByRole('button', { name: 'Draft with AI' }))
+    await screen.findByTestId('ai-draft')
+    expect(seen.drafts).toEqual([
+      { action: 'draft', section: 'Climate and energy', framework: 'gri', reportingYear: 2026, outputLanguage: 'zh' },
+    ])
   })
 
   it('Discard drops the draft without inserting', async () => {

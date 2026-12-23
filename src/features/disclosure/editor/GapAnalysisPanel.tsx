@@ -9,6 +9,7 @@ import { AiDisabledNotice, AiLabel } from '../../../components/AiLabel'
 import { Banner, Button, Skeleton, StatusPill, Textarea, notify } from '../../../ui'
 import { useGapAnalysis } from '../queries'
 import { resolveCell } from './model'
+import { chem } from '../../../lib/fmt'
 
 export interface GapAnalysisPanelProps {
   frameworkId: string
@@ -237,7 +238,7 @@ function GapResult({
                   <div className="mb-1 flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-mono text-caption text-[var(--text-tertiary)]">{m.code}</p>
-                      <p className="text-caption font-medium text-[var(--text-primary)]">{m.lineItem}</p>
+                      <p className="text-caption font-medium text-[var(--text-primary)]">{chem(m.lineItem)}</p>
                     </div>
                     <StatusPill tone={EFFORT_TONE[m.estimated_effort]} size="sm" className="flex-shrink-0">
                       {t(`disclosureEditor.gap.effort.${m.estimated_effort}`, { defaultValue: m.estimated_effort })}

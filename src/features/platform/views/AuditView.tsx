@@ -33,7 +33,7 @@ export default function AuditView() {
               {(audit.data ?? []).map((a) => (
                 <Tr key={a.id}>
                   <Td muted className="whitespace-nowrap tabular-nums">
-                    {f.dateTime(a.created_at)}
+                    {f.tableDateTime(a.created_at)}
                   </Td>
                   <Td muted>{a.operator_email}</Td>
                   <Td className="font-medium text-[var(--text-primary)]">

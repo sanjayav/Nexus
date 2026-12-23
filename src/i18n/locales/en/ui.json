@@ -66,9 +66,11 @@
     "product": "Nexus",
     "poweredBy": "Powered by",
     "partnership": "In partnership with",
-    "aeiforoAlt": "Aeiforo",
-    "smartesgAlt": "SmartESG",
-    "lockupLabel": "Nexus, powered by Aeiforo, in partnership with SmartESG"
+    "lockupLabel": "Nexus, powered by Aeiforo, in partnership with SmartESG",
+    "aeiforo": "Aeiforo",
+    "smartesg": "SmartESG",
+    "smartesgLegal": "SmartESG",
+    "partnershipShort": "in partnership with"
   },
   "search": {
     "clear": "Clear search"

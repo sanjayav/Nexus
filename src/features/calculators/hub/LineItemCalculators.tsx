@@ -79,7 +79,7 @@ export default function LineItemCalculators({
               onClearFilters={() => onQuery('')}
             />
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-8">
               {groups.map(({ descriptor, items }) => (
                 <CalculatorCard
                   key={descriptor.id}

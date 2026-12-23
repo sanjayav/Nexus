@@ -149,7 +149,7 @@ export default function TargetGapChart({
                 offset: 10,
                 fill: chartColors.target,
                 fontSize: 11,
-                fontWeight: 600,
+                fontWeight: 500,
               }}
             />
           </ComposedChart>
@@ -209,10 +209,10 @@ function Row({ color, name, value, unit }: { color: string; name: string; value:
         <span className="w-2 h-2 rounded-full" style={{ background: color }} aria-hidden />
         {name}
       </span>
-      <span className="text-[16px] leading-5 font-semibold tabular-nums text-[var(--text-primary)] whitespace-nowrap">
+      <span className="font-figure text-[16px] leading-5 tabular-nums text-[var(--text-primary)] whitespace-nowrap">
         {value == null ? '—' : f.number(value, { maxFraction: 0 })}
         {value != null && (
-          <span className="text-caption text-[var(--text-tertiary)] font-medium ml-1">{f.unit(unit)}</span>
+          <span className="ml-1 font-sans text-caption text-[var(--text-tertiary)]">{f.unit(unit)}</span>
         )}
       </span>
     </div>

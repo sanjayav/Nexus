@@ -25,14 +25,14 @@ let userLocale: string | null = null
 
 vi.mock('../../../server/platform/db', async (orig) => ({ ...(await orig<object>()), getDb: () => fakeSql }))
 // Kernel routes authenticate through server/auth/principal; the caller holds
-// reports.create and their saved language is `userLocale`.
+// reports.view + reports.create (what api/ai/draft.ts asks for) and their saved language is `userLocale`.
 vi.mock('../../../server/auth/principal', async (orig) => {
   const { testPrincipal } = await import('./fake-principal')
   return {
     ...(await orig<object>()),
     authenticate: async () => ({
       ok: true as const,
-      principal: testPrincipal({ org: 'org-a', permissions: ['reports.create'], locale: userLocale }),
+      principal: testPrincipal({ org: 'org-a', permissions: ['reports.view', 'reports.create'], locale: userLocale }),
     }),
   }
 })
